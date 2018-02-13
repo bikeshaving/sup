@@ -45,7 +45,7 @@ function matchFencedContents(text, startOffset) {
 const Fence = createToken({name: 'Fence', pattern: { exec: matchFence }, line_breaks: true})
 const FenceContents = createToken({name: 'FenceContents', pattern: { exec: matchFencedContents }, line_breaks: true})
 
-const tokens = [Fence, FenceContents, Tag, LeftCurly, RightCurly, RegularText]
+const tokens = [Fence, FenceContents, LeftCurly, RightCurly, Tag, RegularText]
 
 const Lexer = new chevrotain.Lexer(tokens, {
   // Less position info tracked, reduces verbosity of the playground output.
