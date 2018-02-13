@@ -2,13 +2,50 @@ import chevrotain from 'chevrotain'
 // ----------------- Lexer -----------------
 const createToken = chevrotain.createToken
 
-const RegularText = createToken({name: 'RegularText', pattern: /[^\\{}\n]+\n?/, line_breaks: true})
-const Tag = createToken({name: 'Tag', pattern: /\\(\w+)/})
+const RegularText = createToken({name: 'RegularText', pattern: /[^\\{}`\n]+\n?/, line_breaks: true})
+const Tag = createToken({name: 'Tag', pattern: /\\\w+/})
 const LeftCurly = createToken({name: 'LeftCurly', pattern: /{/})
 const RightCurly = createToken({name: 'RightCurly', pattern: /}/})
-const tokens = [RegularText, Tag, LeftCurly, RightCurly]
 
-const doc = `This is some \\b{bold} text`
+let prevFence = null
+function matchFence(text, startOffset) {
+  let fence = ''
+  let offset = startOffset
+  while (text[offset] === '`' && (prevFence == null || fence.length < prevFence.length)) {
+    fence += text[offset]
+    offset += 1
+  }
+  if (fence === '') {
+    return null
+  }
+  prevFence = prevFence == null ? fence : null
+  return [fence]
+}
+
+function matchFencedContents(text, startOffset) {
+  let combo = 0
+  let offset = startOffset
+  let contents = ''
+  while (text[offset] != null && prevFence != null && combo < prevFence.length) {
+    if (text[offset] === '`') {
+      combo += 1
+    } else {
+      combo = 0
+    }
+    contents += text[offset]
+    offset += 1
+  }
+  contents = contents.replace(/`*$/, '')
+  if (contents === '') {
+    return null
+  }
+  return [contents]
+}
+
+const Fence = createToken({name: 'Fence', pattern: { exec: matchFence }, line_breaks: true})
+const FenceContents = createToken({name: 'FenceContents', pattern: { exec: matchFencedContents }, line_breaks: true})
+
+const tokens = [Fence, FenceContents, Tag, LeftCurly, RightCurly, RegularText]
 
 const Lexer = new chevrotain.Lexer(tokens, {
   // Less position info tracked, reduces verbosity of the playground output.
@@ -22,7 +59,6 @@ const Lexer = new chevrotain.Lexer(tokens, {
 LeftCurly.LABEL = "'{'"
 RightCurly.LABEL = "'}'"
 
-const lexResult = Lexer.tokenize(doc)
 // ----------------- parser -----------------
 
 class Parser extends chevrotain.Parser {
@@ -37,21 +73,32 @@ class Parser extends chevrotain.Parser {
     this.RULE('document', () => {
       this.MANY(() => {
         this.OR([
-          {ALT:() => { this.CONSUME(RegularText) }},
-          {ALT:() => { this.SUBRULE(this.tagGroup)}},
+          {ALT: () => { this.CONSUME(RegularText) }},
+          {ALT: () => { this.SUBRULE(this.tag)}},
         ])
       })
     })
-    
-    this.RULE('tagGroup', () => {
+
+    this.RULE('tag', () => {
       this.CONSUME(Tag)
-      this.MANY(() => { this.SUBRULE(this.group) })
+      this.MANY(() => {
+        this.OR([
+          {ALT: () => { this.SUBRULE(this.group) }},
+          {ALT: () => { this.SUBRULE(this.fencedGroup) }},
+        ])
+      })
     })
-    
+
     this.RULE('group', () => {
       this.CONSUME(LeftCurly)
       this.SUBRULE(this.document)
       this.CONSUME(RightCurly)
+    })
+
+    this.RULE('fencedGroup', () => {
+      this.CONSUME1(Fence)
+      this.CONSUME2(FenceContents)
+      this.CONSUME3(Fence)
     })
 
     // very important to call this after all the rules have been setup.
