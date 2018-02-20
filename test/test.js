@@ -34,8 +34,8 @@ describe('parse', () => {
     assert.deepEqual(JSON.parse(json), grouped)
   })
 
-  it('should parse a complex document', () => {
-    const sup = fs.readFileSync(path.join(__dirname, '../sup.sup'), { encoding: 'utf8' })
+  it('should parse the README without throwing', () => {
+    const sup = fs.readFileSync(path.join(__dirname, '../README.sup'), { encoding: 'utf8' })
     assert.doesNotThrow(() => {
       parse(sup)
     })
