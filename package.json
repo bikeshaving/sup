@@ -4,6 +4,9 @@
   "main": "index.js",
   "license": "GO AWAY",
   "devDependencies": {
+    "babel-polyfill": "^6.26.0",
+    "babel-register": "^6.26.0",
+    "mocha": "^5.0.1",
     "nodemon": "^1.14.12",
     "webpack": "^3.11.0"
   },
@@ -11,5 +14,8 @@
     "babel-cli": "^6.26.0",
     "babel-preset-es2015": "^6.24.1",
     "chevrotain": "^2.0.1"
+  },
+  "scripts": {
+    "test": "mocha --require babel-polyfill --require babel-register"
   }
 }
