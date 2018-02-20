@@ -86,7 +86,7 @@
     "name": "b",
     "groups": [
       {
-        "type": "curlyGroup",
+        "type": "group",
         "contents": [
           {
             "type": "text",
@@ -126,9 +126,9 @@
         "offset": 47
       },
       "end": {
-        "col": 20,
+        "col": 12,
         "line": 3,
-        "offset": 56
+        "offset": 48
       }
     }
   },

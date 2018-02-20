@@ -148,28 +148,19 @@ class JSONSupVisitor extends BaseSupVisitor {
       line: tagName.startLine,
       col: tagName.startColumn,
     }
+    const end = {
+      offset: tagName.endOffset,
+      line: tagName.endLine,
+      col: tagName.endColumn,
+    }
     const curlyGroups = ctx.curlyGroup.map(t => this.visit(t))
     const backtickGroups = ctx.backtickGroup.map(t => this.visit(t))
     const groups = curlyGroups.concat(backtickGroups).sort(this.nodeCompare)
-    const endGroup = groups[groups.length-1]
-    let end
-    if (endGroup != null) {
-      end = endGroup.position.end
-    } else {
-      end = {
-        offset: tagName.endOffset,
-        line: tagName.endLine,
-        col: tagName.endColumn,
-      }
-    }
     return {
       type: 'tag',
       name,
       groups,
-      position: {
-        start,
-        end,
-      }
+      position: { start, end },
     }
   }
 
@@ -177,7 +168,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     const leftCurly = ctx.LeftCurly[0]
     const rightCurly = ctx.RightCurly[0]
     return {
-      type: 'curlyGroup',
+      type: 'group',
       contents: this.visit(ctx.document),
       position: {
         start: {
@@ -203,23 +194,25 @@ class JSONSupVisitor extends BaseSupVisitor {
       [leftFence, rightFence] = [rightFence, leftFence]
     }
     return {
-      type: 'curlyGroup',
-      contents: {
-        type: 'text',
-        text: fenceContents.image,
-        position: {
-          start: {
-            offset: fenceContents.startOffset,
-            line: fenceContents.startLine,
-            col: fenceContents.startColumn,
-          },
-          end: {
-            offset: fenceContents.endOffset,
-            line: fenceContents.endLine,
-            col: fenceContents.endColumn,
+      type: 'group',
+      contents: [
+        {
+          type: 'text',
+          text: fenceContents.image,
+          position: {
+            start: {
+              offset: fenceContents.startOffset,
+              line: fenceContents.startLine,
+              col: fenceContents.startColumn,
+            },
+            end: {
+              offset: fenceContents.endOffset,
+              line: fenceContents.endLine,
+              col: fenceContents.endColumn,
+            },
           },
         },
-      },
+      ],
       position: {
         start: {
           offset: leftFence.startOffset,
@@ -251,17 +244,7 @@ export function parse(text) {
   return visitor.visit(result)
 }
 
-function groupBegin(groups, rest) {
-  let group
-  if (groups.length === 0) {
-    [group, rest] = consumeLine(rest)
-    groups = [group]
-  }
-  [group, rest] = consumeUntilTag(rest, 'end')
-  return [groups.concat([group]), rest]
-}
-
-export function consumeUntilLineBreak(parsed) {
+export function splitAtNewline(parsed) {
   const index = parsed.findIndex(p => p.type === 'text' && p.text[p.text.length - 1] === '\n')
   if (index === -1) {
     return [parsed, []]
@@ -269,12 +252,80 @@ export function consumeUntilLineBreak(parsed) {
   return [parsed.slice(0, index + 1), parsed.slice(index + 1)]
 }
 
-export function consumeUntilTag(parsed, tagName) {
+export function splitBeforeTag(parsed, tagName) {
   const index = parsed.findIndex(p => p.type === 'tag' && p.name === tagName)
   if (index === -1) {
     return [parsed, []]
   }
   return [parsed.slice(0, index), parsed.slice(index)]
+}
+
+function makeGroup(contents) {
+  const start = contents[0].position.start
+  const end = contents[contents.length - 1].position.end
+  return {
+    type: 'group',
+    contents,
+    position: { start, end },
+  }
+}
+
+function groupBegin(groups, rest) {
+  let additionalGroups = []
+  if (groups.length === 0) {
+    let contents 
+    [contents, rest] = splitAtNewline(rest)
+    additionalGroups.push(makeGroup(contents))
+  }
+  let [contents, rest1] = splitBeforeTag(rest, 'end')
+  additionalGroups.push(makeGroup(contents))
+  return [groups.concat(additionalGroups), rest1]
+}
+
+export class Interpreter {
+  static defaultRule = {
+    group(groups, rest) {
+      return [groups, rest]
+      // let contents
+      // if (groups.length === 0) {
+      //   [contents, rest] = splitAtNewline(rest)
+      //   return [[makeGroup(contents)], rest]
+      // }
+      // return [groups, rest]
+    }
+  }
+
+
+  constructor() {
+    this.rules = {
+      begin: {
+        group: groupBegin,
+      },
+    }
+    this.defaultRule = this.constructor.defaultRule
+  }
+
+  groupParsed(parsed) {
+    const grouped = []
+    while (parsed.length > 0) {
+      let current = parsed[0]
+      parsed = parsed.slice(1)
+      switch (current.type) {
+        case 'text':
+          break
+        case 'tag':
+          const rule = this.rules[current.name] || this.defaultRule
+          let additionalGroups
+          ;[additionalGroups, parsed] = rule.group(current.groups, parsed)
+          current = { ...current, groups: current.groups.concat(additionalGroups) }
+          break
+        default:
+          throw new Error(`Unexpected parse type ${current.type}`)
+      }
+      grouped.push(current)
+    }
+    return grouped
+  }
 }
 
 debugger
