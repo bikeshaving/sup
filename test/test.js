@@ -1,5 +1,5 @@
 import assert from 'assert'
-import { parse, consumeLine, consumeUntilTag } from '../src/index.js'
+import { parse, consumeUntilLineBreak, consumeUntilTag } from '../src/index.js'
 import fs from 'fs'
 import path from 'path'
 
@@ -13,7 +13,7 @@ describe('parse', () => {
   it('should consume lines', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const parsed = parse(sup)
-    const [line, rest] = consumeLine(parsed)
+    const [line, rest] = consumeUntilLineBreak(parsed)
     assert.equal(line.length, 2)
     assert.equal(rest.length, 7)
   })
@@ -24,5 +24,12 @@ describe('parse', () => {
     const [before, after] = consumeUntilTag(parsed, 'end')
     assert.equal(before.length, 7)
     assert.equal(after.length, 2)
+  })
+
+  it('should parse a complex document', () => {
+    const sup = fs.readFileSync(path.join(__dirname, '../../sup.sup'), { encoding: 'utf8' })
+    assert.doesNotThrow(() => {
+      parse(sup)
+    })
   })
 })

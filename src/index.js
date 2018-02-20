@@ -1,7 +1,7 @@
 import { createToken, Lexer, Parser } from 'chevrotain'
 
 const RegularText = createToken({name: 'RegularText', pattern: /(\n|[^\\{}`\n]+\n?)/, line_breaks: true})
-const Tag = createToken({name: 'Tag', pattern: /\\\w+/})
+const Tag = createToken({name: 'Tag', pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/})
 const LeftCurly = createToken({name: 'LeftCurly', pattern: /{/})
 const RightCurly = createToken({name: 'RightCurly', pattern: /}/})
 
@@ -47,7 +47,7 @@ LeftCurly.LABEL = "'{'"
 RightCurly.LABEL = "'}'"
 Fence.LABEL = "'`'"
 
-const tokens = [Tag, LeftCurly, RightCurly, Fence, FenceContents, RegularText]
+const tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText]
 
 const SupLexer = new Lexer(tokens, {
   // Less position info tracked, reduces verbosity of the playground output.
@@ -258,10 +258,10 @@ function groupBegin(groups, rest) {
     groups = [group]
   }
   [group, rest] = consumeUntilTag(rest, 'end')
-  return [groups, rest]
+  return [groups.concat([group]), rest]
 }
 
-export function consumeLine(parsed) {
+export function consumeUntilLineBreak(parsed) {
   const index = parsed.findIndex(p => p.type === 'text' && p.text[p.text.length - 1] === '\n')
   if (index === -1) {
     return [parsed, []]
