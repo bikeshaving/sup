@@ -30,7 +30,7 @@ describe('parse', () => {
     const interpreter = new Interpreter()
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const json = fs.readFileSync(path.join(__dirname, './fixtures/hello-world-grouped.json'))
-    const grouped = interpreter.groupParsed(parse(sup))
+    const grouped = interpreter.group(parse(sup))
     assert.deepEqual(grouped, JSON.parse(json))
   })
 

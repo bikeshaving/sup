@@ -305,7 +305,7 @@ export class Interpreter {
     this.defaultRule = this.constructor.defaultRule
   }
 
-  groupParsed(parsed) {
+  group(parsed) {
     const grouped = []
     while (parsed.length > 0) {
       let current = parsed[0]
@@ -316,7 +316,7 @@ export class Interpreter {
         case 'tag':
           const rule = this.rules[current.name] || this.defaultRule
           let additionalGroups
-          ;[additionalGroups, parsed] = rule.group(current.groups, parsed)
+          [additionalGroups, parsed] = rule.group(current.groups, parsed)
           current = { ...current, groups: current.groups.concat(additionalGroups) }
           break
         default:
@@ -327,5 +327,3 @@ export class Interpreter {
     return grouped
   }
 }
-
-debugger

@@ -2,7 +2,7 @@
   "name": "sup",
   "version": "0.0.0",
   "main": "index.js",
-  "license": "GO AWAY",
+  "license": "UNLICENSED",
   "devDependencies": {
     "babel-polyfill": "^6.26.0",
     "babel-preset-stage-2": "^6.24.1",
