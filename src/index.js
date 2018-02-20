@@ -271,27 +271,25 @@ function makeGroup(contents) {
 }
 
 function groupBegin(groups, rest) {
-  let additionalGroups = []
+  const additionalContents = []
   if (groups.length === 0) {
     let contents 
     [contents, rest] = splitAtNewline(rest)
-    additionalGroups.push(makeGroup(contents))
+    additionalContents.push(contents)
   }
   let [contents, rest1] = splitBeforeTag(rest, 'end')
-  additionalGroups.push(makeGroup(contents))
-  return [groups.concat(additionalGroups), rest1]
+  additionalContents.push(contents)
+  return [additionalContents, rest1]
 }
 
 export class Interpreter {
   static defaultRule = {
     group(groups, rest) {
-      return [groups, rest]
-      // let contents
-      // if (groups.length === 0) {
-      //   [contents, rest] = splitAtNewline(rest)
-      //   return [[makeGroup(contents)], rest]
-      // }
-      // return [groups, rest]
+      if (groups.length === 0) {
+        const [contents, rest1] = splitAtNewline(rest)
+        return [[contents], rest1]
+      }
+      return [[], rest]
     }
   }
 
@@ -310,17 +308,17 @@ export class Interpreter {
     while (parsed.length > 0) {
       let current = parsed[0]
       parsed = parsed.slice(1)
-      switch (current.type) {
-        case 'text':
-          break
-        case 'tag':
-          const rule = this.rules[current.name] || this.defaultRule
-          let additionalGroups
-          [additionalGroups, parsed] = rule.group(current.groups, parsed)
-          current = { ...current, groups: current.groups.concat(additionalGroups) }
-          break
-        default:
-          throw new Error(`Unexpected parse type ${current.type}`)
+      if (current.type === 'tag') {
+        const rule = this.rules[current.name] || this.defaultRule
+        let additionalContents
+        [additionalContents, parsed] = rule.group(current.groups, parsed)
+        const additionalGroups = additionalContents
+          .filter(contents => contents && contents.length > 0)
+          .map((contents) => {
+            contents = this.group(contents)
+            return makeGroup(contents)
+          })
+        current = { ...current, groups: current.groups.concat(additionalGroups) }
       }
       grouped.push(current)
     }

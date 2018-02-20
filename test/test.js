@@ -7,23 +7,23 @@ describe('parse', () => {
   it('should parse', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const json = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.json'))
-    assert.deepEqual(parse(sup), JSON.parse(json))
+    assert.deepEqual(JSON.parse(json), parse(sup))
   })
 
   it('should split at newlines', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const parsed = parse(sup)
     const [line, rest] = splitAtNewline(parsed)
-    assert.equal(line.length, 2)
-    assert.equal(rest.length, 7)
+    assert.equal(2, line.length)
+    assert.equal(7, rest.length)
   })
 
   it('should split before tags', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const parsed = parse(sup)
     const [before, after] = splitBeforeTag(parsed, 'end')
-    assert.equal(before.length, 7)
-    assert.equal(after.length, 2)
+    assert.equal(7, before.length)
+    assert.equal(2, after.length)
   })
 
   it('should group tags', () => {
@@ -31,7 +31,7 @@ describe('parse', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const json = fs.readFileSync(path.join(__dirname, './fixtures/hello-world-grouped.json'))
     const grouped = interpreter.group(parse(sup))
-    assert.deepEqual(grouped, JSON.parse(json))
+    assert.deepEqual(JSON.parse(json), grouped)
   })
 
   it('should parse a complex document', () => {
