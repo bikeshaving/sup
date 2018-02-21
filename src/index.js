@@ -270,9 +270,9 @@ function makeGroup(contents) {
   }
 }
 
-function groupBegin(groups, rest) {
+function groupBegin(tag, rest) {
   const additionalContents = []
-  if (groups.length === 0) {
+  if (tag.groups.length === 0) {
     let contents 
     [contents, rest] = splitAtNewline(rest)
     additionalContents.push(contents)
@@ -284,8 +284,8 @@ function groupBegin(groups, rest) {
 
 export class Interpreter {
   static defaultRule = {
-    group(groups, rest) {
-      if (groups.length === 0) {
+    group(tag, rest) {
+      if (tag.groups.length === 0) {
         const [contents, rest1] = splitAtNewline(rest)
         return [[contents], rest1]
       }
@@ -295,12 +295,12 @@ export class Interpreter {
 
 
   constructor() {
+    this.defaultRule = this.constructor.defaultRule
     this.rules = {
       begin: {
         group: groupBegin,
       },
     }
-    this.defaultRule = this.constructor.defaultRule
   }
 
   group(parsed) {
@@ -311,7 +311,7 @@ export class Interpreter {
       if (current.type === 'tag') {
         const rule = this.rules[current.name] || this.defaultRule
         let additionalContents
-        [additionalContents, parsed] = rule.group(current.groups, parsed)
+        [additionalContents, parsed] = rule.group(current, parsed)
         const additionalGroups = additionalContents
           .filter(contents => contents && contents.length > 0)
           .map((contents) => {
