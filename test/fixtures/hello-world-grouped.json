@@ -5,106 +5,37 @@
     "groups": [
       {
         "type": "group",
+        "groupType": "implicit",
         "contents": [
           {
             "text": " document\n",
-            "type": "text",
-            "position": {
-              "start": {
-                "col": 7,
-                "line": 1,
-                "offset": 6
-              },
-              "end": {
-                "col": 16,
-                "line": 1,
-                "offset": 15
-              }
-            }
+            "type": "text"
           }
-        ],
-        "position": {
-          "start": {
-            "col": 7,
-            "line": 1,
-            "offset": 6
-          },
-          "end": {
-            "col": 16,
-            "line": 1,
-            "offset": 15
-          }
-        }
+        ]
       },
       {
         "type": "group",
+        "groupType": "implicit",
         "contents": [
           {
             "groups": [
               {
                 "type": "group",
+                "groupType": "implicit",
                 "contents": [
                   {
-                    "text": " hello world! \n",
-                    "type": "text",
-                    "position": {
-                      "start": {
-                        "col": 7,
-                        "line": 2,
-                        "offset": 22
-                      },
-                      "end": {
-                        "col": 21,
-                        "line": 2,
-                        "offset": 36
-                      }
-                    }
+                    "text": " hello world!\n",
+                    "type": "text"
                   }
-                ],
-                "position": {
-                  "start": {
-                    "col": 7,
-                    "line": 2,
-                    "offset": 22
-                  },
-                  "end": {
-                    "col": 21,
-                    "line": 2,
-                    "offset": 36
-                  }
-                }
+                ]
               }
             ],
             "name": "title",
-            "type": "tag",
-            "position": {
-              "start": {
-                "col": 1,
-                "line": 2,
-                "offset": 16
-              },
-              "end": {
-                "col": 6,
-                "line": 2,
-                "offset": 21
-              }
-            }
+            "type": "tag"
           },
           {
             "text": "This is a ",
-            "type": "text",
-            "position": {
-              "start": {
-                "col": 1,
-                "line": 3,
-                "offset": 37
-              },
-              "end": {
-                "col": 10,
-                "line": 3,
-                "offset": 46
-              }
-            }
+            "type": "text"
           },
           {
             "type": "tag",
@@ -115,91 +46,19 @@
                 "contents": [
                   {
                     "type": "text",
-                    "text": "sample",
-                    "position": {
-                      "start": {
-                        "col": 14,
-                        "line": 3,
-                        "offset": 50
-                      },
-                      "end": {
-                        "col": 19,
-                        "line": 3,
-                        "offset": 55
-                      }
-                    }
+                    "text": "sample"
                   }
-                ],
-                "position": {
-                  "end": {
-                    "col": 20,
-                    "line": 3,
-                    "offset": 56
-                  },
-                  "start": {
-                    "col": 13,
-                    "line": 3,
-                    "offset": 49
-                  }
-                }
+                ]
               }
-            ],
-            "position": {
-              "start": {
-                "col": 11,
-                "line": 3,
-                "offset": 47
-              },
-              "end": {
-                "col": 12,
-                "line": 3,
-                "offset": 48
-              }
-            }
+            ]
           },
           {
             "type": "text",
-            "text": " document\n",
-            "position": {
-              "start": {
-                "col": 21,
-                "line": 3,
-                "offset": 57
-              },
-              "end": {
-                "col": 30,
-                "line": 3,
-                "offset": 66
-              }
-            }
+            "text": " document\n"
           }
-        ],
-        "position": {
-          "start": {
-            "col": 1,
-            "line": 2,
-            "offset": 16
-          },
-          "end": {
-            "col": 30,
-            "line": 3,
-            "offset": 66
-          }
-        }
+        ]
       }
-    ],
-    "position": {
-      "start": {
-        "col": 1,
-        "line": 1,
-        "offset": 0
-      },
-      "end": {
-        "col": 6,
-        "line": 1,
-        "offset": 5
-      }
-    }
+    ]
   },
   {
     "type": "tag",
@@ -207,49 +66,14 @@
     "groups": [
       {
         "type": "group",
+        "groupType": "implicit",
         "contents": [
           {
             "text": "\n",
-            "type": "text",
-            "position": {
-              "start": {
-                "col": 5,
-                "line": 4,
-                "offset": 71
-              },
-              "end": {
-                "col": 5,
-                "line": 4,
-                "offset": 71
-              }
-            }
+            "type": "text"
           }
-        ],
-        "position": {
-          "start": {
-            "col": 5,
-            "line": 4,
-            "offset": 71
-          },
-          "end": {
-            "col": 5,
-            "line": 4,
-            "offset": 71
-          }
-        }
+        ]
       }
-    ],
-    "position": {
-      "start": {
-        "col": 1,
-        "line": 4,
-        "offset": 67
-      },
-      "end": {
-        "col": 4,
-        "line": 4,
-        "offset": 70
-      }
-    }
+    ]
   }
 ]

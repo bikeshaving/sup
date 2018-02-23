@@ -231,6 +231,18 @@ class JSONSupVisitor extends BaseSupVisitor {
 
 const visitor = new JSONSupVisitor()
 
+function removeLeadingWhitespace(contents) {
+  let first = contents[0]
+  if (first.type === 'text') {
+    first = {
+      ...first,
+      text: first.text.replace(/^\s/, ''),
+    }
+    return [first].concat(contents.slice(1))
+  }
+  return contents
+}
+
 export function parse(text) {
   const lexResult = SupLexer.tokenize(text)
   if (lexResult.errors.length > 0) {
@@ -260,11 +272,12 @@ export function splitBeforeTag(parsed, tagName) {
   return [parsed.slice(0, index), parsed.slice(index)]
 }
 
-function makeGroup(contents) {
+function makeImplicitGroup(contents) {
   const start = contents[0].position.start
   const end = contents[contents.length - 1].position.end
   return {
     type: 'group',
+    groupType: 'implicit',
     contents,
     position: { start, end },
   }
@@ -282,17 +295,29 @@ function groupBegin(tag, rest) {
   return [additionalContents, rest1]
 }
 
-export class Interpreter {
-  static defaultRule = {
-    group(tag, rest) {
-      if (tag.groups.length === 0) {
-        const [contents, rest1] = splitAtNewline(rest)
-        return [[contents], rest1]
-      }
-      return [[], rest]
+const defaultRule = {
+  group(tag, rest) {
+    if (tag.groups.length === 0) {
+      const [contents, rest1] = splitAtNewline(rest)
+      return [[contents], rest1]
     }
-  }
+    return [[], rest]
+  },
+  text(tag, interpreter) {
+    const lastGroup = tag.groups[tag.groups.length - 1]
+    if (lastGroup == null) {
+      return ''
+    }
+    let contents = lastGroup.contents
+    if (lastGroup.groupType === 'implicit') {
+      contents = removeLeadingWhitespace(lastGroup.contents)
+    }
+    return interpreter.text(contents)
+  },
+}
 
+export class Interpreter {
+  static defaultRule = defaultRule
 
   constructor() {
     this.defaultRule = this.constructor.defaultRule
@@ -301,27 +326,47 @@ export class Interpreter {
         group: groupBegin,
       },
     }
+    this.state = {
+      text: '',
+    }
   }
 
-  group(parsed) {
-    const grouped = []
-    while (parsed.length > 0) {
-      let current = parsed[0]
-      parsed = parsed.slice(1)
-      if (current.type === 'tag') {
-        const rule = this.rules[current.name] || this.defaultRule
+  group(tokens) {
+    const groupedTokens = []
+    while (tokens.length > 0) {
+      let token = tokens[0]
+      tokens = tokens.slice(1)
+      if (token.type === 'tag') {
+        const groupRule = this.rules[token.name] && this.rules[token.name].group || this.defaultRule.group
         let additionalContents
-        [additionalContents, parsed] = rule.group(current, parsed)
+        [additionalContents, tokens] = groupRule(token, tokens)
         const additionalGroups = additionalContents
           .filter(contents => contents && contents.length > 0)
-          .map((contents) => {
-            contents = this.group(contents)
-            return makeGroup(contents)
-          })
-        current = { ...current, groups: current.groups.concat(additionalGroups) }
+          .map((contents) => makeImplicitGroup(this.group(contents)))
+        token = { ...token, groups: token.groups.concat(additionalGroups) }
       }
-      grouped.push(current)
+      groupedTokens.push(token)
     }
-    return grouped
+    return groupedTokens
+  }
+
+  text(tokens) {
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i]
+      switch (token.type) {
+        case 'text':
+          if (!this.state.noOutput) {
+            this.state.text += token.text
+          }
+          break
+        case 'tag':
+          const textRule = this.rules[token.name] && this.rules[token.name].text || this.defaultRule.text
+          textRule(token, this)
+          break
+        default:
+          throw new Error(`unexpected token type: ${token.type}`)
+      }
+    }
+    return this.state.text
   }
 }
