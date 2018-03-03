@@ -286,14 +286,11 @@ function makeImplicitGroup(contents) {
 const beginRule = {
   group(tag, tokens, interpreter) {
     const additionalContents = []
-    if (tag.groups.length === 0) {
-      let contents
-      [contents, tokens] = splitAtNewline(tokens)
-      additionalContents.push(contents)
-    }
+    ;[tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter)
     let [contents, tokens1] = splitBeforeTag(tokens, 'end')
-    additionalContents.push(contents)
-    return [additionalContents, tokens1]
+    const group = makeImplicitGroup(interpreter.group(contents))
+    tag = { ...tag, groups: tag.groups.concat([group]) }
+    return [tag, tokens1]
   },
 }
 
@@ -304,36 +301,16 @@ const documentRule = {
   },
 }
 
-const defaultRule = {
-  group(tag, tokens, interpreter) {
-    if (tag.groups.length === 0) {
-      const [contents, tokens1] = splitAtNewline(tokens)
-      return [[contents], tokens1]
-    }
-    return [[], tokens]
-  },
-  text(tag, state, interpreter) {
-    const lastGroup = tag.groups[tag.groups.length - 1]
-    if (lastGroup == null) {
-      return state
-    }
-    let contents = lastGroup.contents
-    if (lastGroup.groupType === 'implicit') {
-      contents = removeLeadingWhitespace(lastGroup.contents)
-    }
-    const text = interpreter.text(contents, state)
-    return { ...state, text }
-  },
-}
-
 export class Interpreter {
   static defaultRule = {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
         const [contents, tokens1] = splitAtNewline(tokens)
-        return [[contents], tokens1]
+        const group = makeImplicitGroup(interpreter.group(contents))
+        tag = { ...tag, groups: [group] }
+        return [tag, tokens1]
       }
-      return [[], tokens]
+      return [tag, tokens]
     },
     text(tag, state, interpreter) {
       const lastGroup = tag.groups[tag.groups.length - 1]
@@ -379,12 +356,7 @@ export class Interpreter {
       tokens = tokens.slice(1)
       if (token.type === 'tag') {
         const groupRule = this.getRuleMethod(token.name, 'group')
-        let additionalContents
-        [additionalContents, tokens] = groupRule(token, tokens, this)
-        const additionalGroups = additionalContents
-          .filter(contents => contents && contents.length > 0)
-          .map((contents) => makeImplicitGroup(this.group(contents)))
-        token = { ...token, groups: token.groups.concat(additionalGroups) }
+        ;[token, tokens] = groupRule(token, tokens, this)
       }
       groupedTokens.push(token)
     }
