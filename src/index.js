@@ -287,8 +287,19 @@ const beginRule = {
   group(tag, tokens, interpreter) {
     const additionalContents = []
     ;[tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter)
+    const tagName = interpreter.text(tag.groups[0].contents).trim()
     let [contents, tokens1] = splitBeforeTag(tokens, 'end')
-    const group = makeImplicitGroup(interpreter.group(contents))
+    const subGroup = makeImplicitGroup(interpreter.group(contents))
+    const subTag = {
+      type: 'tag',
+      name: tagName,
+      groups: [subGroup],
+      position: {
+        start: subGroup.position.start,
+        end: subGroup.position.start,
+      },
+    }
+    const group = makeImplicitGroup([subTag])
     tag = { ...tag, groups: tag.groups.concat([group]) }
     return [tag, tokens1]
   },
@@ -296,7 +307,7 @@ const beginRule = {
 
 const documentRule = {
   text(tag, state, interpreter) {
-    state = defaultRule.text(tag, interpreter, state)
+    state = interpreter.defaultRule.text(tag, state, interpreter)
     return { ...state, endDocument: true }
   },
 }
@@ -321,7 +332,7 @@ export class Interpreter {
       if (lastGroup.groupType === 'implicit') {
         contents = removeLeadingWhitespace(lastGroup.contents)
       }
-      const text = interpreter.text(contents, state)
+      const text = interpreter.text(contents, state, interpreter)
       return { ...state, text }
     },
   }

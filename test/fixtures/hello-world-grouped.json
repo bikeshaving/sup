@@ -18,43 +18,55 @@
         "groupType": "implicit",
         "contents": [
           {
+            "type": "tag",
+            "name": "document",
             "groups": [
               {
                 "type": "group",
                 "groupType": "implicit",
                 "contents": [
                   {
-                    "text": " hello world!\n",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "groupType": "implicit",
+                        "contents": [
+                          {
+                            "text": " hello world!\n",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ],
+                    "name": "title",
+                    "type": "tag"
+                  },
+                  {
+                    "text": "This is a ",
                     "type": "text"
-                  }
-                ]
-              }
-            ],
-            "name": "title",
-            "type": "tag"
-          },
-          {
-            "text": "This is a ",
-            "type": "text"
-          },
-          {
-            "type": "tag",
-            "name": "b",
-            "groups": [
-              {
-                "type": "group",
-                "contents": [
+                  },
+                  {
+                    "type": "tag",
+                    "name": "b",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "contents": [
+                          {
+                            "type": "text",
+                            "text": "sample"
+                          }
+                        ]
+                      }
+                    ]
+                  },
                   {
                     "type": "text",
-                    "text": "sample"
+                    "text": " document\n"
                   }
                 ]
               }
             ]
-          },
-          {
-            "type": "text",
-            "text": " document\n"
           }
         ]
       }
