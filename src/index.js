@@ -283,23 +283,26 @@ function makeImplicitGroup(contents) {
   }
 }
 
+function makeImplicitTag(tagName, contents) {
+  const group = makeImplicitGroup(contents)
+  const start = group.position.start
+  const end = group.position.start
+  return {
+    type: 'tag',
+    name: tagName,
+    groups: [group],
+    position: { start, end },
+  }
+}
+
 const beginRule = {
   group(tag, tokens, interpreter) {
     const additionalContents = []
     ;[tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter)
     const tagName = interpreter.text(tag.groups[0].contents).trim()
     let [contents, tokens1] = splitBeforeTag(tokens, 'end')
-    const subGroup = makeImplicitGroup(interpreter.group(contents))
-    const subTag = {
-      type: 'tag',
-      name: tagName,
-      groups: [subGroup],
-      position: {
-        start: subGroup.position.start,
-        end: subGroup.position.start,
-      },
-    }
-    const group = makeImplicitGroup([subTag])
+    const childTag = makeImplicitTag(tagName, interpreter.group(contents))
+    const group = makeImplicitGroup([childTag])
     tag = { ...tag, groups: tag.groups.concat([group]) }
     return [tag, tokens1]
   },
@@ -332,8 +335,7 @@ export class Interpreter {
       if (lastGroup.groupType === 'implicit') {
         contents = removeLeadingWhitespace(lastGroup.contents)
       }
-      const text = interpreter.text(contents, state, interpreter)
-      return { ...state, text }
+      return interpreter.text(contents, state)
     },
   }
 
@@ -375,6 +377,7 @@ export class Interpreter {
   }
 
   text(tokens, state) {
+    const topLevelCall = state == null
     state = state || {
       text: '',
       endDocument: false,
@@ -395,6 +398,9 @@ export class Interpreter {
           throw new Error(`unexpected token type: ${token.type}`)
       }
     }
-    return state.text
+    if (topLevelCall) {
+      return state.text
+    }
+    return state
   }
 }

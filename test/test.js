@@ -18,7 +18,7 @@ describe('parse', () => {
     const parsed = parse(sup)
     const [line, rest] = splitAtNewline(parsed)
     assert.equal(2, line.length)
-    assert.equal(7, rest.length)
+    assert.equal(8, rest.length)
   })
 
   it('should split before tags', () => {
@@ -26,7 +26,7 @@ describe('parse', () => {
     const parsed = parse(sup)
     const [before, after] = splitBeforeTag(parsed, 'end')
     assert.equal(7, before.length)
-    assert.equal(2, after.length)
+    assert.equal(3, after.length)
   })
 
   it('should group tags', () => {
@@ -46,7 +46,8 @@ describe('parse', () => {
 
   it('should produce text', () => {
     const interpreter = new Interpreter()
+    const text = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.txt'), { encoding: 'utf8' })
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
-    assert.equal('hello world!\nThis is a sample document\n', interpreter.text(interpreter.group(parse(sup))))
+    assert.equal(text, interpreter.text(interpreter.group(parse(sup))))
   })
 })

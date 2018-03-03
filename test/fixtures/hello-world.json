@@ -48,5 +48,9 @@
   {
     "text": "\n",
     "type": "text"
+  },
+  {
+    "type": "text",
+    "text": "Text after the end of the document\n"
   }
 ]
