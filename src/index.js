@@ -327,14 +327,49 @@ const defaultRule = {
 }
 
 export class Interpreter {
-  static defaultRule = defaultRule
+  static defaultRule = {
+    group(tag, tokens, interpreter) {
+      if (tag.groups.length === 0) {
+        const [contents, tokens1] = splitAtNewline(tokens)
+        return [[contents], tokens1]
+      }
+      return [[], tokens]
+    },
+    text(tag, state, interpreter) {
+      const lastGroup = tag.groups[tag.groups.length - 1]
+      if (lastGroup == null) {
+        return state
+      }
+      let contents = lastGroup.contents
+      if (lastGroup.groupType === 'implicit') {
+        contents = removeLeadingWhitespace(lastGroup.contents)
+      }
+      const text = interpreter.text(contents, state)
+      return { ...state, text }
+    },
+  }
 
   constructor() {
     this.defaultRule = this.constructor.defaultRule
-    this.rules = {
-      begin: beginRule,
-      document: documentRule,
+    this.ruleStack = [
+      {
+        begin: beginRule,
+        document: documentRule,
+      },
+    ]
+  }
+
+  getRuleMethod(ruleName, methodName) {
+    let i = this.ruleStack.length - 1
+    while (i > -1) {
+      const rule = this.ruleStack[i]
+      const method = rule[ruleName] && rule[ruleName][methodName]
+      if (method != null) {
+        return method
+      }
+      i--
     }
+    return this.defaultRule[methodName]
   }
 
   group(tokens) {
@@ -343,7 +378,7 @@ export class Interpreter {
       let token = tokens[0]
       tokens = tokens.slice(1)
       if (token.type === 'tag') {
-        const groupRule = this.rules[token.name] && this.rules[token.name].group || this.defaultRule.group
+        const groupRule = this.getRuleMethod(token.name, 'group')
         let additionalContents
         [additionalContents, tokens] = groupRule(token, tokens, this)
         const additionalGroups = additionalContents
@@ -366,11 +401,11 @@ export class Interpreter {
       switch (token.type) {
         case 'text':
           if (!state.endDocument) {
-            state.text += token.text
+            state = { ...state, text: state.text + token.text }
           }
           break
         case 'tag':
-          const textRule = this.rules[token.name] && this.rules[token.name].text || this.defaultRule.text
+          const textRule = this.getRuleMethod(token.name, 'text')
           state = textRule(token, state, this)
           break
         default:
