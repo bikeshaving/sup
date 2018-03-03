@@ -283,36 +283,46 @@ function makeImplicitGroup(contents) {
   }
 }
 
-function groupBegin(tag, rest) {
-  const additionalContents = []
-  if (tag.groups.length === 0) {
-    let contents 
-    [contents, rest] = splitAtNewline(rest)
+const beginRule = {
+  group(tag, tokens, interpreter) {
+    const additionalContents = []
+    if (tag.groups.length === 0) {
+      let contents
+      [contents, tokens] = splitAtNewline(tokens)
+      additionalContents.push(contents)
+    }
+    let [contents, tokens1] = splitBeforeTag(tokens, 'end')
     additionalContents.push(contents)
-  }
-  let [contents, rest1] = splitBeforeTag(rest, 'end')
-  additionalContents.push(contents)
-  return [additionalContents, rest1]
+    return [additionalContents, tokens1]
+  },
+}
+
+const documentRule = {
+  text(tag, state, interpreter) {
+    state = defaultRule.text(tag, interpreter, state)
+    return { ...state, endDocument: true }
+  },
 }
 
 const defaultRule = {
-  group(tag, rest) {
+  group(tag, tokens, interpreter) {
     if (tag.groups.length === 0) {
-      const [contents, rest1] = splitAtNewline(rest)
-      return [[contents], rest1]
+      const [contents, tokens1] = splitAtNewline(tokens)
+      return [[contents], tokens1]
     }
-    return [[], rest]
+    return [[], tokens]
   },
-  text(tag, interpreter) {
+  text(tag, state, interpreter) {
     const lastGroup = tag.groups[tag.groups.length - 1]
     if (lastGroup == null) {
-      return ''
+      return state
     }
     let contents = lastGroup.contents
     if (lastGroup.groupType === 'implicit') {
       contents = removeLeadingWhitespace(lastGroup.contents)
     }
-    return interpreter.text(contents)
+    const text = interpreter.text(contents, state)
+    return { ...state, text }
   },
 }
 
@@ -322,12 +332,8 @@ export class Interpreter {
   constructor() {
     this.defaultRule = this.constructor.defaultRule
     this.rules = {
-      begin: {
-        group: groupBegin,
-      },
-    }
-    this.state = {
-      text: '',
+      begin: beginRule,
+      document: documentRule,
     }
   }
 
@@ -339,7 +345,7 @@ export class Interpreter {
       if (token.type === 'tag') {
         const groupRule = this.rules[token.name] && this.rules[token.name].group || this.defaultRule.group
         let additionalContents
-        [additionalContents, tokens] = groupRule(token, tokens)
+        [additionalContents, tokens] = groupRule(token, tokens, this)
         const additionalGroups = additionalContents
           .filter(contents => contents && contents.length > 0)
           .map((contents) => makeImplicitGroup(this.group(contents)))
@@ -350,23 +356,27 @@ export class Interpreter {
     return groupedTokens
   }
 
-  text(tokens) {
+  text(tokens, state) {
+    state = state || {
+      text: '',
+      endDocument: false,
+    }
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i]
       switch (token.type) {
         case 'text':
-          if (!this.state.noOutput) {
-            this.state.text += token.text
+          if (!state.endDocument) {
+            state.text += token.text
           }
           break
         case 'tag':
           const textRule = this.rules[token.name] && this.rules[token.name].text || this.defaultRule.text
-          textRule(token, this)
+          state = textRule(token, state, this)
           break
         default:
           throw new Error(`unexpected token type: ${token.type}`)
       }
     }
-    return this.state.text
+    return state.text
   }
 }
