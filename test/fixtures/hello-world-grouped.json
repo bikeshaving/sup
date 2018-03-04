@@ -5,41 +5,50 @@
     "groups": [
       {
         "type": "group",
-        "groupType": "implicit",
+        "implicit": true,
         "contents": [
           {
-            "text": " document\n",
+            "text": " document",
             "type": "text"
           }
         ]
       },
       {
         "type": "group",
-        "groupType": "implicit",
+        "implicit": true,
         "contents": [
           {
             "type": "tag",
             "name": "document",
+            "implicit": true,
             "groups": [
               {
                 "type": "group",
-                "groupType": "implicit",
+                "implicit": true,
                 "contents": [
+                  {
+                    "type": "text",
+                    "text": "\n"
+                  },
                   {
                     "name": "h1",
                     "type": "tag",
                     "groups": [
                       {
                         "type": "group",
-                        "groupType": "implicit",
+                        "implicit": true,
                         "contents": [
                           {
-                            "text": " Document title\n",
+                            "text": " Document title",
                             "type": "text"
                           }
                         ]
                       }
                     ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n"
                   },
                   {
                     "text": "This is a ",
@@ -62,7 +71,11 @@
                   },
                   {
                     "type": "text",
-                    "text": " document\n"
+                    "text": " document"
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n"
                   },
                   {
                     "name": "h2",
@@ -70,15 +83,19 @@
                     "groups": [
                       {
                         "type": "group",
-                        "groupType": "implicit",
+                        "implicit": true,
                         "contents": [
                           {
-                            "text": " Subsection\n",
+                            "text": " Subsection",
                             "type": "text"
                           }
                         ]
                       }
                     ]
+                  },
+                  {
+                    "text": "\n",
+                    "type": "text"
                   }
                 ]
               }
@@ -91,21 +108,18 @@
   {
     "type": "tag",
     "name": "end",
-    "groups": [
-      {
-        "type": "group",
-        "groupType": "implicit",
-        "contents": [
-          {
-            "text": "\n",
-            "type": "text"
-          }
-        ]
-      }
-    ]
+    "groups": []
   },
   {
     "type": "text",
-    "text": "Text after the end of the document\n"
+    "text": "\n"
+  },
+  {
+    "type": "text",
+    "text": "Text after the end of the document"
+  },
+  {
+    "type": "text",
+    "text": "\n"
   }
 ]

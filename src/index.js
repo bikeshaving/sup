@@ -1,14 +1,16 @@
 import { createToken, Lexer, Parser } from 'chevrotain'
 
-const RegularText = createToken({name: 'RegularText', pattern: /(\n|[^\\{}`\n]+\n?)/, line_breaks: true})
-const Tag = createToken({name: 'Tag', pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/})
-const LeftCurly = createToken({name: 'LeftCurly', pattern: /{/})
-const RightCurly = createToken({name: 'RightCurly', pattern: /}/})
+const RegularText = createToken({ name: 'RegularText', pattern: /[^\\{}`\r\n]+/ })
+const Newline = createToken({ name: 'Newline', pattern: /(\r\n|\r|\n)/, line_breaks: true })
+const Tag = createToken({ name: 'Tag', pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ })
+const LeftCurly = createToken({ name: 'LeftCurly', pattern: /{/ })
+const RightCurly = createToken({ name: 'RightCurly', pattern: /}/ })
 
 let prevFence = null
 function matchFence(text, startOffset) {
   let fence = ''
   let offset = startOffset
+  // TODO: allow closing fence to have more backticks than opening fence
   while (text[offset] === '`' && (prevFence == null || fence.length < prevFence.length)) {
     fence += text[offset]
     offset += 1
@@ -19,6 +21,13 @@ function matchFence(text, startOffset) {
   prevFence = prevFence == null ? fence : null
   return [fence]
 }
+
+const Fence = createToken({
+  name: 'Fence',
+  pattern: { exec: matchFence },
+  line_breaks: true,
+})
+Fence.LABEL = "'`'"
 
 function matchFencedContents(text, startOffset) {
   let combo = 0
@@ -40,14 +49,13 @@ function matchFencedContents(text, startOffset) {
   return [contents]
 }
 
-const Fence = createToken({name: 'Fence', pattern: { exec: matchFence }, line_breaks: true})
-const FenceContents = createToken({name: 'FenceContents', pattern: { exec: matchFencedContents }, line_breaks: true})
+const FenceContents = createToken({
+  name: 'FenceContents',
+  pattern: { exec: matchFencedContents },
+  line_breaks: true,
+})
 
-LeftCurly.LABEL = "'{'"
-RightCurly.LABEL = "'}'"
-Fence.LABEL = "'`'"
-
-const tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText]
+const tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText, Newline]
 
 const SupLexer = new Lexer(tokens, {
   // Less position info tracked, reduces verbosity of the playground output.
@@ -70,8 +78,9 @@ class SupParser extends Parser {
     this.RULE('document', () => {
       this.MANY(() => {
         this.OR([
-          {ALT: () => { this.CONSUME(RegularText) }},
-          {ALT: () => { this.SUBRULE(this.tag)}},
+          { ALT: () => { this.CONSUME(RegularText) } },
+          { ALT: () => { this.CONSUME(Newline) } },
+          { ALT: () => { this.SUBRULE(this.tag) } },
         ])
       })
     })
@@ -80,12 +89,13 @@ class SupParser extends Parser {
       this.CONSUME(Tag)
       this.MANY(() => {
         this.OR([
-          {ALT: () => { this.SUBRULE(this.curlyGroup) }},
-          {ALT: () => { this.SUBRULE(this.backtickGroup) }},
+          { ALT: () => { this.SUBRULE(this.curlyGroup) } },
+          { ALT: () => { this.SUBRULE(this.backtickGroup) } },
         ])
       })
     })
 
+    // TODO: disallow newlines in curly group
     this.RULE('curlyGroup', () => {
       this.CONSUME(LeftCurly)
       this.SUBRULE(this.document)
@@ -134,8 +144,26 @@ class JSONSupVisitor extends BaseSupVisitor {
         },
       }
     })
+    const newlines = ctx.Newline.map(t => {
+      return {
+        type: 'text',
+        text: t.image,
+        position: {
+          start: {
+            offset: t.startOffset,
+            line: t.startLine,
+            col: t.startColumn,
+          },
+          end: {
+            offset: t.endOffset,
+            line: t.endLine,
+            col: t.endColumn,
+          },
+        },
+      }
+    })
     const tags = ctx.tag.map(t => this.visit(t))
-    const doc = texts.concat(tags).sort(this.nodeCompare)
+    const doc = texts.concat(newlines).concat(tags).sort(this.nodeCompare)
 
     return doc
   }
@@ -256,12 +284,12 @@ export function parse(text) {
   return visitor.visit(result)
 }
 
-export function splitAtNewline(parsed) {
-  const index = parsed.findIndex(p => p.type === 'text' && p.text[p.text.length - 1] === '\n')
+export function splitBeforeNewline(parsed) {
+  const index = parsed.findIndex(p => p.type === 'text' && /(\r\n|\r|\n)/.test(p.text))
   if (index === -1) {
     return [parsed, []]
   }
-  return [parsed.slice(0, index + 1), parsed.slice(index + 1)]
+  return [parsed.slice(0, index), parsed.slice(index)]
 }
 
 export function splitBeforeTag(parsed, tagName) {
@@ -277,7 +305,7 @@ function makeImplicitGroup(contents) {
   const end = contents[contents.length - 1].position.end
   return {
     type: 'group',
-    groupType: 'implicit',
+    implicit: true,
     contents,
     position: { start, end },
   }
@@ -290,6 +318,7 @@ function makeImplicitTag(tagName, contents) {
   return {
     type: 'tag',
     name: tagName,
+    implicit: true,
     groups: [group],
     position: { start, end },
   }
@@ -319,9 +348,9 @@ export class Interpreter {
   static defaultRule = {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
-        const [contents, tokens1] = splitAtNewline(tokens)
-        const group = makeImplicitGroup(interpreter.group(contents))
-        tag = { ...tag, groups: [group] }
+        const [contents, tokens1] = splitBeforeNewline(tokens)
+        const group = contents.length > 0 ? makeImplicitGroup(interpreter.group(contents)) : null
+        tag = contents.length > 0 ? { ...tag, groups: [group] } : tag
         return [tag, tokens1]
       }
       return [tag, tokens]
@@ -332,7 +361,7 @@ export class Interpreter {
         return state
       }
       let contents = lastGroup.contents
-      if (lastGroup.groupType === 'implicit') {
+      if (lastGroup.implicit) {
         contents = removeLeadingWhitespace(lastGroup.contents)
       }
       return interpreter.text(contents, state)
@@ -398,9 +427,6 @@ export class Interpreter {
           throw new Error(`unexpected token type: ${token.type}`)
       }
     }
-    if (topLevelCall) {
-      return state.text
-    }
-    return state
+    return topLevelCall ? state.text : state
   }
 }

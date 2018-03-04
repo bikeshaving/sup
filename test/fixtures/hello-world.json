@@ -5,7 +5,11 @@
     "groups": []
   },
   {
-    "text": " document\n",
+    "text": " document",
+    "type": "text"
+  },
+  {
+    "text": "\n",
     "type": "text"
   },
   {
@@ -14,7 +18,11 @@
     "type": "tag"
   },
   {
-    "text": " Document title\n",
+    "text": " Document title",
+    "type": "text"
+  },
+  {
+    "text": "\n",
     "type": "text"
   },
   {
@@ -38,7 +46,11 @@
   },
   {
     "type": "text",
-    "text": " document\n"
+    "text": " document"
+  },
+  {
+    "text": "\n",
+    "type": "text"
   },
   {
     "groups": [],
@@ -46,7 +58,11 @@
     "type": "tag"
   },
   {
-    "text": " Subsection\n",
+    "text": " Subsection",
+    "type": "text"
+  },
+  {
+    "text": "\n",
     "type": "text"
   },
   {
@@ -60,6 +76,10 @@
   },
   {
     "type": "text",
-    "text": "Text after the end of the document\n"
+    "text": "Text after the end of the document"
+  },
+  {
+    "text": "\n",
+    "type": "text"
   }
 ]

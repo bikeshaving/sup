@@ -13,22 +13,6 @@ describe('parse', () => {
     assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup), ['position'])
   })
 
-  it('should split at newlines', () => {
-    const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
-    const parsed = parse(sup)
-    const [line, rest] = splitAtNewline(parsed)
-    assert.equal(2, line.length)
-    assert.equal(10, rest.length)
-  })
-
-  it('should split before tags', () => {
-    const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
-    const parsed = parse(sup)
-    const [before, after] = splitBeforeTag(parsed, 'end')
-    assert.equal(9, before.length)
-    assert.equal(3, after.length)
-  })
-
   it('should group tags', () => {
     const interpreter = new Interpreter()
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
