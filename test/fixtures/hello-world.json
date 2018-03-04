@@ -10,11 +10,11 @@
   },
   {
     "groups": [],
-    "name": "title",
+    "name": "h1",
     "type": "tag"
   },
   {
-    "text": " hello world!\n",
+    "text": " Document title\n",
     "type": "text"
   },
   {
@@ -39,6 +39,15 @@
   {
     "type": "text",
     "text": " document\n"
+  },
+  {
+    "groups": [],
+    "name": "h2",
+    "type": "tag"
+  },
+  {
+    "text": " Subsection\n",
+    "type": "text"
   },
   {
     "type": "tag",

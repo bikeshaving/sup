@@ -26,20 +26,20 @@
                 "groupType": "implicit",
                 "contents": [
                   {
+                    "name": "h1",
+                    "type": "tag",
                     "groups": [
                       {
                         "type": "group",
                         "groupType": "implicit",
                         "contents": [
                           {
-                            "text": " hello world!\n",
+                            "text": " Document title\n",
                             "type": "text"
                           }
                         ]
                       }
-                    ],
-                    "name": "title",
-                    "type": "tag"
+                    ]
                   },
                   {
                     "text": "This is a ",
@@ -63,6 +63,22 @@
                   {
                     "type": "text",
                     "text": " document\n"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "tag",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "groupType": "implicit",
+                        "contents": [
+                          {
+                            "text": " Subsection\n",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
                   }
                 ]
               }

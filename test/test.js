@@ -7,7 +7,7 @@ import fs from 'fs'
 import path from 'path'
 
 describe('parse', () => {
-  it('should parse', () => {
+  it('should tokenize a document', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const json = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.json'))
     assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup), ['position'])
@@ -18,14 +18,14 @@ describe('parse', () => {
     const parsed = parse(sup)
     const [line, rest] = splitAtNewline(parsed)
     assert.equal(2, line.length)
-    assert.equal(8, rest.length)
+    assert.equal(10, rest.length)
   })
 
   it('should split before tags', () => {
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' })
     const parsed = parse(sup)
     const [before, after] = splitBeforeTag(parsed, 'end')
-    assert.equal(7, before.length)
+    assert.equal(9, before.length)
     assert.equal(3, after.length)
   })
 
