@@ -331,7 +331,7 @@ const beginRule = {
     const tagName = interpreter.text(tag.groups[0].contents).trim()
     let [contents, tokens1] = splitBeforeTag(tokens, 'end')
     const childTag = makeImplicitTag(tagName, interpreter.group(contents))
-    const group = makeImplicitGroup([childTag])
+    const group = makeImplicitGroup(interpreter.group([childTag]))
     tag = { ...tag, groups: tag.groups.concat([group]) }
     return [tag, tokens1]
   },
