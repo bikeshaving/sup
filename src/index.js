@@ -1,69 +1,69 @@
-import { createToken, Lexer, Parser } from 'chevrotain'
+import { createToken, Lexer, Parser } from 'chevrotain';
 
-const RegularText = createToken({ name: 'RegularText', pattern: /[^\\{}`\r\n]+/ })
-const Newline = createToken({ name: 'Newline', pattern: /(\r\n|\r|\n)/, line_breaks: true })
-const Tag = createToken({ name: 'Tag', pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ })
-const LeftCurly = createToken({ name: 'LeftCurly', pattern: /{/ })
-const RightCurly = createToken({ name: 'RightCurly', pattern: /}/ })
+const RegularText = createToken({ name: 'RegularText', pattern: /[^\\{}`\r\n]+/ });
+const Newline = createToken({ name: 'Newline', pattern: /(\r\n|\r|\n)/, line_breaks: true });
+const Tag = createToken({ name: 'Tag', pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
+const LeftCurly = createToken({ name: 'LeftCurly', pattern: /{/ });
+const RightCurly = createToken({ name: 'RightCurly', pattern: /}/ });
 
-let prevFence = null
+let prevFence = null;
 function matchFence(text, startOffset) {
-  let fence = ''
-  let offset = startOffset
+  let fence = '';
+  let offset = startOffset;
   // TODO: allow closing fence to have more backticks than opening fence
   while (text[offset] === '`' && (prevFence == null || fence.length < prevFence.length)) {
-    fence += text[offset]
-    offset += 1
+    fence += text[offset];
+    offset += 1;
   }
   if (fence === '') {
-    return null
+    return null;
   }
-  prevFence = prevFence == null ? fence : null
-  return [fence]
+  prevFence = prevFence == null ? fence : null;
+  return [fence];
 }
 
 const Fence = createToken({
   name: 'Fence',
   pattern: { exec: matchFence },
   line_breaks: true,
-})
-Fence.LABEL = "'`'"
+});
+Fence.LABEL = "'`'";
 
 function matchFencedContents(text, startOffset) {
-  let combo = 0
-  let offset = startOffset
-  let contents = ''
+  let combo = 0;
+  let offset = startOffset;
+  let contents = '';
   while (text[offset] != null && prevFence != null && combo < prevFence.length) {
     if (text[offset] === '`') {
-      combo += 1
+      combo += 1;
     } else {
-      combo = 0
+      combo = 0;
     }
-    contents += text[offset]
-    offset += 1
+    contents += text[offset];
+    offset += 1;
   }
-  contents = contents.replace(/`*$/, '')
+  contents = contents.replace(/`*$/, '');
   if (contents === '') {
-    return null
+    return null;
   }
-  return [contents]
+  return [contents];
 }
 
 const FenceContents = createToken({
   name: 'FenceContents',
   pattern: { exec: matchFencedContents },
   line_breaks: true,
-})
+});
 
-const tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText, Newline]
+const tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText, Newline];
 
 const SupLexer = new Lexer(tokens, {
   // Less position info tracked, reduces verbosity of the playground output.
-  positionTracking: "full",
+  positionTracking: 'full',
   // Adds tokenClassName property to the output for easier debugging in the playground
   // Do not use this flag in a productive env, as it will hurt performance.
   debug: true
-})
+});
 
 
 class SupParser extends Parser {
@@ -73,56 +73,56 @@ class SupParser extends Parser {
       // This will automatically create a Concrete Syntax Tree
       // You can inspect this structure in the output window.
       outputCst: true,
-    })
+    });
 
     this.RULE('document', () => {
       this.MANY(() => {
         this.OR([
-          { ALT: () => { this.CONSUME(RegularText) } },
-          { ALT: () => { this.CONSUME(Newline) } },
-          { ALT: () => { this.SUBRULE(this.tag) } },
-        ])
-      })
-    })
+          { ALT: () => { this.CONSUME(RegularText); } },
+          { ALT: () => { this.CONSUME(Newline); } },
+          { ALT: () => { this.SUBRULE(this.tag); } },
+        ]);
+      });
+    });
 
     this.RULE('tag', () => {
-      this.CONSUME(Tag)
+      this.CONSUME(Tag);
       this.MANY(() => {
         this.OR([
-          { ALT: () => { this.SUBRULE(this.curlyGroup) } },
-          { ALT: () => { this.SUBRULE(this.backtickGroup) } },
-        ])
-      })
-    })
+          { ALT: () => { this.SUBRULE(this.curlyGroup); } },
+          { ALT: () => { this.SUBRULE(this.backtickGroup); } },
+        ]);
+      });
+    });
 
     // TODO: disallow newlines in curly group
     this.RULE('curlyGroup', () => {
-      this.CONSUME(LeftCurly)
-      this.SUBRULE(this.document)
-      this.CONSUME(RightCurly)
-    })
+      this.CONSUME(LeftCurly);
+      this.SUBRULE(this.document);
+      this.CONSUME(RightCurly);
+    });
 
     this.RULE('backtickGroup', () => {
-      this.CONSUME(Fence)
-      this.CONSUME(FenceContents)
-      this.CONSUME2(Fence)
-    })
+      this.CONSUME(Fence);
+      this.CONSUME(FenceContents);
+      this.CONSUME2(Fence);
+    });
 
-    Parser.performSelfAnalysis(this)
+    Parser.performSelfAnalysis(this);
   }
 }
 
-const parser = new SupParser([], {outputCst: true})
-const BaseSupVisitor = parser.getBaseCstVisitorConstructor()
+const parser = new SupParser([], {outputCst: true});
+const BaseSupVisitor = parser.getBaseCstVisitorConstructor();
 
 class JSONSupVisitor extends BaseSupVisitor {
   constructor() {
-    super()
-    this.validateVisitor()
+    super();
+    this.validateVisitor();
   }
 
   nodeCompare(a,b) {
-    return a.position.start.offset - b.position.start.offset
+    return a.position.start.offset - b.position.start.offset;
   }
 
   document(ctx) {
@@ -142,8 +142,8 @@ class JSONSupVisitor extends BaseSupVisitor {
             col: t.endColumn,
           },
         },
-      }
-    })
+      };
+    });
     const newlines = ctx.Newline.map(t => {
       return {
         type: 'text',
@@ -160,41 +160,41 @@ class JSONSupVisitor extends BaseSupVisitor {
             col: t.endColumn,
           },
         },
-      }
-    })
-    const tags = ctx.tag.map(t => this.visit(t))
-    const doc = texts.concat(newlines).concat(tags).sort(this.nodeCompare)
+      };
+    });
+    const tags = ctx.tag.map(t => this.visit(t));
+    const doc = texts.concat(newlines).concat(tags).sort(this.nodeCompare);
 
-    return doc
+    return doc;
   }
 
   tag(ctx) {
-    const tagName = ctx.Tag[0]
-    const name = tagName.image.slice(1)
+    const tagName = ctx.Tag[0];
+    const name = tagName.image.slice(1);
     const start = {
       offset: tagName.startOffset,
       line: tagName.startLine,
       col: tagName.startColumn,
-    }
+    };
     const end = {
       offset: tagName.endOffset,
       line: tagName.endLine,
       col: tagName.endColumn,
-    }
-    const curlyGroups = ctx.curlyGroup.map(t => this.visit(t))
-    const backtickGroups = ctx.backtickGroup.map(t => this.visit(t))
-    const groups = curlyGroups.concat(backtickGroups).sort(this.nodeCompare)
+    };
+    const curlyGroups = ctx.curlyGroup.map(t => this.visit(t));
+    const backtickGroups = ctx.backtickGroup.map(t => this.visit(t));
+    const groups = curlyGroups.concat(backtickGroups).sort(this.nodeCompare);
     return {
       type: 'tag',
       name,
       groups,
       position: { start, end },
-    }
+    };
   }
 
   curlyGroup(ctx) {
-    const leftCurly = ctx.LeftCurly[0]
-    const rightCurly = ctx.RightCurly[0]
+    const leftCurly = ctx.LeftCurly[0];
+    const rightCurly = ctx.RightCurly[0];
     return {
       type: 'group',
       contents: this.visit(ctx.document),
@@ -210,16 +210,16 @@ class JSONSupVisitor extends BaseSupVisitor {
           col: rightCurly.endColumn,
         },
       },
-    }
+    };
   }
 
   backtickGroup(ctx) {
-    let leftFence = ctx.Fence[0]
-    let rightFence = ctx.Fence[1]
-    const fenceContents = ctx.FenceContents[0]
+    let leftFence = ctx.Fence[0];
+    let rightFence = ctx.Fence[1];
+    const fenceContents = ctx.FenceContents[0];
     // do I need this?
     if (rightFence.startOffset < leftFence.startOffset) {
-      [leftFence, rightFence] = [rightFence, leftFence]
+      [leftFence, rightFence] = [rightFence, leftFence];
     }
     return {
       type: 'group',
@@ -253,180 +253,180 @@ class JSONSupVisitor extends BaseSupVisitor {
           col: rightFence.endColumn,
         },
       },
-    }
+    };
   }
 }
 
-const visitor = new JSONSupVisitor()
+const visitor = new JSONSupVisitor();
 
 function removeLeadingWhitespace(contents) {
-  let first = contents[0]
+  let first = contents[0];
   if (first.type === 'text') {
     first = {
       ...first,
       text: first.text.replace(/^\s/, ''),
-    }
-    return [first].concat(contents.slice(1))
+    };
+    return [first].concat(contents.slice(1));
   }
-  return contents
+  return contents;
 }
 
 export function parse(text) {
-  const lexResult = SupLexer.tokenize(text)
+  const lexResult = SupLexer.tokenize(text);
   if (lexResult.errors.length > 0) {
-    throw lexResult.errors
+    throw lexResult.errors;
   }
-  parser.input = lexResult.tokens
-  const result = parser.document()
+  parser.input = lexResult.tokens;
+  const result = parser.document();
   if (parser.errors.length > 0) {
-    throw parser.errors
+    throw parser.errors;
   }
-  return visitor.visit(result)
+  return visitor.visit(result);
 }
 
 export function splitBeforeNewline(parsed) {
-  const index = parsed.findIndex(p => p.type === 'text' && /(\r\n|\r|\n)/.test(p.text))
+  const index = parsed.findIndex(p => p.type === 'text' && /(\r\n|\r|\n)/.test(p.text));
   if (index === -1) {
-    return [parsed, []]
+    return [parsed, []];
   }
-  return [parsed.slice(0, index), parsed.slice(index)]
+  return [parsed.slice(0, index), parsed.slice(index)];
 }
 
 export function splitBeforeTag(parsed, tagName) {
-  const index = parsed.findIndex(p => p.type === 'tag' && p.name === tagName)
+  const index = parsed.findIndex(p => p.type === 'tag' && p.name === tagName);
   if (index === -1) {
-    return [parsed, []]
+    return [parsed, []];
   }
-  return [parsed.slice(0, index), parsed.slice(index)]
+  return [parsed.slice(0, index), parsed.slice(index)];
 }
 
 function makeImplicitGroup(contents) {
-  const start = contents[0].position.start
-  const end = contents[contents.length - 1].position.end
+  const start = contents[0].position.start;
+  const end = contents[contents.length - 1].position.end;
   return {
     type: 'group',
     implicit: true,
     contents,
     position: { start, end },
-  }
+  };
 }
 
 function makeImplicitTag(tagName, contents) {
-  const group = makeImplicitGroup(contents)
-  const start = group.position.start
-  const end = group.position.start
+  const group = makeImplicitGroup(contents);
+  const start = group.position.start;
+  const end = group.position.start;
   return {
     type: 'tag',
     name: tagName,
     implicit: true,
     groups: [group],
     position: { start, end },
-  }
+  };
 }
 
 const beginRule = {
   group(tag, tokens, interpreter) {
-    const additionalContents = []
-    ;[tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter)
-    const tagName = interpreter.text(tag.groups[0].contents).trim()
-    let [contents, tokens1] = splitBeforeTag(tokens, 'end')
-    const childTag = makeImplicitTag(tagName, interpreter.group(contents))
-    const group = makeImplicitGroup(interpreter.group([childTag]))
-    tag = { ...tag, groups: tag.groups.concat([group]) }
-    return [tag, tokens1]
+    [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
+    const tagName = interpreter.text(tag.groups[0].contents).trim();
+    let [contents, tokens1] = splitBeforeTag(tokens, 'end');
+    const childTag = makeImplicitTag(tagName, interpreter.group(contents));
+    const group = makeImplicitGroup(interpreter.group([childTag]));
+    tag = { ...tag, groups: tag.groups.concat([group]) };
+    return [tag, tokens1];
   },
-}
+};
 
 const documentRule = {
   text(tag, state, interpreter) {
-    state = interpreter.defaultRule.text(tag, state, interpreter)
-    return { ...state, endDocument: true }
+    state = interpreter.defaultRule.text(tag, state, interpreter);
+    return { ...state, endDocument: true };
   },
-}
+};
 
 export class Interpreter {
   static defaultRule = {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
-        const [contents, tokens1] = splitBeforeNewline(tokens)
-        const group = contents.length > 0 ? makeImplicitGroup(interpreter.group(contents)) : null
-        tag = contents.length > 0 ? { ...tag, groups: [group] } : tag
-        return [tag, tokens1]
+        const [contents, tokens1] = splitBeforeNewline(tokens);
+        const group = contents.length > 0 ? makeImplicitGroup(interpreter.group(contents)) : null;
+        tag = contents.length > 0 ? { ...tag, groups: [group] } : tag;
+        return [tag, tokens1];
       }
-      return [tag, tokens]
+      return [tag, tokens];
     },
     text(tag, state, interpreter) {
-      const lastGroup = tag.groups[tag.groups.length - 1]
+      const lastGroup = tag.groups[tag.groups.length - 1];
       if (lastGroup == null) {
-        return state
+        return state;
       }
-      let contents = lastGroup.contents
+      let contents = lastGroup.contents;
       if (lastGroup.implicit) {
-        contents = removeLeadingWhitespace(lastGroup.contents)
+        contents = removeLeadingWhitespace(lastGroup.contents);
       }
-      return interpreter.text(contents, state)
+      return interpreter.text(contents, state);
     },
   }
 
   constructor() {
-    this.defaultRule = this.constructor.defaultRule
+    this.defaultRule = this.constructor.defaultRule;
     this.ruleStack = [
       {
         begin: beginRule,
         document: documentRule,
       },
-    ]
+    ];
   }
 
   getRuleMethod(ruleName, methodName) {
-    let i = this.ruleStack.length - 1
+    let i = this.ruleStack.length - 1;
     while (i > -1) {
-      const rule = this.ruleStack[i]
-      const method = rule[ruleName] && rule[ruleName][methodName]
+      const rule = this.ruleStack[i];
+      const method = rule[ruleName] && rule[ruleName][methodName];
       if (method != null) {
-        return method
+        return method;
       }
-      i--
+      i--;
     }
-    return this.defaultRule[methodName]
+    return this.defaultRule[methodName];
   }
 
   group(tokens) {
-    const groupedTokens = []
+    const groupedTokens = [];
     while (tokens.length > 0) {
-      let token = tokens[0]
-      tokens = tokens.slice(1)
+      let token = tokens[0];
+      tokens = tokens.slice(1);
       if (token.type === 'tag') {
-        const groupRule = this.getRuleMethod(token.name, 'group')
-        ;[token, tokens] = groupRule(token, tokens, this)
+        const groupRule = this.getRuleMethod(token.name, 'group');
+        [token, tokens] = groupRule(token, tokens, this);
       }
-      groupedTokens.push(token)
+      groupedTokens.push(token);
     }
-    return groupedTokens
+    return groupedTokens;
   }
 
   text(tokens, state) {
-    const topLevelCall = state == null
+    const topLevelCall = state == null;
     state = state || {
       text: '',
       endDocument: false,
-    }
+    };
     for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i]
+      const token = tokens[i];
+      let textRule;
       switch (token.type) {
-        case 'text':
-          if (!state.endDocument) {
-            state = { ...state, text: state.text + token.text }
-          }
-          break
-        case 'tag':
-          const textRule = this.getRuleMethod(token.name, 'text')
-          state = textRule(token, state, this)
-          break
-        default:
-          throw new Error(`unexpected token type: ${token.type}`)
+      case 'text':
+        if (!state.endDocument) {
+          state = { ...state, text: state.text + token.text };
+        }
+        break;
+      case 'tag':
+        textRule = this.getRuleMethod(token.name, 'text');
+        state = textRule(token, state, this);
+        break;
+      default:
+        throw new Error(`unexpected token type: ${token.type}`);
       }
     }
-    return topLevelCall ? state.text : state
+    return topLevelCall ? state.text : state;
   }
 }
