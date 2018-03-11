@@ -22,6 +22,7 @@
     "chevrotain": "^2.0.1"
   },
   "scripts": {
-    "test": "mocha --require babel-polyfill --require babel-register"
+    "test": "mocha --require babel-polyfill --require babel-register",
+    "lint": "eslint src & eslint test"
   }
 }
