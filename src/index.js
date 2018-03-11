@@ -379,15 +379,17 @@ export class Interpreter {
 
   getRuleMethod(ruleName, methodName) {
     let i = this.ruleStack.length - 1;
+    let rule
     while (i > -1) {
-      const rule = this.ruleStack[i];
-      const method = rule[ruleName] && rule[ruleName][methodName];
+      const rules = this.ruleStack[i];
+      rule = rule || rules[ruleName];
+      const method = rule && rule[methodName];
       if (method != null) {
-        return method;
+        return method.bind(rule);
       }
       i--;
     }
-    return this.defaultRule[methodName];
+    return this.defaultRule[methodName].bind(rule);
   }
 
   group(tokens) {
