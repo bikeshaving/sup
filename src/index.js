@@ -292,12 +292,12 @@ function splitBeforeNewline(tokens) {
   return [tokens.slice(0, index), tokens.slice(index)];
 }
 
-function splitBeforeTag(tokens, tagName) {
+function splitAfterTag(tokens, tagName) {
   const index = tokens.findIndex(token => token.type === 'tag' && token.name === tagName);
   if (index === -1) {
     return [tokens, []];
   }
-  return [tokens.slice(0, index), tokens.slice(index)];
+  return [tokens.slice(0, index + 1), tokens.slice(index + 1)];
 }
 
 function makeImplicitGroup(contents) {
@@ -328,11 +328,18 @@ const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = interpreter.text(tag.groups[0].contents).trim();
-    let [contents, tokens1] = splitBeforeTag(tokens, 'end');
+    const [contents, tokens1] = splitAfterTag(tokens, 'end');
     const childTag = makeImplicitTag(tagName, interpreter.group(contents));
     const group = makeImplicitGroup(interpreter.group([childTag]));
     tag = { ...tag, groups: tag.groups.concat([group]) };
     return [tag, tokens1];
+  },
+  html(tag, state, interpreter) {
+    state = interpreter.defaultRule.html(tag, state, interpreter);
+    return {
+      ...state,
+      wrapLine: !state.startLine || !state.endLine,
+    };
   },
 };
 
@@ -357,15 +364,17 @@ const boldRule = {
   },
 };
 
-const h1Rule = {
-  html(tag, state, interpreter) {
-  },
-};
-
 const documentRule = {
   text(tag, state, interpreter) {
     state = interpreter.defaultRule.text(tag, state, interpreter);
     return { ...state, endDocument: true };
+  },
+  html(tag, state, interpreter) {
+    state = interpreter.defaultRule.html(tag, state, interpreter);
+    return {
+      ...state,
+      wrapLine: !state.startLine || !state.endLine,
+    };
   },
 };
 
@@ -505,7 +514,8 @@ export class Interpreter {
       lineTag: 'p', lineAttrs: {},
 
       startLine: true,
-      wrapLine: false,
+      endLine: false,
+      wrapLine: true,
       splitOnLine: true,
       endDocument: false,
     };
@@ -514,6 +524,10 @@ export class Interpreter {
         break;
       }
       const token = tokens[i];
+      state = {
+        ...state,
+        endLine: tokens[i + 1] == null || /(\r\n|\r|\n)/.test(tokens[i + 1].text),
+      };
       let htmlRule;
       switch (token.type) {
       case 'text':
@@ -521,7 +535,7 @@ export class Interpreter {
           let lineHtml;
           if (state.splitOnLine && state.blockTag != null) {
             lineHtml = createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
-          } else if (!state.skipLine && state.lineTag != null) {
+          } else if (state.wrapLine && state.lineTag != null) {
             lineHtml = createHtml(state.lineTag, state.lineAttrs, state.lineHtml);
           } else {
             lineHtml = state.lineHtml;
@@ -531,12 +545,12 @@ export class Interpreter {
             lineHtml: '',
             blockHtml: state.blockHtml + lineHtml,
             startLine: true,
-            wrapLine: false,
+            wrapLine: true,
           };
         } else {
           state = {
             ...state,
-            wrapLine: state.wrapLine && !token.text.trim(),
+            startLine: state.startLine && !token.text.trim(),
             lineHtml: state.lineHtml + token.text,
           };
         }
@@ -548,7 +562,6 @@ export class Interpreter {
       default:
         throw new Error(`unexpected token type: ${token.type}`);
       }
-      // console.log(JSON.stringify(token.name || token.text), state);
     }
     if (!state.endDocument) {
       let blockHtml = state.blockHtml;

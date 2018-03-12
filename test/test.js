@@ -39,8 +39,8 @@ describe('parse', () => {
   it('should produce html', () => {
     const interpreter = new Interpreter();
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' });
-    // const sup1 = 'this is \\b{some} text\nthis is some other text\n';
+    const sup1 = 'this is \\b{some} text\nthis is some other text\n';
     console.log(interpreter.html(interpreter.group(parse(sup))));
-    // console.log(interpreter.html(interpreter.group(parse(sup1))));
+    console.log(interpreter.html(interpreter.group(parse(sup1))));
   });
 });
