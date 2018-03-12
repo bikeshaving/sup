@@ -40,7 +40,9 @@ describe('parse', () => {
     const interpreter = new Interpreter();
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), { encoding: 'utf8' });
     const sup1 = 'this is \\b{some} text\nthis is some other text\n';
+    const sup2 = fs.readFileSync(path.join(__dirname, './fixtures/lists.sup'), { encoding: 'utf8' });
     console.log(interpreter.html(interpreter.group(parse(sup))));
     console.log(interpreter.html(interpreter.group(parse(sup1))));
+    console.log(interpreter.html(interpreter.group(parse(sup2))));
   });
 });

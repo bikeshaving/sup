@@ -563,16 +563,19 @@ export class Interpreter {
       default:
         throw new Error(`unexpected token type: ${token.type}`);
       }
-      console.log(JSON.serialize(token.name || token.text), state.blockHtml);
+      // console.log(JSON.stringify(token.name || token.text), state);
     }
     if (!state.endDocument) {
       let blockHtml = state.blockHtml;
-      if (state.lineHtml && state.splitOnLine) {
+      if (state.lineHtml) {
         if (state.splitOnLine && state.blockTag != null) {
           blockHtml += createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
         } else {
           blockHtml += state.lineHtml;
         }
+      }
+      if (!state.splitOnLine && state.blockTag != null) {
+        blockHtml = createHtml(state.blockTag, state.blockAttrs, blockHtml);
       }
       state = {
         ...state,
