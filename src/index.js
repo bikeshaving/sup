@@ -338,19 +338,28 @@ const beginRule = {
 
 const boldRule = {
   html(tag, state, interpreter) {
-    console.log(state);
-    const parentBlockTag = state.blockTag;
     let childState = {
       ...state,
       lineHtml: '',
+      blockHtml: '',
       splitOnLine: true,
-      blockTag: 'b',
+      blockTag: 'strong',
     };
     const contents = tag.groups[tag.groups.length - 1].contents;
     childState = interpreter.html(contents, childState);
-    console.log(childState);
-    return { ...childState, blockTag: state.blockTag, line: state.line + childState.line, splitOnLine: state.splitOnLine, }; 
-  }
+    return {
+      ...childState,
+      blockTag: state.blockTag,
+      lineHtml: state.lineHtml + childState.html,
+      blockHtml: state.blockHtml,
+      splitOnLine: state.splitOnLine, html: state.html,
+    };
+  },
+};
+
+const h1Rule = {
+  html(tag, state, interpreter) {
+  },
 };
 
 const documentRule = {
@@ -405,7 +414,17 @@ export class Interpreter {
       if (lastGroup.implicit) {
         contents = removeLeadingWhitespace(lastGroup.contents);
       }
-      return state;
+      const childState = interpreter.html(contents, {
+        ...state,
+        blockHtml: '',
+        lineHtml: '',
+      });
+      return {
+        ...childState,
+        html: state.html,
+        blockHtml: state.blockHtml,
+        lineHtml: state.lineHtml + childState.html,
+      };
     },
   }
 
@@ -486,7 +505,7 @@ export class Interpreter {
       lineTag: 'p', lineAttrs: {},
 
       startLine: true,
-      skipLine: false,
+      wrapLine: false,
       splitOnLine: true,
       endDocument: false,
     };
@@ -512,10 +531,14 @@ export class Interpreter {
             lineHtml: '',
             blockHtml: state.blockHtml + lineHtml,
             startLine: true,
-            skipLine: false,
+            wrapLine: false,
           };
         } else {
-          state = { ...state, lineHtml: state.lineHtml + token.text };
+          state = {
+            ...state,
+            wrapLine: state.wrapLine && !token.text.trim(),
+            lineHtml: state.lineHtml + token.text,
+          };
         }
         break;
       case 'tag':
@@ -525,6 +548,7 @@ export class Interpreter {
       default:
         throw new Error(`unexpected token type: ${token.type}`);
       }
+      // console.log(JSON.stringify(token.name || token.text), state);
     }
     if (!state.endDocument) {
       let blockHtml = state.blockHtml;
