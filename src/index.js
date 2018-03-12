@@ -359,7 +359,8 @@ const boldRule = {
       blockTag: state.blockTag,
       lineHtml: state.lineHtml + childState.html,
       blockHtml: state.blockHtml,
-      splitOnLine: state.splitOnLine, html: state.html,
+      splitOnLine: state.splitOnLine,
+      html: state.html,
     };
   },
 };
@@ -562,6 +563,7 @@ export class Interpreter {
       default:
         throw new Error(`unexpected token type: ${token.type}`);
       }
+      console.log(JSON.serialize(token.name || token.text), state.blockHtml);
     }
     if (!state.endDocument) {
       let blockHtml = state.blockHtml;
