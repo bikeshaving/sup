@@ -47,5 +47,7 @@ describe('parse', () => {
     // console.log(interpreter.html(interpreter.group(parse(sup1))));
     // const sup2 = fs.readFileSync(path.join(__dirname, './fixtures/lists.sup'), { encoding: 'utf8' });
     // console.log(interpreter.html(interpreter.group(parse(sup2))));
+    const sup3 = fs.readFileSync(path.join(__dirname, './fixtures/links.sup'), { encoding: 'utf8' });
+    console.log(interpreter.html(interpreter.group(parse(sup3))));
   });
 });

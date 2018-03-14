@@ -327,7 +327,7 @@ function makeImplicitTag(tagName, contents) {
 const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
-    const tagName = interpreter.text(tag.groups[0].contents).trim();
+    const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
     const [contents, tokens1] = splitAfterTag(tokens, 'end');
     const childTag = makeImplicitTag(tagName, interpreter.group(contents));
     const group = makeImplicitGroup(interpreter.group([childTag]));
@@ -347,18 +347,14 @@ const bRule = {
   html(tag, state, interpreter) {
     let childState = {
       ...state,
-      lineHtml: '',
       splitOnLine: true,
-      blockTag: 'strong',
+      tag: 'strong',
     };
-    const contents = tag.groups[tag.groups.length - 1].contents;
-    childState = interpreter.html(contents, childState);
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
     return {
       ...childState,
-      blockTag: state.blockTag,
-      lineHtml: state.lineHtml + childState.html,
+      tag: state.tag,
       splitOnLine: state.splitOnLine,
-      html: state.html,
     };
   },
 };
@@ -382,13 +378,32 @@ const h1Rule = {
     let childState = {
       ...state,
       lineHtml: '',
-      blockTag: 'h1',
+      tag: 'h1',
       wrapLine: !state.startLine || !state.endLine,
     };
     childState = interpreter.defaultRule.html(tag, childState, interpreter);
     return {
       ...childState,
-      blockTag: state.blockTag,
+      tag: state.tag,
+    };
+  },
+};
+
+const linkRule = {
+  html(tag, state, interpreter) {
+    const href = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
+    let childState = {
+      ...state,
+      splitOnLine: true,
+      tag: 'a',
+      attrs: { href },
+    };
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      tag: state.tag,
+      attrs: state.attrs,
+      splitOnLine: state.splitOnLine,
     };
   },
 };
@@ -396,7 +411,7 @@ const h1Rule = {
 function createHtmlAttrs(obj) {
   if (obj != null) {
     return Object.entries(obj).reduce((attrs, [k,v]) => {
-      return attrs + `${k}="${v.replace('"', '&quot;')}"`;
+      return v ? attrs + `${k}="${v.replace('"', '&quot;')}"` : attrs;
     }, '');
   }
   return '';
@@ -404,7 +419,7 @@ function createHtmlAttrs(obj) {
 
 function createHtml(tag, attrs, children) {
   attrs = createHtmlAttrs(attrs);
-  return `<${tag}${ attrs ? ' ' : ''}${createHtmlAttrs(attrs)}>${children}</${tag}>`;
+  return `<${tag}${ attrs ? ' ' : ''}${attrs}>${children}</${tag}>`;
 }
 
 export class Interpreter {
@@ -445,6 +460,7 @@ export class Interpreter {
       });
       return {
         ...childState,
+        tag: state.tag,
         html: state.html,
         lineHtml: state.lineHtml + childState.html,
       };
@@ -459,6 +475,7 @@ export class Interpreter {
         document: documentRule,
         b: bRule,
         h1: h1Rule,
+        link: linkRule,
       },
     ];
   }
@@ -524,7 +541,7 @@ export class Interpreter {
       html: '',
       lineHtml: '',
 
-      blockTag: null, blockAttrs: {},
+      tag: null, attrs: {},
       lineTag: 'p', lineAttrs: {},
 
       startLine: true,
@@ -547,8 +564,8 @@ export class Interpreter {
       case 'text':
         if (/(\r\n|\r|\n)/.test(token.text)) {
           let lineHtml;
-          if (state.splitOnLine && state.blockTag != null) {
-            lineHtml = createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
+          if (state.splitOnLine && state.tag != null) {
+            lineHtml = createHtml(state.tag, state.attrs, state.lineHtml);
           } else if (state.wrapLine && state.lineTag != null) {
             lineHtml = createHtml(state.lineTag, state.lineAttrs, state.lineHtml);
           } else {
@@ -581,14 +598,14 @@ export class Interpreter {
     if (!state.endDocument) {
       let html = state.html;
       if (state.lineHtml) {
-        if (state.splitOnLine && state.blockTag != null) {
-          html += createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
+        if (state.splitOnLine && state.tag != null) {
+          html += createHtml(state.tag, state.attrs, state.lineHtml);
         } else {
           html += state.lineHtml;
         }
       }
-      if (!state.splitOnLine && state.blockTag != null) {
-        html = createHtml(state.blockTag, state.blockAttrs, html);
+      if (!state.splitOnLine && state.tag != null) {
+        html = createHtml(state.tag, state.attrs, html);
       }
       state = {
         ...state,
