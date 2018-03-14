@@ -343,12 +343,11 @@ const beginRule = {
   },
 };
 
-const boldRule = {
+const bRule = {
   html(tag, state, interpreter) {
     let childState = {
       ...state,
       lineHtml: '',
-      blockHtml: '',
       splitOnLine: true,
       blockTag: 'strong',
     };
@@ -358,7 +357,6 @@ const boldRule = {
       ...childState,
       blockTag: state.blockTag,
       lineHtml: state.lineHtml + childState.html,
-      blockHtml: state.blockHtml,
       splitOnLine: state.splitOnLine,
       html: state.html,
     };
@@ -375,6 +373,22 @@ const documentRule = {
     return {
       ...state,
       wrapLine: !state.startLine || !state.endLine,
+    };
+  },
+};
+
+const h1Rule = {
+  html(tag, state, interpreter) {
+    let childState = {
+      ...state,
+      lineHtml: '',
+      blockTag: 'h1',
+      wrapLine: !state.startLine || !state.endLine,
+    };
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      blockTag: state.blockTag,
     };
   },
 };
@@ -426,13 +440,12 @@ export class Interpreter {
       }
       const childState = interpreter.html(contents, {
         ...state,
-        blockHtml: '',
+        html: '',
         lineHtml: '',
       });
       return {
         ...childState,
         html: state.html,
-        blockHtml: state.blockHtml,
         lineHtml: state.lineHtml + childState.html,
       };
     },
@@ -444,7 +457,8 @@ export class Interpreter {
       {
         begin: beginRule,
         document: documentRule,
-        b: boldRule,
+        b: bRule,
+        h1: h1Rule,
       },
     ];
   }
@@ -508,7 +522,6 @@ export class Interpreter {
     const topLevelCall = state == null;
     state = state || {
       html: '',
-      blockHtml: '',
       lineHtml: '',
 
       blockTag: null, blockAttrs: {},
@@ -544,7 +557,7 @@ export class Interpreter {
           state = {
             ...state,
             lineHtml: '',
-            blockHtml: state.blockHtml + lineHtml,
+            html: state.html + lineHtml,
             startLine: true,
             wrapLine: true,
           };
@@ -566,21 +579,20 @@ export class Interpreter {
       // console.log(JSON.stringify(token.name || token.text), state);
     }
     if (!state.endDocument) {
-      let blockHtml = state.blockHtml;
+      let html = state.html;
       if (state.lineHtml) {
         if (state.splitOnLine && state.blockTag != null) {
-          blockHtml += createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
+          html += createHtml(state.blockTag, state.blockAttrs, state.lineHtml);
         } else {
-          blockHtml += state.lineHtml;
+          html += state.lineHtml;
         }
       }
       if (!state.splitOnLine && state.blockTag != null) {
-        blockHtml = createHtml(state.blockTag, state.blockAttrs, blockHtml);
+        html = createHtml(state.blockTag, state.blockAttrs, html);
       }
       state = {
         ...state,
-        html: state.html + blockHtml,
-        blockHtml: '',
+        html,
         lineHtml: '',
       };
     }
