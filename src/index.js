@@ -292,12 +292,12 @@ function splitBeforeNewline(tokens) {
   return [tokens.slice(0, index), tokens.slice(index)];
 }
 
-function splitAfterTag(tokens, tagName) {
+function splitBeforeTag(tokens, tagName) {
   const index = tokens.findIndex(token => token.type === 'tag' && token.name === tagName);
   if (index === -1) {
     return [tokens, []];
   }
-  return [tokens.slice(0, index + 1), tokens.slice(index + 1)];
+  return [tokens.slice(0, index), tokens.slice(index)];
 }
 
 function makeImplicitGroup(contents) {
@@ -328,7 +328,7 @@ const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
-    const [contents, tokens1] = splitAfterTag(tokens, 'end');
+    const [contents, tokens1] = splitBeforeTag(tokens, 'end');
     const childTag = makeImplicitTag(tagName, interpreter.group(contents));
     const group = makeImplicitGroup(interpreter.group([childTag]));
     tag = { ...tag, groups: tag.groups.concat([group]) };

@@ -96,11 +96,6 @@
                   {
                     "text": "\n",
                     "type": "text"
-                  },
-                  {
-                    "type": "tag",
-                    "name": "end",
-                    "groups": []
                   }
                 ]
               }
@@ -109,6 +104,11 @@
         ]
       }
     ]
+  },
+  {
+    "type": "tag",
+    "name": "end",
+    "groups": []
   },
   {
     "type": "text",
