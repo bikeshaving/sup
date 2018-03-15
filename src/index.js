@@ -534,8 +534,10 @@ export class Interpreter {
       html: '',
       lineHtml: '',
 
-      tag: null, attrs: {},
-      lineTag: 'p', lineAttrs: {},
+      tag: null,
+      attrs: {},
+      lineTag: 'p',
+      lineAttrs: {},
 
       startLine: true,
       endLine: false,
