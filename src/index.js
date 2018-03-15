@@ -311,16 +311,14 @@ function makeImplicitGroup(contents) {
   };
 }
 
-function makeImplicitTag(tagName, contents) {
-  const group = makeImplicitGroup(contents);
-  const start = group.position.start;
-  const end = group.position.start;
+function makeImplicitTag(tagName, groups) {
   return {
     type: 'tag',
     name: tagName,
     implicit: true,
-    groups: [group],
-    position: { start, end },
+    groups,
+    // TODO: add position
+    position: {},
   };
 }
 
@@ -329,10 +327,19 @@ const beginRule = {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
     const [contents, tokens1] = splitBeforeTag(tokens, 'end');
-    const childTag = makeImplicitTag(tagName, interpreter.group(contents));
+    const childGroups = tag.groups
+      .slice(1)
+      .concat([makeImplicitGroup(interpreter.group(contents))]);
+    const childTag = makeImplicitTag(tagName, childGroups);
     const group = makeImplicitGroup(interpreter.group([childTag]));
-    tag = { ...tag, groups: tag.groups.concat([group]) };
+    tag = { ...tag, groups: tag.groups.slice(0,1).concat([group]) };
     return [tag, tokens1];
+  },
+  html(tag, state, interpreter) {
+    if (tag.groups.length === 0) {
+      return state;
+    }
+    return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   },
 };
 
