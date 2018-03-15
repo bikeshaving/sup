@@ -334,13 +334,6 @@ const beginRule = {
     tag = { ...tag, groups: tag.groups.concat([group]) };
     return [tag, tokens1];
   },
-  html(tag, state, interpreter) {
-    state = interpreter.defaultRule.html(tag, state, interpreter);
-    return {
-      ...state,
-      wrapLine: !state.startLine || !state.endLine,
-    };
-  },
 };
 
 const bRule = {
