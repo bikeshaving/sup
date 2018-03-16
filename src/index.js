@@ -163,10 +163,10 @@ export class Interpreter {
       return [tag, tokens];
     },
     text(tag, state, interpreter) {
-      const lastGroup = tag.groups[tag.groups.length - 1];
-      if (lastGroup == null) {
+      if (tag.groups.length === 0) {
         return state;
       }
+      const lastGroup = tag.groups[tag.groups.length - 1];
       let contents = lastGroup.contents;
       if (lastGroup.implicit) {
         contents = removeLeadingWhitespace(lastGroup.contents);
@@ -174,10 +174,10 @@ export class Interpreter {
       return interpreter.text(contents, state);
     },
     html(tag, state, interpreter) {
-      const lastGroup = tag.groups[tag.groups.length - 1];
-      if (lastGroup == null) {
+      if (tag.groups.length === 0) {
         return state;
       }
+      const lastGroup = tag.groups[tag.groups.length - 1];
       let contents = lastGroup.contents;
       if (lastGroup.implicit) {
         contents = removeLeadingWhitespace(lastGroup.contents);
@@ -331,6 +331,8 @@ export class Interpreter {
       if (state.lineHtml) {
         if (state.splitOnLine && state.tag != null) {
           html += createHtml(state.tag, state.attrs, state.lineHtml);
+        } else if (topLevelCall && state.lineTag != null) {
+          html += createHtml(state.lineTag, state.lineAttrs, state.lineHtml);
         } else {
           html += state.lineHtml;
         }
