@@ -212,7 +212,7 @@ export class Interpreter {
   static defaultRule = {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
-        const [contents, tokens1] = splitTokensWhere(tokens, token => token.text === '\n');
+        const [contents, tokens1] = splitTokensWhere(tokens, (token) => token.text === '\n');
         tag = contents.length > 0 ? { ...tag, groups: [makeImplicitGroup(contents)] } : tag;
         return [tag, tokens1];
       }
@@ -293,7 +293,7 @@ export class Interpreter {
         [token, tokens] = groupRule(token, tokens, this);
         token = {
           ...token,
-          groups: token.groups.map(group => {
+          groups: token.groups.map((group) => {
             return {
               ...group,
               contents: this.group(group.contents),
