@@ -65,9 +65,9 @@ const beginRule = {
     const [contents, tokens1] = splitTokensWhere(tokens, (token) => token.name === 'end');
     const childGroups = tag.groups
       .slice(1)
-      .concat([makeImplicitGroup(interpreter.group(contents))]);
+      .concat([makeImplicitGroup(contents)]);
     const childTag = makeImplicitTag(tagName, childGroups);
-    const group = makeImplicitGroup(interpreter.group([childTag]));
+    const group = makeImplicitGroup([childTag]);
     tag = { ...tag, groups: tag.groups.slice(0,1).concat([group]) };
     return [tag, tokens1];
   },
@@ -213,8 +213,7 @@ export class Interpreter {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
         const [contents, tokens1] = splitTokensWhere(tokens, token => token.text === '\n');
-        const group = contents.length > 0 ? makeImplicitGroup(interpreter.group(contents)) : null;
-        tag = contents.length > 0 ? { ...tag, groups: [group] } : tag;
+        tag = contents.length > 0 ? { ...tag, groups: [makeImplicitGroup(contents)] } : tag;
         return [tag, tokens1];
       }
       return [tag, tokens];
@@ -292,6 +291,15 @@ export class Interpreter {
       if (token.type === 'tag') {
         const groupRule = this.getRuleMethod(token.name, 'group');
         [token, tokens] = groupRule(token, tokens, this);
+        token = {
+          ...token,
+          groups: token.groups.map(group => {
+            return {
+              ...group,
+              contents: this.group(group.contents),
+            };
+          }),
+        };
       }
       groupedTokens.push(token);
     }
