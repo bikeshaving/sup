@@ -13,20 +13,26 @@ function removeLeadingWhitespace(contents) {
   return contents;
 }
 
-function splitBeforeNewline(tokens) {
-  const index = tokens.findIndex(token => token.type === 'text' && /(\r\n|\r|\n)/.test(token.text));
-  if (index === -1) {
-    return [tokens, []];
+function splitTokensWhere(tokens, fn) {
+  const before = [];
+  let beginCount = 0;
+  let found = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (beginCount <= 0 && fn(token)) {
+      found = i;
+      break;
+    } else {
+      if (token.name === 'begin') {
+        beginCount++;
+      } else if (token.name === 'end') {
+        beginCount--;
+      }
+      before.push(token);
+    }
   }
-  return [tokens.slice(0, index), tokens.slice(index)];
-}
-
-function splitBeforeTag(tokens, tagName) {
-  const index = tokens.findIndex(token => token.type === 'tag' && token.name === tagName);
-  if (index === -1) {
-    return [tokens, []];
-  }
-  return [tokens.slice(0, index), tokens.slice(index)];
+  const after = found === -1 ? [] : tokens.slice(found);
+  return [before, after];
 }
 
 function makeImplicitGroup(contents) {
@@ -51,11 +57,12 @@ function makeImplicitTag(tagName, groups) {
   };
 }
 
+// RULES
 const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
-    const [contents, tokens1] = splitBeforeTag(tokens, 'end');
+    const [contents, tokens1] = splitTokensWhere(tokens, (token) => token.name === 'end');
     const childGroups = tag.groups
       .slice(1)
       .concat([makeImplicitGroup(interpreter.group(contents))]);
@@ -69,6 +76,53 @@ const beginRule = {
       return state;
     }
     return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
+  },
+};
+
+const documentRule = {
+  text(tag, state, interpreter) {
+    state = interpreter.defaultRule.text(tag, state, interpreter);
+    return { ...state, endDocument: true };
+  },
+  html(tag, state, interpreter) {
+    state = interpreter.defaultRule.html(tag, state, interpreter);
+    return {
+      ...state,
+      wrapLine: !state.startLine || !state.endLine,
+    };
+  },
+};
+
+// TODO: reduce html code repetition
+const h1Rule = {
+  html(tag, state, interpreter) {
+    let childState = {
+      ...state,
+      tag: 'h1',
+      splitOnLine: true,
+      wrapLine: !state.startLine || !state.endLine,
+    };
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      tag: state.tag,
+      splitOnLine: state.splitOnLine,
+    };
+  },
+};
+
+const h2Rule = {
+  html(tag, state, interpreter) {
+    let childState = {
+      ...state,
+      tag: 'h2',
+      wrapLine: !state.startLine || !state.endLine,
+    };
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      tag: state.tag,
+    };
   },
 };
 
@@ -87,37 +141,6 @@ const bRule = {
     };
   },
 };
-
-const documentRule = {
-  text(tag, state, interpreter) {
-    state = interpreter.defaultRule.text(tag, state, interpreter);
-    return { ...state, endDocument: true };
-  },
-  html(tag, state, interpreter) {
-    state = interpreter.defaultRule.html(tag, state, interpreter);
-    return {
-      ...state,
-      wrapLine: !state.startLine || !state.endLine,
-    };
-  },
-};
-
-const h1Rule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      lineHtml: '',
-      tag: 'h1',
-      wrapLine: !state.startLine || !state.endLine,
-    };
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      tag: state.tag,
-    };
-  },
-};
-
 const linkRule = {
   html(tag, state, interpreter) {
     const href = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
@@ -132,6 +155,40 @@ const linkRule = {
       ...childState,
       tag: state.tag,
       attrs: state.attrs,
+      splitOnLine: state.splitOnLine,
+    };
+  },
+};
+
+const olRule = {
+  html(tag, state, interpreter) {
+    let childState = {
+      ...state,
+      tag: 'ol',
+      splitOnLine: false,
+    }
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      wrapLine: !state.startLine || !state.endLine,
+      tag: state.tag,
+      splitOnLine: state.splitOnLine,
+    };
+  },
+};
+
+const ulRule = {
+  html(tag, state, interpreter) {
+    let childState = {
+      ...state,
+      tag: 'ul',
+      splitOnLine: false,
+    }
+    childState = interpreter.defaultRule.html(tag, childState, interpreter);
+    return {
+      ...childState,
+      wrapLine: !state.startLine || !state.endLine,
+      tag: state.tag,
       splitOnLine: state.splitOnLine,
     };
   },
@@ -155,7 +212,7 @@ export class Interpreter {
   static defaultRule = {
     group(tag, tokens, interpreter) {
       if (tag.groups.length === 0) {
-        const [contents, tokens1] = splitBeforeNewline(tokens);
+        const [contents, tokens1] = splitTokensWhere(tokens, token => token.text === '\n');
         const group = contents.length > 0 ? makeImplicitGroup(interpreter.group(contents)) : null;
         tag = contents.length > 0 ? { ...tag, groups: [group] } : tag;
         return [tag, tokens1];
@@ -204,7 +261,10 @@ export class Interpreter {
         document: documentRule,
         b: bRule,
         h1: h1Rule,
+        h2: h2Rule,
         link: linkRule,
+        ol: olRule,
+        ul: ulRule,
       },
     ];
   }
