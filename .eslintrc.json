@@ -31,6 +31,7 @@
       "error",
       "always"
     ],
+    "no-unused-vars": ["error", { "args": "none" }],
     "no-console": 0,
     "comma-dangle": [
       "error",
