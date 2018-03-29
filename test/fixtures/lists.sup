@@ -1,17 +1,11 @@
 \begin ol
-  \-  Item 1
-  \- Item 2 with trailing space   
-  \- Item   3
+  \- Item 1
+  \- Item 2
+  \- Item 3
   \begin ul
     \- Sub-item 1
     \- Sub-item 2
   \end
-  \- item 4 with multiple lines
-  how should this work?
-  and how would a sub-list work?
-  \begin ul
-    \- I dunno this feels kinda ugly to me.
-    \- Hmmm.
-  \end
-  \- I'm also sort of unsure how to implement this. What sorta thing am I supposed to do when there's text before the first list item and before the end.
+  \- Item 4
+  Item 4 continues
 \end

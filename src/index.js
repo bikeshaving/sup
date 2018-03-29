@@ -13,7 +13,7 @@ function removeLeadingWhitespace(contents) {
   return contents;
 }
 
-function splitTokensWhere(tokens, fn) {
+function splitTokensBeforeWhere(tokens, fn) {
   const before = [];
   let beginCount = 0;
   let found = -1;
@@ -46,152 +46,100 @@ function makeImplicitGroup(contents) {
   };
 }
 
-function makeImplicitTag(tagName, groups) {
+function makeImplicitTag(tagName, groups, position={}) {
   return {
     type: 'tag',
     name: tagName,
     implicit: true,
     groups,
-    // TODO: add position
-    position: {},
+    position,
   };
 }
 
 // RULES
+// TODO: reduce html code repetition
+
 const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
-    const [contents, tokens1] = splitTokensWhere(tokens, (token) => token.name === 'end');
+    const [contents, tokens1] = splitTokensBeforeWhere(tokens, (token) => token.name === 'end');
     const childGroups = tag.groups
       .slice(1)
       .concat([makeImplicitGroup(contents)]);
-    const childTag = makeImplicitTag(tagName, childGroups);
+    const childTag = makeImplicitTag(tagName, childGroups, tag.groups[0] ? tag.groups[0].position : null);
     const group = makeImplicitGroup([childTag]);
     tag = { ...tag, groups: tag.groups.slice(0,1).concat([group]) };
+    // TODO: return childTag and not tag to elide begin completely?
     return [tag, tokens1];
   },
   html(tag, state, interpreter) {
-    if (tag.groups.length === 0) {
-      return state;
-    }
+    if (tag.groups.length === 0) { return state; }
     return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   },
 };
 
 const documentRule = {
+  tag: null,
+  split: false,
+  block: true,
   text(tag, state, interpreter) {
     state = interpreter.defaultRule.text(tag, state, interpreter);
     return { ...state, endDocument: true };
   },
-  html(tag, state, interpreter) {
-    state = interpreter.defaultRule.html(tag, state, interpreter);
-    return {
-      ...state,
-      wrapLine: !state.startLine || !state.endLine,
-    };
-  },
 };
 
-// TODO: reduce html code repetition
 const h1Rule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      tag: 'h1',
-      splitOnLine: true,
-      wrapLine: !state.startLine || !state.endLine,
-    };
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      tag: state.tag,
-      splitOnLine: state.splitOnLine,
-    };
-  },
+  tag: 'h1',
+  lineTag: null,
+  split: true,
+  block: true,
 };
 
 const h2Rule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      tag: 'h2',
-      wrapLine: !state.startLine || !state.endLine,
-    };
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      tag: state.tag,
-    };
-  },
+  tag: 'h2',
+  lineTag: null,
+  split: true,
+  block: true,
 };
 
 const bRule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      splitOnLine: true,
-      tag: 'strong',
-    };
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      tag: state.tag,
-      splitOnLine: state.splitOnLine,
-    };
-  },
-};
-const linkRule = {
-  html(tag, state, interpreter) {
-    const href = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
-    let childState = {
-      ...state,
-      splitOnLine: true,
-      tag: 'a',
-      attrs: { href },
-    };
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      tag: state.tag,
-      attrs: state.attrs,
-      splitOnLine: state.splitOnLine,
-    };
-  },
+  tag: 'strong',
+  split: true,
+  block: false,
 };
 
-const olRule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      tag: 'ol',
-      splitOnLine: false,
-    }
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      wrapLine: !state.startLine || !state.endLine,
-      tag: state.tag,
-      splitOnLine: state.splitOnLine,
-    };
+const linkRule = {
+  tag: 'a',
+  getAttrs(tag, state, interpreter) {
+    const href = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
+    return { href };
   },
+  split: true,
+  block: false,
+};
+
+// const dashRule = {
+//   tag: 'li',
+//   group(tag, tokens) {
+//     const [contents, tokens1] = splitTokensBeforeWhere(tokens, (token) => token.name === '-');
+//     const group = tag.groups[0];
+//     return [tag, tokens];
+//   }
+// };
+
+const olRule = {
+  tag: 'ol',
 };
 
 const ulRule = {
-  html(tag, state, interpreter) {
-    let childState = {
-      ...state,
-      tag: 'ul',
-      splitOnLine: false,
-    }
-    childState = interpreter.defaultRule.html(tag, childState, interpreter);
-    return {
-      ...childState,
-      wrapLine: !state.startLine || !state.endLine,
-      tag: state.tag,
-      splitOnLine: state.splitOnLine,
-    };
-  },
+  tag: 'ul',
+};
+
+const blockquoteRule = {
+  tag: 'blockquote',
+  split: false,
+  block: true,
 };
 
 function createHtmlAttrs(obj) {
@@ -208,49 +156,69 @@ function createHtml(tag, attrs, children) {
   return `<${tag}${ attrs ? ' ' : ''}${attrs}>${children}</${tag}>`;
 }
 
-export class Interpreter {
-  static defaultRule = {
-    group(tag, tokens, interpreter) {
-      if (tag.groups.length === 0) {
-        const [contents, tokens1] = splitTokensWhere(tokens, (token) => token.text === '\n');
-        tag = contents.length > 0 ? { ...tag, groups: [makeImplicitGroup(contents)] } : tag;
-        return [tag, tokens1];
-      }
-      return [tag, tokens];
-    },
-    text(tag, state, interpreter) {
-      if (tag.groups.length === 0) {
-        return state;
-      }
-      const lastGroup = tag.groups[tag.groups.length - 1];
-      let contents = lastGroup.contents;
-      if (lastGroup.implicit) {
-        contents = removeLeadingWhitespace(lastGroup.contents);
-      }
-      return interpreter.text(contents, state);
-    },
-    html(tag, state, interpreter) {
-      if (tag.groups.length === 0) {
-        return state;
-      }
-      const lastGroup = tag.groups[tag.groups.length - 1];
-      let contents = lastGroup.contents;
-      if (lastGroup.implicit) {
-        contents = removeLeadingWhitespace(lastGroup.contents);
-      }
-      const childState = interpreter.html(contents, {
-        ...state,
-        html: '',
-        lineHtml: '',
-      });
-      return {
-        ...childState,
-        tag: state.tag,
-        html: state.html,
-        lineHtml: state.lineHtml + childState.html,
-      };
-    },
+function isNewline(t) { return /(\r\n|\r|\n)/.test(t); }
+
+function combineLastTwoElements(arr, combineFn=(a,b) => a + b) {
+  if (arr.length < 2) {
+    return arr;
   }
+  return arr.slice(0, -2).concat([combineFn(arr[arr.length - 2], arr[arr.length - 1])]);
+}
+
+const defaultRule = {
+  group(tag, tokens, interpreter) {
+    if (tag.groups.length === 0) {
+      const [contents, tokens1] = splitTokensBeforeWhere(
+        tokens,
+        (token) => token.text === '\n',
+      );
+      tag = contents.length > 0 ? { ...tag, groups: [makeImplicitGroup(contents)] } : tag;
+      return [tag, tokens1];
+    }
+    return [tag, tokens];
+  },
+  text(tag, state, interpreter) {
+    if (tag.groups.length === 0) {
+      return state;
+    }
+    const lastGroup = tag.groups[tag.groups.length - 1];
+    let contents = lastGroup.contents;
+    if (lastGroup.implicit) {
+      contents = removeLeadingWhitespace(lastGroup.contents);
+    }
+    return interpreter.text(contents, state);
+  },
+  tag: null,
+  lineTag: 'p',
+  split: true,
+  block: false,
+  html(tag, state, interpreter) {
+    if (tag.groups.length === 0) {
+      return state;
+    }
+    const lastGroup = tag.groups[tag.groups.length - 1];
+    let contents = lastGroup.contents;
+    if (lastGroup.implicit) {
+      contents = removeLeadingWhitespace(lastGroup.contents);
+    }
+    const childState = interpreter.html(contents, {
+      ...state,
+      tag: 'tag' in this ? this.tag : interpreter.defaultRule.tag,
+      attrs: 'getAttrs' in this ? this.getAttrs(tag, state, interpreter) : null,
+      lineTag: 'lineTag' in this ? this.lineTag : interpreter.defaultRule.lineTag,
+      split: 'split' in this ? this.split : interpreter.defaultRule.split,
+      block: 'block' in this ? this.block : interpreter.defaultRule.block,
+    });
+    return {
+      ...childState,
+      wrapLine: !(this.block && state.startLine && state.endLine),
+    };
+  },
+};
+
+// Interpreter
+export class Interpreter {
+  static defaultRule = defaultRule;
 
   constructor() {
     this.defaultRule = this.constructor.defaultRule;
@@ -264,6 +232,7 @@ export class Interpreter {
         link: linkRule,
         ol: olRule,
         ul: ulRule,
+        blockquote: blockquoteRule,
       },
     ];
   }
@@ -280,7 +249,7 @@ export class Interpreter {
       }
       i--;
     }
-    return this.defaultRule[methodName].bind(rule);
+    return this.defaultRule[methodName].bind(rule || this.defaultRule);
   }
 
   group(tokens) {
@@ -293,12 +262,10 @@ export class Interpreter {
         [token, tokens] = groupRule(token, tokens, this);
         token = {
           ...token,
-          groups: token.groups.map((group) => {
-            return {
-              ...group,
-              contents: this.group(group.contents),
-            };
-          }),
+          groups: token.groups.map((group) => ({
+            ...group,
+            contents: this.group(group.contents),
+          })),
         };
       }
       groupedTokens.push(token);
@@ -335,45 +302,53 @@ export class Interpreter {
   html(tokens, state) {
     const topLevelCall = state == null;
     state = state || {
-      html: '',
-      lineHtml: '',
-
-      tag: null,
-      attrs: {},
-      lineTag: 'p',
-      lineAttrs: {},
+      // propagate forward and down
+      html: [''],
+      lineHtml: [''],
 
       startLine: true,
       endLine: false,
       wrapLine: true,
-      splitOnLine: true,
-      endDocument: false,
+
+      tag: this.defaultRule.tag,
+      attrs: null,
+      lineTag: this.defaultRule.lineTag,
+      split: this.defaultRule.split,
+      block: this.defaultRule.block,
     };
     for (let i = 0; i < tokens.length; i++) {
-      if (state.endDocument) {
-        break;
-      }
       const token = tokens[i];
       state = {
         ...state,
-        endLine: tokens[i + 1] == null || /(\r\n|\r|\n)/.test(tokens[i + 1].text),
+        endLine: tokens[i + 1] == null || isNewline(tokens[i + 1].text),
       };
       let htmlRule;
+      // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
+      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
       switch (token.type) {
       case 'text':
-        if (/(\r\n|\r|\n)/.test(token.text)) {
-          let lineHtml;
-          if (state.splitOnLine && state.tag != null) {
-            lineHtml = createHtml(state.tag, state.attrs, state.lineHtml);
-          } else if (state.wrapLine && state.lineTag != null) {
-            lineHtml = createHtml(state.lineTag, state.lineAttrs, state.lineHtml);
+        if (isNewline(token.text)) {
+          let lineHtml = state.lineHtml;
+          if (lineHtml.join('')) {
+            if (state.split && state.tag != null) {
+              if (lineHtml[lineHtml.length - 1]) {
+                lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1])]);
+              } else {
+                lineHtml = lineHtml.slice(0,-1);
+              }
+            }
+            if (state.wrapLine && state.lineTag != null) {
+              lineHtml = createHtml(state.lineTag, null, lineHtml.join(''));
+            } else {
+              lineHtml = lineHtml.join('');
+            }
           } else {
-            lineHtml = state.lineHtml;
+            lineHtml = '';
           }
           state = {
             ...state,
-            lineHtml: '',
-            html: state.html + lineHtml,
+            lineHtml: [''],
+            html: state.html.slice(0,-1).concat([state.html[state.html.length - 1] + lineHtml]),
             startLine: true,
             wrapLine: true,
           };
@@ -381,39 +356,66 @@ export class Interpreter {
           state = {
             ...state,
             startLine: state.startLine && !token.text.trim(),
-            lineHtml: state.lineHtml + token.text,
+            lineHtml: state.lineHtml
+              .slice(0,-1)
+              .concat([state.lineHtml[state.lineHtml.length - 1] + token.text]),
           };
         }
         break;
       case 'tag':
         htmlRule = this.getRuleMethod(token.name, 'html');
-        state = htmlRule(token, state, this);
+        state = {
+          ...state,
+          ...htmlRule(token, {
+            ...state,
+            html: state.html.concat(['']),
+            lineHtml: state.lineHtml.concat(['']),
+          }, this),
+        };
         break;
       default:
         throw new Error(`unexpected token type: ${token.type}`);
       }
-      // console.log(JSON.stringify(token.name || token.text), state);
+      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
-    if (!state.endDocument) {
-      let html = state.html;
-      if (state.lineHtml) {
-        if (state.splitOnLine && state.tag != null) {
-          html += createHtml(state.tag, state.attrs, state.lineHtml);
-        } else if (topLevelCall && state.lineTag != null) {
-          html += createHtml(state.lineTag, state.lineAttrs, state.lineHtml);
-        } else {
-          html += state.lineHtml;
+    if (topLevelCall) {
+      let lineHtml = state.lineHtml.join('');
+      if (state.lineHtml.length && state.lineHtml.every((a) => a)) {
+        if (state.split && state.tag != null) {
+          lineHtml = createHtml(state.tag, state.attrs, lineHtml);
+        } else if (state.wrapLine && state.lineTag != null) {
+          lineHtml = createHtml(state.lineTag, null, lineHtml);
         }
       }
-      if (!state.splitOnLine && state.tag != null) {
-        html = createHtml(state.tag, state.attrs, html);
-      }
-      state = {
-        ...state,
-        html,
-        lineHtml: '',
-      };
+      return state.html.join('') + lineHtml;
     }
-    return topLevelCall ? state.html : state;
+
+    let lineHtml = state.lineHtml;
+    let html = state.html;
+    if (state.split && state.tag != null && lineHtml.join('')) {
+      if (lineHtml[lineHtml.length - 1]) {
+        lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1])]);
+      } else {
+        lineHtml = lineHtml.slice(0,-1);
+      }
+      html = combineLastTwoElements(html);
+    } else if (!state.split && state.tag != null && html[html.length - 1] + lineHtml[lineHtml.length - 1]) {
+      const lastLineHtml = lineHtml[lineHtml.length - 1];
+      let lastHtml = html[html.length - 1];
+      lastHtml = createHtml(state.tag, state.attrs, lastHtml + lastLineHtml);
+
+      lineHtml = lineHtml.length > 1 ? lineHtml.slice(0,-1) : lineHtml;
+      html = combineLastTwoElements(html.slice(0,-1).concat([lastHtml]));
+    } else {
+      lineHtml = combineLastTwoElements(lineHtml);
+      html = combineLastTwoElements(html);
+    }
+    return {
+      startLine: state.startLine,
+      endLine: state.endLine,
+      wrapLine: state.wrapLine,
+      html,
+      lineHtml,
+    };
   }
 }
