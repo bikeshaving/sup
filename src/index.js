@@ -64,9 +64,10 @@ const beginRule = {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
     const [contents, tokens1] = splitTokensBeforeWhere(tokens, (token) => token.name === 'end');
-    const childGroups = tag.groups
-      .slice(1)
-      .concat([makeImplicitGroup(contents)]);
+    let childGroups = tag.groups.slice(1);
+    if (contents.length) {
+      childGroups = childGroups.concat([makeImplicitGroup(contents)]);
+    }
     const childTag = makeImplicitTag(tagName, childGroups, tag.groups[0] ? tag.groups[0].position : null);
     const group = makeImplicitGroup([childTag]);
     tag = { ...tag, groups: tag.groups.slice(0,1).concat([group]) };
@@ -91,21 +92,21 @@ const documentRule = {
 const h1Rule = {
   tag: 'h1',
   lineTag: null,
-  split: true,
   block: true,
 };
 
 const h2Rule = {
   tag: 'h2',
   lineTag: null,
-  split: true,
   block: true,
 };
 
 const bRule = {
   tag: 'strong',
-  split: true,
-  block: false,
+};
+
+const iRule = {
+  tag: 'em',
 };
 
 const linkRule = {
@@ -114,8 +115,6 @@ const linkRule = {
     const href = tag.groups[0] ? interpreter.text(tag.groups[0].contents).trim() : '';
     return { href };
   },
-  split: true,
-  block: false,
 };
 
 // const dashRule = {
@@ -226,6 +225,7 @@ export class Interpreter {
         begin: beginRule,
         document: documentRule,
         b: bRule,
+        i: iRule,
         h1: h1Rule,
         h2: h2Rule,
         link: linkRule,
@@ -234,6 +234,20 @@ export class Interpreter {
         blockquote: blockquoteRule,
       },
     ];
+  }
+
+  // NOTE(BRIAN): WHY ARE YOU IMPLEMENTING INHERITANCE
+  getRule(ruleName) {
+    let i = this.ruleStack.length - 1;
+    while (i > -1) {
+      const rules = this.ruleStack[i];
+      const rule = rules[ruleName];
+      if (rule != null) {
+        return rule;
+      }
+      i--;
+    }
+    return this.defaultRule;
   }
 
   getRuleMethod(ruleName, methodName) {
@@ -321,11 +335,9 @@ export class Interpreter {
         ...state,
         endLine: tokens[i + 1] == null || isNewline(tokens[i + 1].text),
       };
-      let htmlRule;
       // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
       // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
-      switch (token.type) {
-      case 'text':
+      if (token.type === 'text') {
         if (isNewline(token.text)) {
           let lineHtml = state.lineHtml;
           if (lineHtml.join('').trim()) {
@@ -360,35 +372,22 @@ export class Interpreter {
               .concat([state.lineHtml[state.lineHtml.length - 1] + token.text]),
           };
         }
-        break;
-      case 'tag':
-        htmlRule = this.getRuleMethod(token.name, 'html');
+      } else if (token.type === 'tag') {
+        // const htmlRule = this.getRule(token.name);
+        const htmlRuleMethod = this.getRuleMethod(token.name, 'html');
         state = {
           ...state,
-          ...htmlRule(token, {
+          ...htmlRuleMethod(token, {
             ...state,
             html: state.html.concat(['']),
             lineHtml: state.lineHtml.concat(['']),
           }, this),
         };
-        break;
-      default:
-        throw new Error(`unexpected token type: ${token.type}`);
+      } else {
+        throw new Error(`Unexpected token type: ${token.type}`);
       }
       // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
-    if (topLevelCall) {
-      let lineHtml = state.lineHtml.join('').trim();
-      if (state.lineHtml.length && state.lineHtml.every((a) => a)) {
-        if (state.split && state.tag != null) {
-          lineHtml = createHtml(state.tag, state.attrs, lineHtml);
-        } else if (state.wrapLine && state.lineTag != null) {
-          lineHtml = createHtml(state.lineTag, null, lineHtml);
-        }
-      }
-      return state.html.join('').trim() + lineHtml;
-    }
-
     let lineHtml = state.lineHtml;
     let html = state.html;
     if (state.split && state.tag != null && lineHtml.join('').trim()) {
@@ -400,7 +399,7 @@ export class Interpreter {
       html = combineLastTwoElements(html);
     } else if (!state.split && state.tag != null && (html[html.length - 1] + lineHtml[lineHtml.length - 1]).trim()) {
       const lastLineHtml = lineHtml[lineHtml.length - 1].trim();
-      let lastHtml = html[html.length - 1].trim();
+      let lastHtml = html[html.length - 1];
       lastHtml = createHtml(state.tag, state.attrs, lastHtml + lastLineHtml);
 
       lineHtml = lineHtml.length > 1 ? lineHtml.slice(0,-1) : lineHtml;
@@ -408,6 +407,18 @@ export class Interpreter {
     } else {
       lineHtml = combineLastTwoElements(lineHtml);
       html = combineLastTwoElements(html);
+    }
+
+    if (topLevelCall) {
+      lineHtml = lineHtml.join('').trim();
+      if (lineHtml) {
+        if (state.split && state.tag != null) {
+          lineHtml = createHtml(state.tag, state.attrs, lineHtml);
+        } else if (state.wrapLine && state.lineTag != null) {
+          lineHtml = createHtml(state.lineTag, null, lineHtml);
+        }
+      }
+      return html.join('') + lineHtml;
     }
     return {
       startLine: state.startLine,
