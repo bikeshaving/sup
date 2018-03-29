@@ -74,7 +74,6 @@ const beginRule = {
     return [tag, tokens1];
   },
   html(tag, state, interpreter) {
-    if (tag.groups.length === 0) { return state; }
     return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   },
 };
@@ -329,18 +328,18 @@ export class Interpreter {
       case 'text':
         if (isNewline(token.text)) {
           let lineHtml = state.lineHtml;
-          if (lineHtml.join('')) {
+          if (lineHtml.join('').trim()) {
             if (state.split && state.tag != null) {
-              if (lineHtml[lineHtml.length - 1]) {
-                lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1])]);
+              if (lineHtml[lineHtml.length - 1].trim()) {
+                lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
               } else {
                 lineHtml = lineHtml.slice(0,-1);
               }
             }
             if (state.wrapLine && state.lineTag != null) {
-              lineHtml = createHtml(state.lineTag, null, lineHtml.join(''));
+              lineHtml = createHtml(state.lineTag, null, lineHtml.join('').trim());
             } else {
-              lineHtml = lineHtml.join('');
+              lineHtml = lineHtml.join('').trim();
             }
           } else {
             lineHtml = '';
@@ -379,7 +378,7 @@ export class Interpreter {
       // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
     if (topLevelCall) {
-      let lineHtml = state.lineHtml.join('');
+      let lineHtml = state.lineHtml.join('').trim();
       if (state.lineHtml.length && state.lineHtml.every((a) => a)) {
         if (state.split && state.tag != null) {
           lineHtml = createHtml(state.tag, state.attrs, lineHtml);
@@ -387,21 +386,21 @@ export class Interpreter {
           lineHtml = createHtml(state.lineTag, null, lineHtml);
         }
       }
-      return state.html.join('') + lineHtml;
+      return state.html.join('').trim() + lineHtml;
     }
 
     let lineHtml = state.lineHtml;
     let html = state.html;
-    if (state.split && state.tag != null && lineHtml.join('')) {
-      if (lineHtml[lineHtml.length - 1]) {
-        lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1])]);
+    if (state.split && state.tag != null && lineHtml.join('').trim()) {
+      if (lineHtml[lineHtml.length - 1].trim()) {
+        lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
       } else {
         lineHtml = lineHtml.slice(0,-1);
       }
       html = combineLastTwoElements(html);
-    } else if (!state.split && state.tag != null && html[html.length - 1] + lineHtml[lineHtml.length - 1]) {
-      const lastLineHtml = lineHtml[lineHtml.length - 1];
-      let lastHtml = html[html.length - 1];
+    } else if (!state.split && state.tag != null && (html[html.length - 1] + lineHtml[lineHtml.length - 1]).trim()) {
+      const lastLineHtml = lineHtml[lineHtml.length - 1].trim();
+      let lastHtml = html[html.length - 1].trim();
       lastHtml = createHtml(state.tag, state.attrs, lastHtml + lastLineHtml);
 
       lineHtml = lineHtml.length > 1 ? lineHtml.slice(0,-1) : lineHtml;
