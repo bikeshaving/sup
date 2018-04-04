@@ -70,10 +70,18 @@ describe('parse', () => {
     global.poop = blockquote;
     assert.equal(
       interpreter.html(interpreter.group(parse(blockquote))),
-      '<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>'
+      '<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>',
     );
-    // const lists = fs.readFileSync(path.join(__dirname, './fixtures/lists.sup'), 'utf8');
-    // global.poop = lists;
-    // console.log(interpreter.html(interpreter.group(parse(lists))));
+    assert.equal(
+      interpreter.html(interpreter.group(parse('aaa\\begin{blockquote}\nbbb\nccc\n\\end\n'))),
+      '<p>aaa</p><blockquote><p>bbb</p><p>ccc</p></blockquote>',
+    );
+    assert.equal(
+      interpreter.html(interpreter.group(parse('bad \\h1{edge case!} bad'))),
+      '<p>bad</p><h1>edge case!</h1><p>bad</p>',
+    );
+    const lists = fs.readFileSync(path.join(__dirname, './fixtures/lists.sup'), 'utf8');
+    global.poop = lists;
+    console.log(interpreter.html(interpreter.group(parse(lists))));
   });
 });

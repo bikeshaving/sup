@@ -26,7 +26,7 @@ function splitTokensBeforeWhere(tokens, fn) {
       if (token.name === 'begin') {
         beginCount++;
       } else if (token.name === 'end') {
-        beginCount--;
+        beginCount = Math.max(0, beginCount - 1);
       }
       before.push(token);
     }
@@ -71,7 +71,7 @@ const beginRule = {
     const childTag = makeImplicitTag(tagName, childGroups, tag.groups[0] ? tag.groups[0].position : null);
     const group = makeImplicitGroup([childTag]);
     tag = { ...tag, groups: tag.groups.slice(0,1).concat([group]) };
-    // TODO: return childTag and not tag to elide begin completely?
+    // NOTE: return childTag and not tag to elide begin completely?
     return [tag, tokens1];
   },
   html(tag, state, interpreter) {
@@ -209,7 +209,6 @@ const defaultRule = {
     });
     return {
       ...childState,
-      wrapLine: !(this.block && state.startLine && state.endLine),
     };
   },
 };
@@ -318,11 +317,10 @@ export class Interpreter {
       // propagate forward and down
       html: [''],
       lineHtml: [''],
-
       startLine: true,
       endLine: false,
-      wrapLine: true,
 
+      // propagate down only
       tag: this.defaultRule.tag,
       attrs: null,
       lineTag: this.defaultRule.lineTag,
@@ -335,20 +333,19 @@ export class Interpreter {
         ...state,
         endLine: tokens[i + 1] == null || isNewline(tokens[i + 1].text),
       };
-      // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
-      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
+      //console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
+      //console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
       if (token.type === 'text') {
         if (isNewline(token.text)) {
           let lineHtml = state.lineHtml;
+          // linehtml repetition
           if (lineHtml.join('').trim()) {
             if (state.split && state.tag != null) {
               if (lineHtml[lineHtml.length - 1].trim()) {
                 lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
-              } else {
-                lineHtml = lineHtml.slice(0,-1);
               }
             }
-            if (state.wrapLine && state.lineTag != null) {
+            if (state.lineTag != null) {
               lineHtml = createHtml(state.lineTag, null, lineHtml.join('').trim());
             } else {
               lineHtml = lineHtml.join('').trim();
@@ -361,7 +358,6 @@ export class Interpreter {
             lineHtml: [''],
             html: state.html.slice(0,-1).concat([state.html[state.html.length - 1] + lineHtml]),
             startLine: true,
-            wrapLine: true,
           };
         } else {
           state = {
@@ -373,8 +369,34 @@ export class Interpreter {
           };
         }
       } else if (token.type === 'tag') {
-        // const htmlRule = this.getRule(token.name);
+        const htmlRule = this.getRule(token.name);
+        if (htmlRule.block) {
+          let lineHtml = state.lineHtml;
+          // linehtml repetition
+          if (lineHtml.join('').trim()) {
+            if (state.split && state.tag != null) {
+              if (lineHtml[lineHtml.length - 1].trim()) {
+                lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
+              }
+            }
+            if (state.lineTag != null) {
+              lineHtml = createHtml(state.lineTag, null, lineHtml.join('').trim());
+            } else {
+              lineHtml = lineHtml.join('').trim();
+            }
+          } else {
+            lineHtml = '';
+          }
+          state = {
+            ...state,
+            lineHtml: [''],
+            html: state.html.slice(0,-1).concat([state.html[state.html.length - 1] + lineHtml]),
+            startLine: true,
+          };
+        }
         const htmlRuleMethod = this.getRuleMethod(token.name, 'html');
+        let html = state.html;
+        let lineHtml = state.lineHtml;
         state = {
           ...state,
           ...htmlRuleMethod(token, {
@@ -386,11 +408,15 @@ export class Interpreter {
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
+      //console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
     let lineHtml = state.lineHtml;
     let html = state.html;
-    if (state.split && state.tag != null && lineHtml.join('').trim()) {
+    if (state.block && state.tag != null && lineHtml.join('').trim()) {
+      html = html.slice(0,-1).concat([html[html.length - 1] + createHtml(state.tag, state.attrs, lineHtml.join('').trim())]);
+      html = combineLastTwoElements(html);
+      lineHtml = [''];
+    } else if (state.split && state.tag != null && lineHtml.join('').trim()) {
       if (lineHtml[lineHtml.length - 1].trim()) {
         lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
       } else {
@@ -410,20 +436,26 @@ export class Interpreter {
     }
 
     if (topLevelCall) {
-      lineHtml = lineHtml.join('').trim();
-      if (lineHtml) {
+      // linehtml repetition
+      if (lineHtml.join('').trim()) {
         if (state.split && state.tag != null) {
-          lineHtml = createHtml(state.tag, state.attrs, lineHtml);
-        } else if (state.wrapLine && state.lineTag != null) {
-          lineHtml = createHtml(state.lineTag, null, lineHtml);
+          if (lineHtml[lineHtml.length - 1].trim()) {
+            lineHtml = lineHtml.slice(0,-1).concat([createHtml(state.tag, state.attrs, lineHtml[lineHtml.length - 1].trim())]);
+          }
         }
+        if (state.lineTag != null) {
+          lineHtml = createHtml(state.lineTag, null, lineHtml.join('').trim());
+        } else {
+          lineHtml = lineHtml.join('').trim();
+        }
+      } else {
+        lineHtml = '';
       }
       return html.join('') + lineHtml;
     }
     return {
       startLine: state.startLine,
       endLine: state.endLine,
-      wrapLine: state.wrapLine,
       html,
       lineHtml,
     };
