@@ -516,3 +516,8 @@ export class Interpreter {
     return { html, lineHtml };
   }
 }
+
+export function parseHtml(text) {
+  const interpreter = new Interpreter();
+  return interpreter.html(interpreter.group(parse(text)));
+}

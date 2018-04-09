@@ -307,12 +307,12 @@ export function parse(text) {
   // TODO: stop throwing errors
   const lexResult = SupLexer.tokenize(text);
   if (lexResult.errors.length > 0) {
-    throw lexResult.errors;
+    console.error(lexResult.errors);
   }
   parser.input = lexResult.tokens;
   const result = parser.document();
   if (parser.errors.length > 0) {
-    throw parser.errors;
+    console.error(parser.errors);
   }
   return visitor.visit(result);
 }
