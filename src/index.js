@@ -75,15 +75,6 @@ const beginRule = {
     return [tag, tokens1];
   },
   html(tag, state, interpreter) {
-    // TODO: it feels wrong to put this here.
-    state = {
-      ...state,
-      tag: 'tag' in this ? this.tag : interpreter.defaultRule.tag,
-      attrs: 'getAttrs' in this ? this.getAttrs(tag, state, interpreter) : null,
-      lineTag: 'lineTag' in this ? this.lineTag : interpreter.defaultRule.lineTag,
-      split: 'split' in this ? this.split : interpreter.defaultRule.split,
-      block: 'block' in this ? this.block : interpreter.defaultRule.block,
-    };
     return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   },
 };
@@ -212,22 +203,14 @@ const defaultRule = {
   lineTag: 'p',
   split: true,
   block: false,
+  getAttrs() {},
   html(tag, state, interpreter) {
     const lastGroup = tag.groups[tag.groups.length - 1];
     let contents = lastGroup != null ? lastGroup.contents : [];
     if (lastGroup && lastGroup.implicit) {
       contents = removeLeadingWhitespace(lastGroup.contents);
     }
-    // TODO: it feels wrong to put this here.
-    const childState = interpreter.html(contents, {
-      ...state,
-      tag: 'tag' in this ? this.tag : interpreter.defaultRule.tag,
-      attrs: 'getAttrs' in this ? this.getAttrs(tag, state, interpreter) : null,
-      lineTag: 'lineTag' in this ? this.lineTag : interpreter.defaultRule.lineTag,
-      split: 'split' in this ? this.split : interpreter.defaultRule.split,
-      block: 'block' in this ? this.block : interpreter.defaultRule.block,
-    });
-    return childState;
+    return interpreter.html(contents, state);
   },
 };
 
@@ -423,6 +406,11 @@ export class Interpreter {
           ...state,
           ...htmlRuleMethod(token, {
             ...state,
+            tag: 'tag' in htmlRule ? htmlRule.tag : this.defaultRule.tag,
+            attrs: 'getAttrs' in htmlRule? htmlRule.getAttrs(token, state, this) : this.defaultRule.getAttrs(token, state, this),
+            lineTag: 'lineTag' in htmlRule ? htmlRule.lineTag : this.defaultRule.lineTag,
+            split: 'split' in htmlRule ? htmlRule.split : this.defaultRule.split,
+            block: 'block' in htmlRule ? htmlRule.block : this.defaultRule.block,
             html: state.html.concat(['']),
             lineHtml: state.lineHtml.concat(['']),
             tagName: token.name,
