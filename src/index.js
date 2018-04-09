@@ -321,8 +321,6 @@ export class Interpreter {
       // propagate forward and down
       html: [''],
       lineHtml: [''],
-      startLine: true,
-      endLine: false,
 
       // propagate down only
       tag: this.defaultRule.tag,
@@ -335,7 +333,6 @@ export class Interpreter {
       const token = tokens[i];
       state = {
         ...state,
-        endLine: tokens[i + 1] == null || isNewline(tokens[i + 1].text),
       };
       // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
       // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
@@ -361,12 +358,10 @@ export class Interpreter {
             ...state,
             lineHtml: [''],
             html: state.html.slice(0,-1).concat([state.html[state.html.length - 1] + lineHtml]),
-            startLine: true,
           };
         } else {
           state = {
             ...state,
-            startLine: state.startLine && !token.text.trim(),
             lineHtml: state.lineHtml
               .slice(0,-1)
               .concat([state.lineHtml[state.lineHtml.length - 1] + token.text]),
@@ -395,13 +390,10 @@ export class Interpreter {
             ...state,
             lineHtml: [''],
             html: state.html.slice(0,-1).concat([state.html[state.html.length - 1] + lineHtml]),
-            startLine: true,
           };
         }
         this.ruleStack.push(htmlRule.rules || {});
         const htmlRuleMethod = this.getRuleMethod(token.name, 'html');
-        let html = state.html;
-        let lineHtml = state.lineHtml;
         state = {
           ...state,
           ...htmlRuleMethod(token, {
@@ -466,8 +458,6 @@ export class Interpreter {
       return html.join('') + lineHtml;
     }
     return {
-      startLine: state.startLine,
-      endLine: state.endLine,
       html,
       lineHtml,
     };
