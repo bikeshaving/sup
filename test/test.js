@@ -47,7 +47,6 @@ describe('parse', () => {
     assert.equal(interpreter.html(interpreter.group(parse('poop\npoop'))), '<p>poop</p><p>poop</p>');
     const sup = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.sup'), 'utf8');
     const html = fs.readFileSync(path.join(__dirname, './fixtures/hello-world.html'), 'utf8');
-    global.poop = sup;
     assert.equal(interpreter.html(interpreter.group(parse(sup))), html.replace(/\n$/, ''));
 
     const sup1 = 'this is \\b{some} text\nthis is some other text';
@@ -67,7 +66,6 @@ describe('parse', () => {
       '<p><a href="http://google.com">What does this look like?</a></p><p><a href="http://google.com">Why would you ever want a link with newlines in it?</a></p>',
     );
     const blockquote = fs.readFileSync(path.join(__dirname, './fixtures/blockquote.sup'), 'utf8');
-    global.poop = blockquote;
     assert.equal(
       interpreter.html(interpreter.group(parse(blockquote))),
       '<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>',
@@ -81,7 +79,12 @@ describe('parse', () => {
       '<p>bad</p><h1>edge case!</h1><p>bad</p>',
     );
     const lists = fs.readFileSync(path.join(__dirname, './fixtures/lists.sup'), 'utf8');
-    global.poop = lists;
-    console.log(interpreter.html(interpreter.group(parse(lists))));
+    assert.equal(
+      interpreter.html(interpreter.group(parse(lists))),
+      '<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>',
+    );
+
+    // global.poop = '\\h1 aaa\\begin{b}\nbbb\n\\end\n';
+    // console.log(interpreter.html(interpreter.group(parse(poop))));
   });
 });

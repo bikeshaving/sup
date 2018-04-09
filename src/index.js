@@ -75,6 +75,15 @@ const beginRule = {
     return [tag, tokens1];
   },
   html(tag, state, interpreter) {
+    // TODO: it feels wrong to put this here.
+    state = {
+      ...state,
+      tag: 'tag' in this ? this.tag : interpreter.defaultRule.tag,
+      attrs: 'getAttrs' in this ? this.getAttrs(tag, state, interpreter) : null,
+      lineTag: 'lineTag' in this ? this.lineTag : interpreter.defaultRule.lineTag,
+      split: 'split' in this ? this.split : interpreter.defaultRule.split,
+      block: 'block' in this ? this.block : interpreter.defaultRule.block,
+    };
     return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   },
 };
@@ -117,21 +126,34 @@ const linkRule = {
   },
 };
 
-// const dashRule = {
-//   tag: 'li',
-//   group(tag, tokens) {
-//     const [contents, tokens1] = splitTokensBeforeWhere(tokens, (token) => token.name === '-');
-//     const group = tag.groups[0];
-//     return [tag, tokens];
-//   }
-// };
+const dashRule = {
+  tag: 'li',
+  block: true,
+  split: false,
+  group(tag, tokens) {
+    const [contents, tokens1] = splitTokensBeforeWhere(tokens, (token) => token.name === '-');
+    const group = makeImplicitGroup(contents);
+    tag = {...tag, groups: tag.groups.concat([group]) };
+    return [tag, tokens1];
+  }
+};
 
 const olRule = {
   tag: 'ol',
+  block: true,
+  split: false,
+  rules: {
+    '-': dashRule,
+  },
 };
 
 const ulRule = {
   tag: 'ul',
+  block: true,
+  split: false,
+  rules: {
+    '-': dashRule,
+  },
 };
 
 const blockquoteRule = {
@@ -191,14 +213,12 @@ const defaultRule = {
   split: true,
   block: false,
   html(tag, state, interpreter) {
-    if (tag.groups.length === 0) {
-      return state;
-    }
     const lastGroup = tag.groups[tag.groups.length - 1];
-    let contents = lastGroup.contents;
-    if (lastGroup.implicit) {
+    let contents = lastGroup != null ? lastGroup.contents : [];
+    if (lastGroup && lastGroup.implicit) {
       contents = removeLeadingWhitespace(lastGroup.contents);
     }
+    // TODO: it feels wrong to put this here.
     const childState = interpreter.html(contents, {
       ...state,
       tag: 'tag' in this ? this.tag : interpreter.defaultRule.tag,
@@ -207,9 +227,7 @@ const defaultRule = {
       split: 'split' in this ? this.split : interpreter.defaultRule.split,
       block: 'block' in this ? this.block : interpreter.defaultRule.block,
     });
-    return {
-      ...childState,
-    };
+    return childState;
   },
 };
 
@@ -270,8 +288,10 @@ export class Interpreter {
       let token = tokens[0];
       tokens = tokens.slice(1);
       if (token.type === 'tag') {
-        const groupRule = this.getRuleMethod(token.name, 'group');
-        [token, tokens] = groupRule(token, tokens, this);
+        const groupRule = this.getRule(token.name);
+        const groupRuleMethod = this.getRuleMethod(token.name, 'group');
+        this.ruleStack.push(groupRule.rules || {});
+        [token, tokens] = groupRuleMethod(token, tokens, this);
         token = {
           ...token,
           groups: token.groups.map((group) => ({
@@ -279,6 +299,7 @@ export class Interpreter {
             contents: this.group(group.contents),
           })),
         };
+        this.ruleStack.pop();
       }
       groupedTokens.push(token);
     }
@@ -333,8 +354,8 @@ export class Interpreter {
         ...state,
         endLine: tokens[i + 1] == null || isNewline(tokens[i + 1].text),
       };
-      //console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
-      //console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
+      // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
+      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
       if (token.type === 'text') {
         if (isNewline(token.text)) {
           let lineHtml = state.lineHtml;
@@ -394,6 +415,7 @@ export class Interpreter {
             startLine: true,
           };
         }
+        this.ruleStack.push(htmlRule.rules || {});
         const htmlRuleMethod = this.getRuleMethod(token.name, 'html');
         let html = state.html;
         let lineHtml = state.lineHtml;
@@ -403,13 +425,16 @@ export class Interpreter {
             ...state,
             html: state.html.concat(['']),
             lineHtml: state.lineHtml.concat(['']),
+            tagName: token.name,
           }, this),
         };
+        this.ruleStack.pop();
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      //console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
+      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
+
     let lineHtml = state.lineHtml;
     let html = state.html;
     if (state.block && state.tag != null && lineHtml.join('').trim()) {
@@ -427,12 +452,11 @@ export class Interpreter {
       const lastLineHtml = lineHtml[lineHtml.length - 1].trim();
       let lastHtml = html[html.length - 1];
       lastHtml = createHtml(state.tag, state.attrs, lastHtml + lastLineHtml);
-
       lineHtml = lineHtml.length > 1 ? lineHtml.slice(0,-1) : lineHtml;
       html = combineLastTwoElements(html.slice(0,-1).concat([lastHtml]));
     } else {
-      lineHtml = combineLastTwoElements(lineHtml);
       html = combineLastTwoElements(html);
+      lineHtml = combineLastTwoElements(lineHtml);
     }
 
     if (topLevelCall) {

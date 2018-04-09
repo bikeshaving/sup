@@ -45,18 +45,18 @@
                           {
                             "type": "text",
                             "text": " Item 1"
+                          },
+                          {
+                            "type": "text",
+                            "text": "\n"
+                          },
+                          {
+                            "type": "text",
+                            "text": "  "
                           }
                         ]
                       }
                     ]
-                  },
-                  {
-                    "type": "text",
-                    "text": "\n"
-                  },
-                  {
-                    "type": "text",
-                    "text": "  "
                   },
                   {
                     "type": "tag",
@@ -69,18 +69,18 @@
                           {
                             "type": "text",
                             "text": " Item 2"
+                          },
+                          {
+                            "type": "text",
+                            "text": "\n"
+                          },
+                          {
+                            "type": "text",
+                            "text": "  "
                           }
                         ]
                       }
                     ]
-                  },
-                  {
-                    "type": "text",
-                    "text": "\n"
-                  },
-                  {
-                    "type": "text",
-                    "text": "  "
                   },
                   {
                     "type": "tag",
@@ -93,41 +93,18 @@
                           {
                             "type": "text",
                             "text": " Item 3"
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "type": "text",
-                    "text": "\n"
-                  },
-                  {
-                    "type": "text",
-                    "text": "  "
-                  },
-                  {
-                    "type": "tag",
-                    "name": "begin",
-                    "groups": [
-                      {
-                        "type": "group",
-                        "implicit": true,
-                        "contents": [
+                          },
                           {
                             "type": "text",
-                            "text": " ul"
-                          }
-                        ]
-                      },
-                      {
-                        "type": "group",
-                        "implicit": true,
-                        "contents": [
+                            "text": "\n"
+                          },
+                          {
+                            "type": "text",
+                            "text": "  "
+                          },
                           {
                             "type": "tag",
-                            "name": "ul",
-                            "implicit": true,
+                            "name": "begin",
                             "groups": [
                               {
                                 "type": "group",
@@ -135,15 +112,18 @@
                                 "contents": [
                                   {
                                     "type": "text",
-                                    "text": "\n"
-                                  },
-                                  {
-                                    "type": "text",
-                                    "text": "    "
-                                  },
+                                    "text": " ul"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "group",
+                                "implicit": true,
+                                "contents": [
                                   {
                                     "type": "tag",
-                                    "name": "-",
+                                    "name": "ul",
+                                    "implicit": true,
                                     "groups": [
                                       {
                                         "type": "group",
@@ -151,64 +131,84 @@
                                         "contents": [
                                           {
                                             "type": "text",
-                                            "text": " Sub-item 1"
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "type": "text",
-                                    "text": "\n"
-                                  },
-                                  {
-                                    "type": "text",
-                                    "text": "    "
-                                  },
-                                  {
-                                    "type": "tag",
-                                    "name": "-",
-                                    "groups": [
-                                      {
-                                        "type": "group",
-                                        "implicit": true,
-                                        "contents": [
+                                            "text": "\n"
+                                          },
                                           {
                                             "type": "text",
-                                            "text": " Sub-item 2"
+                                            "text": "    "
+                                          },
+                                          {
+                                            "type": "tag",
+                                            "name": "-",
+                                            "groups": [
+                                              {
+                                                "type": "group",
+                                                "implicit": true,
+                                                "contents": [
+                                                  {
+                                                    "type": "text",
+                                                    "text": " Sub-item 1"
+                                                  },
+                                                  {
+                                                    "type": "text",
+                                                    "text": "\n"
+                                                  },
+                                                  {
+                                                    "type": "text",
+                                                    "text": "    "
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "tag",
+                                            "name": "-",
+                                            "groups": [
+                                              {
+                                                "type": "group",
+                                                "implicit": true,
+                                                "contents": [
+                                                  {
+                                                    "type": "text",
+                                                    "text": " Sub-item 2"
+                                                  },
+                                                  {
+                                                    "type": "text",
+                                                    "text": "\n"
+                                                  },
+                                                  {
+                                                    "type": "text",
+                                                    "text": "  "
+                                                  }
+                                                ]
+                                              }
+                                            ]
                                           }
                                         ]
                                       }
                                     ]
-                                  },
-                                  {
-                                    "type": "text",
-                                    "text": "\n"
-                                  },
-                                  {
-                                    "type": "text",
-                                    "text": "  "
                                   }
                                 ]
                               }
                             ]
+                          },
+                          {
+                            "type": "tag",
+                            "name": "end",
+                            "groups": []
+                          },
+                          {
+                            "type": "text",
+                            "text": "\n"
+                          },
+                          {
+                            "type": "text",
+                            "text": "  "
                           }
                         ]
                       }
                     ]
-                  },
-                  {
-                    "type": "tag",
-                    "name": "end",
-                    "groups": []
-                  },
-                  {
-                    "type": "text",
-                    "text": "\n"
-                  },
-                  {
-                    "type": "text",
-                    "text": "  "
                   },
                   {
                     "type": "tag",
@@ -221,12 +221,7 @@
                           {
                             "type": "text",
                             "text": " Item 4"
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                          ,
+                          },
                           {
                             "type": "text",
                             "text": "\n"
@@ -239,6 +234,10 @@
                             "type": "text",
                             "text": "\n"
                           }
+                        ]
+                      }
+                    ]
+                  }
                 ]
               }
             ]
