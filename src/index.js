@@ -88,6 +88,13 @@ const beginRule = {
   }
 };
 
+const endRule = {
+  html(tag, stack, interpreter) {
+    // TODO: it’s gotta be easier to no-op than this.
+    return interpreter.html([], stack);
+  }
+};
+
 const documentRule = {
   tag: null,
   split: false,
