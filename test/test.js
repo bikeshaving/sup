@@ -3,7 +3,7 @@ import { use, assert } from "chai";
 import chaiExclude from "chai-exclude";
 use(chaiExclude);
 
-import { parse, Interpreter } from "../src/index.js";
+import { parse, Interpreter, parseHtml } from "../src/index.js";
 import fs from "fs";
 import path from "path";
 
@@ -74,73 +74,78 @@ describe("parse", () => {
 
   it("should produce html", () => {
     const interpreter = new Interpreter();
-    assert.equal(
-      interpreter.html(interpreter.group(parse("poop\npoop"))),
-      "<p>poop</p><p>poop</p>"
-    );
-    const sup = fs.readFileSync(
+
+    assert.equal(parseHtml("poop\npoop"), "<p>poop</p><p>poop</p>");
+
+    const helloWorldSup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
       "utf8"
     );
-    const html = fs.readFileSync(
+    const helloWorldHtml = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.html"),
       "utf8"
     );
-    assert.equal(
-      interpreter.html(interpreter.group(parse(sup))),
-      html.replace(/\n$/, "")
-    );
+    assert.equal(parseHtml(helloWorldSup), helloWorldHtml.replace(/\n$/, ""));
 
-    const sup1 = "this is \\b{some} text\nthis is some other text";
+    const bold = "this is \\b{some} text\nthis is some other text";
     assert.equal(
-      interpreter.html(interpreter.group(parse(sup1))),
+      parseHtml(bold),
       "<p>this is <strong>some</strong> text</p><p>this is some other text</p>"
     );
 
-    const sup2 = fs.readFileSync(
+    const links = fs.readFileSync(
       path.join(__dirname, "./fixtures/links.sup"),
       "utf8"
     );
     assert.equal(
-      interpreter.html(interpreter.group(parse(sup2))),
+      parseHtml(links),
       '<p>Visit <a href="http://google.com">Google</a> to start surfing the world wide web.</p><p>Or not (<a href="http://google.com">http://google.com</a>).</p>'
     );
-    const sup3 = fs.readFileSync(
+
+    const multilineLinks = fs.readFileSync(
       path.join(__dirname, "./fixtures/multiline-link.sup"),
       "utf8"
     );
     assert.equal(
-      interpreter.html(interpreter.group(parse(sup3))),
+      parseHtml(multilineLinks),
       '<p><a href="http://google.com">What does this look like?</a></p><p><a href="http://google.com">Why would you ever want a link with newlines in it?</a></p>'
     );
+
     const blockquote = fs.readFileSync(
       path.join(__dirname, "./fixtures/blockquote.sup"),
       "utf8"
     );
     assert.equal(
-      interpreter.html(interpreter.group(parse(blockquote))),
+      parseHtml(blockquote),
       "<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>"
     );
+
     assert.equal(
       interpreter.html(
         interpreter.group(parse("aaa\\begin{blockquote}\nbbb\nccc\n\\end\n"))
       ),
       "<p>aaa</p><blockquote><p>bbb</p><p>ccc</p></blockquote>"
     );
+
     assert.equal(
-      interpreter.html(interpreter.group(parse("bad \\h1{edge case!} bad"))),
+      parseHtml("bad \\h1{edge case!} bad"),
       "<p>bad</p><h1>edge case!</h1><p>bad</p>"
     );
+
     const lists = fs.readFileSync(
       path.join(__dirname, "./fixtures/lists.sup"),
       "utf8"
     );
     assert.equal(
-      interpreter.html(interpreter.group(parse(lists))),
+      parseHtml(lists),
       "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>"
     );
 
-    // global.poop = '\\h1 aaa\\begin{b}\nbbb\n\\end\n';
-    // console.log(interpreter.html(interpreter.group(parse(poop))));
+    // const superEdgeCase =
+    //   "\\begin{b}aaa\\begin{h1}bbb\\begin{blockquote}ccc\n\\end\\end\\end";
+    // assert.equal(
+    //   parseHtml(superEdgeCase),
+    //   "<p><strong>aaa</strong></p><h1><strong>bbb</strong></h1><blockquote><p><strong>ccc</strong></p></blockquote>"
+    // );
   });
 });

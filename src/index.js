@@ -239,6 +239,29 @@ const defaultRule = {
   }
 };
 
+function clearLine(stack) {
+  if (stack.some(state => state.line.trim())) {
+    return stack.map(state => {
+      let line = state.line.trim();
+      if (line) {
+        if (state.split && state.tag != null) {
+          line = createHtml(state.tag, state.attrs, line);
+        }
+        if (state.lineTag != null) {
+          line = createHtml(state.lineTag, null, line);
+        }
+        return {
+          ...state,
+          html: state.html + line,
+          line: ""
+        };
+      }
+      return { ...state, line };
+    });
+  }
+  return stack.map(state => ({ ...state, line: state.line.trim() }));
+}
+
 // Interpreter
 export class Interpreter {
   static defaultRule = defaultRule;
@@ -340,180 +363,104 @@ export class Interpreter {
     return topLevelCall ? state.text : state;
   }
 
-  html(tokens, state) {
-    const topLevelCall = state == null;
-    state = state || {
-      // propagate forward and down
-      html: [""],
-      lineHtml: [""],
-
-      // propagate down only
-      tag: this.defaultRule.tag,
-      attrs: null,
-      lineTag: this.defaultRule.lineTag,
-      split: this.defaultRule.split,
-      block: this.defaultRule.block
-    };
+  html(tokens, stack) {
+    const topLevelCall = stack == null;
+    if (topLevelCall) {
+      const initialState = {
+        html: "",
+        line: "",
+        tag: this.defaultRule.tag,
+        attrs: null,
+        lineTag: this.defaultRule.lineTag,
+        split: this.defaultRule.split,
+        block: this.defaultRule.block
+      };
+      stack = [initialState];
+    }
     for (let i = 0; i < tokens.length; i++) {
+      const state = stack[stack.length - 1];
       const token = tokens[i];
-      // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
-      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
+      // console.log(global.poop ? "\x1b[31m" + JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) + "\x1b[0m" : "");
+      // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), state);
       if (token.type === "text") {
         if (isNewline(token.text)) {
-          let lineHtml = state.lineHtml;
-          // linehtml repetition
-          if (lineHtml.join("").trim()) {
-            if (state.split && state.tag != null) {
-              if (lineHtml[lineHtml.length - 1].trim()) {
-                lineHtml = replaceLast(lineHtml, last =>
-                  createHtml(state.tag, state.attrs, last.trim())
-                );
-              }
-            }
-            if (state.lineTag != null) {
-              lineHtml = createHtml(
-                state.lineTag,
-                null,
-                lineHtml.join("").trim()
-              );
-            } else {
-              lineHtml = lineHtml.join("").trim();
-            }
-          } else {
-            lineHtml = "";
-          }
-          state = {
+          stack = clearLine(stack);
+        } else if (token.text.trim()) {
+          stack = replaceLast(stack, state => ({
             ...state,
-            lineHtml: [""],
-            html: replaceLast(state.html, last => last + lineHtml)
-          };
-        } else {
-          state = {
-            ...state,
-            lineHtml: replaceLast(state.lineHtml, last => last + token.text)
-          };
+            line: state.line + token.text
+          }));
         }
       } else if (token.type === "tag") {
         const htmlRule = this.getRule(token.name);
         if (htmlRule.block) {
-          let lineHtml = state.lineHtml;
-          // linehtml repetition
-          if (lineHtml.join("").trim()) {
-            if (state.split && state.tag != null) {
-              if (lineHtml[lineHtml.length - 1].trim()) {
-                lineHtml = replaceLast(lineHtml, last =>
-                  createHtml(state.tag, state.attrs, last.trim())
-                );
-              }
-            }
-            if (state.lineTag != null) {
-              lineHtml = createHtml(
-                state.lineTag,
-                null,
-                lineHtml.join("").trim()
-              );
-            } else {
-              lineHtml = lineHtml.join("").trim();
-            }
-          } else {
-            lineHtml = "";
-          }
-          state = {
-            ...state,
-            lineHtml: [""],
-            html: replaceLast(state.html, last => last + lineHtml)
-          };
+          stack = clearLine(stack);
         }
         this.ruleStack.push(htmlRule.rules || {});
         const htmlRuleMethod = this.getRuleMethod(token.name, "html");
-        state = {
-          ...state,
-          ...htmlRuleMethod(
-            token,
-            {
-              ...state,
-              tag: "tag" in htmlRule ? htmlRule.tag : this.defaultRule.tag,
-              attrs:
-                "getAttrs" in htmlRule
-                  ? htmlRule.getAttrs(token, state, this)
-                  : this.defaultRule.getAttrs(token, state, this),
-              lineTag:
-                "lineTag" in htmlRule
-                  ? htmlRule.lineTag
-                  : this.defaultRule.lineTag,
-              split:
-                "split" in htmlRule ? htmlRule.split : this.defaultRule.split,
-              block:
-                "block" in htmlRule ? htmlRule.block : this.defaultRule.block,
-              html: state.html.concat([""]),
-              lineHtml: state.lineHtml.concat([""]),
-              tagName: token.name
-            },
-            this
-          )
-        };
+        stack = stack.concat([
+          {
+            ...state,
+            html: "",
+            line: "",
+            tag: "tag" in htmlRule ? htmlRule.tag : this.defaultRule.tag,
+            attrs:
+              "getAttrs" in htmlRule
+                ? htmlRule.getAttrs(token, state, this)
+                : this.defaultRule.getAttrs(token, state, this),
+            lineTag:
+              "lineTag" in htmlRule
+                ? htmlRule.lineTag
+                : this.defaultRule.lineTag,
+            split:
+              "split" in htmlRule ? htmlRule.split : this.defaultRule.split,
+            block: "block" in htmlRule ? htmlRule.block : this.defaultRule.block
+          }
+        ]);
+        stack = htmlRuleMethod(token, stack, this);
         this.ruleStack.pop();
+        // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), state);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
     }
-
-    let lineHtml = state.lineHtml;
-    let html = state.html;
-    if (state.block && state.tag != null && lineHtml.join("").trim()) {
-      html = replaceLast(
-        html,
-        last =>
-          last + createHtml(state.tag, state.attrs, lineHtml.join("").trim())
-      );
-      html = combineLastTwoElements(html);
-      lineHtml = [""];
-    } else if (state.split && state.tag != null && lineHtml.join("").trim()) {
-      if (lineHtml[lineHtml.length - 1].trim()) {
-        lineHtml = replaceLast(lineHtml, last =>
-          createHtml(state.tag, state.attrs, last.trim())
-        );
-      } else {
-        lineHtml = lineHtml.slice(0, -1);
-      }
-      html = combineLastTwoElements(html);
+    let state = stack[stack.length - 1];
+    if (state.block && state.tag != null && state.line.trim()) {
+      // NOTE: this condition doesn’t make much sense
+      state = {
+        ...state,
+        html:
+          state.html + createHtml(state.tag, state.attrs, state.line.trim()),
+        line: ''
+      };
+    } else if (state.split && state.tag != null && state.line.trim()) {
+      state = {
+        ...state,
+        line: createHtml(state.tag, state.attrs, state.line.trim())
+      };
     } else if (
       !state.split &&
       state.tag != null &&
-      (html[html.length - 1] + lineHtml[lineHtml.length - 1]).trim()
+      (state.html + state.line).trim()
     ) {
-      const lastLineHtml = lineHtml[lineHtml.length - 1].trim();
-      let lastHtml = html[html.length - 1];
-      lastHtml = createHtml(state.tag, state.attrs, lastHtml + lastLineHtml);
-      lineHtml = lineHtml.length > 1 ? lineHtml.slice(0, -1) : lineHtml;
-      html = combineLastTwoElements(html.slice(0, -1).concat([lastHtml]));
-    } else {
-      html = combineLastTwoElements(html);
-      lineHtml = combineLastTwoElements(lineHtml);
+      state = {
+        ...state,
+        html: createHtml(state.tag, state.attrs, state.html + state.line),
+        line: ""
+      };
     }
+    stack = replaceLast(stack, () => state);
 
     if (topLevelCall) {
-      // linehtml repetition
-      if (lineHtml.join("").trim()) {
-        if (state.split && state.tag != null) {
-          if (lineHtml[lineHtml.length - 1].trim()) {
-            lineHtml = replaceLast(lineHtml, last =>
-              createHtml(state.tag, state.attrs, last.trim())
-            );
-          }
-        }
-        if (state.lineTag != null) {
-          lineHtml = createHtml(state.lineTag, null, lineHtml.join("").trim());
-        } else {
-          lineHtml = lineHtml.join("").trim();
-        }
-      } else {
-        lineHtml = "";
-      }
-      return html.join("") + lineHtml;
+      stack = clearLine(stack);
+      state = stack[stack.length - 1];
+      return state.html + state.line;
     }
-    return { html, lineHtml };
+    return combineLastTwoElements(stack, (parentState, childState) => ({
+      ...parentState,
+      html: parentState.html + childState.html,
+      line: parentState.line + childState.line
+    }));
   }
 }
 
