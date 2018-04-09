@@ -5,7 +5,7 @@
     "es6": true,
     "node": true
   },
-  "extends": "eslint:recommended",
+  "extends": "plugin:prettier/recommended",
   "parser": "babel-eslint",
   "parserOptions": {
     "sourceType": "module"
@@ -14,28 +14,8 @@
     "react"
   ],
   "rules": {
-    "indent": [
-      "error",
-      2
-    ],
-    "linebreak-style": [
-      "error",
-      "unix"
-    ],
-    "quotes": [
-      "error",
-      "single",
-      { "avoidEscape": true }
-    ],
-    "semi": [
-      "error",
-      "always"
-    ],
+    "linebreak-style": ["error", "unix"],
     "no-unused-vars": ["error", { "args": "none" }],
-    "no-console": 0,
-    "comma-dangle": [
-      "error",
-      "only-multiline"
-    ]
+    "no-console": 0
   }
 }
