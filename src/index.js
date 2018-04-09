@@ -185,6 +185,10 @@ function isNewline(t) {
   return /(\r\n|\r|\n)/.test(t);
 }
 
+function replaceLast(arr, replaceFn = a => a) {
+  return arr.slice(0, -1).concat([replaceFn(arr[arr.length - 1])]);
+}
+
 function combineLastTwoElements(arr, combineFn = (a, b) => a + b) {
   if (arr.length < 2) {
     return arr;
@@ -352,9 +356,6 @@ export class Interpreter {
     };
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
-      state = {
-        ...state
-      };
       // console.log(global.poop ? '\x1b[31m' + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + '^' + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + '\x1b[0m' : '');
       // console.log(JSON.stringify(token.name && '\\' + token.name || token.text), state);
       if (token.type === "text") {
@@ -364,15 +365,9 @@ export class Interpreter {
           if (lineHtml.join("").trim()) {
             if (state.split && state.tag != null) {
               if (lineHtml[lineHtml.length - 1].trim()) {
-                lineHtml = lineHtml
-                  .slice(0, -1)
-                  .concat([
-                    createHtml(
-                      state.tag,
-                      state.attrs,
-                      lineHtml[lineHtml.length - 1].trim()
-                    )
-                  ]);
+                lineHtml = replaceLast(lineHtml, last =>
+                  createHtml(state.tag, state.attrs, last.trim())
+                );
               }
             }
             if (state.lineTag != null) {
@@ -390,16 +385,12 @@ export class Interpreter {
           state = {
             ...state,
             lineHtml: [""],
-            html: state.html
-              .slice(0, -1)
-              .concat([state.html[state.html.length - 1] + lineHtml])
+            html: replaceLast(state.html, last => last + lineHtml)
           };
         } else {
           state = {
             ...state,
-            lineHtml: state.lineHtml
-              .slice(0, -1)
-              .concat([state.lineHtml[state.lineHtml.length - 1] + token.text])
+            lineHtml: replaceLast(state.lineHtml, last => last + token.text)
           };
         }
       } else if (token.type === "tag") {
@@ -410,15 +401,9 @@ export class Interpreter {
           if (lineHtml.join("").trim()) {
             if (state.split && state.tag != null) {
               if (lineHtml[lineHtml.length - 1].trim()) {
-                lineHtml = lineHtml
-                  .slice(0, -1)
-                  .concat([
-                    createHtml(
-                      state.tag,
-                      state.attrs,
-                      lineHtml[lineHtml.length - 1].trim()
-                    )
-                  ]);
+                lineHtml = replaceLast(lineHtml, last =>
+                  createHtml(state.tag, state.attrs, last.trim())
+                );
               }
             }
             if (state.lineTag != null) {
@@ -436,9 +421,7 @@ export class Interpreter {
           state = {
             ...state,
             lineHtml: [""],
-            html: state.html
-              .slice(0, -1)
-              .concat([state.html[state.html.length - 1] + lineHtml])
+            html: replaceLast(state.html, last => last + lineHtml)
           };
         }
         this.ruleStack.push(htmlRule.rules || {});
@@ -479,25 +462,18 @@ export class Interpreter {
     let lineHtml = state.lineHtml;
     let html = state.html;
     if (state.block && state.tag != null && lineHtml.join("").trim()) {
-      html = html
-        .slice(0, -1)
-        .concat([
-          html[html.length - 1] +
-            createHtml(state.tag, state.attrs, lineHtml.join("").trim())
-        ]);
+      html = replaceLast(
+        html,
+        last =>
+          last + createHtml(state.tag, state.attrs, lineHtml.join("").trim())
+      );
       html = combineLastTwoElements(html);
       lineHtml = [""];
     } else if (state.split && state.tag != null && lineHtml.join("").trim()) {
       if (lineHtml[lineHtml.length - 1].trim()) {
-        lineHtml = lineHtml
-          .slice(0, -1)
-          .concat([
-            createHtml(
-              state.tag,
-              state.attrs,
-              lineHtml[lineHtml.length - 1].trim()
-            )
-          ]);
+        lineHtml = replaceLast(lineHtml, last =>
+          createHtml(state.tag, state.attrs, last.trim())
+        );
       } else {
         lineHtml = lineHtml.slice(0, -1);
       }
@@ -522,15 +498,9 @@ export class Interpreter {
       if (lineHtml.join("").trim()) {
         if (state.split && state.tag != null) {
           if (lineHtml[lineHtml.length - 1].trim()) {
-            lineHtml = lineHtml
-              .slice(0, -1)
-              .concat([
-                createHtml(
-                  state.tag,
-                  state.attrs,
-                  lineHtml[lineHtml.length - 1].trim()
-                )
-              ]);
+            lineHtml = replaceLast(lineHtml, last =>
+              createHtml(state.tag, state.attrs, last.trim())
+            );
           }
         }
         if (state.lineTag != null) {
@@ -543,9 +513,6 @@ export class Interpreter {
       }
       return html.join("") + lineHtml;
     }
-    return {
-      html,
-      lineHtml
-    };
+    return { html, lineHtml };
   }
 }
