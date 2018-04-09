@@ -143,7 +143,7 @@ const dashRule = {
   }
 };
 
-const olRule = {
+const stepsRule = {
   tag: "ol",
   block: true,
   split: false,
@@ -152,7 +152,7 @@ const olRule = {
   }
 };
 
-const ulRule = {
+const pointsRule = {
   tag: "ul",
   block: true,
   split: false,
@@ -271,14 +271,15 @@ export class Interpreter {
     this.ruleStack = [
       {
         begin: beginRule,
+        end: endRule,
         document: documentRule,
         b: bRule,
         i: iRule,
         h1: h1Rule,
         h2: h2Rule,
         link: linkRule,
-        ol: olRule,
-        ul: ulRule,
+        steps: stepsRule,
+        points: pointsRule,
         blockquote: blockquoteRule
       }
     ];

@@ -9,7 +9,7 @@
         "contents": [
           {
             "type": "text",
-            "text": " ol"
+            "text": " steps"
           }
         ]
       },
@@ -19,7 +19,7 @@
         "contents": [
           {
             "type": "tag",
-            "name": "ol",
+            "name": "steps",
             "implicit": true,
             "groups": [
               {
@@ -112,7 +112,7 @@
                                 "contents": [
                                   {
                                     "type": "text",
-                                    "text": " ul"
+                                    "text": " points"
                                   }
                                 ]
                               },
@@ -122,7 +122,7 @@
                                 "contents": [
                                   {
                                     "type": "tag",
-                                    "name": "ul",
+                                    "name": "points",
                                     "implicit": true,
                                     "groups": [
                                       {
