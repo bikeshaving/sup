@@ -248,13 +248,15 @@ const defaultRule = {
 
 function clearLine(stack) {
   if (stack.some(state => state.line.trim())) {
-    return stack.map(state => {
+    return stack.map((state, i) => {
       let line = state.line.trim();
       if (line) {
-        if (state.split && state.tag != null) {
-          line = createHtml(state.tag, state.attrs, line);
-        }
-        if (state.lineTag != null) {
+        const parents = stack
+          .slice(0, i + 1)
+          .filter(state => state.split && state.tag != null)
+          .sort((a,b) => a.block ? 1 : b.block ? -1 : 0);
+        line = parents.reduce((line, state) => createHtml(state.tag, state.attrs, line), line);
+        if (state.lineTag != null && parents.every(state => !state.block)) {
           line = createHtml(state.lineTag, null, line);
         }
         return {
@@ -388,8 +390,8 @@ export class Interpreter {
     for (let i = 0; i < tokens.length; i++) {
       const state = stack[stack.length - 1];
       const token = tokens[i];
-      // console.log(global.poop ? "\x1b[31m" + JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) + "\x1b[0m" : "");
-      // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), state);
+      //console.log(global.poop ? /*"\x1b[31m" +*/ JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) /*+ "\x1b[0m" */ : "");
+      //console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
       if (token.type === "text") {
         if (isNewline(token.text)) {
           stack = clearLine(stack);
@@ -427,10 +429,10 @@ export class Interpreter {
         ]);
         stack = htmlRuleMethod(token, stack, this);
         this.ruleStack.pop();
-        // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), state);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
+      //console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
     }
     let state = stack[stack.length - 1];
     if (state.block && state.tag != null && state.line.trim()) {
