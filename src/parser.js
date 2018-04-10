@@ -17,10 +17,10 @@ let prevFence = null;
 function matchFence(text, startOffset) {
   let fence = "";
   let offset = startOffset;
-  // TODO: allow closing fence to have more backticks than opening fence
   while (
     text[offset] === "`" &&
-    (prevFence == null || fence.length < prevFence.length)
+    (prevFence == null ||
+      (fence.length < prevFence.length || text[offset] === "`"))
   ) {
     fence += text[offset];
     offset += 1;
@@ -40,23 +40,19 @@ const Fence = createToken({
 Fence.LABEL = "'`'";
 
 function matchFencedContents(text, startOffset) {
-  let combo = 0;
+  let nextFence = "";
   let offset = startOffset;
   let contents = "";
   while (
-    text[offset] != null &&
     prevFence != null &&
-    combo < prevFence.length
+    text[offset] != null &&
+    (nextFence.length < prevFence.length || text[offset] === "`")
   ) {
-    if (text[offset] === "`") {
-      combo += 1;
-    } else {
-      combo = 0;
-    }
+    nextFence = text[offset] === "`" ? nextFence + text[offset] : "";
     contents += text[offset];
     offset += 1;
   }
-  contents = contents.replace(/`*$/, "");
+  contents = contents.replace(new RegExp(nextFence + "$"), "");
   if (contents === "") {
     return null;
   }
@@ -143,7 +139,7 @@ class SupParser extends Parser {
       });
     });
 
-    this.RULE("groupContents", () => {
+    this.RULE("curlyContents", () => {
       this.MANY(() => {
         this.OR([
           {
@@ -160,10 +156,9 @@ class SupParser extends Parser {
       });
     });
 
-    // TODO: disallow newlines in curly group
     this.RULE("curlyGroup", () => {
       this.CONSUME(LeftCurly);
-      this.SUBRULE(this.groupContents);
+      this.SUBRULE(this.curlyContents);
       this.CONSUME(RightCurly);
     });
 
@@ -257,7 +252,7 @@ class JSONSupVisitor extends BaseSupVisitor {
   curlyGroup(ctx) {
     const leftCurly = ctx.LeftCurly[0];
     const rightCurly = ctx.RightCurly[0];
-    const contents = this.visit(ctx.groupContents);
+    const contents = this.visit(ctx.curlyContents);
     const start = {
       offset: leftCurly.startOffset,
       line: leftCurly.startLine,
@@ -277,12 +272,12 @@ class JSONSupVisitor extends BaseSupVisitor {
     }
     return {
       type: "group",
-      contents: this.visit(ctx.groupContents),
+      contents: this.visit(ctx.curlyContents),
       position: { start, end }
     };
   }
 
-  groupContents(ctx) {
+  curlyContents(ctx) {
     const texts = ctx.RegularText.map(t => ({
       type: "text",
       text: t.image,
@@ -340,10 +335,6 @@ class JSONSupVisitor extends BaseSupVisitor {
         line: rightFence.endLine,
         col: rightFence.endColumn
       };
-      // do I need this?
-      if (rightFence.startOffset < leftFence.startOffset) {
-        [leftFence, rightFence] = [rightFence, leftFence];
-      }
     } else if (fenceContents != null) {
       end = {
         offset: fenceContents.endOffset,
