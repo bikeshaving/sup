@@ -186,7 +186,7 @@ function createHtml(tag, attrs, children) {
 }
 
 function isNewline(t) {
-  return /(\r\n|\r|\n)/.test(t);
+  return /^(\r\n|\r|\n)$/.test(t);
 }
 
 function replaceLast(arr, replaceFn = a => a) {
@@ -480,5 +480,6 @@ export class Interpreter {
 
 export function parseHtml(text) {
   const interpreter = new Interpreter();
-  return interpreter.html(interpreter.group(parse(text)));
+  const tokens = parse(text);
+  return interpreter.html(interpreter.group(tokens));
 }

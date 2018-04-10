@@ -87,6 +87,13 @@ const SupLexer = new Lexer(tokens, {
   debug: true
 });
 
+function tokenize(text) {
+  // NOTE: we need to make sure to reset token function closure between lexes
+  // Do not call SupLexer.tokenize directly.
+  prevFence = null;
+  return SupLexer.tokenize(text);
+}
+
 class SupParser extends Parser {
   constructor(input) {
     super(input, tokens, {
@@ -363,8 +370,7 @@ class JSONSupVisitor extends BaseSupVisitor {
 const visitor = new JSONSupVisitor();
 
 export function parse(text) {
-  // TODO: stop throwing errors
-  const lexResult = SupLexer.tokenize(text);
+  const lexResult = tokenize(text);
   if (lexResult.errors.length > 0) {
     console.warn(lexResult.errors);
   }
