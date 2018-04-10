@@ -141,7 +141,6 @@ describe("parse", () => {
       "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>"
     );
 
-
     const superEdgeCase =
       "\\begin{b}aaa\\begin{h1}bbb\\begin{blockquote}ccc\n\\end\\end\\end";
     assert.equal(

@@ -89,9 +89,8 @@ const beginRule = {
 };
 
 const endRule = {
-  html(tag, stack, interpreter) {
-    // TODO: it’s gotta be easier to no-op than this.
-    return interpreter.html([], stack);
+  html(tag, stack) {
+    return stack;
   }
 };
 
@@ -254,8 +253,11 @@ function clearLine(stack) {
         const parents = stack
           .slice(0, i + 1)
           .filter(state => state.split && state.tag != null)
-          .sort((a,b) => a.block ? 1 : b.block ? -1 : 0);
-        line = parents.reduce((line, state) => createHtml(state.tag, state.attrs, line), line);
+          .sort((a, b) => (a.block ? 1 : b.block ? -1 : 0));
+        line = parents.reduce(
+          (line, state) => createHtml(state.tag, state.attrs, line),
+          line
+        );
         if (state.lineTag != null && parents.every(state => !state.block)) {
           line = createHtml(state.lineTag, null, line);
         }
@@ -428,6 +430,11 @@ export class Interpreter {
           }
         ]);
         stack = htmlRuleMethod(token, stack, this);
+        stack = combineLastTwoElements(stack, (parent, child) => ({
+          ...parent,
+          html: parent.html + child.html,
+          line: parent.line + child.line
+        }));
         this.ruleStack.pop();
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
@@ -441,7 +448,7 @@ export class Interpreter {
         ...state,
         html:
           state.html + createHtml(state.tag, state.attrs, state.line.trim()),
-        line: ''
+        line: ""
       };
     } else if (state.split && state.tag != null && state.line.trim()) {
       state = {
@@ -466,11 +473,7 @@ export class Interpreter {
       state = stack[stack.length - 1];
       return state.html + state.line;
     }
-    return combineLastTwoElements(stack, (parentState, childState) => ({
-      ...parentState,
-      html: parentState.html + childState.html,
-      line: parentState.line + childState.line
-    }));
+    return stack;
   }
 }
 
