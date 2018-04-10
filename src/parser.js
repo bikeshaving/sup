@@ -136,10 +136,27 @@ class SupParser extends Parser {
       });
     });
 
+    this.RULE("groupContents", () => {
+      this.MANY(() => {
+        this.OR([
+          {
+            ALT: () => {
+              this.CONSUME(RegularText);
+            }
+          },
+          {
+            ALT: () => {
+              this.SUBRULE(this.tag);
+            }
+          }
+        ]);
+      });
+    });
+
     // TODO: disallow newlines in curly group
     this.RULE("curlyGroup", () => {
       this.CONSUME(LeftCurly);
-      this.SUBRULE(this.document);
+      this.SUBRULE(this.groupContents);
       this.CONSUME(RightCurly);
     });
 
@@ -204,12 +221,10 @@ class JSONSupVisitor extends BaseSupVisitor {
       };
     });
     const tags = ctx.tag.map(t => this.visit(t));
-    const doc = texts
+    return texts
       .concat(newlines)
       .concat(tags)
       .sort(this.nodeCompare);
-
-    return doc;
   }
 
   tag(ctx) {
@@ -239,22 +254,52 @@ class JSONSupVisitor extends BaseSupVisitor {
   curlyGroup(ctx) {
     const leftCurly = ctx.LeftCurly[0];
     const rightCurly = ctx.RightCurly[0];
+    const contents = this.visit(ctx.groupContents);
+    const start = {
+      offset: leftCurly.startOffset,
+      line: leftCurly.startLine,
+      col: leftCurly.startColumn
+    };
+    let end;
+    if (rightCurly != null) {
+      end = {
+        offset: rightCurly.endOffset,
+        line: rightCurly.endLine,
+        col: rightCurly.endColumn
+      };
+    } else if (contents[contents.length - 1] != null) {
+      end = contents[contents.length - 1].position.end;
+    } else {
+      end = start;
+    }
     return {
       type: "group",
-      contents: this.visit(ctx.document),
-      position: {
-        start: {
-          offset: leftCurly.startOffset,
-          line: leftCurly.startLine,
-          col: leftCurly.startColumn
-        },
-        end: {
-          offset: rightCurly.endOffset,
-          line: rightCurly.endLine,
-          col: rightCurly.endColumn
-        }
-      }
+      contents: this.visit(ctx.groupContents),
+      position: { start, end }
     };
+  }
+
+  groupContents(ctx) {
+    const texts = ctx.RegularText.map(t => {
+      return {
+        type: "text",
+        text: t.image,
+        position: {
+          start: {
+            offset: t.startOffset,
+            line: t.startLine,
+            col: t.startColumn
+          },
+          end: {
+            offset: t.endOffset,
+            line: t.endLine,
+            col: t.endColumn
+          }
+        }
+      };
+    });
+    const tags = ctx.tag.map(t => this.visit(t));
+    return texts.concat(tags).sort(this.nodeCompare);
   }
 
   backtickGroup(ctx) {
@@ -307,12 +352,12 @@ export function parse(text) {
   // TODO: stop throwing errors
   const lexResult = SupLexer.tokenize(text);
   if (lexResult.errors.length > 0) {
-    console.error(lexResult.errors);
+    console.warn(lexResult.errors);
   }
   parser.input = lexResult.tokens;
   const result = parser.document();
   if (parser.errors.length > 0) {
-    console.error(parser.errors);
+    console.warn(parser.errors);
   }
   return visitor.visit(result);
 }
