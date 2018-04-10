@@ -306,42 +306,56 @@ class JSONSupVisitor extends BaseSupVisitor {
     let leftFence = ctx.Fence[0];
     let rightFence = ctx.Fence[1];
     const fenceContents = ctx.FenceContents[0];
-    // do I need this?
-    if (rightFence.startOffset < leftFence.startOffset) {
-      [leftFence, rightFence] = [rightFence, leftFence];
+    const contents =
+      fenceContents != null
+        ? [
+            {
+              type: "text",
+              text: fenceContents.image,
+              position: {
+                start: {
+                  offset: fenceContents.startOffset,
+                  line: fenceContents.startLine,
+                  col: fenceContents.startColumn
+                },
+                end: {
+                  offset: fenceContents.endOffset,
+                  line: fenceContents.endLine,
+                  col: fenceContents.endColumn
+                }
+              }
+            }
+          ]
+        : [];
+    const start = {
+      offset: leftFence.startOffset,
+      line: leftFence.startLine,
+      col: leftFence.startColumn
+    };
+    let end;
+    if (rightFence != null) {
+      end = {
+        offset: rightFence.endOffset,
+        line: rightFence.endLine,
+        col: rightFence.endColumn
+      };
+      // do I need this?
+      if (rightFence.startOffset < leftFence.startOffset) {
+        [leftFence, rightFence] = [rightFence, leftFence];
+      }
+    } else if (fenceContents != null) {
+      end = {
+        offset: fenceContents.endOffset,
+        line: fenceContents.endLine,
+        col: fenceContents.endColumn
+      };
+    } else {
+      end = start;
     }
     return {
       type: "group",
-      contents: [
-        {
-          type: "text",
-          text: fenceContents.image,
-          position: {
-            start: {
-              offset: fenceContents.startOffset,
-              line: fenceContents.startLine,
-              col: fenceContents.startColumn
-            },
-            end: {
-              offset: fenceContents.endOffset,
-              line: fenceContents.endLine,
-              col: fenceContents.endColumn
-            }
-          }
-        }
-      ],
-      position: {
-        start: {
-          offset: leftFence.startOffset,
-          line: leftFence.startLine,
-          col: leftFence.startColumn
-        },
-        end: {
-          offset: rightFence.endOffset,
-          line: rightFence.endLine,
-          col: rightFence.endColumn
-        }
-      }
+      contents,
+      position: { start, end }
     };
   }
 }

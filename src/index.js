@@ -36,8 +36,10 @@ function splitTokensBeforeWhere(tokens, fn) {
 }
 
 function makeImplicitGroup(contents) {
-  const start = contents[0].position.start;
-  const end = contents[contents.length - 1].position.end;
+  const start = contents[0].position && contents[0].position.start;
+  const end =
+    contents[contents.length - 1].position &&
+    contents[contents.length - 1].position.end;
   return {
     type: "group",
     implicit: true,
