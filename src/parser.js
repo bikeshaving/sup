@@ -191,42 +191,38 @@ class JSONSupVisitor extends BaseSupVisitor {
   }
 
   document(ctx) {
-    const texts = ctx.RegularText.map(t => {
-      return {
-        type: "text",
-        text: t.image,
-        position: {
-          start: {
-            offset: t.startOffset,
-            line: t.startLine,
-            col: t.startColumn
-          },
-          end: {
-            offset: t.endOffset,
-            line: t.endLine,
-            col: t.endColumn
-          }
+    const texts = ctx.RegularText.map(t => ({
+      type: "text",
+      text: t.image,
+      position: {
+        start: {
+          offset: t.startOffset,
+          line: t.startLine,
+          col: t.startColumn
+        },
+        end: {
+          offset: t.endOffset,
+          line: t.endLine,
+          col: t.endColumn
         }
-      };
-    });
-    const newlines = ctx.Newline.map(t => {
-      return {
-        type: "text",
-        text: t.image,
-        position: {
-          start: {
-            offset: t.startOffset,
-            line: t.startLine,
-            col: t.startColumn
-          },
-          end: {
-            offset: t.endOffset,
-            line: t.endLine,
-            col: t.endColumn
-          }
+      }
+    }));
+    const newlines = ctx.Newline.map(t => ({
+      type: "text",
+      text: t.image,
+      position: {
+        start: {
+          offset: t.startOffset,
+          line: t.startLine,
+          col: t.startColumn
+        },
+        end: {
+          offset: t.endOffset,
+          line: t.endLine,
+          col: t.endColumn
         }
-      };
-    });
+      }
+    }));
     const tags = ctx.tag.map(t => this.visit(t));
     return texts
       .concat(newlines)
@@ -287,24 +283,22 @@ class JSONSupVisitor extends BaseSupVisitor {
   }
 
   groupContents(ctx) {
-    const texts = ctx.RegularText.map(t => {
-      return {
-        type: "text",
-        text: t.image,
-        position: {
-          start: {
-            offset: t.startOffset,
-            line: t.startLine,
-            col: t.startColumn
-          },
-          end: {
-            offset: t.endOffset,
-            line: t.endLine,
-            col: t.endColumn
-          }
+    const texts = ctx.RegularText.map(t => ({
+      type: "text",
+      text: t.image,
+      position: {
+        start: {
+          offset: t.startOffset,
+          line: t.startLine,
+          col: t.startColumn
+        },
+        end: {
+          offset: t.endOffset,
+          line: t.endLine,
+          col: t.endColumn
         }
-      };
-    });
+      }
+    }));
     const tags = ctx.tag.map(t => this.visit(t));
     return texts.concat(tags).sort(this.nodeCompare);
   }
@@ -370,6 +364,7 @@ class JSONSupVisitor extends BaseSupVisitor {
 const visitor = new JSONSupVisitor();
 
 export function parse(text) {
+  // TODO: return errors
   const lexResult = tokenize(text);
   if (lexResult.errors.length > 0) {
     console.warn(lexResult.errors);

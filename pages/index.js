@@ -108,7 +108,6 @@ export default class Main extends React.Component {
             display: flex;
             flex-direction: row;
             flex-wrap: nowrap;
-            justify-content: space-around;
           }
         `}</style>
         <style jsx global>{`
