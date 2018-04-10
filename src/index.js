@@ -116,13 +116,9 @@ const h2Rule = {
   block: true
 };
 
-const bRule = {
-  tag: "strong"
-};
-
-const iRule = {
-  tag: "em"
-};
+const strongRule = { tag: "strong" };
+const emphRule = { tag: "em" };
+const strikeRule = { tag: "strike" };
 
 const linkRule = {
   tag: "a",
@@ -238,9 +234,6 @@ const defaultRule = {
   html(tag, state, interpreter) {
     const lastGroup = tag.groups[tag.groups.length - 1];
     let contents = lastGroup != null ? lastGroup.contents : [];
-    if (lastGroup && lastGroup.implicit) {
-      contents = removeLeadingWhitespace(lastGroup.contents);
-    }
     return interpreter.html(contents, state);
   }
 };
@@ -284,8 +277,9 @@ export class Interpreter {
         begin: beginRule,
         end: endRule,
         document: documentRule,
-        b: bRule,
-        i: iRule,
+        b: strongRule,
+        i: emphRule,
+        strike: strikeRule,
         h1: h1Rule,
         h2: h2Rule,
         link: linkRule,
@@ -392,8 +386,8 @@ export class Interpreter {
     for (let i = 0; i < tokens.length; i++) {
       const state = stack[stack.length - 1];
       const token = tokens[i];
-      //console.log(global.poop ? /*"\x1b[31m" +*/ JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) /*+ "\x1b[0m" */ : "");
-      //console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
+      // console.log(global.poop ? /*"\x1b[31m" +*/ JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) /*+ "\x1b[0m" */ : "");
+      // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
       if (token.type === "text") {
         if (isNewline(token.text)) {
           stack = clearLine(stack);
@@ -439,32 +433,37 @@ export class Interpreter {
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      //console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
+      // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
     }
     let state = stack[stack.length - 1];
-    if (state.block && state.tag != null && state.line.trim()) {
-      // NOTE: this condition doesn’t make much sense
-      state = {
-        ...state,
-        html:
-          state.html + createHtml(state.tag, state.attrs, state.line.trim()),
-        line: ""
-      };
-    } else if (state.split && state.tag != null && state.line.trim()) {
-      state = {
-        ...state,
-        line: createHtml(state.tag, state.attrs, state.line.trim())
-      };
-    } else if (
-      !state.split &&
-      state.tag != null &&
-      (state.html + state.line).trim()
-    ) {
-      state = {
-        ...state,
-        html: createHtml(state.tag, state.attrs, state.html + state.line),
-        line: ""
-      };
+    if (state.tag != null) {
+      if (state.block && state.line.trim()) {
+        // TODO: is this branch correct?
+        state = {
+          ...state,
+          html: createHtml(
+            state.tag,
+            state.attrs,
+            state.html + state.line.trim()
+          ),
+          line: ""
+        };
+      } else if (state.split && state.line.trim()) {
+        state = {
+          ...state,
+          line: createHtml(state.tag, state.attrs, state.line.trim())
+        };
+      } else if (!state.split && (state.html + state.line).trim()) {
+        state = {
+          ...state,
+          html: createHtml(
+            state.tag,
+            state.attrs,
+            (state.html + state.line).trim()
+          ),
+          line: ""
+        };
+      }
     }
     stack = replaceLast(stack, () => state);
 

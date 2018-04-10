@@ -104,13 +104,13 @@ An alternative is to continue to allow multiline groups AND use \c`begin` and \c
 
 This is a \strike{complicated} \b{\i{super} simple} markup language.
 
-\begin ol
-\- first item
-\- second item 
-
-\- \begin ul
-  \- unordered item
-  \- unordered item
+\begin steps
+  \- first item
+  \- second item 
+  \- third item
+  \begin points
+    \- unordered item
+    \- unordered item
   \end
 \end
 
