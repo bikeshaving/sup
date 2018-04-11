@@ -17,11 +17,7 @@ let prevFence = null;
 function matchFence(text, startOffset) {
   let fence = "";
   let offset = startOffset;
-  while (
-    text[offset] === "`" &&
-    (prevFence == null ||
-      (fence.length < prevFence.length || text[offset] === "`"))
-  ) {
+  while (text[offset] === "`") {
     fence += text[offset];
     offset += 1;
   }
