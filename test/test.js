@@ -147,5 +147,8 @@ describe("parse", () => {
       parseHtml(superEdgeCase),
       "<p><strong>aaa</strong></p><h1><strong>bbb</strong></h1><blockquote><h1><strong>ccc</strong></h1></blockquote>"
     );
+
+    const code = "aaa \\code`bbb` ccc";
+    assert.equal(parseHtml(code), "<p>aaa <code>bbb</code> ccc</p>");
   });
 });

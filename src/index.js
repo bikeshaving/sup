@@ -171,6 +171,17 @@ const blockquoteRule = {
   block: true
 };
 
+const codeRule = {
+  tag: "code"
+};
+
+const codeblockRule = {
+  tag: "pre",
+  lineTag: null,
+  split: false,
+  block: true
+};
+
 function createHtmlAttrs(obj) {
   if (obj != null) {
     return Object.entries(obj).reduce((attrs, [k, v]) => {
@@ -232,10 +243,13 @@ const defaultRule = {
   lineTag: "p",
   split: true,
   block: false,
-  getAttrs() {},
+  getAttrs() {
+    return null;
+  },
   html(tag, state, interpreter) {
     const lastGroup = tag.groups[tag.groups.length - 1];
     let contents = lastGroup != null ? lastGroup.contents : [];
+    this.attrs = this.getAttrs ? this.getAttrs(tag, state, interpreter) : null;
     return interpreter.html(contents, state);
   }
 };
@@ -247,14 +261,18 @@ function clearLine(stack) {
       if (line) {
         const parents = stack
           .slice(0, i + 1)
-          .filter(state => state.split && state.tag != null)
-          .sort((a, b) => (a.block ? 1 : b.block ? -1 : 0));
+          .filter(state => state.rule.split && state.rule.tag != null)
+          .sort((a, b) => (a.rule.block ? 1 : b.rule.block ? -1 : 0));
         line = parents.reduce(
-          (line, state) => createHtml(state.tag, state.attrs, line),
+          (line, state) => createHtml(state.rule.tag, state.rule.attrs, line),
           line
         );
-        if (state.lineTag != null && parents.every(state => !state.block)) {
-          line = createHtml(state.lineTag, null, line);
+        if (
+          state.rule.lineTag != null &&
+          parents.every(state => !state.rule.block)
+        ) {
+          // TODO: This is wrong (a\\begin{i}b\\begin{b}c\n => 3 lines of html).
+          line = createHtml(state.rule.lineTag, null, line);
         }
         return {
           ...state,
@@ -265,7 +283,7 @@ function clearLine(stack) {
       return { ...state, line };
     });
   }
-  return stack.map(state => ({ ...state, line: state.line.trim() }));
+  return stack;
 }
 
 // Interpreter
@@ -287,7 +305,9 @@ export class Interpreter {
         link: linkRule,
         steps: stepsRule,
         points: pointsRule,
-        blockquote: blockquoteRule
+        blockquote: blockquoteRule,
+        code: codeRule,
+        codeblock: codeblockRule
       }
     ];
   }
@@ -299,26 +319,11 @@ export class Interpreter {
       const rules = this.ruleStack[i];
       const rule = rules[ruleName];
       if (rule != null) {
-        return rule;
+        return { ...this.defaultRule, ...rule };
       }
       i--;
     }
     return this.defaultRule;
-  }
-
-  getRuleMethod(ruleName, methodName) {
-    let i = this.ruleStack.length - 1;
-    let rule;
-    while (i > -1) {
-      const rules = this.ruleStack[i];
-      rule = rule || rules[ruleName];
-      const method = rule && rule[methodName];
-      if (method != null) {
-        return method.bind(rule);
-      }
-      i--;
-    }
-    return this.defaultRule[methodName].bind(rule || this.defaultRule);
   }
 
   group(tokens) {
@@ -328,9 +333,8 @@ export class Interpreter {
       tokens = tokens.slice(1);
       if (token.type === "tag") {
         const groupRule = this.getRule(token.name);
-        const groupRuleMethod = this.getRuleMethod(token.name, "group");
         this.ruleStack.push(groupRule.rules || {});
-        [token, tokens] = groupRuleMethod(token, tokens, this);
+        [token, tokens] = groupRule.group(token, tokens, this);
         token = {
           ...token,
           groups: token.groups.map(group => ({
@@ -345,6 +349,7 @@ export class Interpreter {
     return groupedTokens;
   }
 
+  // TODO: replace this
   text(tokens, state) {
     const topLevelCall = state == null;
     state = state || {
@@ -361,8 +366,8 @@ export class Interpreter {
           }
           break;
         case "tag":
-          textRule = this.getRuleMethod(token.name, "text");
-          state = textRule(token, state, this);
+          textRule = this.getRule(token.name);
+          state = textRule.text(token, state, this);
           break;
         default:
           throw new Error(`unexpected token type: ${token.type}`);
@@ -377,18 +382,14 @@ export class Interpreter {
       const initialState = {
         html: "",
         line: "",
-        tag: this.defaultRule.tag,
-        attrs: null,
-        lineTag: this.defaultRule.lineTag,
-        split: this.defaultRule.split,
-        block: this.defaultRule.block
+        rule: this.defaultRule
       };
       stack = [initialState];
     }
     for (let i = 0; i < tokens.length; i++) {
       const state = stack[stack.length - 1];
       const token = tokens[i];
-      // console.log(global.poop ? /*"\x1b[31m" +*/ JSON.stringify( global.poop.slice( 0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice( token.position.start ? token.position.start.offset : 0)) /*+ "\x1b[0m" */ : "");
+      // console.log(global.poop ? "\x1b[31m" + JSON.stringify(global.poop.slice(0, token.position.start ? token.position.start.offset : 0) + "^" + global.poop.slice(token.position.start ? token.position.start.offset : 0)) + "\x1b[0m" : "");
       // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
       if (token.type === "text") {
         if (isNewline(token.text)) {
@@ -400,32 +401,20 @@ export class Interpreter {
           }));
         }
       } else if (token.type === "tag") {
-        const htmlRule = this.getRule(token.name);
-        if (htmlRule.block) {
+        const childRule = this.getRule(token.name);
+        if (childRule.block) {
           stack = clearLine(stack);
         }
-        this.ruleStack.push(htmlRule.rules || {});
-        const htmlRuleMethod = this.getRuleMethod(token.name, "html");
+        this.ruleStack.push(childRule.rules || {});
         stack = stack.concat([
           {
             ...state,
             html: "",
             line: "",
-            tag: "tag" in htmlRule ? htmlRule.tag : this.defaultRule.tag,
-            attrs:
-              "getAttrs" in htmlRule
-                ? htmlRule.getAttrs(token, state, this)
-                : this.defaultRule.getAttrs(token, state, this),
-            lineTag:
-              "lineTag" in htmlRule
-                ? htmlRule.lineTag
-                : this.defaultRule.lineTag,
-            split:
-              "split" in htmlRule ? htmlRule.split : this.defaultRule.split,
-            block: "block" in htmlRule ? htmlRule.block : this.defaultRule.block
+            rule: childRule
           }
         ]);
-        stack = htmlRuleMethod(token, stack, this);
+        stack = childRule.html(token, stack, this);
         stack = combineLastTwoElements(stack, (parent, child) => ({
           ...parent,
           html: parent.html + child.html,
@@ -438,40 +427,29 @@ export class Interpreter {
       // console.log(JSON.stringify((token.name && "\\" + token.name) || token.text), stack);
     }
     let state = stack[stack.length - 1];
-    if (state.tag != null) {
-      if (state.block && state.line.trim()) {
-        // TODO: is this branch correct?
+    if (state.rule.tag != null) {
+      // TODO: is this correct?
+      if (state.rule.block && (!state.rule.split || state.line.trim())) {
         state = {
           ...state,
           html: createHtml(
-            state.tag,
-            state.attrs,
+            state.rule.tag,
+            state.rule.attrs,
             state.html + state.line.trim()
           ),
           line: ""
         };
-      } else if (state.split && state.line.trim()) {
+      } else if (state.line.trim()) {
         state = {
           ...state,
-          line: createHtml(state.tag, state.attrs, state.line.trim())
-        };
-      } else if (!state.split && (state.html + state.line).trim()) {
-        state = {
-          ...state,
-          html: createHtml(
-            state.tag,
-            state.attrs,
-            (state.html + state.line).trim()
-          ),
-          line: ""
+          line: createHtml(state.rule.tag, state.rule.attrs, state.line.trim())
         };
       }
+      stack = replaceLast(stack, () => state);
     }
-    stack = replaceLast(stack, () => state);
-
     if (topLevelCall) {
       stack = clearLine(stack);
-      state = stack[stack.length - 1];
+      state = stack[0];
       return state.html + state.line;
     }
     return stack;
@@ -479,6 +457,7 @@ export class Interpreter {
 }
 
 export function parseHtml(text) {
+  // global.poop = text;
   const interpreter = new Interpreter();
   const tokens = parse(text);
   return interpreter.html(interpreter.group(tokens));
