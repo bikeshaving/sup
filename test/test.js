@@ -3,7 +3,8 @@ import { use, assert } from "chai";
 import chaiExclude from "chai-exclude";
 use(chaiExclude);
 
-import { parse, Interpreter, parseHtml } from "../src/index.js";
+import { parse } from "../src/parser.js";
+import { Interpreter, parseHtml } from "../src/index.js";
 import fs from "fs";
 import path from "path";
 
