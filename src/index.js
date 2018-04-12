@@ -58,6 +58,10 @@ function makeImplicitTag(tagName, groups, position = {}) {
   };
 }
 
+function isNewline(t) {
+  return /^(\r\n|\r|\n)$/.test(t);
+}
+
 // RULES
 // TODO: reduce html code repetition
 
@@ -118,9 +122,17 @@ const h2Rule = {
   block: true
 };
 
-const strongRule = { tag: "strong" };
-const emphRule = { tag: "em" };
-const strikeRule = { tag: "strike" };
+const strongRule = {
+  tag: "strong"
+};
+
+const emphRule = {
+  tag: "em"
+};
+
+const strikeRule = {
+  tag: "strike"
+};
 
 const linkRule = {
   tag: "a",
@@ -182,37 +194,6 @@ const codeblockRule = {
   block: true
 };
 
-function createHtmlAttrs(obj) {
-  if (obj != null) {
-    return Object.entries(obj).reduce((attrs, [k, v]) => {
-      return v ? attrs + `${k}="${v.replace('"', "&quot;")}"` : attrs;
-    }, "");
-  }
-  return "";
-}
-
-function createHtml(tag, attrs, children) {
-  attrs = createHtmlAttrs(attrs);
-  return `<${tag}${attrs ? " " : ""}${attrs}>${children}</${tag}>`;
-}
-
-function isNewline(t) {
-  return /^(\r\n|\r|\n)$/.test(t);
-}
-
-function replaceLast(arr, replaceFn = a => a) {
-  return arr.slice(0, -1).concat([replaceFn(arr[arr.length - 1])]);
-}
-
-function combineLastTwoElements(arr, combineFn = (a, b) => a + b) {
-  if (arr.length < 2) {
-    return arr;
-  }
-  return arr
-    .slice(0, -2)
-    .concat([combineFn(arr[arr.length - 2], arr[arr.length - 1])]);
-}
-
 const defaultRule = {
   group(tag, tokens, interpreter) {
     if (tag.groups.length === 0) {
@@ -254,6 +235,20 @@ const defaultRule = {
   }
 };
 
+function createHtmlAttrs(obj) {
+  if (obj != null) {
+    return Object.entries(obj).reduce((attrs, [k, v]) => {
+      return v ? attrs + `${k}="${v.replace('"', "&quot;")}"` : attrs;
+    }, "");
+  }
+  return "";
+}
+
+function createHtml(tag, attrs, children) {
+  attrs = createHtmlAttrs(attrs);
+  return `<${tag}${attrs ? " " : ""}${attrs}>${children}</${tag}>`;
+}
+
 function clearLine(stack) {
   if (stack.some(state => state.line.trim())) {
     return stack.map((state, i) => {
@@ -284,6 +279,19 @@ function clearLine(stack) {
     });
   }
   return stack;
+}
+
+function combineLastTwoElements(arr, combineFn = (a, b) => a + b) {
+  if (arr.length < 2) {
+    return arr;
+  }
+  return arr
+    .slice(0, -2)
+    .concat([combineFn(arr[arr.length - 2], arr[arr.length - 1])]);
+}
+
+function replaceLast(arr, replaceFn = a => a) {
+  return arr.slice(0, -1).concat([replaceFn(arr[arr.length - 1])]);
 }
 
 // Interpreter
