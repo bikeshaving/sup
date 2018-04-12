@@ -22,7 +22,7 @@ class CodeMirror extends React.Component {
       tabSize: 2
     });
 
-    this.cm.setSize(null, "100vh");
+    this.cm.setSize(null, "100%");
     this.cm.on("change", cm => {
       this.props.onChange({ value: cm.getValue() });
     });
@@ -34,7 +34,7 @@ class CodeMirror extends React.Component {
         <style jsx>{`
           div {
             width: 50%;
-            padding: 10px;
+            border-right: 1px solid black;
           }
         `}</style>
       </div>
@@ -48,6 +48,7 @@ class Preview extends React.Component {
   parse = _.debounce(() => {
     const html = parseHtml(this.props.text);
     if (html !== this.state.html) {
+      console.log(html);
       this.setState({ html });
     }
   }, 50);
@@ -63,25 +64,24 @@ class Preview extends React.Component {
   render() {
     return (
       <div className="root">
-        <div dangerouslySetInnerHTML={{ __html: this.state.html }} />
+        <div
+          className="preview"
+          dangerouslySetInnerHTML={{ __html: this.state.html }}
+        />
         <style jsx>{`
-          div :global(p) {
-            margin-top: 0.25em;
-            margin-bottom: 0.5em;
-            background-color: ;
-          }
-          div :global(p:last-child) {
-            margin-bottom: 0;
-          }
-          div :global(li p:last-child) {
-            margin-bottom: 0.5em;
-          }
           .root {
             flex: 1 1 auto;
             width: 50%;
+            height: 100%;
             padding: 10px;
             overflow: auto;
-            font-family: sans-serif;
+          }
+          .preview :global(p) {
+            margin-top: 0.25em;
+            margin-bottom: 0.5em;
+          }
+          .preview :global(p:last-child) {
+            margin-bottom: 0.25em;
           }
         `}</style>
       </div>
@@ -100,20 +100,44 @@ export default class Main extends React.Component {
 
   render() {
     return (
-      <div>
-        <CodeMirror initialValue={this.state.value} onChange={this.onChange} />
-        <Preview text={this.state.value} />
+      <div className="root">
+        <div className="header">
+          <h1>Sup</h1>
+        </div>
+        <div className="pane">
+          <CodeMirror
+            initialValue={this.state.value}
+            onChange={this.onChange}
+          />
+          <Preview text={this.state.value} />
+        </div>
         <style jsx>{`
-          div {
+          .root {
             display: flex;
+            flex-direction: column;
+            font-family: sans-serif;
+            height: 100vh;
+          }
+          .header {
+            flex: 0 1 auto;
+            margin: 0 10px;
+          }
+          .pane {
+            display: flex;
+            flex: 1 1 auto;
+            height: 100%;
             flex-direction: row;
             flex-wrap: nowrap;
+            border-top: 1px solid black;
           }
         `}</style>
         <style jsx global>{`
           body,
           html {
             overflow: hidden;
+          }
+          * {
+            box-sizing: border-box;
           }
         `}</style>
       </div>
