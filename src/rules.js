@@ -57,10 +57,11 @@ function makeImplicitTag(tagName, groups, position = {}) {
 }
 
 const beginRule = {
+  block: true,
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0]
-      ? interpreter.text(tag.groups[0].contents).trim()
+      ? interpreter.interpret(tag.groups[0].contents).text.trim()
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
@@ -79,66 +80,166 @@ const beginRule = {
     tag = { ...tag, groups: tag.groups.slice(0, 1).concat([group]) };
     // NOTE: return childTag and not tag to elide begin completely?
     return [tag, tokens1];
-  },
-  html(tag, state, interpreter) {
-    return interpreter.html(tag.groups[tag.groups.length - 1].contents, state);
   }
 };
 
 const endRule = {
-  html(tag, stack) {
-    return stack;
+  html: {
+    tag(groups) {
+      return "";
+    }
   }
 };
 
 const documentRule = {
-  tag: null,
-  split: false,
-  block: true,
-  text(tag, state, interpreter) {
-    state = interpreter.defaultRule.text(tag, state, interpreter);
-    return { ...state, endDocument: true };
-  }
+  block: true
 };
 
 const h1Rule = {
-  tag: "h1",
-  lineTag: null,
-  block: true
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h1>${line.html.trim()}</h1>`;
+    }
+  }
 };
 
 const h2Rule = {
-  tag: "h2",
-  lineTag: null,
-  block: true
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h2>${line.html.trim()}</h2>`;
+    }
+  }
+};
+
+const h3Rule = {
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h3>${line.html.trim()}</h3>`;
+    }
+  }
+};
+
+const h4Rule = {
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h4>${line.html.trim()}</h4>`;
+    }
+  }
+};
+
+const h5Rule = {
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h5>${line.html.trim()}</h5>`;
+    }
+  }
+};
+
+const h6Rule = {
+  block: true,
+  html: {
+    line(line) {
+      if (!line.wrap) {
+        return line.html.trim();
+      }
+      return `<h6>${line.html.trim()}</h6>`;
+    }
+  }
+};
+
+const hrRule = {
+  block: true,
+  html: {
+    tag() {
+      return `<hr/>`;
+    }
+  }
 };
 
 const strongRule = {
-  tag: "strong"
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<strong>${children}</strong>`;
+    }
+  }
 };
 
 const emphasisRule = {
-  tag: "em"
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<em>${children}</em>`;
+    }
+  }
 };
 
 const strikeRule = {
-  tag: "strike"
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<strike>${children}</strike>`;
+    }
+  }
 };
 
 const linkRule = {
-  tag: "a",
-  getAttrs(tag, state, interpreter) {
-    const href = tag.groups[0]
-      ? interpreter.text(tag.groups[0].contents).trim()
-      : "";
-    return { href };
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const attrs = groups[0].text.replace('"', "&quot;").trim();
+      const children = groups[groups.length - 1].html.trim();
+      return `<a${attrs ? ` href="${attrs}"` : ""}>${children}</a>`;
+    }
+  }
+};
+
+const imageRule = {
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const src = groups[0].text.replace('"', "&quot;").trim();
+      const alt = groups[1] ? groups[1].text.trim().replace('"', "&quot;") : "";
+      return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt=${alt}` : ""}>`;
+    }
   }
 };
 
 const dashRule = {
-  tag: "li",
   block: true,
-  split: false,
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
@@ -147,42 +248,86 @@ const dashRule = {
     const group = makeImplicitGroup(contents);
     tag = { ...tag, groups: tag.groups.concat([group]) };
     return [tag, tokens1];
+  },
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<li>${children}</li>`;
+    }
   }
 };
 
 const stepsRule = {
-  tag: "ol",
   block: true,
-  split: false,
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<ol>${children}</ol>`;
+    }
+  },
   rules: {
     "-": dashRule
   }
 };
 
 const pointsRule = {
-  tag: "ul",
   block: true,
-  split: false,
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<ul>${children}</ul>`;
+    }
+  },
   rules: {
     "-": dashRule
   }
 };
 
 const blockquoteRule = {
-  tag: "blockquote",
-  split: false,
-  block: true
+  block: true,
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<blockquote>${children}</blockquote>`;
+    }
+  }
 };
 
 const codeRule = {
-  tag: "code"
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<code>${children}</code>`;
+    }
+  }
 };
 
 const codeblockRule = {
-  tag: "pre",
-  lineTag: null,
-  split: false,
-  block: true
+  block: true,
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      const children = groups[groups.length - 1].html.trim();
+      return `<pre><code>${children}</code></pre>`;
+    }
+  }
 };
 
 export const rules = {
@@ -194,7 +339,13 @@ export const rules = {
   strike: strikeRule,
   h1: h1Rule,
   h2: h2Rule,
+  h3: h3Rule,
+  h4: h4Rule,
+  h5: h5Rule,
+  h6: h6Rule,
+  hr: hrRule,
   link: linkRule,
+  image: imageRule,
   steps: stepsRule,
   points: pointsRule,
   blockquote: blockquoteRule,
@@ -217,25 +368,40 @@ export const defaultRule = {
     }
     return [tag, tokens];
   },
-  text(tag, state, interpreter) {
-    if (tag.groups.length === 0) {
-      return state;
+  text: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].text.trim();
+    },
+    line(line) {
+      if (line.text.trim()) {
+        return line.text.trim() + "\n";
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
     }
-    const lastGroup = tag.groups[tag.groups.length - 1];
-    let contents = lastGroup.contents;
-    if (lastGroup.implicit) {
-      contents = removeLeadingWhitespace(lastGroup.contents);
+  },
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].html.trim();
+    },
+    line(line) {
+      if (!line.wrap) {
+        return line.html;
+      } else if (line.html.trim()) {
+        return `<p>${line.html.trim()}</p>`;
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
     }
-    return interpreter.text(contents, state);
-  },
-  tag: null,
-  lineTag: "p",
-  split: true,
-  block: false,
-  getAttrs() {
-    return null;
-  },
-  html(tag) {
-    return tag.groups[tag.groups.length - 1].html;
   }
 };
