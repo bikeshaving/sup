@@ -7,7 +7,7 @@ require("codemirror/lib/codemirror.css");
 
 import React from "react";
 import _ from "lodash";
-import { parseHtml } from "../src/index";
+import { interpret } from "../src/index";
 
 class CodeMirror extends React.Component {
   static defaultProps = {
@@ -43,13 +43,13 @@ class CodeMirror extends React.Component {
 }
 
 class Preview extends React.Component {
-  state = { html: "" };
+  state = { data: {} };
 
   parse = _.debounce(() => {
-    const html = parseHtml(this.props.text);
-    if (html !== this.state.html) {
-      console.log(html);
-      this.setState({ html });
+    const data = interpret(this.props.text);
+    if (data.html !== this.state.data.html) {
+      console.log(data.html);
+      this.setState({ data });
     }
   }, 50);
 
@@ -65,22 +65,28 @@ class Preview extends React.Component {
     return (
       <div className="root">
         <div
-          className="preview"
-          dangerouslySetInnerHTML={{ __html: this.state.html }}
+          className="preview-html"
+          dangerouslySetInnerHTML={{ __html: this.state.data.html }}
         />
         <style jsx>{`
           .root {
-            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
             width: 50%;
             height: 100%;
+            flex: 1 1 auto;
+          }
+          .preview-html {
+            flex: 1 1 auto;
+            border-bottom: 1px solid black;
             padding: 10px;
             overflow: auto;
           }
-          .preview :global(p) {
+          .preview-html :global(p) {
             margin-top: 0.25em;
             margin-bottom: 0.5em;
           }
-          .preview :global(p:last-child) {
+          .preview-html :global(p:last-child) {
             margin-bottom: 0.25em;
           }
         `}</style>
