@@ -1,30 +1,41 @@
 import { parse } from "./parser";
 import { rules, defaultRule } from "./rules";
 
-function joinLines(lines, rule, initial) {
+function addToLine(line, addend, rule, method) {
+  return {
+    ...line,
+    data: Object.keys(line.data).reduce(
+      (data, key) => ({
+        ...data,
+        [key]: rule[key].join(data[key], rule[key][method](addend)),
+      }),
+      line.data,
+    ),
+  };
+}
+
+function joinLines(lines, rule) {
   if (rule.block) {
     lines = lines.map(line => {
-      for (let method of Object.keys(line.data)) {
-        line = {
+      line = Object.keys(line.data).reduce(
+        (line, key) => ({
           ...line,
-          data: { ...line.data, [method]: rule[method].line(line) },
-        };
-      }
+          data: { ...line.data, [key]: rule[key].line(line) },
+        }),
+        line,
+      );
       return line;
     });
   }
-  if (!lines.length) {
-    return { ...initial };
-  }
-  return lines.slice(1).reduce((result, line) => {
-    for (let method of Object.keys(line.data)) {
-      result = {
-        ...result,
-        [method]: rule[method].join(result[method], line.data[method]),
-      };
-    }
-    return result;
-  }, lines[0].data);
+  return lines.slice(1).reduce((data, line) => {
+    return Object.keys(data).reduce(
+      (data, key) => ({
+        ...data,
+        [key]: rule[key].join(data[key], line.data[key]),
+      }),
+      data,
+    );
+  }, lines[0] ? lines[0].data : {});
 }
 
 const initial = {
@@ -46,13 +57,13 @@ export class Interpreter {
       const rules = this.ruleStack[i];
       const rule = rules[ruleName];
       if (rule != null) {
-        let merged = { ...this.defaultRule, ...rule };
-        for (let method of Object.keys(this.initial)) {
-          merged = {
+        return Object.keys(this.initial).reduce(
+          (merged, key) => ({
             ...merged,
-            [method]: { ...this.defaultRule[method], ...rule[method] },
-          };
-        }
+            [key]: { ...this.defaultRule[key], ...rule[key] },
+          }),
+          { ...this.defaultRule, ...rule },
+        );
         return merged;
       }
       i--;
@@ -87,48 +98,17 @@ export class Interpreter {
     rule = rule || { ...this.defaultRule, block: true };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     let blockable = rule.block;
-    for (let i = 0; i < tokens.length; i++) {
-      const token = tokens[i];
+    for (const token of tokens) {
       if (token.type === "text") {
         if (/^(\r\n|\r|\n)$/.test(token.text)) {
           if (rule.block) {
             lines.push({ data: { ...this.initial }, wrap: true });
           } else {
-            let line = lines.pop();
-            // TODO: dry this
-            line = {
-              ...line,
-              data: Object.keys(line.data).reduce(
-                (data, method) => ({
-                  ...data,
-                  [method]: rule[method].join(
-                    data[method],
-                    rule[method].text(token.text),
-                  ),
-                }),
-                line.data,
-              ),
-            };
-            lines.push(line);
+            lines.push(addToLine(lines.pop(), token.text, rule, "text"));
           }
           blockable = rule.block;
         } else if (token.text.trim()) {
-          let line = lines.pop();
-          // TODO: dry this
-          line = {
-            ...line,
-            data: Object.keys(line.data).reduce(
-              (data, method) => ({
-                ...data,
-                [method]: rule[method].join(
-                  data[method],
-                  rule[method].text(token.text),
-                ),
-              }),
-              line.data,
-            ),
-          };
-          lines.push(line);
+          lines.push(addToLine(lines.pop(), token.text, rule, "text"));
           blockable = blockable && !token.text.trim();
         }
       } else if (token.type === "tag") {
@@ -144,22 +124,7 @@ export class Interpreter {
           ...group,
           ...this.interpret(group.contents, childRule),
         }));
-        let line = lines.pop();
-        // TODO: dry this
-        line = {
-          ...line,
-          data: Object.keys(line.data).reduce(
-            (data, method) => ({
-              ...data,
-              [method]: childRule[method].join(
-                data[method],
-                childRule[method].tag(groups),
-              ),
-            }),
-            line.data,
-          ),
-        };
-        lines.push(line);
+        lines.push(addToLine(lines.pop(), groups, childRule, "tag"));
         this.ruleStack.pop();
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: true });
@@ -168,7 +133,7 @@ export class Interpreter {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
     }
-    return joinLines(lines, rule, this.initial);
+    return joinLines(lines, rule);
   }
 }
 

@@ -43,70 +43,6 @@ function makeImplicitTag(tagName, groups, position = {}) {
   };
 }
 
-export const defaultRule = {
-  block: false,
-  group(tag, tokens, interpreter) {
-    if (tag.groups.length === 0) {
-      const [contents, tokens1] = splitTokensBeforeWhere(
-        tokens,
-        token => token.text === "\n",
-      );
-      tag =
-        contents.length > 0
-          ? { ...tag, groups: [makeImplicitGroup(contents)] }
-          : tag;
-      return [tag, tokens1];
-    }
-    return [tag, tokens];
-  },
-  text: {
-    tag(groups) {
-      if (groups.length === 0) {
-        return "";
-      }
-      return groups[groups.length - 1].text.trim();
-    },
-    text(text) {
-      return text.replace(/(\s)\s+/g, "$1");
-    },
-    line(line) {
-      if (line.data.text.trim()) {
-        return line.data.text.trim() + "\n";
-      }
-      return "";
-    },
-    join(a, b) {
-      return a + b;
-    },
-  },
-  html: {
-    tag(groups) {
-      if (groups.length === 0) {
-        return "";
-      }
-      return groups[groups.length - 1].html.trim();
-    },
-    text(text) {
-      text = text.replace("&", "&amp;");
-      text = text.replace("<", "&lt;");
-      text = text.replace(">", "&gt;");
-      text = text.replace(/(\s)\s+/g, "$1");
-      return text;
-    },
-    line(line) {
-      if (!line.wrap) {
-        return line.data.html;
-      } else if (line.data.html.trim()) {
-        return `<p>${line.data.html.trim()}</p>`;
-      }
-      return "";
-    },
-    join(a, b) {
-      return a + b;
-    },
-  },
-};
-
 const beginRule = {
   block: true,
   group(tag, tokens, interpreter) {
@@ -135,6 +71,7 @@ const beginRule = {
 };
 
 const endRule = {
+  block: true,
   html: {
     tag(groups) {
       return "";
@@ -289,12 +226,12 @@ const imageRule = {
   },
 };
 
-const dashRule = {
+const itemRule = {
   block: true,
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.name === "-",
+      token => token.name === tag.name,
     );
     const group = makeImplicitGroup(contents);
     tag = { ...tag, groups: tag.groups.concat([group]) };
@@ -323,7 +260,7 @@ const stepsRule = {
     },
   },
   rules: {
-    "-": dashRule,
+    "-": itemRule,
   },
 };
 
@@ -339,7 +276,7 @@ const pointsRule = {
     },
   },
   rules: {
-    "-": dashRule,
+    "-": itemRule,
   },
 };
 
@@ -378,6 +315,12 @@ const codeblockRule = {
       const children = groups[groups.length - 1].html.trim();
       return `<pre><code>${children}</code></pre>`;
     },
+    text(text) {
+      text = text.replace("&", "&amp;");
+      text = text.replace("<", "&lt;");
+      text = text.replace(">", "&gt;");
+      return text;
+    },
   },
 };
 
@@ -402,4 +345,68 @@ export const rules = {
   blockquote: blockquoteRule,
   code: codeRule,
   codeblock: codeblockRule,
+};
+
+export const defaultRule = {
+  block: false,
+  group(tag, tokens, interpreter) {
+    if (tag.groups.length === 0) {
+      const [contents, tokens1] = splitTokensBeforeWhere(
+        tokens,
+        token => token.text === "\n",
+      );
+      tag =
+        contents.length > 0
+          ? { ...tag, groups: [makeImplicitGroup(contents)] }
+          : tag;
+      return [tag, tokens1];
+    }
+    return [tag, tokens];
+  },
+  text: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].text.trim();
+    },
+    text(text) {
+      return text.replace(/(\s)\s+/g, "$1");
+    },
+    line(line) {
+      if (line.data.text.trim()) {
+        return line.data.text.trim() + "\n";
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
+    },
+  },
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].html.trim();
+    },
+    text(text) {
+      text = text.replace("&", "&amp;");
+      text = text.replace("<", "&lt;");
+      text = text.replace(">", "&gt;");
+      text = text.replace(/(\s)\s+/g, "$1");
+      return text;
+    },
+    line(line) {
+      if (!line.wrap) {
+        return line.data.html;
+      } else if (line.data.html.trim()) {
+        return `<p>${line.data.html.trim()}</p>`;
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
+    },
+  },
 };

@@ -82,13 +82,6 @@ class Preview extends React.Component {
             padding: 10px;
             overflow: auto;
           }
-          .preview-html :global(p) {
-            margin-top: 0.25em;
-            margin-bottom: 0.5em;
-          }
-          .preview-html :global(p:last-child) {
-            margin-bottom: 0.25em;
-          }
         `}</style>
       </div>
     );
