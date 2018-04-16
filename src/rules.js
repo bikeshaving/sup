@@ -1,16 +1,3 @@
-// TODO: delete this
-function removeLeadingWhitespace(contents) {
-  let first = contents[0];
-  if (first.type === "text") {
-    first = {
-      ...first,
-      text: first.text.replace(/^\s/, "")
-    };
-    return [first].concat(contents.slice(1));
-  }
-  return contents;
-}
-
 function splitTokensBeforeWhere(tokens, fn) {
   const before = [];
   let beginCount = 0;
@@ -56,6 +43,70 @@ function makeImplicitTag(tagName, groups, position = {}) {
   };
 }
 
+export const defaultRule = {
+  block: false,
+  group(tag, tokens, interpreter) {
+    if (tag.groups.length === 0) {
+      const [contents, tokens1] = splitTokensBeforeWhere(
+        tokens,
+        token => token.text === "\n"
+      );
+      tag =
+        contents.length > 0
+          ? { ...tag, groups: [makeImplicitGroup(contents)] }
+          : tag;
+      return [tag, tokens1];
+    }
+    return [tag, tokens];
+  },
+  text: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].text.trim();
+    },
+    text(text) {
+      return text.replace(/(\s)\s+/g, "$1");
+    },
+    line(line) {
+      if (line.data.text.trim()) {
+        return line.data.text.trim() + "\n";
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
+    }
+  },
+  html: {
+    tag(groups) {
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].html.trim();
+    },
+    text(text) {
+      text = text.replace("&", "&amp;");
+      text = text.replace("<", "&lt;");
+      text = text.replace(">", "&gt;");
+      text = text.replace(/(\s)\s+/g, "$1");
+      return text;
+    },
+    line(line) {
+      if (!line.wrap) {
+        return line.data.html;
+      } else if (line.data.html.trim()) {
+        return `<p>${line.data.html.trim()}</p>`;
+      }
+      return "";
+    },
+    join(a, b) {
+      return a + b;
+    }
+  }
+};
+
 const beginRule = {
   block: true,
   group(tag, tokens, interpreter) {
@@ -100,9 +151,9 @@ const h1Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h1>${line.html.trim()}</h1>`;
+      return `<h1>${line.data.html.trim()}</h1>`;
     }
   }
 };
@@ -112,9 +163,9 @@ const h2Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h2>${line.html.trim()}</h2>`;
+      return `<h2>${line.data.html.trim()}</h2>`;
     }
   }
 };
@@ -124,9 +175,9 @@ const h3Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h3>${line.html.trim()}</h3>`;
+      return `<h3>${line.data.html.trim()}</h3>`;
     }
   }
 };
@@ -136,9 +187,9 @@ const h4Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h4>${line.html.trim()}</h4>`;
+      return `<h4>${line.data.html.trim()}</h4>`;
     }
   }
 };
@@ -148,9 +199,9 @@ const h5Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h5>${line.html.trim()}</h5>`;
+      return `<h5>${line.data.html.trim()}</h5>`;
     }
   }
 };
@@ -160,9 +211,9 @@ const h6Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.html.trim();
+        return line.data.html.trim();
       }
-      return `<h6>${line.html.trim()}</h6>`;
+      return `<h6>${line.data.html.trim()}</h6>`;
     }
   }
 };
@@ -351,57 +402,4 @@ export const rules = {
   blockquote: blockquoteRule,
   code: codeRule,
   codeblock: codeblockRule
-};
-
-export const defaultRule = {
-  group(tag, tokens, interpreter) {
-    if (tag.groups.length === 0) {
-      const [contents, tokens1] = splitTokensBeforeWhere(
-        tokens,
-        token => token.text === "\n"
-      );
-      tag =
-        contents.length > 0
-          ? { ...tag, groups: [makeImplicitGroup(contents)] }
-          : tag;
-      return [tag, tokens1];
-    }
-    return [tag, tokens];
-  },
-  text: {
-    tag(groups) {
-      if (groups.length === 0) {
-        return "";
-      }
-      return groups[groups.length - 1].text.trim();
-    },
-    line(line) {
-      if (line.text.trim()) {
-        return line.text.trim() + "\n";
-      }
-      return "";
-    },
-    join(a, b) {
-      return a + b;
-    }
-  },
-  html: {
-    tag(groups) {
-      if (groups.length === 0) {
-        return "";
-      }
-      return groups[groups.length - 1].html.trim();
-    },
-    line(line) {
-      if (!line.wrap) {
-        return line.html;
-      } else if (line.html.trim()) {
-        return `<p>${line.html.trim()}</p>`;
-      }
-      return "";
-    },
-    join(a, b) {
-      return a + b;
-    }
-  }
 };

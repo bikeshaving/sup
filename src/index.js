@@ -1,44 +1,45 @@
 import { parse } from "./parser";
 import { rules, defaultRule } from "./rules";
 
-function replaceLast(arr, replaceFn = a => a) {
-  return arr.slice(0, -1).concat([replaceFn(arr[arr.length - 1])]);
-}
-
-function joinLines(lines, rule) {
-  const methods = ["text", "html"];
+function joinLines(lines, rule, initial) {
   if (rule.block) {
     lines = lines.map(line => {
-      for (let method of methods) {
-        line = { ...line, [method]: rule[method].line(line) };
+      for (let method of Object.keys(line.data)) {
+        line = {
+          ...line,
+          data: { ...line.data, [method]: rule[method].line(line) }
+        };
       }
       return line;
     });
   }
-  return lines.reduce((result, line) => {
-    for (let method of methods) {
+  if (!lines.length) {
+    return { ...initial };
+  }
+  return lines.slice(1).reduce((result, line) => {
+    for (let method of Object.keys(line.data)) {
       result = {
         ...result,
-        [method]: rule[method].join(result[method], line[method])
+        [method]: rule[method].join(result[method], line.data[method])
       };
     }
     return result;
-  });
+  }, lines[0].data);
 }
 
-// Interpreter
+const initial = {
+  text: "",
+  html: ""
+};
+
 export class Interpreter {
   constructor() {
+    // TODO: pass in this stuff
     this.defaultRule = defaultRule;
     this.ruleStack = [rules];
-    this.initial = {
-      text: "",
-      html: "",
-      wrap: true
-    };
+    this.initial = initial;
   }
 
-  // NOTE(BRIAN): WHY ARE YOU IMPLEMENTING INHERITANCE
   getRule(ruleName) {
     let i = this.ruleStack.length - 1;
     while (i > -1) {
@@ -46,7 +47,7 @@ export class Interpreter {
       const rule = rules[ruleName];
       if (rule != null) {
         let merged = { ...this.defaultRule, ...rule };
-        for (let method of ["text", "html"]) {
+        for (let method of Object.keys(this.initial)) {
           merged = {
             ...merged,
             [method]: { ...this.defaultRule[method], ...rule[method] }
@@ -84,30 +85,50 @@ export class Interpreter {
 
   interpret(tokens, rule) {
     rule = rule || { ...this.defaultRule, block: true };
-    let lines = [this.initial];
+    const lines = [{ data: { ...this.initial }, wrap: true }];
     let blockable = rule.block;
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       if (token.type === "text") {
         if (/^(\r\n|\r|\n)$/.test(token.text)) {
           if (rule.block) {
-            lines = lines.concat([{ ...this.initial, wrap: true }]);
+            lines.push({ data: { ...this.initial }, wrap: true });
           } else {
-            lines = replaceLast(lines, line => ({
+            let line = lines.pop();
+            // TODO: dry this
+            line = {
               ...line,
-              // TODO: abstract
-              text: rule.text.join(line.text, token.text),
-              html: rule.html.join(line.html, token.text)
-            }));
+              data: Object.keys(line.data).reduce(
+                (data, method) => ({
+                  ...data,
+                  [method]: rule[method].join(
+                    data[method],
+                    rule[method].text(token.text)
+                  )
+                }),
+                line.data
+              )
+            };
+            lines.push(line);
           }
           blockable = rule.block;
         } else if (token.text.trim()) {
-          lines = replaceLast(lines, line => ({
+          let line = lines.pop();
+          // TODO: dry this
+          line = {
             ...line,
-            // TODO: abstract
-            text: rule.text.join(line.text, token.text),
-            html: rule.html.join(line.html, token.text)
-          }));
+            data: Object.keys(line.data).reduce(
+              (data, method) => ({
+                ...data,
+                [method]: rule[method].join(
+                  data[method],
+                  rule[method].text(token.text)
+                )
+              }),
+              line.data
+            )
+          };
+          lines.push(line);
           blockable = blockable && !token.text.trim();
         }
       } else if (token.type === "tag") {
@@ -117,27 +138,44 @@ export class Interpreter {
         }
         this.ruleStack.push(childRule.rules || {});
         if (childRule.block) {
-          lines = lines.concat([{ ...this.initial, wrap: false }]);
+          lines.push({ data: { ...this.initial }, wrap: false });
         }
         const groups = token.groups.map(group => ({
           ...group,
           ...this.interpret(group.contents, childRule)
         }));
-        lines = replaceLast(lines, line => ({
+        let line = lines.pop();
+        // TODO: dry this
+        line = {
           ...line,
-          text: childRule.text.join(line.text, childRule.text.tag(groups)),
-          html: childRule.html.join(line.html, childRule.html.tag(groups))
-        }));
+          data: Object.keys(line.data).reduce(
+            (data, method) => ({
+              ...data,
+              [method]: childRule[method].join(
+                data[method],
+                childRule[method].tag(groups)
+              )
+            }),
+            line.data
+          )
+        };
+        lines.push(line);
         this.ruleStack.pop();
         if (childRule.block) {
-          lines = lines.concat([{ ...this.initial, wrap: true }]);
+          lines.push({ data: { ...this.initial }, wrap: true });
         }
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
     }
-    return joinLines(lines, rule);
+    return joinLines(lines, rule, this.initial);
   }
+}
+
+export function interpret(text) {
+  const interpreter = new Interpreter();
+  const tokens = parse(text);
+  return interpreter.interpret(interpreter.group(tokens));
 }
 
 export function parseHtml(text) {
