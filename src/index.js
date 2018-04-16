@@ -7,7 +7,7 @@ function joinLines(lines, rule, initial) {
       for (let method of Object.keys(line.data)) {
         line = {
           ...line,
-          data: { ...line.data, [method]: rule[method].line(line) }
+          data: { ...line.data, [method]: rule[method].line(line) },
         };
       }
       return line;
@@ -20,7 +20,7 @@ function joinLines(lines, rule, initial) {
     for (let method of Object.keys(line.data)) {
       result = {
         ...result,
-        [method]: rule[method].join(result[method], line.data[method])
+        [method]: rule[method].join(result[method], line.data[method]),
       };
     }
     return result;
@@ -29,7 +29,7 @@ function joinLines(lines, rule, initial) {
 
 const initial = {
   text: "",
-  html: ""
+  html: "",
 };
 
 export class Interpreter {
@@ -50,7 +50,7 @@ export class Interpreter {
         for (let method of Object.keys(this.initial)) {
           merged = {
             ...merged,
-            [method]: { ...this.defaultRule[method], ...rule[method] }
+            [method]: { ...this.defaultRule[method], ...rule[method] },
           };
         }
         return merged;
@@ -73,8 +73,8 @@ export class Interpreter {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
-            contents: this.group(group.contents)
-          }))
+            contents: this.group(group.contents),
+          })),
         };
         this.ruleStack.pop();
       }
@@ -103,11 +103,11 @@ export class Interpreter {
                   ...data,
                   [method]: rule[method].join(
                     data[method],
-                    rule[method].text(token.text)
-                  )
+                    rule[method].text(token.text),
+                  ),
                 }),
-                line.data
-              )
+                line.data,
+              ),
             };
             lines.push(line);
           }
@@ -122,11 +122,11 @@ export class Interpreter {
                 ...data,
                 [method]: rule[method].join(
                   data[method],
-                  rule[method].text(token.text)
-                )
+                  rule[method].text(token.text),
+                ),
               }),
-              line.data
-            )
+              line.data,
+            ),
           };
           lines.push(line);
           blockable = blockable && !token.text.trim();
@@ -142,7 +142,7 @@ export class Interpreter {
         }
         const groups = token.groups.map(group => ({
           ...group,
-          ...this.interpret(group.contents, childRule)
+          ...this.interpret(group.contents, childRule),
         }));
         let line = lines.pop();
         // TODO: dry this
@@ -153,11 +153,11 @@ export class Interpreter {
               ...data,
               [method]: childRule[method].join(
                 data[method],
-                childRule[method].tag(groups)
-              )
+                childRule[method].tag(groups),
+              ),
             }),
-            line.data
-          )
+            line.data,
+          ),
         };
         lines.push(line);
         this.ruleStack.pop();

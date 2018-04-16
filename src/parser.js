@@ -2,12 +2,12 @@ import { createToken, Lexer, Parser } from "chevrotain";
 
 const RegularText = createToken({
   name: "RegularText",
-  pattern: /[^\\{}`\r\n]+/
+  pattern: /[^\\{}`\r\n]+/,
 });
 const Newline = createToken({
   name: "Newline",
   pattern: /(\r\n|\r|\n)/,
-  line_breaks: true
+  line_breaks: true,
 });
 const Tag = createToken({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
 const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
@@ -31,7 +31,7 @@ function matchFence(text, startOffset) {
 const Fence = createToken({
   name: "Fence",
   pattern: { exec: matchFence },
-  line_breaks: true
+  line_breaks: true,
 });
 Fence.LABEL = "'`'";
 
@@ -58,7 +58,7 @@ function matchFencedContents(text, startOffset) {
 const FenceContents = createToken({
   name: "FenceContents",
   pattern: { exec: matchFencedContents },
-  line_breaks: true
+  line_breaks: true,
 });
 
 const tokens = [
@@ -68,7 +68,7 @@ const tokens = [
   RightCurly,
   Fence,
   RegularText,
-  Newline
+  Newline,
 ];
 
 const SupLexer = new Lexer(tokens, {
@@ -76,7 +76,7 @@ const SupLexer = new Lexer(tokens, {
   positionTracking: "full",
   // Adds tokenClassName property to the output for easier debugging in the playground
   // Do not use this flag in a productive env, as it will hurt performance.
-  debug: true
+  debug: true,
 });
 
 function tokenize(text) {
@@ -92,7 +92,7 @@ class SupParser extends Parser {
       recoveryEnabled: true,
       // This will automatically create a Concrete Syntax Tree
       // You can inspect this structure in the output window.
-      outputCst: true
+      outputCst: true,
     });
 
     this.RULE("document", () => {
@@ -101,18 +101,18 @@ class SupParser extends Parser {
           {
             ALT: () => {
               this.CONSUME(RegularText);
-            }
+            },
           },
           {
             ALT: () => {
               this.CONSUME(Newline);
-            }
+            },
           },
           {
             ALT: () => {
               this.SUBRULE(this.tag);
-            }
-          }
+            },
+          },
         ]);
       });
     });
@@ -124,13 +124,13 @@ class SupParser extends Parser {
           {
             ALT: () => {
               this.SUBRULE(this.curlyGroup);
-            }
+            },
           },
           {
             ALT: () => {
               this.SUBRULE(this.backtickGroup);
-            }
-          }
+            },
+          },
         ]);
       });
     });
@@ -141,13 +141,13 @@ class SupParser extends Parser {
           {
             ALT: () => {
               this.CONSUME(RegularText);
-            }
+            },
           },
           {
             ALT: () => {
               this.SUBRULE(this.tag);
-            }
-          }
+            },
+          },
         ]);
       });
     });
@@ -189,14 +189,14 @@ class JSONSupVisitor extends BaseSupVisitor {
         start: {
           offset: t.startOffset,
           line: t.startLine,
-          col: t.startColumn
+          col: t.startColumn,
         },
         end: {
           offset: t.endOffset,
           line: t.endLine,
-          col: t.endColumn
-        }
-      }
+          col: t.endColumn,
+        },
+      },
     }));
     const newlines = ctx.Newline.map(t => ({
       type: "text",
@@ -205,14 +205,14 @@ class JSONSupVisitor extends BaseSupVisitor {
         start: {
           offset: t.startOffset,
           line: t.startLine,
-          col: t.startColumn
+          col: t.startColumn,
         },
         end: {
           offset: t.endOffset,
           line: t.endLine,
-          col: t.endColumn
-        }
-      }
+          col: t.endColumn,
+        },
+      },
     }));
     const tags = ctx.tag.map(t => this.visit(t));
     return texts
@@ -227,12 +227,12 @@ class JSONSupVisitor extends BaseSupVisitor {
     const start = {
       offset: tagName.startOffset,
       line: tagName.startLine,
-      col: tagName.startColumn
+      col: tagName.startColumn,
     };
     const end = {
       offset: tagName.endOffset,
       line: tagName.endLine,
-      col: tagName.endColumn
+      col: tagName.endColumn,
     };
     const curlyGroups = ctx.curlyGroup.map(t => this.visit(t));
     const backtickGroups = ctx.backtickGroup.map(t => this.visit(t));
@@ -241,7 +241,7 @@ class JSONSupVisitor extends BaseSupVisitor {
       type: "tag",
       name,
       groups,
-      position: { start, end }
+      position: { start, end },
     };
   }
 
@@ -252,14 +252,14 @@ class JSONSupVisitor extends BaseSupVisitor {
     const start = {
       offset: leftCurly.startOffset,
       line: leftCurly.startLine,
-      col: leftCurly.startColumn
+      col: leftCurly.startColumn,
     };
     let end;
     if (rightCurly != null) {
       end = {
         offset: rightCurly.endOffset,
         line: rightCurly.endLine,
-        col: rightCurly.endColumn
+        col: rightCurly.endColumn,
       };
     } else if (contents[contents.length - 1] != null) {
       end = contents[contents.length - 1].position.end;
@@ -269,7 +269,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     return {
       type: "group",
       contents: this.visit(ctx.curlyContents),
-      position: { start, end }
+      position: { start, end },
     };
   }
 
@@ -281,14 +281,14 @@ class JSONSupVisitor extends BaseSupVisitor {
         start: {
           offset: t.startOffset,
           line: t.startLine,
-          col: t.startColumn
+          col: t.startColumn,
         },
         end: {
           offset: t.endOffset,
           line: t.endLine,
-          col: t.endColumn
-        }
-      }
+          col: t.endColumn,
+        },
+      },
     }));
     const tags = ctx.tag.map(t => this.visit(t));
     return texts.concat(tags).sort(this.nodeCompare);
@@ -308,34 +308,34 @@ class JSONSupVisitor extends BaseSupVisitor {
                 start: {
                   offset: fenceContents.startOffset,
                   line: fenceContents.startLine,
-                  col: fenceContents.startColumn
+                  col: fenceContents.startColumn,
                 },
                 end: {
                   offset: fenceContents.endOffset,
                   line: fenceContents.endLine,
-                  col: fenceContents.endColumn
-                }
-              }
-            }
+                  col: fenceContents.endColumn,
+                },
+              },
+            },
           ]
         : [];
     const start = {
       offset: leftFence.startOffset,
       line: leftFence.startLine,
-      col: leftFence.startColumn
+      col: leftFence.startColumn,
     };
     let end;
     if (rightFence != null) {
       end = {
         offset: rightFence.endOffset,
         line: rightFence.endLine,
-        col: rightFence.endColumn
+        col: rightFence.endColumn,
       };
     } else if (fenceContents != null) {
       end = {
         offset: fenceContents.endOffset,
         line: fenceContents.endLine,
-        col: fenceContents.endColumn
+        col: fenceContents.endColumn,
       };
     } else {
       end = start;
@@ -343,7 +343,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     return {
       type: "group",
       contents,
-      position: { start, end }
+      position: { start, end },
     };
   }
 }

@@ -10,10 +10,8 @@
   "parserOptions": {
     "sourceType": "module"
   },
-  "plugins": [
-    "react"
-  ],
   "rules": {
+    "prettier/prettier": ["error", { "trailingComma": "all" }],
     "linebreak-style": ["error", "unix"],
     "no-unused-vars": ["error", { "args": "none" }],
     "no-console": 0,

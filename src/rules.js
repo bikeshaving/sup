@@ -29,7 +29,7 @@ function makeImplicitGroup(contents) {
     type: "group",
     implicit: true,
     contents,
-    position: { start, end }
+    position: { start, end },
   };
 }
 
@@ -39,7 +39,7 @@ function makeImplicitTag(tagName, groups, position = {}) {
     name: tagName,
     implicit: true,
     groups,
-    position
+    position,
   };
 }
 
@@ -49,7 +49,7 @@ export const defaultRule = {
     if (tag.groups.length === 0) {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
-        token => token.text === "\n"
+        token => token.text === "\n",
       );
       tag =
         contents.length > 0
@@ -77,7 +77,7 @@ export const defaultRule = {
     },
     join(a, b) {
       return a + b;
-    }
+    },
   },
   html: {
     tag(groups) {
@@ -103,8 +103,8 @@ export const defaultRule = {
     },
     join(a, b) {
       return a + b;
-    }
-  }
+    },
+  },
 };
 
 const beginRule = {
@@ -116,7 +116,7 @@ const beginRule = {
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.name === "end"
+      token => token.name === "end",
     );
     let childGroups = tag.groups.slice(1);
     if (contents.length) {
@@ -125,25 +125,25 @@ const beginRule = {
     const childTag = makeImplicitTag(
       tagName,
       childGroups,
-      tag.groups[0] ? tag.groups[0].position : null
+      tag.groups[0] ? tag.groups[0].position : null,
     );
     const group = makeImplicitGroup([childTag]);
     tag = { ...tag, groups: tag.groups.slice(0, 1).concat([group]) };
     // NOTE: return childTag and not tag to elide begin completely?
     return [tag, tokens1];
-  }
+  },
 };
 
 const endRule = {
   html: {
     tag(groups) {
       return "";
-    }
-  }
+    },
+  },
 };
 
 const documentRule = {
-  block: true
+  block: true,
 };
 
 const h1Rule = {
@@ -154,8 +154,8 @@ const h1Rule = {
         return line.data.html.trim();
       }
       return `<h1>${line.data.html.trim()}</h1>`;
-    }
-  }
+    },
+  },
 };
 
 const h2Rule = {
@@ -166,8 +166,8 @@ const h2Rule = {
         return line.data.html.trim();
       }
       return `<h2>${line.data.html.trim()}</h2>`;
-    }
-  }
+    },
+  },
 };
 
 const h3Rule = {
@@ -178,8 +178,8 @@ const h3Rule = {
         return line.data.html.trim();
       }
       return `<h3>${line.data.html.trim()}</h3>`;
-    }
-  }
+    },
+  },
 };
 
 const h4Rule = {
@@ -190,8 +190,8 @@ const h4Rule = {
         return line.data.html.trim();
       }
       return `<h4>${line.data.html.trim()}</h4>`;
-    }
-  }
+    },
+  },
 };
 
 const h5Rule = {
@@ -202,8 +202,8 @@ const h5Rule = {
         return line.data.html.trim();
       }
       return `<h5>${line.data.html.trim()}</h5>`;
-    }
-  }
+    },
+  },
 };
 
 const h6Rule = {
@@ -214,8 +214,8 @@ const h6Rule = {
         return line.data.html.trim();
       }
       return `<h6>${line.data.html.trim()}</h6>`;
-    }
-  }
+    },
+  },
 };
 
 const hrRule = {
@@ -223,8 +223,8 @@ const hrRule = {
   html: {
     tag() {
       return `<hr/>`;
-    }
-  }
+    },
+  },
 };
 
 const strongRule = {
@@ -235,8 +235,8 @@ const strongRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<strong>${children}</strong>`;
-    }
-  }
+    },
+  },
 };
 
 const emphasisRule = {
@@ -247,8 +247,8 @@ const emphasisRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<em>${children}</em>`;
-    }
-  }
+    },
+  },
 };
 
 const strikeRule = {
@@ -259,8 +259,8 @@ const strikeRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<strike>${children}</strike>`;
-    }
-  }
+    },
+  },
 };
 
 const linkRule = {
@@ -272,8 +272,8 @@ const linkRule = {
       const attrs = groups[0].text.replace('"', "&quot;").trim();
       const children = groups[groups.length - 1].html.trim();
       return `<a${attrs ? ` href="${attrs}"` : ""}>${children}</a>`;
-    }
-  }
+    },
+  },
 };
 
 const imageRule = {
@@ -285,8 +285,8 @@ const imageRule = {
       const src = groups[0].text.replace('"', "&quot;").trim();
       const alt = groups[1] ? groups[1].text.trim().replace('"', "&quot;") : "";
       return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt=${alt}` : ""}>`;
-    }
-  }
+    },
+  },
 };
 
 const dashRule = {
@@ -294,7 +294,7 @@ const dashRule = {
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.name === "-"
+      token => token.name === "-",
     );
     const group = makeImplicitGroup(contents);
     tag = { ...tag, groups: tag.groups.concat([group]) };
@@ -307,8 +307,8 @@ const dashRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<li>${children}</li>`;
-    }
-  }
+    },
+  },
 };
 
 const stepsRule = {
@@ -320,11 +320,11 @@ const stepsRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<ol>${children}</ol>`;
-    }
+    },
   },
   rules: {
-    "-": dashRule
-  }
+    "-": dashRule,
+  },
 };
 
 const pointsRule = {
@@ -336,11 +336,11 @@ const pointsRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<ul>${children}</ul>`;
-    }
+    },
   },
   rules: {
-    "-": dashRule
-  }
+    "-": dashRule,
+  },
 };
 
 const blockquoteRule = {
@@ -352,8 +352,8 @@ const blockquoteRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<blockquote>${children}</blockquote>`;
-    }
-  }
+    },
+  },
 };
 
 const codeRule = {
@@ -364,8 +364,8 @@ const codeRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<code>${children}</code>`;
-    }
-  }
+    },
+  },
 };
 
 const codeblockRule = {
@@ -377,8 +377,8 @@ const codeblockRule = {
       }
       const children = groups[groups.length - 1].html.trim();
       return `<pre><code>${children}</code></pre>`;
-    }
-  }
+    },
+  },
 };
 
 export const rules = {
@@ -401,5 +401,5 @@ export const rules = {
   points: pointsRule,
   blockquote: blockquoteRule,
   code: codeRule,
-  codeblock: codeblockRule
+  codeblock: codeblockRule,
 };

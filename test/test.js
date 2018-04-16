@@ -12,10 +12,10 @@ describe("parse", () => {
   it("should tokenize a document", () => {
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8"
+      "utf8",
     );
     const json = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.json")
+      path.join(__dirname, "./fixtures/hello-world.json"),
     );
     assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup), ["position"]);
   });
@@ -24,15 +24,15 @@ describe("parse", () => {
     const interpreter = new Interpreter();
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8"
+      "utf8",
     );
     const json = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world-grouped.json")
+      path.join(__dirname, "./fixtures/hello-world-grouped.json"),
     );
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
       interpreter.group(parse(sup)),
-      ["position"]
+      ["position"],
     );
   });
 
@@ -40,16 +40,16 @@ describe("parse", () => {
     const interpreter = new Interpreter();
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/lists.sup"),
-      "utf8"
+      "utf8",
     );
     const json = fs.readFileSync(
       path.join(__dirname, "./fixtures/lists-grouped.json"),
-      "utf8"
+      "utf8",
     );
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
       interpreter.group(parse(sup)),
-      ["position"]
+      ["position"],
     );
   });
 
@@ -64,15 +64,15 @@ describe("parse", () => {
     const interpreter = new Interpreter();
     const text = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.txt"),
-      "utf8"
+      "utf8",
     );
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8"
+      "utf8",
     );
     assert.equal(
       text,
-      interpreter.interpret(interpreter.group(parse(sup))).text
+      interpreter.interpret(interpreter.group(parse(sup))).text,
     );
   });
 
@@ -81,64 +81,64 @@ describe("parse", () => {
 
     const helloWorldSup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8"
+      "utf8",
     );
     const helloWorldHtml = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.html"),
-      "utf8"
+      "utf8",
     );
     assert.equal(parseHtml(helloWorldSup), helloWorldHtml.replace(/\n$/, ""));
 
     const bold = "this is \\b{some} text\nthis is some other text";
     assert.equal(
       parseHtml(bold),
-      "<p>this is <strong>some</strong> text</p><p>this is some other text</p>"
+      "<p>this is <strong>some</strong> text</p><p>this is some other text</p>",
     );
 
     const links = fs.readFileSync(
       path.join(__dirname, "./fixtures/links.sup"),
-      "utf8"
+      "utf8",
     );
     assert.equal(
       parseHtml(links),
-      '<p>Visit <a href="http://google.com">Google</a> to start surfing the world wide web.</p><p>Or not (<a href="http://google.com">http://google.com</a>).</p>'
+      '<p>Visit <a href="http://google.com">Google</a> to start surfing the world wide web.</p><p>Or not (<a href="http://google.com">http://google.com</a>).</p>',
     );
 
     const multilineLinks = fs.readFileSync(
       path.join(__dirname, "./fixtures/multiline-link.sup"),
-      "utf8"
+      "utf8",
     );
     assert.equal(
       parseHtml(multilineLinks),
-      '<p><a href="http://google.com">What does this look like?\nWhy would you ever want a link with newlines in it?</a></p>'
+      '<p><a href="http://google.com">What does this look like?\nWhy would you ever want a link with newlines in it?</a></p>',
     );
 
     const blockquote = fs.readFileSync(
       path.join(__dirname, "./fixtures/blockquote.sup"),
-      "utf8"
+      "utf8",
     );
     assert.equal(
       parseHtml(blockquote),
-      "<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>"
+      "<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>",
     );
 
     assert.equal(
       parseHtml("aaa\\begin{blockquote}\nbbb\nccc\n\\end\n"),
-      "<p>aaabbb\nccc</p>"
+      "<p>aaabbb\nccc</p>",
     );
 
     assert.equal(
       parseHtml("bad \\h1{edge case!} bad"),
-      "<p>bad edge case! bad</p>"
+      "<p>bad edge case! bad</p>",
     );
 
     const lists = fs.readFileSync(
       path.join(__dirname, "./fixtures/lists.sup"),
-      "utf8"
+      "utf8",
     );
     assert.equal(
       parseHtml(lists),
-      "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>"
+      "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>",
     );
 
     const superEdgeCase =

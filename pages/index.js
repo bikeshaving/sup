@@ -11,7 +11,7 @@ import { interpret } from "../src/index";
 
 class CodeMirror extends React.Component {
   static defaultProps = {
-    onChange() {}
+    onChange() {},
   };
 
   componentDidMount() {
@@ -19,7 +19,7 @@ class CodeMirror extends React.Component {
       value: this.props.initialValue,
       lineNumbers: true,
       lineWrapping: true,
-      tabSize: 2
+      tabSize: 2,
     });
 
     this.cm.setSize(null, "100%");
@@ -97,7 +97,7 @@ class Preview extends React.Component {
 
 export default class Main extends React.Component {
   state = {
-    value: ""
+    value: "",
   };
 
   onChange = ev => {
