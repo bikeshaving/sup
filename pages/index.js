@@ -3,7 +3,7 @@ let CM = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   CM = require("codemirror");
 }
-require("codemirror/lib/codemirror.css");
+import "codemirror/lib/codemirror.css";
 
 import React from "react";
 import _ from "lodash";
@@ -78,8 +78,7 @@ class Preview extends React.Component {
           }
           .preview-html {
             flex: 1 1 auto;
-            border-bottom: 1px solid black;
-            padding: 10px;
+            padding: 0 10px;
             overflow: auto;
           }
         `}</style>
