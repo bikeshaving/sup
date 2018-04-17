@@ -1,6 +1,10 @@
 import { parse } from "./parser";
 import { rules, defaultRule } from "./rules";
 
+function isNewline(text) {
+  return /^(\r\n|\r|\n)$/.test(text);
+}
+
 function addToLine(line, addend, rule, method) {
   return {
     ...line,
@@ -44,11 +48,10 @@ const initial = {
 };
 
 export class Interpreter {
-  constructor() {
-    // TODO: pass in this stuff
-    this.defaultRule = defaultRule;
-    this.ruleStack = [rules];
-    this.initial = initial;
+  constructor(options = {}) {
+    this.defaultRule = options.defaultRule || defaultRule;
+    this.ruleStack = [options.rules || rules];
+    this.initial = options.initial || initial;
   }
 
   getRule(ruleName) {
@@ -71,58 +74,67 @@ export class Interpreter {
     return this.defaultRule;
   }
 
-  group(tokens) {
+  group(tokens, state = { startLine: true }) {
     const grouped = [];
     while (tokens.length > 0) {
       let token = tokens[0];
       tokens = tokens.slice(1);
-      if (token.type === "tag") {
+      if (token.type === "text") {
+        if (isNewline(token.text)) {
+          state = { ...state, startLine: true };
+        } else if (token.text.trim()) {
+          state = { ...state, startLine: false };
+        }
+      } else if (token.type === "tag") {
         const rule = this.getRule(token.name);
-        this.ruleStack.push(rule.rules || {});
-        [token, tokens] = rule.group(token, tokens, this);
-        token = {
-          ...token,
-          groups: token.groups.map(group => ({
-            ...group,
-            contents: this.group(group.contents),
-          })),
-        };
-        this.ruleStack.pop();
+        if (state.startLine) {
+          this.ruleStack.push(rule.rules || {});
+          [token, tokens] = rule.group(token, tokens, this);
+          state = rule.state(state);
+          token = {
+            ...token,
+            groups: token.groups.map(group => ({
+              ...group,
+              contents: this.group(group.contents),
+            })),
+          };
+          this.ruleStack.pop();
+        }
       }
       grouped.push(token);
     }
     return grouped;
   }
 
-  interpret(tokens, rule) {
+  interpret(tokens, rule, state = { startLine: true }) {
     rule = rule || { ...this.defaultRule, block: true };
     const lines = [{ data: { ...this.initial }, wrap: true }];
-    let blockable = rule.block;
     for (const token of tokens) {
       if (token.type === "text") {
-        if (/^(\r\n|\r|\n)$/.test(token.text)) {
+        if (isNewline(token.text)) {
           if (rule.block) {
             lines.push({ data: { ...this.initial }, wrap: true });
           } else {
             lines.push(addToLine(lines.pop(), token.text, rule, "text"));
           }
-          blockable = rule.block;
+          state = { ...state, startLine: true };
         } else if (token.text.trim()) {
           lines.push(addToLine(lines.pop(), token.text, rule, "text"));
-          blockable = blockable && !token.text.trim();
+          state = { ...state, startLine: false };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
-        if (childRule.block && !blockable) {
+        if (childRule.block && !(rule.block && state.startLine)) {
           childRule = this.defaultRule;
         }
+        state = childRule.state(state);
         this.ruleStack.push(childRule.rules || {});
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: false });
         }
         const groups = token.groups.map(group => ({
           ...group,
-          ...this.interpret(group.contents, childRule),
+          ...this.interpret(group.contents, childRule, state),
         }));
         lines.push(addToLine(lines.pop(), groups, childRule, "tag"));
         this.ruleStack.pop();
@@ -137,14 +149,15 @@ export class Interpreter {
   }
 }
 
+// TODO: delete
 export function interpret(text) {
   const interpreter = new Interpreter();
   const tokens = parse(text);
   return interpreter.interpret(interpreter.group(tokens));
 }
 
+// TODO: delete
 export function parseHtml(text) {
-  // global.poop = text;
   const interpreter = new Interpreter();
   const tokens = parse(text);
   return interpreter.interpret(interpreter.group(tokens)).html;

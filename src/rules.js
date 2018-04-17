@@ -45,6 +45,9 @@ function makeImplicitTag(tagName, groups, position = {}) {
 
 const beginRule = {
   block: true,
+  state(state) {
+    return state;
+  },
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0]
@@ -228,6 +231,9 @@ const imageRule = {
 
 const itemRule = {
   block: true,
+  state(state) {
+    return state;
+  },
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
@@ -362,6 +368,9 @@ export const defaultRule = {
       return [tag, tokens1];
     }
     return [tag, tokens];
+  },
+  state(state) {
+    return { ...state, startLine: false };
   },
   text: {
     tag(groups) {
