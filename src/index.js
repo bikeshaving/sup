@@ -107,8 +107,9 @@ export class Interpreter {
     return grouped;
   }
 
-  interpret(tokens, rule, state = { startLine: true }) {
+  interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
+    state = state || { startLine: true };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     while (tokens.length > 0) {
       let token = tokens[0];
@@ -130,24 +131,24 @@ export class Interpreter {
         if (childRule.block && !(rule.block && state.startLine)) {
           childRule = this.defaultRule;
         }
+        this.ruleStack.push(childRule.rules || {});
         [token, tokens] = childRule.group(token, tokens, this);
         state = childRule.state(state);
-        this.ruleStack.push(childRule.rules || {});
-        if (childRule.block) {
-          lines.push({ data: { ...this.initial }, wrap: false });
-        }
         token = {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
-            ...this.interpret(group.contents, childRule, state),
+            ...this.interpretTokens(group.contents, childRule, state),
           })),
         };
+        if (childRule.block) {
+          lines.push({ data: { ...this.initial }, wrap: false });
+        }
         lines.push(addToLine(lines.pop(), token, childRule, "tag"));
-        this.ruleStack.pop();
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: true });
         }
+        this.ruleStack.pop();
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
@@ -160,12 +161,12 @@ export class Interpreter {
 export function interpret(text) {
   const interpreter = new Interpreter();
   const tokens = parse(text);
-  return interpreter.interpret(tokens);
+  return interpreter.interpretTokens(tokens);
 }
 
 // TODO: delete
 export function parseHtml(text) {
   const interpreter = new Interpreter();
   const tokens = parse(text);
-  return interpreter.interpret(tokens).html;
+  return interpreter.interpretTokens(tokens).html;
 }

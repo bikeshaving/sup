@@ -51,7 +51,7 @@ const beginRule = {
   group(tag, tokens, interpreter) {
     [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
     const tagName = tag.groups[0]
-      ? interpreter.interpret(tag.groups[0].contents).text.trim()
+      ? interpreter.interpretTokens(tag.groups[0].contents).text.trim()
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
@@ -61,14 +61,18 @@ const beginRule = {
     if (contents.length) {
       childGroups = childGroups.concat([makeImplicitGroup(contents)]);
     }
-    const childTag = makeImplicitTag(
-      tagName,
-      childGroups,
-      tag.groups[0] ? tag.groups[0].position : null,
-    );
-    const group = makeImplicitGroup([childTag]);
-    tag = { ...tag, groups: tag.groups.slice(0, 1).concat([group]) };
-    // NOTE: return childTag and not tag to elide begin completely?
+    const childRule = interpreter.getRule(tagName);
+    if (childRule.block) {
+      const childTag = makeImplicitTag(
+        tagName,
+        childGroups,
+        tag.groups[0] ? tag.groups[0].position : null,
+      );
+      const group = makeImplicitGroup([childTag]);
+      tag = { ...tag, groups: tag.groups.slice(0, 1).concat([group]) };
+    } else {
+      tag = { ...tag, groups: tag.groups.slice(0, 1).concat(childGroups) };
+    }
     return [tag, tokens1];
   },
 };
@@ -333,10 +337,10 @@ const codeblockRule = {
       return `<pre><code>${children}</code></pre>`;
     },
     text(text) {
-      text = text.replace("&", "&amp;");
-      text = text.replace("<", "&lt;");
-      text = text.replace(">", "&gt;");
-      return text;
+      return text
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;");
     },
   },
 };
@@ -413,11 +417,11 @@ export const defaultRule = {
       return groups[groups.length - 1].html.trim();
     },
     text(text) {
-      text = text.replace("&", "&amp;");
-      text = text.replace("<", "&lt;");
-      text = text.replace(">", "&gt;");
-      text = text.replace(/(\s)\s+/g, "$1");
-      return text;
+      return text
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace(/(\s)\s+/g, "$1");
     },
     line(line) {
       if (!line.wrap) {
