@@ -76,7 +76,7 @@ const beginRule = {
 const endRule = {
   block: true,
   html: {
-    tag(groups) {
+    tag() {
       return "";
     },
   },
@@ -169,7 +169,8 @@ const hrRule = {
 
 const strongRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -181,7 +182,8 @@ const strongRule = {
 
 const emphasisRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -193,7 +195,8 @@ const emphasisRule = {
 
 const strikeRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -205,7 +208,8 @@ const strikeRule = {
 
 const linkRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -218,7 +222,8 @@ const linkRule = {
 
 const imageRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -244,7 +249,8 @@ const itemRule = {
     return [tag, tokens1];
   },
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -257,7 +263,8 @@ const itemRule = {
 const stepsRule = {
   block: true,
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -273,7 +280,8 @@ const stepsRule = {
 const pointsRule = {
   block: true,
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -289,7 +297,8 @@ const pointsRule = {
 const blockquoteRule = {
   block: true,
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -301,7 +310,8 @@ const blockquoteRule = {
 
 const codeRule = {
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -314,7 +324,8 @@ const codeRule = {
 const codeblockRule = {
   block: true,
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -373,7 +384,8 @@ export const defaultRule = {
     return { ...state, startLine: false };
   },
   text: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -393,7 +405,8 @@ export const defaultRule = {
     },
   },
   html: {
-    tag(groups) {
+    tag(tag) {
+      const groups = tag.groups;
       if (groups.length === 0) {
         return "";
       }

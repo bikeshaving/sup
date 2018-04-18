@@ -74,6 +74,7 @@ export class Interpreter {
     return this.defaultRule;
   }
 
+  // TODO: delete
   group(tokens, state = { startLine: true }) {
     const grouped = [];
     while (tokens.length > 0) {
@@ -109,7 +110,9 @@ export class Interpreter {
   interpret(tokens, rule, state = { startLine: true }) {
     rule = rule || { ...this.defaultRule, block: true };
     const lines = [{ data: { ...this.initial }, wrap: true }];
-    for (const token of tokens) {
+    while (tokens.length > 0) {
+      let token = tokens[0];
+      tokens = tokens.slice(1);
       if (token.type === "text") {
         if (isNewline(token.text)) {
           if (rule.block) {
@@ -127,16 +130,20 @@ export class Interpreter {
         if (childRule.block && !(rule.block && state.startLine)) {
           childRule = this.defaultRule;
         }
+        [token, tokens] = childRule.group(token, tokens, this);
         state = childRule.state(state);
         this.ruleStack.push(childRule.rules || {});
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: false });
         }
-        const groups = token.groups.map(group => ({
-          ...group,
-          ...this.interpret(group.contents, childRule, state),
-        }));
-        lines.push(addToLine(lines.pop(), groups, childRule, "tag"));
+        token = {
+          ...token,
+          groups: token.groups.map(group => ({
+            ...group,
+            ...this.interpret(group.contents, childRule, state),
+          })),
+        };
+        lines.push(addToLine(lines.pop(), token, childRule, "tag"));
         this.ruleStack.pop();
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: true });
@@ -153,12 +160,12 @@ export class Interpreter {
 export function interpret(text) {
   const interpreter = new Interpreter();
   const tokens = parse(text);
-  return interpreter.interpret(interpreter.group(tokens));
+  return interpreter.interpret(tokens);
 }
 
 // TODO: delete
 export function parseHtml(text) {
   const interpreter = new Interpreter();
   const tokens = parse(text);
-  return interpreter.interpret(interpreter.group(tokens)).html;
+  return interpreter.interpret(tokens).html;
 }
