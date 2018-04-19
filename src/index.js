@@ -73,7 +73,7 @@ export class Interpreter {
     return this.defaultRule;
   }
 
-  // TODO: delete?
+  // TODO: delete but how do we test grouping :(
   group(tokens, state = { lineStart: true }) {
     const grouped = [];
     while (tokens.length > 0) {

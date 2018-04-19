@@ -4,13 +4,17 @@ const RegularText = createToken({
   name: "RegularText",
   pattern: /[^\\{}`\r\n]+/,
 });
+
 const Newline = createToken({
   name: "Newline",
   pattern: /(\r\n|\r|\n)/,
   line_breaks: true,
 });
+
 const Tag = createToken({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
+
 const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
+
 const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
 
 let prevFence = null;
@@ -169,9 +173,8 @@ class SupParser extends Parser {
 }
 
 const parser = new SupParser([], { outputCst: true });
-const BaseSupVisitor = parser.getBaseCstVisitorConstructor();
 
-class JSONSupVisitor extends BaseSupVisitor {
+class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   constructor() {
     super();
     this.validateVisitor();

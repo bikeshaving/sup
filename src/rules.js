@@ -368,6 +368,54 @@ const codeblockRule = {
   },
 };
 
+const escapeRule = {
+  text: {
+    tag(tag) {
+      return tag.name;
+    },
+  },
+  html: {
+    tag(tag) {
+      return tag.name;
+    },
+  },
+};
+
+const nonBreakingSpaceRule = {
+  text: {
+    tag(tag) {
+      return "\u00a0";
+    },
+  },
+  html: {
+    tag(tag) {
+      return "&nbsp;";
+    },
+  },
+};
+
+const lineBreakRule = {
+  text: {
+    tag(tag) {
+      return "\n";
+    },
+  },
+  html: {
+    tag(tag) {
+      return "<br>";
+    },
+  },
+};
+
+export const escapeRules = {
+  "\\": escapeRule,
+  "{": escapeRule,
+  "}": escapeRule,
+  "`": escapeRule,
+  " ": nonBreakingSpaceRule,
+  "\n": lineBreakRule,
+};
+
 export const rules = {
   begin: beginRule,
   end: endRule,
@@ -389,6 +437,7 @@ export const rules = {
   blockquote: blockquoteRule,
   code: codeRule,
   codeblock: codeblockRule,
+  ...escapeRules,
 };
 
 export const defaultRule = {
