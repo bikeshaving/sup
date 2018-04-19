@@ -106,6 +106,10 @@ export class Interpreter {
     return grouped;
   }
 
+  interpretText(text) {
+    return this.interpretTokens(parse(text));
+  }
+
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
     state = state || { lineStart: true };
@@ -154,18 +158,4 @@ export class Interpreter {
     }
     return joinLines(lines, rule);
   }
-}
-
-// TODO: delete
-export function interpret(text) {
-  const interpreter = new Interpreter();
-  const tokens = parse(text);
-  return interpreter.interpretTokens(tokens);
-}
-
-// TODO: delete
-export function parseHtml(text) {
-  const interpreter = new Interpreter();
-  const tokens = parse(text);
-  return interpreter.interpretTokens(tokens).html;
 }

@@ -7,7 +7,7 @@ import "codemirror/lib/codemirror.css";
 
 import React from "react";
 import _ from "lodash";
-import { interpret } from "../src/index";
+import { Interpreter } from "../src/index";
 
 class CodeMirror extends React.Component {
   static defaultProps = {
@@ -42,11 +42,12 @@ class CodeMirror extends React.Component {
   }
 }
 
+const interpreter = new Interpreter();
 class Preview extends React.Component {
   state = { data: {} };
 
   parse = _.debounce(() => {
-    const data = interpret(this.props.text);
+    const data = interpreter.interpretText(this.props.text);
     if (data.html !== this.state.data.html) {
       console.log(data.html);
       this.setState({ data });
