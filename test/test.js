@@ -146,8 +146,10 @@ describe("parse", () => {
     assert.equal(interpreter.parse("a \\h1 b").html, "<p>a  b</p>");
 
     assert.equal(
-      interpreter.parse("\\codeblock`\na  b\n\n   c`").html,
-      "<pre><code>a  b\n\n   c</code></pre>",
+      interpreter.parse(
+        "\\codeblock{javascript}`\n   console.log('hi')\n\n   `",
+      ).html,
+      "<pre><code class=\"hljs language-javascript\">   console.log('hi')\n\n   </code></pre>",
     );
   });
 });

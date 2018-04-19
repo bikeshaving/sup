@@ -1,12 +1,15 @@
+import React from "react";
+import _ from "lodash";
 import "normalize.css";
 let CM = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   CM = require("codemirror");
 }
 import "codemirror/lib/codemirror.css";
+import hljs from "highlight.js";
+// https://github.com/zeit/next-plugins/issues/70
+import "../node_modules/highlight.js/styles/default.css";
 
-import React from "react";
-import _ from "lodash";
 import { Interpreter } from "../src/index";
 
 class CodeMirror extends React.Component {
@@ -51,6 +54,9 @@ class Preview extends React.Component {
     if (data.html !== this.state.data.html) {
       console.log(data);
       this.setState({ data });
+      this.previewEl
+        .querySelectorAll("pre > code")
+        .forEach(block => hljs.highlightBlock(block));
     }
   }, 50);
 
@@ -66,6 +72,7 @@ class Preview extends React.Component {
     return (
       <div className="root">
         <div
+          ref={el => (this.previewEl = el)}
           className="preview-html"
           dangerouslySetInnerHTML={{ __html: this.state.data.html }}
         />

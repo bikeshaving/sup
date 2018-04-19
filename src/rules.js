@@ -1,4 +1,4 @@
-function splitTokensBeforeWhere(tokens, fn) {
+export function splitTokensBeforeWhere(tokens, fn) {
   const before = [];
   let beginCount = 0;
   let found = -1;
@@ -20,7 +20,7 @@ function splitTokensBeforeWhere(tokens, fn) {
   return [before, after];
 }
 
-function makeImplicitGroup(contents) {
+export function makeImplicitGroup(contents) {
   const start = contents[0].position && contents[0].position.start;
   const end =
     contents[contents.length - 1].position &&
@@ -33,7 +33,7 @@ function makeImplicitGroup(contents) {
   };
 }
 
-function makeImplicitTag(tagName, groups, position = {}) {
+export function makeImplicitTag(tagName, groups, position = {}) {
   return {
     type: "tag",
     name: tagName,
@@ -240,7 +240,7 @@ const linkRule = {
       if (groups.length === 0) {
         return "";
       }
-      const attrs = groups[0].text.replace('"', "&quot;").trim();
+      const attrs = groups[0].html.trim();
       const children = groups[groups.length - 1].html.trim();
       return `<a${attrs ? ` href="${attrs}"` : ""}>${children}</a>`;
     },
@@ -254,8 +254,8 @@ const imageRule = {
       if (groups.length === 0) {
         return "";
       }
-      const src = groups[0].text.replace('"', "&quot;").trim();
-      const alt = groups[1] ? groups[1].text.trim().replace('"', "&quot;") : "";
+      const src = groups[0].text.trim();
+      const alt = groups[1] ? groups[1].html.trim() : "";
       return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`;
     },
   },
@@ -359,8 +359,20 @@ const codeblockRule = {
       if (groups.length === 0) {
         return "";
       }
+      let language;
+      if (groups.length > 1) {
+        language = groups[0].text.trim();
+      }
       const children = groups[groups.length - 1].html.replace(/^\n/, "");
-      return `<pre><code>${children}</code></pre>`;
+      return `<pre><code class="hljs${
+        language ? ` language-${language}` : ""
+      }">${children}</code></pre>`;
+    },
+    text(token) {
+      return token.text
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;");
     },
     line(line) {
       return line.data.html;
@@ -492,7 +504,9 @@ export const defaultRule = {
       return token.text
         .replace("&", "&amp;")
         .replace("<", "&lt;")
-        .replace(">", "&gt;");
+        .replace(">", "&gt;")
+        .replace("'", "&apos;")
+        .replace('"', "&quot;");
     },
     line(line) {
       if (!line.wrap) {
