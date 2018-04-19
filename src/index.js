@@ -67,7 +67,6 @@ export class Interpreter {
           }),
           { ...this.defaultRule, ...rule },
         );
-        return merged;
       }
       i--;
     }

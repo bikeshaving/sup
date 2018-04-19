@@ -49,7 +49,12 @@ const beginRule = {
     return state;
   },
   group(tag, tokens, interpreter) {
-    [tag, tokens] = interpreter.defaultRule.group(tag, tokens, interpreter);
+    [tag, tokens] = interpreter.defaultRule.group.call(
+      this,
+      tag,
+      tokens,
+      interpreter,
+    );
     const tagName = tag.groups[0]
       ? interpreter.interpretTokens(tag.groups[0].contents).text.trim()
       : "";
@@ -74,6 +79,24 @@ const beginRule = {
       tag = { ...tag, groups: tag.groups.slice(0, 1).concat(childGroups) };
     }
     return [tag, tokens1];
+  },
+  text: {
+    tag(tag) {
+      const groups = tag.groups;
+      if (groups.length <= 1) {
+        return "";
+      }
+      return groups[groups.length - 1].text.trim();
+    },
+  },
+  html: {
+    tag(tag) {
+      const groups = tag.groups;
+      if (groups.length <= 1) {
+        return "";
+      }
+      return groups[groups.length - 1].html.trim();
+    },
   },
 };
 
@@ -371,14 +394,14 @@ export const rules = {
 export const defaultRule = {
   block: false,
   group(tag, tokens, interpreter) {
-    if (tag.groups.length === 0) {
+    if (this.block) {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
         token => token.text === "\n",
       );
       tag =
         contents.length > 0
-          ? { ...tag, groups: [makeImplicitGroup(contents)] }
+          ? { ...tag, groups: tag.groups.concat([makeImplicitGroup(contents)]) }
           : tag;
       return [tag, tokens1];
     }
