@@ -81,8 +81,8 @@ const beginRule = {
     return [tag, tokens1];
   },
   text: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length <= 1) {
         return "";
       }
@@ -90,8 +90,8 @@ const beginRule = {
     },
   },
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length <= 1) {
         return "";
       }
@@ -196,8 +196,8 @@ const hrRule = {
 
 const strongRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -209,8 +209,8 @@ const strongRule = {
 
 const emphasisRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -222,8 +222,8 @@ const emphasisRule = {
 
 const strikeRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -235,8 +235,8 @@ const strikeRule = {
 
 const linkRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -249,8 +249,8 @@ const linkRule = {
 
 const imageRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -279,8 +279,8 @@ const itemRule = {
     return [tag, tokens];
   },
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -293,8 +293,8 @@ const itemRule = {
 const stepsRule = {
   block: true,
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -310,8 +310,8 @@ const stepsRule = {
 const pointsRule = {
   block: true,
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -327,8 +327,8 @@ const pointsRule = {
 const blockquoteRule = {
   block: true,
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -340,8 +340,8 @@ const blockquoteRule = {
 
 const codeRule = {
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -354,8 +354,8 @@ const codeRule = {
 const codeblockRule = {
   block: true,
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
@@ -370,25 +370,25 @@ const codeblockRule = {
 
 const escapeRule = {
   text: {
-    tag(tag) {
-      return tag.name;
+    tag(token) {
+      return token.name;
     },
   },
   html: {
-    tag(tag) {
-      return tag.name;
+    tag(token) {
+      return token.name;
     },
   },
 };
 
 const nonBreakingSpaceRule = {
   text: {
-    tag(tag) {
+    tag() {
       return "\u00a0";
     },
   },
   html: {
-    tag(tag) {
+    tag() {
       return "&nbsp;";
     },
   },
@@ -396,12 +396,12 @@ const nonBreakingSpaceRule = {
 
 const lineBreakRule = {
   text: {
-    tag(tag) {
+    tag() {
       return "\n";
     },
   },
   html: {
-    tag(tag) {
+    tag() {
       return "<br>";
     },
   },
@@ -460,15 +460,15 @@ export const defaultRule = {
     return { ...state, lineStart: false };
   },
   text: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
       return groups[groups.length - 1].text.trim();
     },
-    text(text) {
-      return text;
+    text(token) {
+      return token.text;
     },
     line(line) {
       if (line.data.text.trim()) {
@@ -481,15 +481,15 @@ export const defaultRule = {
     },
   },
   html: {
-    tag(tag) {
-      const groups = tag.groups;
+    tag(token) {
+      const groups = token.groups;
       if (groups.length === 0) {
         return "";
       }
       return groups[groups.length - 1].html.trim();
     },
-    text(text) {
-      return text
+    text(token) {
+      return token.text
         .replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;");

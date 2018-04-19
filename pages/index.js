@@ -47,7 +47,7 @@ class Preview extends React.Component {
   state = { data: {} };
 
   parse = _.debounce(() => {
-    const data = interpreter.interpretText(this.props.text);
+    const data = interpreter.parse(this.props.text);
     if (data.html !== this.state.data.html) {
       console.log(data);
       this.setState({ data });
