@@ -147,5 +147,15 @@ describe("parse", () => {
 
     // const lineEdgeCase = "aaa\\begin{i}bbb\\begin{b}ccc\n\\end\\end";
     // assert.equal(parseHtml(lineEdgeCase), "<p>aaa<em>bbb<strong>ccc</strong></p>");
+
+    assert.equal(parseHtml("\\h1\\h2 A header"), "<h1>A header</h1>");
+
+    // TODO: collapse whitespace?
+    assert.equal(parseHtml("a \\h1 b"), "<p>a  b</p>");
+
+    assert.equal(
+      parseHtml("\\codeblock`\na  b\n\n   c`"),
+      "<pre><code>a  b\n\n   c</code></pre>",
+    );
   });
 });

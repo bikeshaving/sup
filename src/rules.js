@@ -189,7 +189,7 @@ const hrRule = {
   block: true,
   html: {
     tag() {
-      return `<hr/>`;
+      return "<hr/>";
     },
   },
 };
@@ -256,7 +256,7 @@ const imageRule = {
       }
       const src = groups[0].text.replace('"', "&quot;").trim();
       const alt = groups[1] ? groups[1].text.trim().replace('"', "&quot;") : "";
-      return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt=${alt}` : ""}>`;
+      return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`;
     },
   },
 };
@@ -271,9 +271,12 @@ const itemRule = {
       tokens,
       token => token.name === tag.name,
     );
-    const group = makeImplicitGroup(contents);
-    tag = { ...tag, groups: tag.groups.concat([group]) };
-    return [tag, tokens1];
+    if (contents.length) {
+      const group = makeImplicitGroup(contents);
+      tag = { ...tag, groups: tag.groups.concat([group]) };
+      return [tag, tokens1];
+    }
+    return [tag, tokens];
   },
   html: {
     tag(tag) {
@@ -356,14 +359,11 @@ const codeblockRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].html.replace(/^\n/, "");
       return `<pre><code>${children}</code></pre>`;
     },
-    text(text) {
-      return text
-        .replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;");
+    line(line) {
+      return line.data.html;
     },
   },
 };
@@ -408,7 +408,7 @@ export const defaultRule = {
     return [tag, tokens];
   },
   state(state) {
-    return { ...state, startLine: false };
+    return { ...state, lineStart: false };
   },
   text: {
     tag(tag) {
@@ -419,7 +419,7 @@ export const defaultRule = {
       return groups[groups.length - 1].text.trim();
     },
     text(text) {
-      return text.replace(/(\s)\s+/g, "$1");
+      return text;
     },
     line(line) {
       if (line.data.text.trim()) {
@@ -443,8 +443,7 @@ export const defaultRule = {
       return text
         .replace("&", "&amp;")
         .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace(/(\s)\s+/g, "$1");
+        .replace(">", "&gt;");
     },
     line(line) {
       if (!line.wrap) {

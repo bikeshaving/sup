@@ -73,21 +73,21 @@ export class Interpreter {
     return this.defaultRule;
   }
 
-  // TODO: delete
-  group(tokens, state = { startLine: true }) {
+  // TODO: delete?
+  group(tokens, state = { lineStart: true }) {
     const grouped = [];
     while (tokens.length > 0) {
       let token = tokens[0];
       tokens = tokens.slice(1);
       if (token.type === "text") {
         if (isNewline(token.text)) {
-          state = { ...state, startLine: true };
+          state = { ...state, lineStart: true };
         } else if (token.text.trim()) {
-          state = { ...state, startLine: false };
+          state = { ...state, lineStart: false };
         }
       } else if (token.type === "tag") {
         const rule = this.getRule(token.name);
-        if (state.startLine) {
+        if (state.lineStart) {
           this.ruleStack.push(rule.rules || {});
           [token, tokens] = rule.group(token, tokens, this);
           state = rule.state(state);
@@ -108,7 +108,7 @@ export class Interpreter {
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = state || { startLine: true };
+    state = state || { lineStart: true };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     while (tokens.length > 0) {
       let token = tokens[0];
@@ -120,14 +120,14 @@ export class Interpreter {
           } else {
             lines.push(addToLine(lines.pop(), token.text, rule, "text"));
           }
-          state = { ...state, startLine: true };
+          state = { ...state, lineStart: true };
         } else if (token.text.trim()) {
           lines.push(addToLine(lines.pop(), token.text, rule, "text"));
-          state = { ...state, startLine: false };
+          state = { ...state, lineStart: false };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
-        if (childRule.block && !(rule.block && state.startLine)) {
+        if (childRule.block && !(rule.block && state.lineStart)) {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
