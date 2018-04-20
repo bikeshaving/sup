@@ -139,6 +139,7 @@ export class Interpreter {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
+            // TODO: put all of this under data to prevent overwriting keys
             ...this.interpretTokens(group.contents, childRule, state),
           })),
         };

@@ -87,7 +87,7 @@ class Preview extends React.Component {
           }
           .preview-html {
             flex: 1 1 auto;
-            padding: 0 30px;
+            padding: 30px;
             overflow: auto;
           }
         `}</style>
@@ -125,22 +125,22 @@ This sentence contains \\b{bold}, \\i{italics}, and \\strike{strikethrough} emph
 
 \\h2 Lists
 
-\\h3 Unordered list
-
-\\begin points
-  \\- point 1
-  \\- point 2
-  point 2 has \\i{multiple} lines
-  \\- point 3
-\\end
-
-\\h3 Orderered list
+\\h3 Orderered lists
 
 \\begin steps 
   \\- step 1
   \\- step 2
   step 2 has \\i{multiple} lines
   \\- step 3
+\\end
+
+\\h3 Unordered lists
+
+\\begin points
+  \\- point 1
+  \\- point 2
+  point 2 has \\i{multiple} lines
+  \\- point 3
 \\end
 
 \\h3 Nested lists

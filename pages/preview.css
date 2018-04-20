@@ -3,27 +3,39 @@
     max-width: 100%;
   }
 
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 1em 0;
+  }
+
   h1 {
-    margin: 0.7em 0;
+    margin: 1em 0;
     font-size: 2em;
     padding-bottom: 0.3em;
     border-bottom: 1px solid #eaecef;
   }
 
   h2 {
-    margin: 0.7em 0;
+    margin: 1em 0;
     font-size: 1.5em;
     padding-bottom: 0.3em;
     border-bottom: 1px solid #eaecef;
   }
 
   h3 {
-    margin: 0.8em 0;
+    margin: 1em 0;
     font-size: 1.333em;
   }
 
   h4 {
-    margin: 0.8em 0;
+    margin: 1em 0;
     font-size: 1.15em;
   }
   
@@ -47,13 +59,13 @@
 
   blockquote {
     margin: 1em 0;
-    padding: 0.3em 1em;
+    padding: 0.3em 1.25em;
     color: #6a737d;
-    border-left: 0.25em solid #dfe2e5;
-    :first-child {
+    border-left: 0.25em solid #e1e4e8;
+    > :first-child {
       margin-top: 0;
     }
-    :last-child {
+    > :last-child {
       margin-bottom: 0;
     }
   }
