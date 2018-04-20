@@ -11,6 +11,7 @@ import hljs from "highlight.js";
 import "../node_modules/highlight.js/styles/default.css";
 
 import { Interpreter } from "../src/index";
+import "./preview.css";
 
 class CodeMirror extends React.Component {
   static defaultProps = {
@@ -86,7 +87,7 @@ class Preview extends React.Component {
           }
           .preview-html {
             flex: 1 1 auto;
-            padding: 0 10px;
+            padding: 0 30px;
             overflow: auto;
           }
         `}</style>
@@ -95,9 +96,93 @@ class Preview extends React.Component {
   }
 }
 
+const sup = `\
+\\h1 Typography
+
+\\h2 Headings
+
+\\h1 H1
+\\h2 H2
+\\h3 H3
+\\h4 H4
+\\h5 H5
+\\h6 H6
+
+\\h2 Horizontal Rules
+
+\\hr
+\\hr
+\\hr
+
+\\h2 Emphasis
+This sentence contains \\b{bold}, \\i{italics}, and \\strike{strikethrough} emphasis.
+
+\\h2 Blockquotes
+
+\\begin blockquote
+  This is a blockquote. This sentence contains \\b{bold}, \\i{italics}, and \\strike{strikethrough} emphasis.
+\\end
+
+\\h2 Lists
+
+\\h3 Unordered list
+
+\\begin points
+  \\- point 1
+  \\- point 2
+  point 2 has \\i{multiple} lines
+  \\- point 3
+\\end
+
+\\h3 Orderered list
+
+\\begin steps 
+  \\- step 1
+  \\- step 2
+  step 2 has \\i{multiple} lines
+  \\- step 3
+\\end
+
+\\h3 Nested lists
+
+\\begin steps
+  \\- This is a step
+  \\begin points
+    \\- It’s really important to note that this step contains a point
+    \\- And another point
+  \\end
+  \\- This is another step
+\\end
+
+\\h2 Code
+
+\\h3 Inline code
+This \\code\`word\` is wrapped in a \\code\`<code>\` tag.
+
+\\h3 Block code
+\\codeblock{javascript}\`\`\`
+class Baby {
+  sayHello() {
+    console.log("Hello world");
+  }
+}
+\`\`\`
+
+\\h2 Tables
+
+TKTKTK
+
+\\h2 Links
+
+Visit \\link{https://github.com/brainkim/sup}{the github repo} to star and contribute!
+
+\\h2 Images
+
+\\image{https://octodex.github.com/images/original.png}`;
+
 export default class Main extends React.Component {
   state = {
-    value: "",
+    value: sup,
   };
 
   onChange = ev => {

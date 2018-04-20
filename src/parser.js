@@ -17,6 +17,7 @@ const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
 
 const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
 
+// TODO: replace with regex with back-references: /(`+)([^`]*)(\1`*)?/ 
 let prevFence = null;
 function matchFence(text, startOffset) {
   let fence = "";
@@ -35,7 +36,6 @@ function matchFence(text, startOffset) {
 const Fence = createToken({
   name: "Fence",
   pattern: { exec: matchFence },
-  line_breaks: true,
 });
 Fence.LABEL = "'`'";
 
