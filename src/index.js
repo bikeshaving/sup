@@ -159,6 +159,7 @@ export class Interpreter {
   }
 
   parse(text) {
-    return this.interpretTokens(this.groupTokens(parse(text)));
+    const tokens = parse(text).tokens;
+    return this.interpretTokens(this.groupTokens(tokens));
   }
 }

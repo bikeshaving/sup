@@ -17,7 +17,9 @@ describe("parse", () => {
     const json = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.json"),
     );
-    assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup), ["position"]);
+    assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup).tokens, [
+      "position",
+    ]);
   });
 
   it("should group tags", () => {
@@ -31,7 +33,7 @@ describe("parse", () => {
     );
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
-      interpreter.groupTokens(parse(sup)),
+      interpreter.groupTokens(parse(sup).tokens),
       ["position"],
     );
   });
@@ -48,7 +50,7 @@ describe("parse", () => {
     );
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
-      interpreter.groupTokens(parse(sup)),
+      interpreter.groupTokens(parse(sup).tokens),
       ["position"],
     );
   });
