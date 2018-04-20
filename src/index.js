@@ -74,22 +74,22 @@ export class Interpreter {
   }
 
   // TODO: reduce duplication with interpretTokens
-  groupTokens(tokens, rule, state) {
+  groupTokens(tokens, rule, state = {}) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = state || { lineStart: true };
+    state = { ...state, preventBlock: false };
     const grouped = [];
     while (tokens.length > 0) {
       let token = tokens[0];
       tokens = tokens.slice(1);
       if (token.type === "text") {
         if (isNewline(token.text)) {
-          state = { ...state, lineStart: true };
+          state = { ...state, preventBlock: false };
         } else if (token.text.trim()) {
-          state = { ...state, lineStart: false };
+          state = { ...state, preventBlock: true };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
-        if (childRule.block && !(rule.block && state.lineStart)) {
+        if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
@@ -113,7 +113,7 @@ export class Interpreter {
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = state || { lineStart: true };
+    state = state || { preventBlock: false };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     for (let token of tokens) {
       if (token.type === "text") {
@@ -123,14 +123,14 @@ export class Interpreter {
           } else {
             lines.push(addToLine(lines.pop(), token, rule, "text"));
           }
-          state = { ...state, lineStart: true };
+          state = { ...state, preventBlock: false };
         } else if (token.text.trim()) {
           lines.push(addToLine(lines.pop(), token, rule, "text"));
-          state = { ...state, lineStart: false };
+          state = { ...state, preventBlock: true };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
-        if (childRule.block && !(rule.block && state.lineStart)) {
+        if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
