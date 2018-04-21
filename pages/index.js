@@ -39,6 +39,11 @@ class CodeMirror extends React.Component {
           div {
             width: 50%;
             border-right: 1px solid black;
+            @media (max-width: 800px) {
+              width: 100%;
+              height: 50%;
+              border-bottom: 1px solid black;
+            }
           }
         `}</style>
       </div>
@@ -84,6 +89,10 @@ class Preview extends React.Component {
             width: 50%;
             height: 100%;
             flex: 1 1 auto;
+            @media (max-width: 800px) {
+              width: 100%;
+              height: 50%;
+            }
           }
           .preview-html {
             flex: 1 1 auto;
@@ -220,6 +229,9 @@ export default class Main extends React.Component {
             flex-direction: row;
             flex-wrap: nowrap;
             border-top: 1px solid black;
+            @media (max-width: 800px) {
+              flex-direction: column;
+            }
           }
         `}</style>
         <style jsx global>{`
