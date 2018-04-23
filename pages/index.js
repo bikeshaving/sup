@@ -42,6 +42,7 @@ class CodeMirror extends React.Component {
             @media (max-width: 800px) {
               width: 100%;
               height: 50%;
+              border-right: none;
               border-bottom: 1px solid black;
             }
           }
@@ -96,7 +97,7 @@ class Preview extends React.Component {
           }
           .preview-html {
             flex: 1 1 auto;
-            padding: 30px;
+            padding: 50px;
             overflow: auto;
           }
         `}</style>
@@ -105,93 +106,10 @@ class Preview extends React.Component {
   }
 }
 
-const sup = `\
-\\h1 Typography
-
-\\h2 Headings
-
-\\h1 H1
-\\h2 H2
-\\h3 H3
-\\h4 H4
-\\h5 H5
-\\h6 H6
-
-\\h2 Horizontal Rules
-
-\\hr
-\\hr
-\\hr
-
-\\h2 Emphasis
-This sentence contains \\b{bold}, \\i{italics}, and \\strike{strikethrough} emphasis.
-
-\\h2 Blockquotes
-
-\\begin blockquote
-  This is a blockquote. This sentence contains \\b{bold}, \\i{italics}, and \\strike{strikethrough} emphasis.
-\\end
-
-\\h2 Lists
-
-\\h3 Orderered lists
-
-\\begin steps 
-  \\- step 1
-  \\- step 2
-  step 2 has \\i{multiple} lines
-  \\- step 3
-\\end
-
-\\h3 Unordered lists
-
-\\begin points
-  \\- point 1
-  \\- point 2
-  point 2 has \\i{multiple} lines
-  \\- point 3
-\\end
-
-\\h3 Nested lists
-
-\\begin steps
-  \\- This is a step
-  \\begin points
-    \\- It’s really important to note that this step contains a point
-    \\- And another point
-  \\end
-  \\- This is another step
-\\end
-
-\\h2 Code
-
-\\h3 Inline code
-This \\code\`word\` is wrapped in a \\code\`<code>\` tag.
-
-\\h3 Block code
-\\codeblock{javascript}\`\`\`
-class Baby {
-  sayHello() {
-    console.log("Hello world");
-  }
-}
-\`\`\`
-
-\\h2 Tables
-
-TKTKTK
-
-\\h2 Links
-
-Visit \\link{https://github.com/brainkim/sup}{the github repo} to star and contribute!
-
-\\h2 Images
-
-\\image{https://octodex.github.com/images/original.png}`;
-
+import example from "./example.sup";
 export default class Main extends React.Component {
   state = {
-    value: sup,
+    value: example,
   };
 
   onChange = ev => {

@@ -1,0 +1,35 @@
+\h1 An example Sup file.
+
+\h2 Typography
+
+\h3 Emphasis
+Sup has \b{all} \i{the} \strike{standard} \link{basic} typographical emphasis and \wow{more}!
+
+\begin blockquote
+  We got blockquotes!
+\end
+
+\h3 Lists
+\begin points
+  \- We got lists!
+  \- We got lists in lists
+  \begin steps
+    \- \wow{Wow!}
+    \- List elements with paragraphs in them.
+    See?
+  \end
+\end
+
+Embed \code`inline`- and block-level code!
+
+\codeblock{javascript}```
+console.log("See?!");
+```
+
+
+TKTKTK
+
+\h2 Links
+
+Visit \link{https://github.com/brainkim/sup}{the github repo} to star and contribute!
+
