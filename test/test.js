@@ -101,6 +101,11 @@ describe("parse", () => {
       "<p>this is <strong>some</strong> text</p><p>this is some other text</p>",
     );
 
+    assert.equal(
+      interpreter.parse("a \\b{b} \\i{c} d").html,
+      "<p>a <strong>b</strong> <em>c</em> d</p>",
+    );
+
     const links = fs.readFileSync(
       path.join(__dirname, "./fixtures/links.sup"),
       "utf8",

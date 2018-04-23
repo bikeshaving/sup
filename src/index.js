@@ -84,8 +84,11 @@ export class Interpreter {
       if (token.type === "text") {
         if (isNewline(token.text)) {
           state = { ...state, preventBlock: false };
-        } else if (token.text.trim()) {
-          state = { ...state, preventBlock: true };
+        } else {
+          state = {
+            ...state,
+            preventBlock: token.text.trim() || state.preventBlock,
+          };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
@@ -124,9 +127,12 @@ export class Interpreter {
             lines.push(addToLine(lines.pop(), token, rule, "text"));
           }
           state = { ...state, preventBlock: false };
-        } else if (token.text.trim()) {
+        } else {
           lines.push(addToLine(lines.pop(), token, rule, "text"));
-          state = { ...state, preventBlock: true };
+          state = {
+            ...state,
+            preventBlock: token.text.trim() || state.preventBlock,
+          };
         }
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
