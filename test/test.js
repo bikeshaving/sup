@@ -158,5 +158,12 @@ describe("parse", () => {
       ).html,
       "<pre><code class=\"hljs language-javascript\">   console.log('hi')\n\n   </code></pre>",
     );
+
+    assert.equal(
+      interpreter.parse(
+        "\\begin table\n\\| a \\| b \\| c\n\\| 100 \\| 200 \\| 300\n\\end",
+      ).html,
+      "<table><tr><th>a</th><th>b</th><th>c</th></tr><tr><td>100</td><td>200</td><td>300</td></tr></table>",
+    );
   });
 });

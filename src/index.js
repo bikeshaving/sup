@@ -20,15 +20,14 @@ function addToLine(line, addend, rule, method) {
 
 function joinLines(lines, rule) {
   if (rule.block) {
-    lines = lines.map(line => {
-      line = Object.keys(line.data).reduce(
+    lines = lines.map((line, i) => {
+      return Object.keys(line.data).reduce(
         (line, key) => ({
           ...line,
-          data: { ...line.data, [key]: rule[key].line(line) },
+          data: { ...line.data, [key]: rule[key].line(line, i) },
         }),
         line,
       );
-      return line;
     });
   }
   return lines.slice(1).reduce((data, line) => {
