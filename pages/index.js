@@ -8,7 +8,7 @@ if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
 import "codemirror/lib/codemirror.css";
 import hljs from "highlight.js";
 // https://github.com/zeit/next-plugins/issues/70
-import "../node_modules/highlight.js/styles/default.css";
+import "../node_modules/highlight.js/styles/ascetic.css";
 
 import { Interpreter } from "../src/index";
 import "./preview.css";
@@ -21,9 +21,10 @@ class CodeMirror extends React.Component {
   componentDidMount() {
     this.cm = CM(this.el, {
       value: this.props.initialValue,
-      lineNumbers: true,
+      lineNumbers: false,
       lineWrapping: true,
       tabSize: 2,
+      scrollbarStyle: null,
     });
 
     this.cm.setSize(null, "100%");
@@ -34,16 +35,21 @@ class CodeMirror extends React.Component {
 
   render() {
     return (
-      <div ref={el => (this.el = el)}>
+      <div className="root">
+        <div ref={el => (this.el = el)} />
         <style jsx>{`
-          div {
-            width: 50%;
-            border-right: 1px solid black;
-            @media (max-width: 800px) {
-              width: 100%;
-              height: 50%;
-              border-right: none;
-              border-bottom: 1px solid black;
+          .root {
+            width: 100%;
+            height: 50%;
+            padding: 15px;
+            overflow: auto;
+            border-bottom: 1px solid black;
+            @media (min-width: 800px) {
+              width: 50%;
+              height: 100%;
+              padding: 30px;
+              border-right: 1px solid black;
+              border-bottom: none;
             }
           }
         `}</style>
@@ -85,19 +91,19 @@ class Preview extends React.Component {
         />
         <style jsx>{`
           .root {
+            width: 100%;
+            height: 50%;
             display: flex;
             flex-direction: column;
-            width: 50%;
-            height: 100%;
             flex: 1 1 auto;
-            @media (max-width: 800px) {
-              width: 100%;
-              height: 50%;
+            @media (min-width: 800px) {
+              width: 50%;
+              height: 100%;
             }
           }
           .preview-html {
             flex: 1 1 auto;
-            padding: 50px;
+            padding: 30px;
             overflow: auto;
           }
         `}</style>
@@ -141,14 +147,14 @@ export default class Main extends React.Component {
             margin: 0 10px;
           }
           .pane {
+            height: 100%;
             display: flex;
             flex: 1 1 auto;
-            height: 100%;
-            flex-direction: row;
+            flex-direction: column;
             flex-wrap: nowrap;
             border-top: 1px solid black;
-            @media (max-width: 800px) {
-              flex-direction: column;
+            @media (min-width: 800px) {
+              flex-direction: row;
             }
           }
         `}</style>

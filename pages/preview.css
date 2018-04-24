@@ -79,10 +79,44 @@
   code {
     padding: 0.1em 0.2em;
     background-color: #f0f0f0;
-    border-radius: 3px;
   }
+
   pre code {
     padding: 0.8em;
-    border-radius: 3px;
+    background-color: #f0f0f0;
+  }
+
+  table {
+    border-collapse: collapse;
+
+    td,th {
+      border: 1px solid #dcdcdc;
+      padding: 0.5em;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    tr {
+      td:first-of-type,th:first-of-type {
+        border-left: none;
+      }
+      td:last-of-type,th:last-of-type {
+        border-right: none;
+      }
+    }
+
+    tr:first-of-type {
+      td,th {
+        border-top: none;
+      }
+    }
+
+    tr:last-of-type {
+      td,th {
+        border-bottom: none;
+      }
+    }
   }
 }
