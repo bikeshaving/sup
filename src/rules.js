@@ -404,7 +404,7 @@ const tableCellRule = {
     tag(token) {
       const groups = token.groups;
       if (groups.length === 0) {
-        return "";
+        return "<td></td>";
       }
       const children = groups[groups.length - 1].html.trim();
       return `<td>${children}</td>`;
@@ -429,7 +429,7 @@ const tableHeaderCellRule = {
     tag(token) {
       const groups = token.groups;
       if (groups.length === 0) {
-        return "";
+        return "<th></th>";
       }
       const children = groups[groups.length - 1].html.trim();
       return `<th>${children}</th>`;
@@ -461,7 +461,7 @@ const tableRule = {
     }
     const [before, after] = splitTokensBeforeWhere(
       groups[groups.length - 1].contents,
-      t => t.name || t.text.trim(),
+      t => t.type === "tag" || t.text.trim(),
     );
     const headerTag = makeImplicitTag("__header", [], null);
     const contents = before.concat([headerTag]).concat(after);
