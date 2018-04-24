@@ -5,9 +5,17 @@
 \h3 Emphasis
 We got \b{all} \i{the} \strike{basic} usual typographical emphases and \wow{more}!
 
+\h3 Blockquotes
 \begin blockquote
   We got blockquotes!
 \end
+
+\h3 Horizontal Rules
+
+\hr
+Wow!
+\hr
+\hr
 
 \h3 Lists
 \begin points
