@@ -8,9 +8,17 @@ if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   require("./codemirror-sup");
 }
 import "codemirror/lib/codemirror.css";
+
 import hljs from "highlight.js";
+hljs.configure({
+  tabReplace: "  ",
+});
+import hljsSup from "./highlight.js-sup";
+hljs.registerLanguage("sup", hljsSup);
+
 // https://github.com/zeit/next-plugins/issues/70
-import "../node_modules/highlight.js/styles/ascetic.css";
+// import "../node_modules/highlight.js/styles/ascetic.css";
+import "../node_modules/highlight.js/styles/default.css";
 
 import { Interpreter } from "../src/index";
 import "./preview.css";
@@ -120,9 +128,7 @@ class Preview extends React.Component {
 
 import example from "./example.sup";
 export default class Main extends React.Component {
-  state = {
-    value: example,
-  };
+  state = { value: example };
 
   onChange = ev => {
     this.setState({ value: ev.value });
@@ -133,6 +139,7 @@ export default class Main extends React.Component {
       <div className="root">
         <div className="header">
           <h1>Sup</h1>
+          <button>Reset</button>
         </div>
         <div className="pane">
           <Editor initialValue={this.state.value} onChange={this.onChange} />
@@ -148,6 +155,14 @@ export default class Main extends React.Component {
           .header {
             flex: 0 1 auto;
             margin: 0 10px;
+            h1 {
+              display: inline-block;
+            }
+            button {
+              font-size: 12px;
+              margin: 0 10px;
+              vertical-align: 2px;
+            }
           }
           .pane {
             height: 100%;

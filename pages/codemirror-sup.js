@@ -39,3 +39,5 @@ CodeMirror.defineMode("sup", () => {
     },
   };
 });
+
+CodeMirror.defineMIME("text/x-sup", "sup");
