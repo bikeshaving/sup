@@ -164,7 +164,9 @@ export class Interpreter {
   }
 
   parse(text) {
-    const tokens = parse(text).tokens;
-    return this.interpretTokens(this.groupTokens(tokens));
+    const parseResult = parse(text);
+    return this.interpretTokens(this.groupTokens(parseResult.tokens), null, {
+      errors: parseResult.errors,
+    });
   }
 }

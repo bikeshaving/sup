@@ -23,9 +23,10 @@ Wow!
   \- We got lists inside lists!
   \begin steps
     \- \wow{Wow!}
-    \- Lists can have multiple lines.
-    See?!
+    \- List elements can have multiple lines.
+    See? Here’s a second line.
   \end
+  \- I’m done with lists.
 \end
 
 \h3 Code

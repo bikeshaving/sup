@@ -1,9 +1,11 @@
 import React from "react";
 import _ from "lodash";
 import "normalize.css";
-let CM = null;
+let CodeMirror = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
-  CM = require("codemirror");
+  CodeMirror = require("codemirror");
+  require("codemirror/addon/edit/closebrackets");
+  require("./codemirror-sup");
 }
 import "codemirror/lib/codemirror.css";
 import hljs from "highlight.js";
@@ -13,18 +15,22 @@ import "../node_modules/highlight.js/styles/ascetic.css";
 import { Interpreter } from "../src/index";
 import "./preview.css";
 
-class CodeMirror extends React.Component {
+class Editor extends React.Component {
   static defaultProps = {
     onChange() {},
   };
 
   componentDidMount() {
-    this.cm = CM(this.el, {
+    this.cm = CodeMirror(this.el, {
       value: this.props.initialValue,
+
       lineNumbers: false,
       lineWrapping: true,
       tabSize: 2,
       scrollbarStyle: null,
+
+      mode: "sup",
+      autoCloseBrackets: true,
     });
 
     this.cm.setSize(null, "100%");
@@ -129,10 +135,7 @@ export default class Main extends React.Component {
           <h1>Sup</h1>
         </div>
         <div className="pane">
-          <CodeMirror
-            initialValue={this.state.value}
-            onChange={this.onChange}
-          />
+          <Editor initialValue={this.state.value} onChange={this.onChange} />
           <Preview text={this.state.value} />
         </div>
         <style jsx>{`
