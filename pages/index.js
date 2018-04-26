@@ -21,7 +21,7 @@ hljs.registerLanguage("sup", hljsSup);
 import "../node_modules/highlight.js/styles/default.css";
 
 import { Interpreter } from "../src/index";
-import "./preview.css";
+import "./main.css";
 
 class Editor extends React.Component {
   static defaultProps = {
@@ -139,7 +139,6 @@ export default class Main extends React.Component {
       <div className="root">
         <div className="header">
           <h1>Sup</h1>
-          <button>Reset</button>
         </div>
         <div className="pane">
           <Editor initialValue={this.state.value} onChange={this.onChange} />
@@ -149,20 +148,12 @@ export default class Main extends React.Component {
           .root {
             display: flex;
             flex-direction: column;
-            font-family: sans-serif;
+            font-family: "Lato", sans-serif;
             height: 100vh;
           }
           .header {
             flex: 0 1 auto;
-            margin: 0 10px;
-            h1 {
-              display: inline-block;
-            }
-            button {
-              font-size: 12px;
-              margin: 0 10px;
-              vertical-align: 2px;
-            }
+            margin: 0 30px;
           }
           .pane {
             height: 100%;
@@ -174,15 +165,6 @@ export default class Main extends React.Component {
             @media (min-width: 800px) {
               flex-direction: row;
             }
-          }
-        `}</style>
-        <style jsx global>{`
-          body,
-          html {
-            overflow: hidden;
-          }
-          * {
-            box-sizing: border-box;
           }
         `}</style>
       </div>

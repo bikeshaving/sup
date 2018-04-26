@@ -16,7 +16,7 @@ CodeMirror.defineMode("sup", () => {
       if (state.backticks) {
         const close = stream.match("`".repeat(state.backticks));
         if (close) {
-          stream.eatWhile("`");
+          stream.eatWhile("`") || stream.backUp(1);
           state.backticks = 0;
         }
         stream.next();

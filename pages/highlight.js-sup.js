@@ -6,7 +6,7 @@ export default function(hljs) {
     case_insensitive: true,
     contains: [
       {
-        className: "meta",
+        className: "title",
         begin: tagRe.source,
       },
       {
