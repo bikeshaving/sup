@@ -45,24 +45,24 @@ export function makeImplicitTag(tagName, groups, position = {}) {
 
 const beginRule = {
   block: true,
-  state(state) {
+  childState(state) {
     return { ...state, preventBlock: false };
   },
-  group(tag, tokens, interpreter) {
-    [tag, tokens] = interpreter.defaultRule.group.call(
+  group(token, tokens, interpreter) {
+    [token, tokens] = interpreter.defaultRule.group.call(
       this,
-      tag,
+      token,
       tokens,
       interpreter,
     );
-    const tagName = tag.groups[0]
-      ? interpreter.interpretTokens(tag.groups[0].contents).text.trim()
+    const tagName = token.groups[0]
+      ? interpreter.interpretTokens(token.groups[0].contents).text.trim()
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.name === "end",
+      t => t.name === "end",
     );
-    let childGroups = tag.groups.slice(1);
+    let childGroups = token.groups.slice(1);
     if (contents.length) {
       childGroups = childGroups.concat([makeImplicitGroup(contents)]);
     }
@@ -71,14 +71,17 @@ const beginRule = {
       const childTag = makeImplicitTag(
         tagName,
         childGroups,
-        tag.groups[0] ? tag.groups[0].position : null,
+        token.groups[0] ? token.groups[0].position : null,
       );
       const group = makeImplicitGroup([childTag]);
-      tag = { ...tag, groups: tag.groups.slice(0, 1).concat([group]) };
+      token = { ...token, groups: token.groups.slice(0, 1).concat([group]) };
     } else {
-      tag = { ...tag, groups: tag.groups.slice(0, 1).concat(childGroups) };
+      token = {
+        ...token,
+        groups: token.groups.slice(0, 1).concat(childGroups),
+      };
     }
-    return [tag, tokens1];
+    return [token, tokens1];
   },
   text: {
     tag(token) {
@@ -86,7 +89,7 @@ const beginRule = {
       if (groups.length <= 1) {
         return "";
       }
-      return groups[groups.length - 1].text.trim();
+      return groups[groups.length - 1].data.text.trim();
     },
   },
   html: {
@@ -95,7 +98,7 @@ const beginRule = {
       if (groups.length <= 1) {
         return "";
       }
-      return groups[groups.length - 1].html.trim();
+      return groups[groups.length - 1].data.html.trim();
     },
   },
 };
@@ -201,7 +204,7 @@ const strongRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<strong>${children}</strong>`;
     },
   },
@@ -214,7 +217,7 @@ const emphasisRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<em>${children}</em>`;
     },
   },
@@ -227,7 +230,7 @@ const strikeRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<strike>${children}</strike>`;
     },
   },
@@ -240,8 +243,8 @@ const linkRule = {
       if (groups.length === 0) {
         return "";
       }
-      const attrs = groups[0].html.trim();
-      const children = groups[groups.length - 1].html.trim();
+      const attrs = groups[0].data.html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<a${attrs ? ` href="${attrs}"` : ""}>${children}</a>`;
     },
   },
@@ -254,8 +257,8 @@ const imageRule = {
       if (groups.length === 0) {
         return "";
       }
-      const src = groups[0].text.trim();
-      const alt = groups[1] ? groups[1].html.trim() : "";
+      const src = groups[0].data.text.trim();
+      const alt = groups[1] ? groups[1].data.html.trim() : "";
       return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`;
     },
   },
@@ -263,20 +266,23 @@ const imageRule = {
 
 const itemRule = {
   block: true,
-  state(state) {
+  childState(state) {
     return { ...state, preventBlock: false };
   },
-  group(tag, tokens) {
+  nextState(state) {
+    return { ...state, preventBlock: false };
+  },
+  group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.name === tag.name,
+      t => t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
-      tag = { ...tag, groups: tag.groups.concat([group]) };
-      return [tag, tokens1];
+      token = { ...token, groups: token.groups.concat([group]) };
+      return [token, tokens1];
     }
-    return [tag, tokens];
+    return [token, tokens];
   },
   html: {
     tag(token) {
@@ -284,7 +290,7 @@ const itemRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<li>${children}</li>`;
     },
   },
@@ -298,7 +304,7 @@ const stepsRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<ol>${children}</ol>`;
     },
   },
@@ -315,7 +321,7 @@ const pointsRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<ul>${children}</ul>`;
     },
   },
@@ -332,7 +338,7 @@ const blockquoteRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<blockquote>${children}</blockquote>`;
     },
   },
@@ -345,7 +351,7 @@ const codeRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<code>${children}</code>`;
     },
   },
@@ -353,8 +359,8 @@ const codeRule = {
 
 const codeblockRule = {
   block: true,
-  group(tag, tokens) {
-    return [tag, tokens];
+  group(token, tokens) {
+    return [token, tokens];
   },
   html: {
     tag(token) {
@@ -364,9 +370,9 @@ const codeblockRule = {
       }
       let language;
       if (groups.length > 1) {
-        language = groups[0].text.trim();
+        language = groups[0].data.text.trim();
       }
-      const children = groups[groups.length - 1].html.replace(/^\n/, "");
+      const children = groups[groups.length - 1].data.html.replace(/^\n/, "");
       return `<pre><code class="hljs${
         language ? ` language-${language}` : ""
       }">${children}</code></pre>`;
@@ -384,17 +390,17 @@ const codeblockRule = {
 };
 
 const tableCellRule = {
-  group(tag, tokens) {
+  group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.newline || token.name === tag.name,
+      t => t.newline || t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
-      tag = { ...tag, groups: tag.groups.concat([group]) };
-      return [tag, tokens1];
+      token = { ...token, groups: token.groups.concat([group]) };
+      return [token, tokens1];
     }
-    return [tag, tokens];
+    return [token, tokens];
   },
   html: {
     tag(token) {
@@ -402,24 +408,24 @@ const tableCellRule = {
       if (groups.length === 0) {
         return "<td></td>";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<td>${children}</td>`;
     },
   },
 };
 
 const tableHeaderCellRule = {
-  group(tag, tokens) {
+  group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => token.newline || token.name === tag.name,
+      t => t.newline || t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
-      tag = { ...tag, groups: tag.groups.concat([group]) };
-      return [tag, tokens1];
+      token = { ...token, groups: token.groups.concat([group]) };
+      return [token, tokens1];
     }
-    return [tag, tokens];
+    return [token, tokens];
   },
   html: {
     tag(token) {
@@ -427,7 +433,7 @@ const tableHeaderCellRule = {
       if (groups.length === 0) {
         return "<th></th>";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<th>${children}</th>`;
     },
   },
@@ -473,7 +479,7 @@ const tableRule = {
       if (groups.length === 0) {
         return "";
       }
-      const children = groups[groups.length - 1].html.trim();
+      const children = groups[groups.length - 1].data.html.trim();
       return `<table>${children}</table>`;
     },
     line(line) {
@@ -566,22 +572,44 @@ export const rules = {
 
 export const defaultRule = {
   block: false,
-  group(tag, tokens, interpreter) {
+  group(token, tokens, interpreter) {
     if (this.block) {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
-        token => token.text === "\n",
+        t => t.newline,
       );
-      tag =
+      token =
         contents.length > 0
-          ? { ...tag, groups: tag.groups.concat([makeImplicitGroup(contents)]) }
-          : tag;
-      return [tag, tokens1];
+          ? {
+              ...token,
+              groups: token.groups.concat([makeImplicitGroup(contents)]),
+            }
+          : token;
+      return [token, tokens1];
     }
-    return [tag, tokens];
+    return [token, tokens];
   },
-  state(state) {
-    return { ...state, preventBlock: true };
+  childState(state) {
+    return {
+      ...state,
+      lineStart: false,
+      preventBlock: true,
+    };
+  },
+  textState(state, token) {
+    return {
+      ...state,
+      lineStart: token.newline || !token.text.trim(),
+      preventBlock:
+        (!!token.text.trim() || state.preventBlock) && !token.newline,
+    };
+  },
+  nextState(state, token) {
+    return {
+      ...state,
+      lineStart: false,
+      preventBlock: true,
+    };
   },
   text: {
     tag(token) {
@@ -589,7 +617,7 @@ export const defaultRule = {
       if (groups.length === 0) {
         return "";
       }
-      return groups[groups.length - 1].text.trim();
+      return groups[groups.length - 1].data.text.trim();
     },
     text(token) {
       return token.text;
@@ -610,7 +638,7 @@ export const defaultRule = {
       if (groups.length === 0) {
         return "";
       }
-      return groups[groups.length - 1].html.trim();
+      return groups[groups.length - 1].data.html.trim();
     },
     text(token) {
       return token.text

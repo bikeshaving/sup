@@ -69,7 +69,7 @@ export class Interpreter {
   }
 
   // TODO: reduce duplication with interpretTokens
-  groupTokens(tokens, rule, state = {}) {
+  groupTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
     state = { ...state, preventBlock: false };
     const grouped = [];
@@ -77,14 +77,7 @@ export class Interpreter {
       let token = tokens[0];
       tokens = tokens.slice(1);
       if (token.type === "text") {
-        if (token.newline) {
-          state = { ...state, preventBlock: false };
-        } else {
-          state = {
-            ...state,
-            preventBlock: token.text.trim() || state.preventBlock,
-          };
-        }
+        state = rule.textState(state, token);
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
@@ -92,15 +85,19 @@ export class Interpreter {
         }
         this.ruleStack.push(childRule.rules || {});
         [token, tokens] = childRule.group(token, tokens, this);
-        state = childRule.state(state);
         token = {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
-            contents: this.groupTokens(group.contents, childRule, state),
+            contents: this.groupTokens(
+              group.contents,
+              childRule,
+              childRule.childState(state),
+            ),
           })),
         };
         this.ruleStack.pop();
+        state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
@@ -111,8 +108,6 @@ export class Interpreter {
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    // call childState fn here?
-    // state = rule.childState(state);
     state = state || { preventBlock: false };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     for (let token of tokens) {
@@ -123,31 +118,25 @@ export class Interpreter {
           } else {
             lines.push(addToLine(lines.pop(), token, rule, "text"));
           }
-          state = { ...state, preventBlock: false };
         } else {
           lines.push(addToLine(lines.pop(), token, rule, "text"));
-          state = {
-            ...state,
-            preventBlock: token.text.trim() || state.preventBlock,
-          };
         }
-        // possible generic textState call from rule?
-        // state = rule.textState(state, token);
+        state = rule.textState(state, token);
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
-        // split up into childState and tagState call?
-        // move childRule state calls to child?
-        state = childRule.state(state);
         token = {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
-            // TODO: put all of this under it’s own key
-            ...this.interpretTokens(group.contents, childRule, state),
+            data: this.interpretTokens(
+              group.contents,
+              childRule,
+              childRule.childState(state),
+            ),
           })),
         };
         if (childRule.block) {
@@ -158,8 +147,7 @@ export class Interpreter {
           lines.push({ data: { ...this.initial }, wrap: true });
         }
         this.ruleStack.pop();
-        // should we put nextState here?
-        // state = rule.tagState(state, token);
+        state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
