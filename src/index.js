@@ -1,10 +1,6 @@
 import { parse } from "./parser";
 import { rules, defaultRule } from "./rules";
 
-function isNewline(text) {
-  return /^(\r\n|\r|\n)$/.test(text);
-}
-
 function addToLine(line, addend, rule, method) {
   return {
     ...line,
@@ -81,7 +77,7 @@ export class Interpreter {
       let token = tokens[0];
       tokens = tokens.slice(1);
       if (token.type === "text") {
-        if (isNewline(token.text)) {
+        if (token.newline) {
           state = { ...state, preventBlock: false };
         } else {
           state = {
@@ -115,11 +111,13 @@ export class Interpreter {
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
+    // call childState fn here?
+    // state = rule.childState(state);
     state = state || { preventBlock: false };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     for (let token of tokens) {
       if (token.type === "text") {
-        if (isNewline(token.text)) {
+        if (token.newline) {
           if (rule.block) {
             lines.push({ data: { ...this.initial }, wrap: true });
           } else {
@@ -133,18 +131,22 @@ export class Interpreter {
             preventBlock: token.text.trim() || state.preventBlock,
           };
         }
+        // possible generic textState call from rule?
+        // state = rule.textState(state, token);
       } else if (token.type === "tag") {
         let childRule = this.getRule(token.name);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
+        // split up into childState and tagState call?
+        // move childRule state calls to child?
         state = childRule.state(state);
         token = {
           ...token,
           groups: token.groups.map(group => ({
             ...group,
-            // TODO: put all of this under data to prevent overwriting keys
+            // TODO: put all of this under it’s own key
             ...this.interpretTokens(group.contents, childRule, state),
           })),
         };
@@ -156,6 +158,8 @@ export class Interpreter {
           lines.push({ data: { ...this.initial }, wrap: true });
         }
         this.ruleStack.pop();
+        // should we put nextState here?
+        // state = rule.tagState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }

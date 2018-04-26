@@ -28,7 +28,8 @@
                 "contents": [
                   {
                     "type": "text",
-                    "text": "\n"
+                    "text": "\n",
+                    "newline": true
                   },
                   {
                     "name": "h1",
@@ -48,7 +49,8 @@
                   },
                   {
                     "type": "text",
-                    "text": "\n"
+                    "text": "\n",
+                    "newline": true
                   },
                   {
                     "text": "This is a ",
@@ -75,7 +77,8 @@
                   },
                   {
                     "type": "text",
-                    "text": "\n"
+                    "text": "\n",
+                    "newline": true
                   },
                   {
                     "name": "h2",
@@ -94,8 +97,9 @@
                     ]
                   },
                   {
+                    "type": "text",
                     "text": "\n",
-                    "type": "text"
+                    "newline": true
                   }
                 ]
               }
@@ -112,7 +116,8 @@
   },
   {
     "type": "text",
-    "text": "\n"
+    "text": "\n",
+    "newline": true
   },
   {
     "type": "text",
@@ -120,6 +125,7 @@
   },
   {
     "type": "text",
-    "text": "\n"
+    "text": "\n",
+    "newline": true
   }
 ]

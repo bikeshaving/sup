@@ -28,7 +28,8 @@
                 "contents": [
                   {
                     "type": "text",
-                    "text": "\n"
+                    "text": "\n",
+                    "newline": true
                   },
                   {
                     "type": "text",
@@ -48,7 +49,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           },
                           {
                             "type": "text",
@@ -72,7 +74,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           },
                           {
                             "type": "text",
@@ -96,7 +99,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           },
                           {
                             "type": "text",
@@ -131,7 +135,8 @@
                                         "contents": [
                                           {
                                             "type": "text",
-                                            "text": "\n"
+                                            "text": "\n",
+                                            "newline": true
                                           },
                                           {
                                             "type": "text",
@@ -151,7 +156,8 @@
                                                   },
                                                   {
                                                     "type": "text",
-                                                    "text": "\n"
+                                                    "text": "\n",
+                                                    "newline": true
                                                   },
                                                   {
                                                     "type": "text",
@@ -175,7 +181,8 @@
                                                   },
                                                   {
                                                     "type": "text",
-                                                    "text": "\n"
+                                                    "text": "\n",
+                                                    "newline": true
                                                   },
                                                   {
                                                     "type": "text",
@@ -200,7 +207,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           },
                           {
                             "type": "text",
@@ -224,7 +232,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           },
                           {
                             "type": "text",
@@ -232,7 +241,8 @@
                           },
                           {
                             "type": "text",
-                            "text": "\n"
+                            "text": "\n",
+                            "newline": true
                           }
                         ]
                       }
@@ -253,6 +263,7 @@
   },
   {
     "type": "text",
-    "text": "\n"
+    "text": "\n",
+    "newline": true
   }
 ]

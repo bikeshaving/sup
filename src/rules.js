@@ -1,7 +1,3 @@
-function isNewline(text) {
-  return /^(\r\n|\r|\n)$/.test(text);
-}
-
 export function splitTokensBeforeWhere(tokens, fn) {
   const before = [];
   let beginCount = 0;
@@ -391,7 +387,7 @@ const tableCellRule = {
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => isNewline(token.text) || token.name === tag.name,
+      token => token.newline || token.name === tag.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -416,7 +412,7 @@ const tableHeaderCellRule = {
   group(tag, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      token => isNewline(token.text) || token.name === tag.name,
+      token => token.newline || token.name === tag.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);

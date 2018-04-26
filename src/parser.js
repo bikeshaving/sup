@@ -212,6 +212,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     const newlines = ctx.Newline.map(t => ({
       type: "text",
       text: t.image,
+      newline: true,
       position: {
         start: getStart(t),
         end: getEnd(t),
