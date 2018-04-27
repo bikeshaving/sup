@@ -1,13 +1,13 @@
 import { parse } from "./parser";
 import { rules, defaultRule } from "./rules";
 
-function addToLine(line, addend, rule, method) {
+function addToLine(line, addend, rule, method, ...args) {
   return {
     ...line,
     data: Object.keys(line.data).reduce(
       (data, key) => ({
         ...data,
-        [key]: rule[key].join(data[key], rule[key][method](addend)),
+        [key]: rule[key].join(data[key], rule[key][method](addend, ...args)),
       }),
       line.data,
     ),
@@ -40,7 +40,20 @@ function joinLines(lines, rule) {
 const initial = {
   text: "",
   html: "",
+  errors: [],
 };
+
+function bindMethods(rule, keys) {
+  for (let key of keys) {
+    const domain = rule[key];
+    for (let method of Object.keys(domain)) {
+      if (typeof domain[method] === "function") {
+        domain[method] = domain[method].bind(rule);
+      }
+    }
+  }
+  return rule;
+}
 
 export class Interpreter {
   constructor(options = {}) {
@@ -50,22 +63,27 @@ export class Interpreter {
   }
 
   getRule(ruleName) {
+    // TODO: cache this
     let i = this.ruleStack.length - 1;
     while (i > -1) {
       const rules = this.ruleStack[i];
       const rule = rules[ruleName];
       if (rule != null) {
-        return Object.keys(this.initial).reduce(
+        const merged = Object.keys(this.initial).reduce(
           (merged, key) => ({
             ...merged,
             [key]: { ...this.defaultRule[key], ...rule[key] },
           }),
-          { ...this.defaultRule, ...rule },
+          { ...this.defaultRule, ...rule, defaultRule: this.defaultRule },
         );
+        return bindMethods(merged, Object.keys(this.initial));
       }
       i--;
     }
-    return this.defaultRule;
+    return bindMethods(
+      { ...this.defaultRule, defaultRule: this.defaultRule },
+      Object.keys(this.initial),
+    );
   }
 
   // TODO: reduce duplication with interpretTokens
@@ -84,7 +102,7 @@ export class Interpreter {
           childRule = this.defaultRule;
         }
         this.ruleStack.push(childRule.rules || {});
-        [token, tokens] = childRule.group(token, tokens, this);
+        [token, tokens] = childRule.group(token, tokens, this, state);
         token = {
           ...token,
           groups: token.groups.map(group => ({
@@ -116,10 +134,10 @@ export class Interpreter {
           if (rule.block) {
             lines.push({ data: { ...this.initial }, wrap: true });
           } else {
-            lines.push(addToLine(lines.pop(), token, rule, "text"));
+            lines.push(addToLine(lines.pop(), token, rule, "text", state));
           }
         } else {
-          lines.push(addToLine(lines.pop(), token, rule, "text"));
+          lines.push(addToLine(lines.pop(), token, rule, "text", state));
         }
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
@@ -142,7 +160,7 @@ export class Interpreter {
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: false });
         }
-        lines.push(addToLine(lines.pop(), token, childRule, "tag"));
+        lines.push(addToLine(lines.pop(), token, childRule, "tag", state));
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: true });
         }

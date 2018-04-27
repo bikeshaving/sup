@@ -35,7 +35,7 @@ function matchFence(text, startOffset) {
 
 const Fence = createToken({
   name: "Fence",
-  pattern: { exec: matchFence },
+  pattern: matchFence,
 });
 Fence.LABEL = "'`'";
 
@@ -61,7 +61,7 @@ function matchFencedContents(text, startOffset) {
 
 const FenceContents = createToken({
   name: "FenceContents",
-  pattern: { exec: matchFencedContents },
+  pattern: matchFencedContents,
   line_breaks: true,
 });
 
@@ -76,10 +76,8 @@ const tokens = [
 ];
 
 const SupLexer = new Lexer(tokens, {
-  // Less position info tracked, reduces verbosity of the playground output.
   positionTracking: "full",
-  // Adds tokenClassName property to the output for easier debugging in the playground
-  // Do not use this flag in a productive env, as it will hurt performance.
+  // TODO: production mode
   debug: true,
 });
 
@@ -310,19 +308,25 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
 
 const visitor = new JSONSupVisitor();
 
-export function parse(text) {
-  // TODO: return errors
-  const lexResult = tokenize(text);
-  if (lexResult.errors.length > 0) {
-    console.warn(lexResult.errors);
-  }
-  parser.input = lexResult.tokens;
-  const result = parser.document();
-  if (parser.errors.length > 0) {
-    console.warn(parser.errors);
-  }
+function formatParserError(error) {
+  const start = getStart(error.token);
+  const end = getStart(error.token);
   return {
-    errors: lexResult.errors.concat(parser.errors),
+    message: error.message,
+    positon: { start, end },
+  };
+}
+
+export function parse(text) {
+  const lex = tokenize(text);
+  // TODO: dunno how to trigger lexer errors or how to format them
+  if (lex.errors.length > 0) {
+    console.warn("LEXER ERROR!", lex.errors);
+  }
+  parser.input = lex.tokens;
+  const result = parser.document();
+  return {
+    errors: parser.errors.map(formatParserError),
     tokens: visitor.visit(result),
   };
 }
