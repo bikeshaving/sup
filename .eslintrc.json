@@ -5,15 +5,17 @@
     "es6": true,
     "node": true
   },
-  "extends": ["plugin:react/recommended", "plugin:prettier/recommended"],
   "parser": "babel-eslint",
   "parserOptions": {
     "sourceType": "module"
   },
+  "extends": [
+    "plugin:react/recommended",
+    "plugin:prettier/recommended"
+  ],
   "rules": {
     "prettier/prettier": ["error", { "trailingComma": "all" }],
     "linebreak-style": ["error", "unix"],
-    "no-unused-vars": ["error", { "args": "none" }],
     "no-console": 0,
     "react/prop-types": 0
   }
