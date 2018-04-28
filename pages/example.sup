@@ -3,7 +3,7 @@
 \h2 Typography
 
 \h3 Emphasis
-We got \b{all} \i{the} \strike{basic} usual typographical emphases and \wow{more}!
+We got \b{all} \i{the} \strike{basic} usual typographical emphases and \link{https://www.createx.io}{more}!
 
 \h3 Blockquotes
 \begin blockquote

@@ -31,7 +31,7 @@ class Editor extends React.Component {
     errors: [],
   };
 
-  getAnnotations = () => {
+  lint = () => {
     return this.props.errors.map(error => ({
       message: error.message,
       from: CodeMirror.Pos(error.position.start.line, error.position.start.col),
@@ -46,15 +46,13 @@ class Editor extends React.Component {
       lineNumbers: false,
       lineWrapping: true,
       tabSize: 2,
-      scrollbarStyle: null,
 
       mode: "sup",
       autoCloseBrackets: true,
-
-      lint: { getAnnotations: this.getAnnotations },
+      lint: this.lint,
     });
 
-    this.cm.setSize(null, "100%");
+    this.cm.setSize("100%", "100%");
     this.cm.on("change", cm => {
       this.props.onChange({ value: cm.getValue() });
     });
@@ -63,20 +61,30 @@ class Editor extends React.Component {
   render() {
     return (
       <div className="root">
-        <div ref={el => (this.el = el)} />
+        <div className="cm" ref={el => (this.el = el)} />
         <style jsx>{`
           .root {
             width: 100%;
             height: 50%;
-            padding: 15px;
-            overflow: auto;
             border-bottom: 1px solid black;
             @media (min-width: 800px) {
               width: 50%;
               height: 100%;
-              padding: 30px;
               border-right: 1px solid black;
               border-bottom: none;
+            }
+          }
+          .cm {
+            width: 100%;
+            height: 100%;
+            :global(.CodeMirror) {
+              font-family: "Inconsolata", monospace;
+            }
+            :global(.CodeMirror-lines) {
+              padding: 15px;
+              @media (min-width: 800px) {
+                padding: 30px;
+              }
             }
           }
         `}</style>
@@ -141,7 +149,7 @@ export default class Main extends React.Component {
   parse = _.debounce(() => {
     const data = interpreter.parse(this.state.value);
     this.setState({ data });
-  }, 50);
+  }, 500);
 
   componentDidMount() {
     this.parse();
