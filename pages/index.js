@@ -147,9 +147,10 @@ export default class Main extends React.Component {
   };
 
   parse = _.debounce(() => {
+    // TODO: put this in a webworker
     const data = interpreter.parse(this.state.value);
     this.setState({ data });
-  }, 500);
+  }, 50);
 
   componentDidMount() {
     this.parse();
