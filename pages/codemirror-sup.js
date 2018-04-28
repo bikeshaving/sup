@@ -22,8 +22,7 @@ CodeMirror.defineMode("sup", () => {
         stream.next();
         return "string";
       }
-      const tag = stream.match(tagRe);
-      if (tag) {
+      if (stream.match(tagRe)) {
         // NOTE: "def" makes more sense than "tag"
         return "def";
       }
