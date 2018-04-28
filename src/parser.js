@@ -175,16 +175,16 @@ const parser = new SupParser([], { outputCst: true });
 function getStart(token) {
   return {
     offset: token.startOffset,
-    line: token.startLine,
-    col: token.startColumn,
+    line: token.startLine - 1,
+    col: token.startColumn - 1,
   };
 }
 
 function getEnd(token) {
   return {
     offset: token.endOffset,
-    line: token.endLine,
-    col: token.endColumn,
+    line: token.endLine - 1,
+    col: token.endColumn - 1,
   };
 }
 
@@ -308,25 +308,45 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
 
 const visitor = new JSONSupVisitor();
 
-function formatParserError(error) {
-  const start = getStart(error.token);
-  const end = getStart(error.token);
+function formatLexerError(error) {
+  const start = {
+    offset: error.offset,
+    line: error.line - 1,
+    col: error.column - 1,
+  };
+  const end = {
+    offset: error.offset + error.length,
+    // TODO: figure out if lexer errors can span multiple lines
+    line: error.line - 1,
+    col: error.column + error.length - 1,
+  };
   return {
     message: error.message,
-    positon: { start, end },
+    position: { start, end },
+  };
+}
+
+function formatParserError(error) {
+  const start = getStart(error.token);
+  const end = error.resyncedTokens.length
+    ? getEnd(error.resyncedTokens[error.resyncedTokens.length - 1])
+    : getEnd(error.token);
+  return {
+    message: error.message,
+    position: { start, end },
   };
 }
 
 export function parse(text) {
-  const lex = tokenize(text);
-  // TODO: dunno how to trigger lexer errors or how to format them
-  if (lex.errors.length > 0) {
-    console.warn("LEXER ERROR!", lex.errors);
-  }
-  parser.input = lex.tokens;
+  const lexResult = tokenize(text);
+  parser.input = lexResult.tokens;
   const result = parser.document();
+  const errors = [
+    ...lexResult.errors.map(formatLexerError),
+    ...parser.errors.map(formatParserError),
+  ];
   return {
-    errors: parser.errors.map(formatParserError),
+    errors,
     tokens: visitor.visit(result),
   };
 }

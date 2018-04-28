@@ -4,10 +4,13 @@ import "normalize.css";
 let CodeMirror = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   CodeMirror = require("codemirror");
+  // TODO: create a better closebracket plugin for sup
   require("codemirror/addon/edit/closebrackets");
+  require("codemirror/addon/lint/lint");
   require("./codemirror-sup");
+  require("codemirror/lib/codemirror.css");
+  require("codemirror/addon/lint/lint.css");
 }
-import "codemirror/lib/codemirror.css";
 
 import hljs from "highlight.js";
 hljs.configure({
@@ -17,8 +20,7 @@ import hljsSup from "./highlight.js-sup";
 hljs.registerLanguage("sup", hljsSup);
 
 // https://github.com/zeit/next-plugins/issues/70
-// import "../node_modules/highlight.js/styles/ascetic.css";
-import "../node_modules/highlight.js/styles/default.css";
+import "../node_modules/highlight.js/styles/ascetic.css";
 
 import { Interpreter } from "../src/index";
 import "./main.css";
@@ -26,6 +28,15 @@ import "./main.css";
 class Editor extends React.Component {
   static defaultProps = {
     onChange() {},
+    errors: [],
+  };
+
+  getAnnotations = () => {
+    return this.props.errors.map(error => ({
+      message: error.message,
+      from: CodeMirror.Pos(error.position.start.line, error.position.start.col),
+      to: CodeMirror.Pos(error.position.end.line, error.position.end.col + 1),
+    }));
   };
 
   componentDidMount() {
@@ -39,6 +50,8 @@ class Editor extends React.Component {
 
       mode: "sup",
       autoCloseBrackets: true,
+
+      lint: { getAnnotations: this.getAnnotations },
     });
 
     this.cm.setSize(null, "100%");
@@ -74,25 +87,12 @@ class Editor extends React.Component {
 
 const interpreter = new Interpreter();
 class Preview extends React.Component {
-  state = { data: {} };
-
-  parse = _.debounce(() => {
-    const data = interpreter.parse(this.props.text);
-    if (data.html !== this.state.data.html) {
-      console.log(data);
-      this.setState({ data });
+  componentDidUpdate(prevProps) {
+    if (prevProps.html !== this.props.html) {
       this.previewEl
         .querySelectorAll("pre > code")
-        .forEach(block => hljs.highlightBlock(block));
+        .forEach(hljs.highlightBlock);
     }
-  }, 50);
-
-  componentDidMount() {
-    this.parse();
-  }
-
-  componentDidUpdate() {
-    this.parse();
   }
 
   render() {
@@ -101,7 +101,7 @@ class Preview extends React.Component {
         <div
           ref={el => (this.previewEl = el)}
           className="preview-html"
-          dangerouslySetInnerHTML={{ __html: this.state.data.html }}
+          dangerouslySetInnerHTML={{ __html: this.props.html }}
         />
         <style jsx>{`
           .root {
@@ -117,8 +117,11 @@ class Preview extends React.Component {
           }
           .preview-html {
             flex: 1 1 auto;
-            padding: 30px;
+            padding: 15px;
             overflow: auto;
+            @media (min-width: 800px) {
+              padding: 30px;
+            }
           }
         `}</style>
       </div>
@@ -128,11 +131,21 @@ class Preview extends React.Component {
 
 import example from "./example.sup";
 export default class Main extends React.Component {
-  state = { value: example };
+  state = { value: example.trim(), data: {} };
 
   onChange = ev => {
     this.setState({ value: ev.value });
+    this.parse();
   };
+
+  parse = _.debounce(() => {
+    const data = interpreter.parse(this.state.value);
+    this.setState({ data });
+  }, 50);
+
+  componentDidMount() {
+    this.parse();
+  }
 
   render() {
     return (
@@ -141,8 +154,12 @@ export default class Main extends React.Component {
           <h1>Sup</h1>
         </div>
         <div className="pane">
-          <Editor initialValue={this.state.value} onChange={this.onChange} />
-          <Preview text={this.state.value} />
+          <Editor
+            initialValue={this.state.value}
+            onChange={this.onChange}
+            errors={this.state.data.errors}
+          />
+          <Preview html={this.state.data.html} />
         </div>
         <style jsx>{`
           .root {
@@ -153,7 +170,10 @@ export default class Main extends React.Component {
           }
           .header {
             flex: 0 1 auto;
-            margin: 0 30px;
+            margin: 0 15px;
+            @media (min-width: 800px) {
+              margin: 0 30px;
+            }
           }
           .pane {
             height: 100%;

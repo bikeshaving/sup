@@ -89,7 +89,7 @@ export class Interpreter {
   // TODO: reduce duplication with interpretTokens
   groupTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = { ...state, preventBlock: false };
+    state = state || { preventBlock: false };
     const grouped = [];
     while (tokens.length > 0) {
       let token = tokens[0];
@@ -175,8 +175,10 @@ export class Interpreter {
 
   parse(text) {
     const parseResult = parse(text);
-    return this.interpretTokens(this.groupTokens(parseResult.tokens), null, {
-      errors: parseResult.errors,
-    });
+    const result = this.interpretTokens(this.groupTokens(parseResult.tokens));
+    return {
+      ...result,
+      errors: parseResult.errors.concat(result.errors || []),
+    };
   }
 }

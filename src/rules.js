@@ -46,11 +46,11 @@ export function makeImplicitTag(tagName, groups, position = {}) {
 const beginRule = {
   block: true,
   childState(state) {
-    state = this.defaultRule.childState(state);
+    state = this.defaultRule.childState.call(this, state);
     return { ...state, preventBlock: false };
   },
   group(token, tokens, interpreter) {
-    [token, tokens] = interpreter.defaultRule.group.call(
+    [token, tokens] = this.defaultRule.group.call(
       this,
       token,
       tokens,
@@ -268,11 +268,11 @@ const imageRule = {
 const itemRule = {
   block: true,
   childState(state) {
-    state = this.defaultRule.childState(state);
+    state = this.defaultRule.childState.call(this, state);
     return { ...state, preventBlock: false };
   },
   nextState(state) {
-    state = this.defaultRule.nextState(state);
+    state = this.defaultRule.nextState.call(this, state);
     return { ...state, preventBlock: false };
   },
   group(token, tokens) {
@@ -595,7 +595,6 @@ export const defaultRule = {
   childState(state) {
     return {
       ...state,
-      errors: [],
       lineStart: false,
       preventBlock: true,
     };
@@ -603,7 +602,6 @@ export const defaultRule = {
   textState(state, token) {
     return {
       ...state,
-      errors: [],
       lineStart: token.newline || !token.text.trim(),
       preventBlock:
         (!!token.text.trim() || state.preventBlock) && !token.newline,
@@ -612,7 +610,6 @@ export const defaultRule = {
   nextState(state, token) {
     return {
       ...state,
-      errors: [],
       lineStart: false,
       preventBlock: true,
     };
@@ -666,10 +663,10 @@ export const defaultRule = {
     },
   },
   errors: {
-    tag(token, state) {
+    tag(token) {
       return token.groups.reduce(
         (errors, group) => errors.concat(group.data.errors || []),
-        state.errors || [],
+        [],
       );
     },
     text() {
