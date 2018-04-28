@@ -106,6 +106,11 @@ const beginRule = {
 
 const endRule = {
   block: true,
+  text: {
+    tag() {
+      return "";
+    },
+  },
   html: {
     tag() {
       return "";
@@ -552,9 +557,6 @@ export const rules = {
   begin: beginRule,
   end: endRule,
   document: documentRule,
-  b: strongRule,
-  i: emphasisRule,
-  strike: strikeRule,
   h1: h1Rule,
   h2: h2Rule,
   h3: h3Rule,
@@ -562,6 +564,9 @@ export const rules = {
   h5: h5Rule,
   h6: h6Rule,
   hr: hrRule,
+  b: strongRule,
+  i: emphasisRule,
+  strike: strikeRule,
   link: linkRule,
   image: imageRule,
   steps: stepsRule,
