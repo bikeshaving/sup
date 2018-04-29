@@ -12,6 +12,27 @@ function bindMethods(rule, keys) {
   return rule;
 }
 
+function prepareRules(rules, defaultRule, outputs) {
+  return Object.keys(rules).reduce((prepared, name) => {
+    let rule = rules[name];
+    rule = outputs.reduce(
+      (merged, output) => ({
+        ...merged,
+        [output]: { ...defaultRule[output], ...rule[output] },
+      }),
+      { ...defaultRule, ...rule, defaultRule },
+    );
+    rule = bindMethods(rule, outputs);
+    if (rule.childRules) {
+      rule = {
+        ...rule,
+        childRules: prepareRules(rule.childRules, defaultRule, outputs),
+      };
+    }
+    return { ...prepared, [name]: rule };
+  }, rules);
+}
+
 function addToLine(line, addend, rule, method, ...args) {
   return {
     ...line,
@@ -48,36 +69,13 @@ function joinLines(lines, rule) {
   }, lines[0] ? lines[0].data : {});
 }
 
-function prepareRules(rules, defaultRule, outputs) {
-  return Object.keys(rules).reduce((prepared, name) => {
-    let rule = rules[name];
-    rule = outputs.reduce(
-      (merged, output) => ({
-        ...merged,
-        [output]: { ...defaultRule[output], ...rule[output] },
-      }),
-      { ...defaultRule, ...rule, defaultRule },
-    );
-    rule = bindMethods(rule, outputs);
-    if (rule.childRules) {
-      rule = {
-        ...rule,
-        childRules: prepareRules(rule.childRules, defaultRule, outputs),
-      };
-    }
-    return {
-      ...prepared,
-      [name]: rule,
-    };
-  }, rules);
-}
-
 import { rules, defaultRule } from "./rules";
 const initial = {
   text: "",
   html: "",
   errors: [],
 };
+
 export default class Interpreter {
   constructor(options = {}) {
     this.defaultRule = options.defaultRule || defaultRule;
@@ -97,99 +95,102 @@ export default class Interpreter {
     return rules[name] || this.defaultRule;
   }
 
-  // TODO: reduce duplication with interpretTokens
-  groupTokens(tokens, rule, state) {
-    rule = rule || { ...this.defaultRule, block: true };
-    state = state || {
-      preventBlock: false,
-      namepath: [],
-    };
-    const grouped = [];
+  _runTokens(tokens, rule, state, fn) {
+    fn = fn.bind(this);
+    // TODO: childState call goes here with null for token
+    state = state || { preventBlock: false, namepath: [] };
+    let [result] = fn(null, null, tokens, rule, state);
     while (tokens.length > 0) {
       let token = tokens[0];
       tokens = tokens.slice(1);
-      if (token.type === "text") {
-        state = rule.textState(state, token);
-      } else if (token.type === "tag") {
-        let childRule = this.getRule(token.name, state.namepath);
+      let childRule = rule;
+      if (token.type === "tag") {
+        childRule = this.getRule(token.name, state.namepath);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
-        [token, tokens] = childRule.group(token, tokens, this, state);
-        token = {
-          ...token,
-          groups: token.groups.map(group => ({
-            ...group,
-            contents: this.groupTokens(
-              group.contents,
-              childRule,
-              childRule.childState(state, token),
-            ),
-          })),
-        };
+      }
+      [result, token, tokens] = fn(result, token, tokens, childRule, state);
+      if (token.type === "text") {
+        state = rule.textState(state, token);
+      } else if (token.type === "tag") {
         state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      grouped.push(token);
     }
-    return grouped;
+    return result;
+  }
+
+  _group(result, token, tokens, rule, state) {
+    if (result == null) {
+      return [[], token, tokens];
+    } else if (token.type === "tag") {
+      state = rule.childState(state, token);
+      [token, tokens] = rule.group(token, tokens, this, state);
+      const groups = token.groups.map(group => ({
+        ...group,
+        contents: this.groupTokens(
+          group.contents,
+          rule,
+          rule.childState(state, token),
+        ),
+      }));
+      token = { ...token, groups };
+    }
+    result.push(token);
+    return [result, token, tokens];
+  }
+
+  groupTokens(tokens, rule, state) {
+    rule = rule || { ...this.defaultRule, block: true };
+    return this._runTokens(tokens, rule, state, this._group);
+  }
+
+  _interpret(lines, token, tokens, rule, state) {
+    if (lines == null) {
+      lines = [{ data: { ...this.initial }, wrap: true }];
+    } else if (token.type === "text") {
+      if (token.newline) {
+        if (rule.block) {
+          lines.push({ data: { ...this.initial }, wrap: true });
+        } else {
+          lines.push(addToLine(lines.pop(), token, rule, "text", state));
+        }
+      } else {
+        lines.push(addToLine(lines.pop(), token, rule, "text", state));
+      }
+    } else if (token.type === "tag") {
+      const groups = token.groups.map(group => ({
+        ...group,
+        data: this.interpretTokens(
+          group.contents,
+          rule,
+          rule.childState(state, token),
+        ),
+      }));
+      token = { ...token, groups };
+      if (rule.block) {
+        lines.push({ data: { ...this.initial }, wrap: false });
+      }
+      lines.push(addToLine(lines.pop(), token, rule, "tag", state));
+      if (rule.block) {
+        lines.push({ data: { ...this.initial }, wrap: true });
+      }
+    }
+    return [lines, token, tokens];
   }
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    // TODO: maybe we could always call rule.childState at the top?
-    state = state || {
-      preventBlock: false,
-      namepath: [],
-    };
-    const lines = [{ data: { ...this.initial }, wrap: true }];
-    for (let token of tokens) {
-      if (token.type === "text") {
-        if (token.newline) {
-          if (rule.block) {
-            lines.push({ data: { ...this.initial }, wrap: true });
-          } else {
-            lines.push(addToLine(lines.pop(), token, rule, "text", state));
-          }
-        } else {
-          lines.push(addToLine(lines.pop(), token, rule, "text", state));
-        }
-        state = rule.textState(state, token);
-      } else if (token.type === "tag") {
-        let childRule = this.getRule(token.name, state.namepath);
-        if (childRule.block && !(rule.block && !state.preventBlock)) {
-          childRule = this.defaultRule;
-        }
-        token = {
-          ...token,
-          groups: token.groups.map(group => ({
-            ...group,
-            data: this.interpretTokens(
-              group.contents,
-              childRule,
-              childRule.childState(state, token),
-            ),
-          })),
-        };
-        if (childRule.block) {
-          lines.push({ data: { ...this.initial }, wrap: false });
-        }
-        lines.push(addToLine(lines.pop(), token, childRule, "tag", state));
-        if (childRule.block) {
-          lines.push({ data: { ...this.initial }, wrap: true });
-        }
-        state = childRule.nextState(state, token);
-      } else {
-        throw new Error(`Unexpected token type: ${token.type}`);
-      }
-    }
+    const lines = this._runTokens(tokens, rule, state, this._interpret);
     return joinLines(lines, rule);
   }
 
   parse(text) {
     const parseResult = parse(text);
-    const result = this.interpretTokens(this.groupTokens(parseResult.tokens));
+    let result = this.groupTokens(parseResult.tokens);
+    result = this.interpretTokens(result);
     return {
       ...result,
       errors: parseResult.errors.concat(result.errors || []),
