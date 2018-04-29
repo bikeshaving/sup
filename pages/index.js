@@ -80,13 +80,11 @@ class Editor extends React.Component {
             :global(.CodeMirror) {
               font-family: "Inconsolata", monospace;
             }
-            :global(.CodeMirror-scroll) {
-              padding: 15px;
-              @media (min-width: 800px) {
-                padding: 30px;
-              }
-            }
             :global(.CodeMirror-lines) {
+              margin: 15px;
+              @media (min-width: 800px) {
+                margin: 30px;
+              }
               overflow: hidden;
             }
           }
