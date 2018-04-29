@@ -1,12 +1,11 @@
 import { parse } from "./parser";
-import { rules, defaultRule } from "./rules";
 
 function bindMethods(rule, keys) {
   for (let key of keys) {
-    const domain = rule[key];
-    for (let method of Object.keys(domain)) {
-      if (typeof domain[method] === "function") {
-        domain[method] = domain[method].bind(rule);
+    const output = rule[key];
+    for (let method of Object.keys(output)) {
+      if (typeof output[method] === "function") {
+        output[method] = output[method].bind(rule);
       }
     }
   }
@@ -49,47 +48,62 @@ function joinLines(lines, rule) {
   }, lines[0] ? lines[0].data : {});
 }
 
+function prepareRules(rules, defaultRule, outputs) {
+  return Object.keys(rules).reduce((prepared, name) => {
+    let rule = rules[name];
+    rule = outputs.reduce(
+      (merged, output) => ({
+        ...merged,
+        [output]: { ...defaultRule[output], ...rule[output] },
+      }),
+      { ...defaultRule, ...rule, defaultRule },
+    );
+    rule = bindMethods(rule, outputs);
+    if (rule.childRules) {
+      rule = {
+        ...rule,
+        childRules: prepareRules(rule.childRules, defaultRule, outputs),
+      };
+    }
+    return {
+      ...prepared,
+      [name]: rule,
+    };
+  }, rules);
+}
+
+import { rules, defaultRule } from "./rules";
 const initial = {
   text: "",
   html: "",
   errors: [],
 };
-
 export default class Interpreter {
   constructor(options = {}) {
     this.defaultRule = options.defaultRule || defaultRule;
-    this.ruleStack = [options.rules || rules];
     this.initial = options.initial || initial;
-  }
-
-  getRule(ruleName) {
-    // TODO: cache this
-    let i = this.ruleStack.length - 1;
-    while (i > -1) {
-      const rules = this.ruleStack[i];
-      const rule = rules[ruleName];
-      if (rule != null) {
-        const merged = Object.keys(this.initial).reduce(
-          (merged, key) => ({
-            ...merged,
-            [key]: { ...this.defaultRule[key], ...rule[key] },
-          }),
-          { ...this.defaultRule, ...rule, defaultRule: this.defaultRule },
-        );
-        return bindMethods(merged, Object.keys(this.initial));
-      }
-      i--;
-    }
-    return bindMethods(
-      { ...this.defaultRule, defaultRule: this.defaultRule },
+    this.rules = prepareRules(
+      options.rules || rules,
+      this.defaultRule,
       Object.keys(this.initial),
     );
+  }
+
+  getRule(name, namepath) {
+    let rules = this.rules;
+    for (let parent of namepath) {
+      rules = { ...rules, ...rules[parent].childRules };
+    }
+    return rules[name] || this.defaultRule;
   }
 
   // TODO: reduce duplication with interpretTokens
   groupTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = state || { preventBlock: false };
+    state = state || {
+      preventBlock: false,
+      namepath: [],
+    };
     const grouped = [];
     while (tokens.length > 0) {
       let token = tokens[0];
@@ -97,11 +111,10 @@ export default class Interpreter {
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
-        let childRule = this.getRule(token.name);
+        let childRule = this.getRule(token.name, state.namepath);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
-        this.ruleStack.push(childRule.rules || {});
         [token, tokens] = childRule.group(token, tokens, this, state);
         token = {
           ...token,
@@ -110,11 +123,10 @@ export default class Interpreter {
             contents: this.groupTokens(
               group.contents,
               childRule,
-              childRule.childState(state),
+              childRule.childState(state, token),
             ),
           })),
         };
-        this.ruleStack.pop();
         state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
@@ -126,7 +138,11 @@ export default class Interpreter {
 
   interpretTokens(tokens, rule, state) {
     rule = rule || { ...this.defaultRule, block: true };
-    state = state || { preventBlock: false };
+    // TODO: maybe we could always call rule.childState at the top?
+    state = state || {
+      preventBlock: false,
+      namepath: [],
+    };
     const lines = [{ data: { ...this.initial }, wrap: true }];
     for (let token of tokens) {
       if (token.type === "text") {
@@ -141,11 +157,10 @@ export default class Interpreter {
         }
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
-        let childRule = this.getRule(token.name);
+        let childRule = this.getRule(token.name, state.namepath);
         if (childRule.block && !(rule.block && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
-        this.ruleStack.push(childRule.rules || {});
         token = {
           ...token,
           groups: token.groups.map(group => ({
@@ -153,7 +168,7 @@ export default class Interpreter {
             data: this.interpretTokens(
               group.contents,
               childRule,
-              childRule.childState(state),
+              childRule.childState(state, token),
             ),
           })),
         };
@@ -164,7 +179,6 @@ export default class Interpreter {
         if (childRule.block) {
           lines.push({ data: { ...this.initial }, wrap: true });
         }
-        this.ruleStack.pop();
         state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
@@ -180,5 +194,17 @@ export default class Interpreter {
       ...result,
       errors: parseResult.errors.concat(result.errors || []),
     };
+  }
+
+  addOutputFormat(rules, defaultRule, initial) {
+    this.initial = { ...this.initial, ...initial };
+    this.defaultRule = { ...this.defaultRule, ...defaultRule };
+    this.rules = Object.keys(rules).reduce(
+      (currentRules, ruleName) => ({
+        ...currentRules,
+        [ruleName]: { ...currentRules[ruleName], ...rules[ruleName] },
+      }),
+      this.rules,
+    );
   }
 }

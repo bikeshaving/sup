@@ -45,11 +45,11 @@ export function makeImplicitTag(tagName, groups, position = {}) {
 
 const beginRule = {
   block: true,
-  childState(state) {
-    state = this.defaultRule.childState.call(this, state);
+  childState(state, token) {
+    state = this.defaultRule.childState.call(this, state, token);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, interpreter) {
+  group(token, tokens, interpreter, state) {
     [token, tokens] = this.defaultRule.group.call(
       this,
       token,
@@ -67,7 +67,7 @@ const beginRule = {
     if (contents.length) {
       childGroups = childGroups.concat([makeImplicitGroup(contents)]);
     }
-    const childRule = interpreter.getRule(tagName);
+    const childRule = interpreter.getRule(tagName, state.namepath);
     if (childRule.block) {
       const childTag = makeImplicitTag(
         tagName,
@@ -272,8 +272,8 @@ const imageRule = {
 
 const itemRule = {
   block: true,
-  childState(state) {
-    state = this.defaultRule.childState.call(this, state);
+  childState(state, token) {
+    state = this.defaultRule.childState.call(this, state, token);
     return { ...state, preventBlock: false };
   },
   nextState(state) {
@@ -316,7 +316,7 @@ const stepsRule = {
       return `<ol>${children}</ol>`;
     },
   },
-  rules: {
+  childRules: {
     "-": itemRule,
   },
 };
@@ -333,7 +333,7 @@ const pointsRule = {
       return `<ul>${children}</ul>`;
     },
   },
-  rules: {
+  childRules: {
     "-": itemRule,
   },
 };
@@ -457,7 +457,7 @@ const tableHeaderRule = {
       return "";
     },
   },
-  rules: {
+  childRules: {
     "|": tableHeaderCellRule,
   },
 };
@@ -499,7 +499,7 @@ const tableRule = {
       return "";
     },
   },
-  rules: {
+  childRules: {
     "|": tableCellRule,
     __header: tableHeaderRule,
   },
@@ -597,9 +597,10 @@ export const defaultRule = {
     }
     return [token, tokens];
   },
-  childState(state) {
+  childState(state, token) {
     return {
       ...state,
+      namepath: state.namepath.concat(token.name),
       lineStart: false,
       preventBlock: true,
     };
