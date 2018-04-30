@@ -148,13 +148,10 @@ export default class Main extends React.Component {
 
   onChange = ev => {
     this.setState({ value: ev.value });
-    this.save();
-    this.parse();
   };
 
   reset = () => {
     this.setState({ value: example });
-    this.save();
   };
 
   save = _.debounce(() => {
@@ -174,12 +171,19 @@ export default class Main extends React.Component {
     this.parse();
   }
 
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.value !== this.state.value) {
+      this.parse();
+      this.save();
+    }
+  }
+
   render() {
     return (
       <div className="root">
         <div className="header">
           <h1>
-            Sup <button onClick={this.reset}>Reset</button>
+            Sup (Simple markUP) <button onClick={this.reset}>Reset</button>
           </h1>
         </div>
         <div className="pane">
