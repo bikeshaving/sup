@@ -77,8 +77,7 @@ const tokens = [
 
 const SupLexer = new Lexer(tokens, {
   positionTracking: "full",
-  // TODO: production mode
-  debug: true,
+  debug: process.env.NODE_ENV === "production",
 });
 
 function tokenize(text) {
