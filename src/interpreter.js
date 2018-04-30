@@ -47,7 +47,7 @@ function addToLine(line, addend, rule, method, ...args) {
 }
 
 function joinLines(lines, rule) {
-  if (rule.block) {
+  if (rule.isBlock) {
     lines = lines.map((line, i) => {
       return Object.keys(line.data).reduce(
         (line, key) => ({
@@ -137,7 +137,7 @@ export default class Interpreter {
       let childRule = rule;
       if (token.type === "tag") {
         childRule = this.getRule(token.name, state.namepath);
-        if (childRule.block && !(rule.block && !state.preventBlock)) {
+        if (childRule.isBlock && !(rule.isBlock && !state.preventBlock)) {
           childRule = this.defaultRule;
         }
       }
@@ -174,7 +174,7 @@ export default class Interpreter {
   }
 
   groupTokens(tokens, rule, state) {
-    rule = rule || { ...this.defaultRule, block: true };
+    rule = rule || { ...this.defaultRule, isBlock: true };
     return this._runTokens(tokens, rule, state, this._group);
   }
 
@@ -183,7 +183,7 @@ export default class Interpreter {
       lines = [{ data: { ...this.initial }, wrap: true }];
     } else if (token.type === "text") {
       if (token.newline) {
-        if (rule.block) {
+        if (rule.isBlock) {
           lines.push({ data: { ...this.initial }, wrap: true });
         } else {
           lines.push(addToLine(lines.pop(), token, rule, "text", state));
@@ -201,11 +201,11 @@ export default class Interpreter {
         ),
       }));
       token = { ...token, groups };
-      if (rule.block) {
+      if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: false });
       }
       lines.push(addToLine(lines.pop(), token, rule, "tag", state));
-      if (rule.block) {
+      if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       }
     }
@@ -213,7 +213,7 @@ export default class Interpreter {
   }
 
   interpretTokens(tokens, rule, state) {
-    rule = rule || { ...this.defaultRule, block: true };
+    rule = rule || { ...this.defaultRule, isBlock: true };
     const lines = this._runTokens(tokens, rule, state, this._interpret);
     return joinLines(lines, rule);
   }

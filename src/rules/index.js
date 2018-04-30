@@ -44,7 +44,7 @@ export function makeImplicitTag(tagName, groups, position = {}) {
 }
 
 const beginRule = {
-  block: true,
+  isBlock: true,
   childState(state) {
     state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
@@ -63,7 +63,7 @@ const beginRule = {
       childGroups = childGroups.concat([makeImplicitGroup(contents)]);
     }
     const childRule = interpreter.getRule(tagName, state.namepath);
-    if (childRule.block) {
+    if (childRule.isBlock) {
       const childTag = makeImplicitTag(
         tagName,
         childGroups,
@@ -100,7 +100,7 @@ const beginRule = {
 };
 
 const endRule = {
-  block: true,
+  isBlock: true,
   text: {
     tag() {
       return "";
@@ -114,11 +114,11 @@ const endRule = {
 };
 
 const documentRule = {
-  block: true,
+  isBlock: true,
 };
 
 const h1Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -130,7 +130,7 @@ const h1Rule = {
 };
 
 const h2Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -142,7 +142,7 @@ const h2Rule = {
 };
 
 const h3Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -154,7 +154,7 @@ const h3Rule = {
 };
 
 const h4Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -166,7 +166,7 @@ const h4Rule = {
 };
 
 const h5Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -178,7 +178,7 @@ const h5Rule = {
 };
 
 const h6Rule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (!line.wrap) {
@@ -190,7 +190,7 @@ const h6Rule = {
 };
 
 const hrRule = {
-  block: true,
+  isBlock: true,
   html: {
     tag() {
       return "<hr />";
@@ -266,7 +266,7 @@ const imageRule = {
 };
 
 const itemRule = {
-  block: true,
+  isBlock: true,
   childState(state) {
     state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
@@ -300,7 +300,7 @@ const itemRule = {
 };
 
 const stepsRule = {
-  block: true,
+  isBlock: true,
   html: {
     tag(token) {
       const groups = token.groups;
@@ -317,7 +317,7 @@ const stepsRule = {
 };
 
 const pointsRule = {
-  block: true,
+  isBlock: true,
   html: {
     tag(token) {
       const groups = token.groups;
@@ -334,7 +334,7 @@ const pointsRule = {
 };
 
 const blockquoteRule = {
-  block: true,
+  isBlock: true,
   html: {
     tag(token) {
       const groups = token.groups;
@@ -361,7 +361,7 @@ const codeRule = {
 };
 
 const codeblockRule = {
-  block: true,
+  isBlock: true,
   group(token, tokens) {
     return [token, tokens];
   },
@@ -443,7 +443,7 @@ const tableHeaderCellRule = {
 };
 
 const tableHeaderRule = {
-  block: true,
+  isBlock: true,
   html: {
     line(line) {
       if (line.data.html.trim()) {
@@ -458,7 +458,7 @@ const tableHeaderRule = {
 };
 
 const tableRule = {
-  block: true,
+  isBlock: true,
   group(token, tokens, interpreter) {
     const groups = token.groups;
     if (groups.length === 0) {
@@ -574,9 +574,9 @@ export const rules = {
 };
 
 export const defaultRule = {
-  block: false,
+  isBlock: false,
   group(token, tokens, interpreter) {
-    if (this.block) {
+    if (this.isBlock) {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
         t => t.newline,
