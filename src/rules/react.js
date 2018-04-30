@@ -22,7 +22,7 @@ export function trim(arr) {
     }
     arr = [first, ...arr.slice(1, -1), last];
   }
-  return arr.filter(el => el);
+  return arr.filter((el) => el);
 }
 
 const beginRule = {
@@ -48,7 +48,6 @@ const endRule = {
 const h1Rule = {
   react: {
     line(line, i) {
-      const poop = 1;
       if (!line.wrap) {
         return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }

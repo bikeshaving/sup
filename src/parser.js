@@ -199,7 +199,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   }
 
   document(ctx) {
-    const texts = ctx.RegularText.map(t => ({
+    const texts = ctx.RegularText.map((t) => ({
       type: "text",
       text: t.image,
       position: {
@@ -207,7 +207,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         end: getEnd(t),
       },
     }));
-    const newlines = ctx.Newline.map(t => ({
+    const newlines = ctx.Newline.map((t) => ({
       type: "text",
       text: t.image,
       newline: true,
@@ -216,7 +216,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         end: getEnd(t),
       },
     }));
-    const tags = ctx.tag.map(t => this.visit(t));
+    const tags = ctx.tag.map((t) => this.visit(t));
     return texts
       .concat(newlines)
       .concat(tags)
@@ -228,8 +228,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     const name = tagName.image.slice(1);
     const start = getStart(tagName);
     const end = getEnd(tagName);
-    const curlyGroups = ctx.curlyGroup.map(t => this.visit(t));
-    const backtickGroups = ctx.backtickGroup.map(t => this.visit(t));
+    const curlyGroups = ctx.curlyGroup.map((t) => this.visit(t));
+    const backtickGroups = ctx.backtickGroup.map((t) => this.visit(t));
     const groups = curlyGroups.concat(backtickGroups).sort(this.nodeCompare);
     return {
       type: "tag",
@@ -260,7 +260,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   }
 
   curlyContents(ctx) {
-    const texts = ctx.RegularText.map(t => ({
+    const texts = ctx.RegularText.map((t) => ({
       type: "text",
       text: t.image,
       position: {
@@ -268,7 +268,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         end: getEnd(t),
       },
     }));
-    const tags = ctx.tag.map(t => this.visit(t));
+    const tags = ctx.tag.map((t) => this.visit(t));
     return texts.concat(tags).sort(this.nodeCompare);
   }
 

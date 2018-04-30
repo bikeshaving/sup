@@ -33,7 +33,7 @@ class Editor extends React.Component {
   };
 
   lint = () => {
-    return this.props.errors.map(error => ({
+    return this.props.errors.map((error) => ({
       message: error.message,
       from: CodeMirror.Pos(error.position.start.line, error.position.start.col),
       to: CodeMirror.Pos(error.position.end.line, error.position.end.col + 1),
@@ -55,7 +55,7 @@ class Editor extends React.Component {
           className="cm"
           value={this.props.value}
           onBeforeChange={this.handleBeforeChange}
-          editorDidMount={cm => (this.cm = cm)}
+          editorDidMount={(cm) => (this.cm = cm)}
           options={{
             lineNumbers: false,
             lineWrapping: true,
@@ -113,7 +113,7 @@ class Preview extends React.Component {
   render() {
     return (
       <div className="root">
-        <div ref={el => (this.previewEl = el)} className="preview-html">
+        <div ref={(el) => (this.previewEl = el)} className="preview-html">
           {this.props.data.react}
         </div>
         <style jsx>{`
@@ -146,7 +146,7 @@ import example from "./example.sup";
 export default class Main extends React.Component {
   state = { value: "", data: {} };
 
-  onChange = ev => {
+  onChange = (ev) => {
     this.setState({ value: ev.value });
   };
 

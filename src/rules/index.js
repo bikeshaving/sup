@@ -56,7 +56,7 @@ const beginRule = {
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      t => t.name === "end",
+      (t) => t.name === "end",
     );
     let childGroups = token.groups.slice(1);
     if (contents.length) {
@@ -278,7 +278,7 @@ const itemRule = {
   group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      t => t.name === token.name,
+      (t) => t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -396,7 +396,7 @@ const tableCellRule = {
   group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      t => t.newline || t.name === token.name,
+      (t) => t.newline || t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -421,7 +421,7 @@ const tableHeaderCellRule = {
   group(token, tokens) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      t => t.newline || t.name === token.name,
+      (t) => t.newline || t.name === token.name,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -459,14 +459,14 @@ const tableHeaderRule = {
 
 const tableRule = {
   isBlock: true,
-  group(token, tokens, interpreter) {
+  group(token, tokens) {
     const groups = token.groups;
     if (groups.length === 0) {
       return [token, tokens];
     }
     const [before, after] = splitTokensBeforeWhere(
       groups[groups.length - 1].contents,
-      t => t.type === "tag" || t.text.trim(),
+      (t) => t.type === "tag" || t.text.trim(),
     );
     const headerTag = makeImplicitTag("__header", [], null);
     const contents = before.concat([headerTag]).concat(after);
@@ -575,11 +575,11 @@ export const rules = {
 
 export const defaultRule = {
   isBlock: false,
-  group(token, tokens, interpreter) {
+  group(token, tokens) {
     if (this.isBlock) {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
-        t => t.newline,
+        (t) => t.newline,
       );
       if (contents.length > 0) {
         const groups = token.groups.concat([makeImplicitGroup(contents)]);
@@ -605,7 +605,7 @@ export const defaultRule = {
         (!!token.text.trim() || state.preventBlock) && !token.newline,
     };
   },
-  nextState(state, token) {
+  nextState(state) {
     return {
       ...state,
       lineStart: false,

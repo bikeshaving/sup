@@ -1,7 +1,7 @@
 const tagRe = /\\([\s\\{}`]|[^\s\\{}`]+)/;
 const backtickGroupRe = /(`+)([^`]+\1`*)?/;
 
-export default function(hljs) {
+export default function() {
   return {
     case_insensitive: true,
     contains: [

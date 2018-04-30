@@ -10,11 +10,18 @@
     "sourceType": "module"
   },
   "extends": [
+    "eslint:recommended",
     "plugin:react/recommended",
     "plugin:prettier/recommended"
   ],
   "rules": {
-    "prettier/prettier": ["error", { "trailingComma": "all" }],
+    "prettier/prettier": [
+      "error",
+      {
+        "trailingComma": "all",
+        "arrowParens": "always"
+      }
+    ],
     "linebreak-style": ["error", "unix"],
     "no-console": 0,
     "react/prop-types": 0

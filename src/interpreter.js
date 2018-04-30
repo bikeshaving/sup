@@ -159,7 +159,7 @@ export default class Interpreter {
     } else if (token.type === "tag") {
       state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, this, state);
-      const groups = token.groups.map(group => ({
+      const groups = token.groups.map((group) => ({
         ...group,
         contents: this.groupTokens(
           group.contents,
@@ -192,7 +192,7 @@ export default class Interpreter {
         lines.push(addToLine(lines.pop(), token, rule, "text", state));
       }
     } else if (token.type === "tag") {
-      const groups = token.groups.map(group => ({
+      const groups = token.groups.map((group) => ({
         ...group,
         data: this.interpretTokens(
           group.contents,
