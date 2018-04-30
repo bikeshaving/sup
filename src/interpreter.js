@@ -128,9 +128,11 @@ export default class Interpreter {
     fn = fn.bind(this);
     // TODO: childState call goes here with null for token
     state = state || { preventBlock: false, namepath: [] };
-    let [result] = fn(null, null, tokens, rule, state);
+    let result;
+    let token;
+    [result, token, tokens] = fn(null, null, tokens, rule, state);
     while (tokens.length > 0) {
-      let token = tokens[0];
+      token = tokens[0];
       tokens = tokens.slice(1);
       let childRule = rule;
       if (token.type === "tag") {
@@ -139,7 +141,6 @@ export default class Interpreter {
           childRule = this.defaultRule;
         }
       }
-      [result, token, tokens] = fn(result, token, tokens, childRule, state);
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
@@ -147,6 +148,7 @@ export default class Interpreter {
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
+      [result, token, tokens] = fn(result, token, tokens, childRule, state);
     }
     return result;
   }
