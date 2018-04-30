@@ -275,10 +275,7 @@ const codeblockRule = {
       if (groups.length > 1) {
         language = groups[0].data.text.trim();
       }
-      let children = groups[groups.length - 1].data.react;
-      if (children[0] && typeof children[0] === "string") {
-        children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
-      }
+      const children = groups[groups.length - 1].data.react;
       return (
         <pre key={token.position.start.offset}>
           <code className={"hljs" + (language ? ` language-${language}` : "")}>
@@ -288,7 +285,11 @@ const codeblockRule = {
       );
     },
     line(line, i) {
-      return <React.Fragment key={"l" + i}>line.data.react</React.Fragment>;
+      let children = line.data.react;
+      if (children[0] && typeof children[0] === "string") {
+        children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
+      }
+      return <React.Fragment key={"l" + i}>{children}</React.Fragment>;
     },
   },
 };
@@ -333,6 +334,7 @@ const tableHeaderRule = {
   },
 };
 
+// TODO: fix table warnings Y THO
 const tableRule = {
   react: {
     tag(token) {
@@ -376,7 +378,7 @@ const nonBreakingSpaceRule = {
 
 const lineBreakRule = {
   react: {
-    tag() {
+    tag(token) {
       return <br key={token.position.start.offset} />;
     },
   },

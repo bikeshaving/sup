@@ -375,7 +375,7 @@ const codeblockRule = {
       if (groups.length > 1) {
         language = groups[0].data.text.trim();
       }
-      const children = groups[groups.length - 1].data.html.replace(/^\n/, "");
+      const children = groups[groups.length - 1].data.html;
       return `<pre><code class="hljs${
         language ? ` language-${language}` : ""
       }">${children}</code></pre>`;
@@ -387,7 +387,7 @@ const codeblockRule = {
         .replace(">", "&gt;");
     },
     line(line) {
-      return line.data.html;
+      return line.data.html.replace(/^\n/, "");
     },
   },
 };
