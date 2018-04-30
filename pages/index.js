@@ -1,6 +1,7 @@
 import React from "react";
 import _ from "lodash";
 import "normalize.css";
+import { Controlled as ReactCodeMirror } from "react-codemirror2";
 let CodeMirror = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   CodeMirror = require("codemirror");
@@ -40,28 +41,31 @@ class Editor extends React.Component {
   };
 
   componentDidMount() {
-    this.cm = CodeMirror(this.el, {
-      value: this.props.initialValue,
-
-      lineNumbers: false,
-      lineWrapping: true,
-      tabSize: 2,
-
-      mode: "sup",
-      autoCloseBrackets: true,
-      lint: this.lint,
-    });
-
     this.cm.setSize("100%", "100%");
-    this.cm.on("change", cm => {
-      this.props.onChange({ value: cm.getValue() });
-    });
   }
+
+  handleBeforeChange = (editor, data, value) => {
+    this.props.onChange({ value });
+  };
 
   render() {
     return (
       <div className="root">
-        <div className="cm" ref={el => (this.el = el)} />
+        <ReactCodeMirror
+          className="cm"
+          value={this.props.value}
+          onBeforeChange={this.handleBeforeChange}
+          editorDidMount={cm => (this.cm = cm)}
+          options={{
+            lineNumbers: false,
+            lineWrapping: true,
+            tabSize: 2,
+
+            mode: "sup",
+            autoCloseBrackets: true,
+            lint: this.lint,
+          }}
+        />
         <style jsx>{`
           .root {
             width: 100%;
@@ -73,10 +77,10 @@ class Editor extends React.Component {
               border-right: 1px solid black;
               border-bottom: none;
             }
-          }
-          .cm {
-            width: 100%;
-            height: 100%;
+            :global(.cm) {
+              width: 100%;
+              height: 100%;
+            }
             :global(.CodeMirror) {
               font-family: "Inconsolata", monospace;
             }
@@ -140,12 +144,22 @@ class Preview extends React.Component {
 
 import example from "./example.sup";
 export default class Main extends React.Component {
-  state = { value: example.trim(), data: {} };
+  state = { value: "", data: {} };
 
   onChange = ev => {
     this.setState({ value: ev.value });
+    this.save();
     this.parse();
   };
+
+  reset = () => {
+    this.setState({ value: example });
+    this.save();
+  };
+
+  save = _.debounce(() => {
+    window.localStorage.setItem("sup", this.state.value);
+  }, 500);
 
   parse = _.debounce(() => {
     // TODO: put this in a webworker
@@ -155,6 +169,8 @@ export default class Main extends React.Component {
   }, 50);
 
   componentDidMount() {
+    const value = window.localStorage.getItem("sup");
+    this.setState({ value: value || example });
     this.parse();
   }
 
@@ -162,11 +178,13 @@ export default class Main extends React.Component {
     return (
       <div className="root">
         <div className="header">
-          <h1>Sup</h1>
+          <h1>
+            Sup <button onClick={this.reset}>Reset</button>
+          </h1>
         </div>
         <div className="pane">
           <Editor
-            initialValue={this.state.value}
+            value={this.state.value}
             onChange={this.onChange}
             errors={this.state.data.errors}
           />
@@ -184,6 +202,10 @@ export default class Main extends React.Component {
             margin: 0 15px;
             @media (min-width: 800px) {
               margin: 0 30px;
+            }
+            button {
+              font-size: 12px;
+              vertical-align: middle;
             }
           }
           .pane {

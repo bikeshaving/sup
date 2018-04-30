@@ -31,6 +31,7 @@
     "prettier": "^1.11.1",
     "raw-loader": "^0.5.1",
     "react": "^16.3.1",
+    "react-codemirror2": "^5.0.1",
     "react-dom": "^16.3.1",
     "style-loader": "^0.20.3",
     "styled-jsx-plugin-postcss": "^0.1.3",
