@@ -80,19 +80,48 @@ export default class Interpreter {
   constructor(options = {}) {
     this.defaultRule = options.defaultRule || defaultRule;
     this.initial = options.initial || initial;
-    this.rules = prepareRules(
-      options.rules || rules,
+    this.rules = options.rules || rules;
+    this._rules = prepareRules(
+      this.rules,
       this.defaultRule,
       Object.keys(this.initial),
     );
   }
 
   getRule(name, namepath) {
-    let rules = this.rules;
+    let rules = this._rules;
     for (let parent of namepath) {
       rules = { ...rules, ...rules[parent].childRules };
     }
     return rules[name] || this.defaultRule;
+  }
+
+  mergeRules(rules, defaultRule, initial) {
+    this.initial = { ...this.initial, ...initial };
+    this.defaultRule = { ...this.defaultRule, ...defaultRule };
+
+    function mergeRules(oldRules, newRules) {
+      return Object.keys(newRules || {}).reduce(
+        (rules, name) => ({
+          ...rules,
+          [name]: {
+            ...oldRules[name],
+            ...newRules[name],
+            childRules: mergeRules(
+              oldRules[name].childRules,
+              newRules[name].childRules,
+            ),
+          },
+        }),
+        oldRules,
+      );
+    }
+    this.rules = mergeRules(this.rules, rules);
+    this._rules = prepareRules(
+      this.rules,
+      this.defaultRule,
+      Object.keys(this.initial),
+    );
   }
 
   _runTokens(tokens, rule, state, fn) {
@@ -195,17 +224,5 @@ export default class Interpreter {
       ...result,
       errors: parseResult.errors.concat(result.errors || []),
     };
-  }
-
-  addOutputFormat(rules, defaultRule, initial) {
-    this.initial = { ...this.initial, ...initial };
-    this.defaultRule = { ...this.defaultRule, ...defaultRule };
-    this.rules = Object.keys(rules).reduce(
-      (currentRules, ruleName) => ({
-        ...currentRules,
-        [ruleName]: { ...currentRules[ruleName], ...rules[ruleName] },
-      }),
-      this.rules,
-    );
   }
 }

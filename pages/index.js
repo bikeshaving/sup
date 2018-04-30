@@ -95,9 +95,11 @@ class Editor extends React.Component {
 }
 
 const interpreter = new Interpreter();
+import { rules, defaultRule } from "../src/rules/react";
+interpreter.mergeRules(rules, defaultRule, { react: [] });
 class Preview extends React.Component {
   componentDidUpdate(prevProps) {
-    if (prevProps.html !== this.props.html) {
+    if (prevProps.data.html !== this.props.data.html) {
       this.previewEl
         .querySelectorAll("pre > code")
         .forEach(hljs.highlightBlock);
@@ -107,11 +109,9 @@ class Preview extends React.Component {
   render() {
     return (
       <div className="root">
-        <div
-          ref={el => (this.previewEl = el)}
-          className="preview-html"
-          dangerouslySetInnerHTML={{ __html: this.props.html }}
-        />
+        <div ref={el => (this.previewEl = el)} className="preview-html">
+          {this.props.data.react}
+        </div>
         <style jsx>{`
           .root {
             width: 100%;
@@ -150,6 +150,7 @@ export default class Main extends React.Component {
   parse = _.debounce(() => {
     // TODO: put this in a webworker
     const data = interpreter.parse(this.state.value);
+    console.log(data);
     this.setState({ data });
   }, 50);
 
@@ -169,7 +170,7 @@ export default class Main extends React.Component {
             onChange={this.onChange}
             errors={this.state.data.errors}
           />
-          <Preview html={this.state.data.html} />
+          <Preview data={this.state.data} />
         </div>
         <style jsx>{`
           .root {

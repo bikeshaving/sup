@@ -45,17 +45,12 @@ export function makeImplicitTag(tagName, groups, position = {}) {
 
 const beginRule = {
   block: true,
-  childState(state, token) {
-    state = this.defaultRule.childState.call(this, state, token);
+  childState(state) {
+    state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
   group(token, tokens, interpreter, state) {
-    [token, tokens] = this.defaultRule.group.call(
-      this,
-      token,
-      tokens,
-      interpreter,
-    );
+    [token, tokens] = this.defaultRule.group.apply(this, arguments);
     const tagName = token.groups[0]
       ? interpreter.interpretTokens(token.groups[0].contents).text.trim()
       : "";
@@ -127,7 +122,7 @@ const h1Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h1>${line.data.html.trim()}</h1>`;
     },
@@ -139,7 +134,7 @@ const h2Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h2>${line.data.html.trim()}</h2>`;
     },
@@ -151,7 +146,7 @@ const h3Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h3>${line.data.html.trim()}</h3>`;
     },
@@ -163,7 +158,7 @@ const h4Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h4>${line.data.html.trim()}</h4>`;
     },
@@ -175,7 +170,7 @@ const h5Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h5>${line.data.html.trim()}</h5>`;
     },
@@ -187,7 +182,7 @@ const h6Rule = {
   html: {
     line(line) {
       if (!line.wrap) {
-        return line.data.html.trim();
+        return line.data.html;
       }
       return `<h6>${line.data.html.trim()}</h6>`;
     },
@@ -198,7 +193,7 @@ const hrRule = {
   block: true,
   html: {
     tag() {
-      return "<hr/>";
+      return "<hr />";
     },
   },
 };
@@ -249,9 +244,9 @@ const linkRule = {
       if (groups.length === 0) {
         return "";
       }
-      const attrs = groups[0].data.html.trim();
+      const href = groups[0].data.html.trim();
       const children = groups[groups.length - 1].data.html.trim();
-      return `<a${attrs ? ` href="${attrs}"` : ""}>${children}</a>`;
+      return `<a${href ? ` href="${href}"` : ""}>${children}</a>`;
     },
   },
 };
@@ -272,12 +267,12 @@ const imageRule = {
 
 const itemRule = {
   block: true,
-  childState(state, token) {
-    state = this.defaultRule.childState.call(this, state, token);
+  childState(state) {
+    state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
   nextState(state) {
-    state = this.defaultRule.nextState.call(this, state);
+    state = this.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
   group(token, tokens) {
@@ -539,7 +534,7 @@ const lineBreakRule = {
   },
   html: {
     tag() {
-      return "<br>";
+      return "<br />";
     },
   },
 };
@@ -586,13 +581,10 @@ export const defaultRule = {
         tokens,
         t => t.newline,
       );
-      token =
-        contents.length > 0
-          ? {
-              ...token,
-              groups: token.groups.concat([makeImplicitGroup(contents)]),
-            }
-          : token;
+      if (contents.length > 0) {
+        const groups = token.groups.concat([makeImplicitGroup(contents)]);
+        token = { ...token, groups };
+      }
       return [token, tokens1];
     }
     return [token, tokens];
@@ -676,13 +668,13 @@ export const defaultRule = {
       );
     },
     text() {
-      return [];
+      return null;
     },
     line(line) {
-      return line.data.errors || [];
+      return line.data.errors;
     },
     join(a, b) {
-      return a.concat(b);
+      return b != null ? a.concat(b) : a;
     },
   },
 };
