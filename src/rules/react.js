@@ -47,74 +47,75 @@ const endRule = {
 
 const h1Rule = {
   react: {
-    line(line) {
+    line(line, i) {
+      const poop = 1;
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h1>{trim(line.data.react)}</h1>;
+      return <h1 key={"l" + i}>{trim(line.data.react)}</h1>;
     },
   },
 };
 
 const h2Rule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h2>{trim(line.data.react)}</h2>;
+      return <h2 key={"l" + i}>{trim(line.data.react)}</h2>;
     },
   },
 };
 
 const h3Rule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h3>{trim(line.data.react)}</h3>;
+      return <h3 key={"l" + i}>{trim(line.data.react)}</h3>;
     },
   },
 };
 
 const h4Rule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h4>{trim(line.data.react)}</h4>;
+      return <h4 key={"l" + i}>{trim(line.data.react)}</h4>;
     },
   },
 };
 
 const h5Rule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h5>{trim(line.data.react)}</h5>;
+      return <h5 key={"l" + i}>{trim(line.data.react)}</h5>;
     },
   },
 };
 
 const h6Rule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       }
-      return <h6>{trim(line.data.react)}</h6>;
+      return <h6 key={"l" + i}>{trim(line.data.react)}</h6>;
     },
   },
 };
 
 const hrRule = {
   react: {
-    tag() {
-      return <hr />;
+    tag(token) {
+      return <hr key={token.position.start.offset} />;
     },
   },
 };
@@ -127,7 +128,7 @@ const strongRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <strong>{children}</strong>;
+      return <strong key={token.position.start.offset}>{children}</strong>;
     },
   },
 };
@@ -140,7 +141,7 @@ const emphasisRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <em>{children}</em>;
+      return <em key={token.position.start.offset}>{children}</em>;
     },
   },
 };
@@ -153,7 +154,7 @@ const strikeRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <strike>{children}</strike>;
+      return <strike key={token.position.start.offset}>{children}</strike>;
     },
   },
 };
@@ -167,7 +168,11 @@ const linkRule = {
       }
       const href = groups[0].data.text.trim();
       const children = trim(groups[groups.length - 1].data.react);
-      return <a href={href}>{children}</a>;
+      return (
+        <a href={href} key={token.position.start.offset}>
+          {children}
+        </a>
+      );
     },
   },
 };
@@ -181,7 +186,7 @@ const imageRule = {
       }
       const src = groups[0].data.text.trim();
       const alt = groups[1] ? groups[1].data.text.trim() : "";
-      return <img src={src} alt={alt} />;
+      return <img src={src} alt={alt} key={token.position.start.offset} />;
     },
   },
 };
@@ -194,7 +199,7 @@ const itemRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <li>{children}</li>;
+      return <li key={token.position.start.offset}>{children}</li>;
     },
   },
 };
@@ -207,7 +212,7 @@ const stepsRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <ol>{children}</ol>;
+      return <ol key={token.position.start.offset}>{children}</ol>;
     },
   },
   childRules: {
@@ -223,7 +228,7 @@ const pointsRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <ul>{children}</ul>;
+      return <ul key={token.position.start.offset}>{children}</ul>;
     },
   },
   childRules: {
@@ -239,7 +244,9 @@ const blockquoteRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <blockquote>{children}</blockquote>;
+      return (
+        <blockquote key={token.position.start.offset}>{children}</blockquote>
+      );
     },
   },
 };
@@ -252,7 +259,7 @@ const codeRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <code>{children}</code>;
+      return <code key={token.position.start.offset}>{children}</code>;
     },
   },
 };
@@ -273,15 +280,15 @@ const codeblockRule = {
         children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
       }
       return (
-        <pre>
+        <pre key={token.position.start.offset}>
           <code className={"hljs" + (language ? ` language-${language}` : "")}>
             {children}
           </code>
         </pre>
       );
     },
-    line(line) {
-      return line.data.react;
+    line(line, i) {
+      return <React.Fragment key={"l" + i}>line.data.react</React.Fragment>;
     },
   },
 };
@@ -291,10 +298,10 @@ const tableCellRule = {
     tag(token) {
       const groups = token.groups;
       if (groups.length === 0) {
-        return <td />;
+        return <td key={token.position.start.offset} />;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <td>{children}</td>;
+      return <td key={token.position.start.offset}>{children}</td>;
     },
   },
 };
@@ -304,19 +311,19 @@ const tableHeaderCellRule = {
     tag(token) {
       const groups = token.groups;
       if (groups.length === 0) {
-        return <th />;
+        return <th key={token.position.start.offset} />;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <th>{children}</th>;
+      return <th key={token.position.start.offset}>{children}</th>;
     },
   },
 };
 
 const tableHeaderRule = {
   react: {
-    line(line) {
+    line(line, i) {
       if (trim(line.data.react).length) {
-        return <tr>{trim(line.data.react)}</tr>;
+        return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
       }
       return null;
     },
@@ -334,13 +341,13 @@ const tableRule = {
         return null;
       }
       const children = trim(groups[groups.length - 1].data.react);
-      return <table>{children}</table>;
+      return <table key={token.position.start.offset}>{children}</table>;
     },
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       } else if (trim(line.data.react).length) {
-        return <tr>{trim(line.data.react)}</tr>;
+        return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
       }
       return null;
     },
@@ -370,7 +377,7 @@ const nonBreakingSpaceRule = {
 const lineBreakRule = {
   react: {
     tag() {
-      return <br />;
+      return <br key={token.position.start.offset} />;
     },
   },
 };
@@ -420,13 +427,13 @@ export const defaultRule = {
     text(token) {
       return token.text;
     },
-    line(line) {
+    line(line, i) {
       if (!line.wrap) {
-        return line.data.react;
+        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
       } else if (trim(line.data.react).length) {
-        return <p>{trim(line.data.react)}</p>;
+        return <p key={"l" + i}>{trim(line.data.react)}</p>;
       }
-      return [];
+      return null;
     },
     join(a, b) {
       a = a == null ? [] : a;
