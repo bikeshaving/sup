@@ -1,6 +1,6 @@
 import _ from "lodash";
 import React from "react";
-import styled, { css } from "react-emotion";
+import { css } from "react-emotion";
 import { Controlled as ReactCodeMirror } from "react-codemirror2";
 let CodeMirror = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
@@ -53,7 +53,6 @@ const codeMirrorStyles = css`
   }
 `;
 
-
 class Editor extends React.Component {
   static defaultProps = {
     onChange() {},
@@ -101,7 +100,7 @@ class Editor extends React.Component {
 
 const interpreter = new Interpreter();
 import { rules, defaultRule } from "../../../src/rules/react";
-interpreter.mergeRules(rules, defaultRule, { react: [] });
+interpreter.extend({ rules, defaultRule, initial: { react: [] } });
 const previewStyles = css`
   width: 100%;
   height: 50%;
@@ -149,6 +148,9 @@ const headerStyles = css`
   button {
     font-size: 12px;
     vertical-align: middle;
+  }
+  h1 {
+    display: inline-block;
   }
 `;
 
@@ -203,9 +205,8 @@ export default class Main extends React.Component {
     return (
       <div className={mainStyles}>
         <div className={headerStyles}>
-          <h1>
-            Sup (Simple markUP) <button onClick={this.reset}>Reset</button>
-          </h1>
+          <h1>SUP</h1> (Simple markUP){" "}
+          <button onClick={this.reset}>Reset</button>
         </div>
         <div className={paneStyles}>
           <Editor
