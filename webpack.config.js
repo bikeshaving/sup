@@ -29,6 +29,10 @@ module.exports = {
     }),
     new UglifiyJSPlugin({
       sourceMap: true,
+      uglifyOptions: {
+        // TODO: don’t mangle token names
+        mangle: {},
+      },
     }),
   ],
 };

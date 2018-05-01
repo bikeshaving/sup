@@ -77,7 +77,7 @@ const tokens = [
 
 const SupLexer = new Lexer(tokens, {
   positionTracking: "full",
-  debug: process.env.NODE_ENV === "production",
+  debug: process.env.NODE_ENV !== "production",
 });
 
 function tokenize(text) {
@@ -187,14 +187,16 @@ function getEnd(token) {
   };
 }
 
-class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
+const BaseSupVisitor = parser.getBaseCstVisitorConstructor();
+
+function nodeCompare(a, b) {
+  return a.position.start.offset - b.position.start.offset;
+}
+
+class JSONSupVisitor extends BaseSupVisitor {
   constructor() {
     super();
     this.validateVisitor();
-  }
-
-  nodeCompare(a, b) {
-    return a.position.start.offset - b.position.start.offset;
   }
 
   document(ctx) {
@@ -219,7 +221,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     return texts
       .concat(newlines)
       .concat(tags)
-      .sort(this.nodeCompare);
+      .sort(nodeCompare);
   }
 
   tag(ctx) {
@@ -229,7 +231,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     const end = getEnd(tagName);
     const curlyGroups = ctx.curlyGroup.map((t) => this.visit(t));
     const backtickGroups = ctx.backtickGroup.map((t) => this.visit(t));
-    const groups = curlyGroups.concat(backtickGroups).sort(this.nodeCompare);
+    const groups = curlyGroups.concat(backtickGroups).sort(nodeCompare);
     return {
       type: "tag",
       name,
@@ -268,7 +270,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       },
     }));
     const tags = ctx.tag.map((t) => this.visit(t));
-    return texts.concat(tags).sort(this.nodeCompare);
+    return texts.concat(tags).sort(nodeCompare);
   }
 
   backtickGroup(ctx) {

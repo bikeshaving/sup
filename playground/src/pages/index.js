@@ -1,6 +1,6 @@
-import React from "react";
 import _ from "lodash";
-import "normalize.css";
+import React from "react";
+import styled, { css } from "react-emotion";
 import { Controlled as ReactCodeMirror } from "react-codemirror2";
 let CodeMirror = null;
 if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
@@ -8,23 +8,51 @@ if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   // TODO: create a better closebracket plugin for sup
   require("codemirror/addon/edit/closebrackets");
   require("codemirror/addon/lint/lint");
-  require("./codemirror-sup");
+  require("../../../utils/codemirror-sup");
   require("codemirror/lib/codemirror.css");
   require("codemirror/addon/lint/lint.css");
 }
-
+import "normalize.css";
 import hljs from "highlight.js";
+import "highlight.js/styles/ascetic.css";
+
 hljs.configure({
   tabReplace: "  ",
 });
-import hljsSup from "./highlight.js-sup";
+import hljsSup from "../../../utils/highlight.js-sup";
 hljs.registerLanguage("sup", hljsSup);
 
-// https://github.com/zeit/next-plugins/issues/70
-import "../node_modules/highlight.js/styles/ascetic.css";
-
-import { Interpreter } from "../src/index";
 import "./main.css";
+import { Interpreter } from "../../../src/index";
+
+const editorStyles = css`
+  width: 100%;
+  height: 50%;
+  border-bottom: 1px solid black;
+  @media (min-width: 800px) {
+    width: 50%;
+    height: 100%;
+    border-right: 1px solid black;
+    border-bottom: none;
+  }
+`;
+
+const codeMirrorStyles = css`
+  width: 100%;
+  height: 100%;
+
+  .CodeMirror {
+    font-family: "Inconsolata", monospace;
+  }
+  .CodeMirror-lines {
+    margin: 15px;
+    @media (min-width: 800px) {
+      margin: 30px;
+    }
+    overflow: hidden;
+  }
+`;
+
 
 class Editor extends React.Component {
   static defaultProps = {
@@ -50,9 +78,9 @@ class Editor extends React.Component {
 
   render() {
     return (
-      <div className="root">
+      <div className={editorStyles}>
         <ReactCodeMirror
-          className="cm"
+          className={codeMirrorStyles}
           value={this.props.value}
           onBeforeChange={this.handleBeforeChange}
           editorDidMount={(cm) => (this.cm = cm)}
@@ -66,41 +94,26 @@ class Editor extends React.Component {
             lint: this.lint,
           }}
         />
-        <style jsx>{`
-          .root {
-            width: 100%;
-            height: 50%;
-            border-bottom: 1px solid black;
-            @media (min-width: 800px) {
-              width: 50%;
-              height: 100%;
-              border-right: 1px solid black;
-              border-bottom: none;
-            }
-            :global(.cm) {
-              width: 100%;
-              height: 100%;
-            }
-            :global(.CodeMirror) {
-              font-family: "Inconsolata", monospace;
-            }
-            :global(.CodeMirror-lines) {
-              margin: 15px;
-              @media (min-width: 800px) {
-                margin: 30px;
-              }
-              overflow: hidden;
-            }
-          }
-        `}</style>
       </div>
     );
   }
 }
 
 const interpreter = new Interpreter();
-import { rules, defaultRule } from "../src/rules/react";
+import { rules, defaultRule } from "../../../src/rules/react";
 interpreter.mergeRules(rules, defaultRule, { react: [] });
+const previewStyles = css`
+  width: 100%;
+  height: 50%;
+  overflow: auto;
+  padding: 15px;
+  @media (min-width: 800px) {
+    width: 50%;
+    height: 100%;
+    padding: 30px;
+  }
+`;
+
 class Preview extends React.Component {
   componentDidUpdate(prevProps) {
     if (prevProps.data.html !== this.props.data.html) {
@@ -112,37 +125,45 @@ class Preview extends React.Component {
 
   render() {
     return (
-      <div className="root">
-        <div ref={(el) => (this.previewEl = el)} className="preview-html">
-          {this.props.data.react}
-        </div>
-        <style jsx>{`
-          .root {
-            width: 100%;
-            height: 50%;
-            display: flex;
-            flex-direction: column;
-            flex: 1 1 auto;
-            @media (min-width: 800px) {
-              width: 50%;
-              height: 100%;
-            }
-          }
-          .preview-html {
-            flex: 1 1 auto;
-            padding: 15px;
-            overflow: auto;
-            @media (min-width: 800px) {
-              padding: 30px;
-            }
-          }
-        `}</style>
+      <div className={previewStyles} ref={(el) => (this.previewEl = el)}>
+        {this.props.data.react}
       </div>
     );
   }
 }
 
-import example from "./example.sup";
+import example from "raw-loader!./example.sup";
+const mainStyles = css`
+  display: flex;
+  flex-direction: column;
+  font-family: "Lato", sans-serif;
+  height: 100vh;
+`;
+
+const headerStyles = css`
+  flex: 0 1 auto;
+  margin: 0 15px;
+  @media (min-width: 800px) {
+    margin: 0 30px;
+  }
+  button {
+    font-size: 12px;
+    vertical-align: middle;
+  }
+`;
+
+const paneStyles = css`
+  height: 100%;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  border-top: 1px solid black;
+  @media (min-width: 800px) {
+    flex-direction: row;
+  }
+`;
+
 export default class Main extends React.Component {
   state = { value: "", data: {} };
 
@@ -180,13 +201,13 @@ export default class Main extends React.Component {
 
   render() {
     return (
-      <div className="root">
-        <div className="header">
+      <div className={mainStyles}>
+        <div className={headerStyles}>
           <h1>
             Sup (Simple markUP) <button onClick={this.reset}>Reset</button>
           </h1>
         </div>
-        <div className="pane">
+        <div className={paneStyles}>
           <Editor
             value={this.state.value}
             onChange={this.onChange}
@@ -194,36 +215,6 @@ export default class Main extends React.Component {
           />
           <Preview data={this.state.data} />
         </div>
-        <style jsx>{`
-          .root {
-            display: flex;
-            flex-direction: column;
-            font-family: "Lato", sans-serif;
-            height: 100vh;
-          }
-          .header {
-            flex: 0 1 auto;
-            margin: 0 15px;
-            @media (min-width: 800px) {
-              margin: 0 30px;
-            }
-            button {
-              font-size: 12px;
-              vertical-align: middle;
-            }
-          }
-          .pane {
-            height: 100%;
-            display: flex;
-            flex: 1 1 auto;
-            flex-direction: column;
-            flex-wrap: nowrap;
-            border-top: 1px solid black;
-            @media (min-width: 800px) {
-              flex-direction: row;
-            }
-          }
-        `}</style>
       </div>
     );
   }
