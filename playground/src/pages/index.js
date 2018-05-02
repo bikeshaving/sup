@@ -43,6 +43,7 @@ const codeMirrorStyles = css`
 
   .CodeMirror {
     font-family: "Inconsolata", monospace;
+    box-sizing: content-box;
   }
   .CodeMirror-lines {
     margin: 15px;
@@ -53,7 +54,7 @@ const codeMirrorStyles = css`
   }
 `;
 
-class Editor extends React.Component {
+class Editor extends React.PureComponent {
   static defaultProps = {
     onChange() {},
     errors: [],
@@ -101,6 +102,7 @@ class Editor extends React.Component {
 const interpreter = new Interpreter();
 import { rules, defaultRule } from "../../../src/rules/react";
 interpreter.extend({ rules, defaultRule, initial: { react: [] } });
+
 const previewStyles = css`
   width: 100%;
   height: 50%;
@@ -113,18 +115,147 @@ const previewStyles = css`
   }
 `;
 
-class Preview extends React.Component {
-  componentDidUpdate(prevProps) {
-    if (prevProps.data.html !== this.props.data.html) {
-      this.previewEl
-        .querySelectorAll("pre > code")
-        .forEach(hljs.highlightBlock);
+const typographyStyles = css`
+  * {
+    max-width: 100%;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 1em 0;
+  }
+
+  h1 {
+    margin: 1em 0;
+    font-size: 2em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid #dcdcdc;
+  }
+
+  h2 {
+    margin: 1em 0;
+    font-size: 1.5em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid #dcdcdc;
+  }
+
+  h3 {
+    margin: 1em 0;
+    font-size: 1.333em;
+  }
+
+  h4 {
+    margin: 1em 0;
+    font-size: 1.15em;
+  }
+
+  h5 {
+    margin: 1em 0;
+    font-size: 1em;
+  }
+
+  h6 {
+    margin: 1em 0;
+    font-size: 1em;
+    color: #bebebe;
+  }
+
+  hr {
+    margin: 1.5em 0;
+    height: 3px;
+    background-color: #f0f0f0;
+    border: none;
+  }
+
+  blockquote {
+    margin: 1em 0;
+    padding: 5px 10px;
+    border-left: 3px solid #f0f0f0;
+    > :first-child {
+      margin-top: 0;
     }
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: 35px;
+    p {
+      margin: 0.25em 0;
+    }
+  }
+
+  code {
+    padding: 0.1em 0.2em;
+    background-color: #f0f0f0;
+  }
+
+  pre code {
+    padding: 0.8em;
+    background-color: #f0f0f0;
+  }
+
+  table {
+    border-collapse: collapse;
+
+    td,
+    th {
+      border: 1px solid #dcdcdc;
+      padding: 0.5em;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    tr {
+      td:first-of-type,
+      th:first-of-type {
+        border-left: none;
+      }
+
+      td:last-of-type,
+      th:last-of-type {
+        border-right: none;
+      }
+    }
+
+    tr:first-of-type {
+      td,
+      th {
+        border-top: none;
+      }
+    }
+
+    tr:last-of-type {
+      td,
+      th {
+        border-bottom: none;
+      }
+    }
+  }
+`;
+
+class Preview extends React.PureComponent {
+  componentDidUpdate() {
+    this.previewEl.querySelectorAll("pre > code").forEach(hljs.highlightBlock);
   }
 
   render() {
     return (
-      <div className={previewStyles} ref={(el) => (this.previewEl = el)}>
+      <div
+        className={`${previewStyles} ${typographyStyles}`}
+        ref={(el) => (this.previewEl = el)}
+      >
         {this.props.data.react}
       </div>
     );
@@ -166,7 +297,7 @@ const paneStyles = css`
   }
 `;
 
-export default class Main extends React.Component {
+export default class Main extends React.PureComponent {
   state = { value: "", data: {} };
 
   onChange = (ev) => {
