@@ -43,7 +43,6 @@ const codeMirrorStyles = css`
 
   .CodeMirror {
     font-family: "Inconsolata", monospace;
-    box-sizing: content-box;
   }
   .CodeMirror-lines {
     margin: 15px;
@@ -262,7 +261,6 @@ class Preview extends React.PureComponent {
   }
 }
 
-import example from "raw-loader!./example.sup";
 const mainStyles = css`
   display: flex;
   flex-direction: column;
@@ -297,6 +295,8 @@ const paneStyles = css`
   }
 `;
 
+import example from "raw-loader!./example.sup";
+
 export default class Main extends React.PureComponent {
   state = { value: "", data: {} };
 
@@ -305,7 +305,7 @@ export default class Main extends React.PureComponent {
   };
 
   reset = () => {
-    this.setState({ value: example });
+    this.setState({ value: example.trim() });
   };
 
   save = _.debounce(() => {
@@ -321,7 +321,7 @@ export default class Main extends React.PureComponent {
 
   componentDidMount() {
     const value = window.localStorage.getItem("sup");
-    this.setState({ value: value || example });
+    this.setState({ value: value || example.trim() });
     this.parse();
   }
 

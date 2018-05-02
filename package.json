@@ -31,7 +31,7 @@
   "scripts": {
     "test": "mocha --require babel-polyfill --require babel-register",
     "test-watch": "nodemon --ignore 'dist/*.js' --exec yarn test",
-    "lint": "eslint src test playground/src",
+    "lint": "eslint src test playground/*.js playground/src",
     "lint-watch": "nodemon --ignore 'dist/*.js' --exec yarn lint",
     "build": "webpack",
     "build-watch": "nodemon --ignore 'dist/*.js' --exec yarn build"
