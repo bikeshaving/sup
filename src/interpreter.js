@@ -17,8 +17,20 @@ function mergeRules(oldRules = {}, newRules = {}) {
   );
 }
 
-function bindOutputMethods(rule, keys) {
-  for (let key of keys) {
+function cloneRule(rule, outputs) {
+  return outputs.reduce(
+    (clonedRule, output) => ({
+      ...clonedRule,
+      [output]: { ...rule[output] },
+    }),
+    { ...rule },
+  );
+}
+
+function bindOutputMethods(rule, outputs) {
+  // NOTE: we have to deep clone or output fns won’t be bound correctly
+  rule = cloneRule(rule, outputs);
+  for (let key of outputs) {
     const output = rule[key];
     for (let method of Object.keys(output)) {
       if (typeof output[method] === "function") {
@@ -31,12 +43,13 @@ function bindOutputMethods(rule, keys) {
 
 function prepareRules(rules, defaultRule, outputs) {
   return Object.entries(rules).reduce((prepared, [name, rule]) => {
+    rule = { ...defaultRule, ...rule, defaultRule, isDefaultRule: false };
     rule = outputs.reduce(
       (merged, output) => ({
         ...merged,
         [output]: { ...defaultRule[output], ...rule[output] },
       }),
-      { ...defaultRule, ...rule, defaultRule },
+      rule,
     );
     rule = bindOutputMethods(rule, outputs);
     if (rule.childRules) {
@@ -105,18 +118,34 @@ export default class Interpreter {
 
   extend({ defaultRule, rules, initial }) {
     this.initial = { ...this.initial, ...initial };
-    this.defaultRule = { ...this.defaultRule, ...defaultRule };
+    this.defaultRule = {
+      ...this.defaultRule,
+      ...defaultRule,
+      isDefaultRule: true,
+    };
+    this.preventBlockRule = {
+      ...this.defaultRule,
+      isPreventBlockRule: true,
+    };
     this.rules = mergeRules(this.rules, rules);
     const outputs = Object.keys(this.initial);
     this._rules = prepareRules(this.rules, this.defaultRule, outputs);
+    this._defaultRule = bindOutputMethods(this.defaultRule, outputs);
+    this._preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
   }
 
-  getRule(name, namepath) {
+  getRule(name, state) {
     let rules = this._rules;
-    for (let parent of namepath) {
+    for (let parent of state.namepath) {
       rules = { ...rules, ...rules[parent].childRules };
     }
-    return rules[name] || this.defaultRule;
+    const rule = rules[name];
+    if (rule == null) {
+      return this._defaultRule;
+    } else if (rule.isBlock && state.preventBlock) {
+      return this._preventBlockRule;
+    }
+    return rule;
   }
 
   _runTokens(tokens, rule, state, fn) {
@@ -128,15 +157,10 @@ export default class Interpreter {
       token = tokens[0];
       tokens = tokens.slice(1);
       let childRule = rule;
-      if (token.type === "tag") {
-        childRule = this.getRule(token.name, state.namepath);
-        if (childRule.isBlock && !(rule.isBlock && !state.preventBlock)) {
-          childRule = this.defaultRule;
-        }
-      }
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
+        childRule = this.getRule(token.name, state);
         state = childRule.nextState(state, token);
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
@@ -163,7 +187,7 @@ export default class Interpreter {
   };
 
   groupTokens(tokens, rule, state) {
-    rule = rule || { ...this.defaultRule, isBlock: true };
+    rule = rule || this.defaultRule;
     return this._runTokens(tokens, rule, state, this._group);
   }
 

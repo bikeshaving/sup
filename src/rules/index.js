@@ -49,6 +49,10 @@ const beginRule = {
     state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
+  nextState(state) {
+    state = this.defaultRule.nextState.apply(this, arguments);
+    return { ...state, preventBlock: false };
+  },
   group(token, tokens, interpreter, state) {
     [token, tokens] = this.defaultRule.group.apply(this, arguments);
     const tagName = token.groups[0]
@@ -62,7 +66,7 @@ const beginRule = {
     if (contents.length) {
       childGroups = childGroups.concat([makeImplicitGroup(contents)]);
     }
-    const childRule = interpreter.getRule(tagName, state.namepath);
+    const childRule = interpreter.getRule(tagName, state);
     if (childRule.isBlock) {
       const childTag = makeImplicitTag(
         tagName,
@@ -662,9 +666,21 @@ export const defaultRule = {
   },
   errors: {
     tag(token) {
+      const errors = [];
+      if (this.isPreventBlockRule) {
+        errors.push({
+          message: `"${token.name}" can only appear at the start of a line`,
+          position: token.position,
+        });
+      } else if (this.isDefaultRule) {
+        errors.push({
+          message: `Unknown tag "${token.name}"`,
+          position: token.position,
+        });
+      }
       return token.groups.reduce(
         (errors, group) => errors.concat(group.data.errors || []),
-        [],
+        errors,
       );
     },
     text() {
