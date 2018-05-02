@@ -87,7 +87,6 @@ class Editor extends React.PureComponent {
             lineNumbers: false,
             lineWrapping: true,
             tabSize: 2,
-
             mode: "sup",
             autoCloseBrackets: true,
             lint: this.lint,
@@ -99,8 +98,73 @@ class Editor extends React.PureComponent {
 }
 
 const interpreter = new Interpreter();
-import { rules, defaultRule } from "../../../src/rules/react";
+import {
+  rules,
+  defaultRule,
+  trim as trimReact,
+} from "../../../src/rules/react";
 interpreter.extend({ rules, defaultRule, initial: { react: [] } });
+
+class CodeBlock extends React.Component {
+  highlight = _.debounce(() => hljs.highlightBlock(this.el), 100);
+
+  componentDidMount() {
+    this.highlight();
+  }
+
+  componentDidUpdate() {
+    this.highlight();
+  }
+
+  render() {
+    return (
+      <pre>
+        <code
+          ref={(el) => (this.el = el)}
+          className={`hljs${
+            this.props.language ? ` language-${this.props.language}` : ""
+          }`}
+          dangerouslySetInnerHTML={{ __html: this.props.children }}
+        />
+      </pre>
+    );
+  }
+}
+
+interpreter.extend({
+  rules: {
+    codeblock: {
+      react: {
+        tag(token) {
+          const groups = token.groups;
+          if (groups.length === 0) {
+            return null;
+          }
+          let language;
+          if (groups.length > 1) {
+            language = groups[0].data.text.trim();
+          }
+          const children = trimReact(groups[groups.length - 1].data.react);
+          return (
+            <CodeBlock key={token.position.start.offset} language={language}>
+              {children}
+            </CodeBlock>
+          );
+        },
+        text(token) {
+          return token.text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        },
+        line(line) {
+          return line.data.react;
+        },
+      },
+    },
+  },
+});
 
 const previewStyles = css`
   width: 100%;
@@ -245,15 +309,11 @@ const typographyStyles = css`
 `;
 
 class Preview extends React.PureComponent {
-  componentDidUpdate() {
-    this.previewEl.querySelectorAll("pre > code").forEach(hljs.highlightBlock);
-  }
-
   render() {
     return (
       <div
         className={`${previewStyles} ${typographyStyles}`}
-        ref={(el) => (this.previewEl = el)}
+        ref={(el) => (this.el = el)}
       >
         {this.props.data.react}
       </div>

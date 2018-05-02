@@ -3,7 +3,7 @@ import React from "react";
 export function trim(arr) {
   if (typeof arr === "string") {
     return arr.trim();
-  } else if (arr.length === 0 || React.isValidElement(arr)) {
+  } else if (arr == null || arr.length === 0 || React.isValidElement(arr)) {
     return arr;
   }
   if (arr.length === 1) {
