@@ -17,7 +17,7 @@ function mergeRules(oldRules = {}, newRules = {}) {
   );
 }
 
-function bindMethods(rule, keys) {
+function bindOutputMethods(rule, keys) {
   for (let key of keys) {
     const output = rule[key];
     for (let method of Object.keys(output)) {
@@ -38,7 +38,7 @@ function prepareRules(rules, defaultRule, outputs) {
       }),
       { ...defaultRule, ...rule, defaultRule },
     );
-    rule = bindMethods(rule, outputs);
+    rule = bindOutputMethods(rule, outputs);
     if (rule.childRules) {
       rule = {
         ...rule,
@@ -107,11 +107,8 @@ export default class Interpreter {
     this.initial = { ...this.initial, ...initial };
     this.defaultRule = { ...this.defaultRule, ...defaultRule };
     this.rules = mergeRules(this.rules, rules);
-    this._rules = prepareRules(
-      this.rules,
-      this.defaultRule,
-      Object.keys(this.initial),
-    );
+    const outputs = Object.keys(this.initial);
+    this._rules = prepareRules(this.rules, this.defaultRule, outputs);
   }
 
   getRule(name, namepath) {
@@ -157,11 +154,7 @@ export default class Interpreter {
       [token, tokens] = rule.group(token, tokens, this, state);
       const groups = token.groups.map((group) => ({
         ...group,
-        contents: this.groupTokens(
-          group.contents,
-          rule,
-          rule.childState(state, token),
-        ),
+        contents: this.groupTokens(group.contents, rule, state),
       }));
       token = { ...token, groups };
     }
@@ -178,23 +171,16 @@ export default class Interpreter {
     if (lines == null) {
       lines = [{ data: { ...this.initial }, wrap: true }];
     } else if (token.type === "text") {
-      if (token.newline) {
-        if (rule.isBlock) {
-          lines.push({ data: { ...this.initial }, wrap: true });
-        } else {
-          lines.push(addToLine(lines.pop(), token, rule, "text", state));
-        }
+      if (token.newline && rule.isBlock) {
+        lines.push({ data: { ...this.initial }, wrap: true });
       } else {
         lines.push(addToLine(lines.pop(), token, rule, "text", state));
       }
     } else if (token.type === "tag") {
+      state = rule.childState(state, token);
       const groups = token.groups.map((group) => ({
         ...group,
-        data: this.interpretTokens(
-          group.contents,
-          rule,
-          rule.childState(state, token),
-        ),
+        data: this.interpretTokens(group.contents, rule, state),
       }));
       token = { ...token, groups };
       if (rule.isBlock) {
