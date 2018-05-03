@@ -21,7 +21,7 @@ import hljsSup from "./highlight.js-sup";
 hljs.registerLanguage("sup", hljsSup);
 
 // https://github.com/zeit/next-plugins/issues/70
-import "../node_modules/highlight.js/styles/ascetic.css";
+// import "../node_modules/highlight.js/styles/ascetic.css";
 
 import { Interpreter } from "../src/index";
 import "./main.css";

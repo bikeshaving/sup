@@ -1,6 +1,6 @@
 const withCSS = require("@zeit/next-css");
 module.exports = withCSS({
-  webpack(config) {
+  webpack(config, options) {
     config.module.rules.push({
       test: /\.sup$/,
       use: "raw-loader",
