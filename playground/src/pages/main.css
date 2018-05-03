@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css?family=Inconsolata|Lato');
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+html {
+  overflow: hidden;
+}
