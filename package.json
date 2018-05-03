@@ -1,7 +1,7 @@
 {
   "name": "suplang",
   "version": "0.0.0-alpha",
-  "main": "dist/index.js",
+  "main": "src/index.js",
   "license": "UNLICENSED",
   "private": true,
   "devDependencies": {
