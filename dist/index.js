@@ -1,1 +1,11049 @@
-!function(t,e){"object"==typeof exports&&"object"==typeof module?module.exports=e():"function"==typeof define&&define.amd?define([],e):"object"==typeof exports?exports.Sup=e():t.Sup=e()}("undefined"!=typeof self?self:this,function(){return function(t){function e(r){if(n[r])return n[r].exports;var i=n[r]={i:r,l:!1,exports:{}};return t[r].call(i.exports,i,i.exports,e),i.l=!0,i.exports}var n={};return e.m=t,e.c=n,e.d=function(t,n,r){e.o(t,n)||Object.defineProperty(t,n,{configurable:!1,enumerable:!0,get:r})},e.n=function(t){var n=t&&t.__esModule?function(){return t.default}:function(){return t};return e.d(n,"a",n),n},e.o=function(t,e){return Object.prototype.hasOwnProperty.call(t,e)},e.p="",e(e.s=24)}([function(t,e,n){"use strict";function r(t){return t&&0===t.length}function i(t){return void 0===t||null===t?[]:Object.keys(t)}function o(t){for(var e=[],n=Object.keys(t),r=0;r<n.length;r++)e.push(t[n[r]]);return e}function a(t,e){for(var n=[],r=i(t),o=0;o<r.length;o++){var a=r[o];n.push(e.call(null,t[a],a))}return n}function s(t,e){for(var n=[],r=0;r<t.length;r++)n.push(e.call(null,t[r],r));return n}function u(t){for(var e=[],n=0;n<t.length;n++){var r=t[n];Array.isArray(r)?e=e.concat(u(r)):e.push(r)}return e}function c(t){return r(t)?void 0:t[0]}function l(t){var e=t&&t.length;return e?t[e-1]:void 0}function p(t,e){if(Array.isArray(t))for(var n=0;n<t.length;n++)e.call(null,t[n],n);else{if(!C(t))throw Error("non exhaustive match");for(var r=i(t),n=0;n<r.length;n++){var o=r[n],a=t[o];e.call(null,a,o)}}}function f(t){return"string"==typeof t}function h(t){return void 0===t}function d(t){return t instanceof Function}function m(t,e){return void 0===e&&(e=1),t.slice(e,t.length)}function T(t,e){return void 0===e&&(e=1),t.slice(0,t.length-e)}function E(t,e){var n=[];if(Array.isArray(t))for(var r=0;r<t.length;r++){var i=t[r];e.call(null,i)&&n.push(i)}return n}function v(t,e){return E(t,function(t){return!e(t)})}function y(t,e){for(var n=Object.keys(t),r={},i=0;i<n.length;i++){var o=n[i],a=t[o];e(a)&&(r[o]=a)}return r}function _(t,e){return!!C(t)&&t.hasOwnProperty(e)}function g(t,e){return void 0!==A(t,function(t){return t===e})}function R(t){for(var e=[],n=0;n<t.length;n++)e.push(t[n]);return e}function S(t){var e={};for(var n in t)Object.prototype.hasOwnProperty.call(t,n)&&(e[n]=t[n]);return e}function A(t,e){for(var n=0;n<t.length;n++){var r=t[n];if(e.call(null,r))return r}}function N(t,e){for(var n=[],r=0;r<t.length;r++){var i=t[r];e.call(null,i)&&n.push(i)}return n}function O(t,e,n){for(var r=Array.isArray(t)?t:o(t),i=n,a=0;a<r.length;a++)i=e.call(null,i,r[a],a);return i}function I(t){return v(t,function(t){return null===t||void 0===t})}function L(t,e){void 0===e&&(e=function(t){return t});var n=[];return O(t,function(t,r){var i=e(r);return g(n,i)?t:(n.push(i),t.concat(r))},[])}function k(t){for(var e=[],n=1;n<arguments.length;n++)e[n-1]=arguments[n];var r=[null],i=r.concat(e);return Function.bind.apply(t,i)}function P(t){return Array.isArray(t)}function x(t){return t instanceof RegExp}function C(t){return t instanceof Object}function M(t,e){for(var n=0;n<t.length;n++)if(!e(t[n],n))return!1;return!0}function F(t,e){return v(t,function(t){return g(e,t)})}function D(t,e){for(var n=0;n<t.length;n++)if(e(t[n]))return!0;return!1}function b(t,e){for(var n=0;n<t.length;n++)if(t[n]===e)return n;return-1}function w(t,e){var n=R(t);return n.sort(function(t,n){return e(t)-e(n)}),n}function U(t,e){if(t.length!==e.length)throw Error("can't zipObject with different number of keys and values!");for(var n={},r=0;r<t.length;r++)n[t[r]]=e[r];return n}function B(t){for(var e=[],n=1;n<arguments.length;n++)e[n-1]=arguments[n];for(var r=0;r<e.length;r++)for(var o=e[r],a=i(o),s=0;s<a.length;s++){var u=a[s];t[u]=o[u]}return t}function K(t){for(var e=[],n=1;n<arguments.length;n++)e[n-1]=arguments[n];for(var r=0;r<e.length;r++){var o=e[r];if(!h(o))for(var a=i(o),s=0;s<a.length;s++){var u=a[s];_(t,u)||(t[u]=o[u])}}return t}function j(){for(var t=[],e=0;e<arguments.length;e++)t[e]=arguments[e];return K.apply(null,[{}].concat(t))}function G(t,e){var n={};return p(t,function(t){var r=e(t),i=n[r];i?i.push(t):n[r]=[t]}),n}function W(t,e){for(var n=S(t),r=i(e),o=0;o<r.length;o++){var a=r[o],s=e[a];n[a]=s}return n}function V(){}function Y(t){return t}Object.defineProperty(e,"__esModule",{value:!0}),e.isEmpty=r,e.keys=i,e.values=o,e.mapValues=a,e.map=s,e.flatten=u,e.first=c,e.last=l,e.forEach=p,e.isString=f,e.isUndefined=h,e.isFunction=d,e.drop=m,e.dropRight=T,e.filter=E,e.reject=v,e.pick=y,e.has=_,e.contains=g,e.cloneArr=R,e.cloneObj=S,e.find=A,e.findAll=N,e.reduce=O,e.compact=I,e.uniq=L,e.partial=k,e.isArray=P,e.isRegExp=x,e.isObject=C,e.every=M,e.difference=F,e.some=D,e.indexOf=b,e.sortBy=w,e.zipObject=U,e.assign=B,e.assignNoOverwrite=K,e.defaults=j,e.groupBy=G,e.merge=W,e.NOOP=V,e.IDENTITY=Y},function(t,e,n){"use strict";function r(t){return a.map(t,i)}function i(t){function e(t){return a.map(t,i)}if(t instanceof c)return{type:"NonTerminal",name:t.nonTerminalName,idx:t.idx};if(t instanceof p)return{type:"Flat",definition:e(t.definition)};if(t instanceof f)return{type:"Option",definition:e(t.definition)};if(t instanceof h)return{type:"RepetitionMandatory",definition:e(t.definition)};if(t instanceof d)return{type:"RepetitionMandatoryWithSeparator",separator:i(new v({terminalType:t.separator})),definition:e(t.definition)};if(t instanceof T)return{type:"RepetitionWithSeparator",separator:i(new v({terminalType:t.separator})),definition:e(t.definition)};if(t instanceof m)return{type:"Repetition",definition:e(t.definition)};if(t instanceof E)return{type:"Alternation",definition:e(t.definition)};if(t instanceof v){var n={type:"Terminal",name:s.tokenName(t.terminalType),label:s.tokenLabel(t.terminalType),idx:t.idx},r=t.terminalType.PATTERN;return t.terminalType.PATTERN&&(n.pattern=a.isRegExp(r)?r.source:r),n}if(t instanceof l)return{type:"Rule",name:t.name,definition:e(t.definition)};throw Error("non exhaustive match")}var o=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var a=n(0),s=n(2),u=function(){function t(t){this.definition=t}return t.prototype.accept=function(t){t.visit(this),a.forEach(this.definition,function(e){e.accept(t)})},t}();e.AbstractProduction=u;var c=function(t){function e(e){var n=t.call(this,[])||this;return n.idx=1,a.assign(n,e),n}return o(e,t),Object.defineProperty(e.prototype,"definition",{get:function(){return void 0!==this.referencedRule?this.referencedRule.definition:[]},set:function(t){},enumerable:!0,configurable:!0}),e.prototype.accept=function(t){t.visit(this)},e}(u);e.NonTerminal=c;var l=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.orgText="",a.assign(n,e),n}return o(e,t),e}(u);e.Rule=l;var p=function(t){function e(e){var n=t.call(this,e.definition)||this;return a.assign(n,e),n}return o(e,t),e}(u);e.Flat=p;var f=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.Option=f;var h=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.RepetitionMandatory=h;var d=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.RepetitionMandatoryWithSeparator=d;var m=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.Repetition=m;var T=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.RepetitionWithSeparator=T;var E=function(t){function e(e){var n=t.call(this,e.definition)||this;return n.idx=1,a.assign(n,e),n}return o(e,t),e}(u);e.Alternation=E;var v=function(){function t(t){this.idx=1,a.assign(this,t)}return t.prototype.accept=function(t){t.visit(this)},t}();e.Terminal=v,e.serializeGrammar=r,e.serializeProduction=i},function(t,e,n){"use strict";function r(t){return i(t)?t.LABEL:o(t)}function i(t){return l.isString(t.LABEL)&&""!==t.LABEL}function o(t){return l.isObject(t)&&t.hasOwnProperty("tokenName")&&l.isString(t.tokenName)?t.tokenName:p.functionName(t)}function a(t){return s(t)}function s(t){var e=t.name,n=t.pattern,r={};if(p.defineNameProp(r,e)||(r.tokenName=e),l.isUndefined(n)||(r.PATTERN=n),l.has(t,d))throw"The parent property is no longer supported.\nSee: https://github.com/SAP/chevrotain/issues/564#issuecomment-349062346 for details.";return l.has(t,m)&&(r.CATEGORIES=t[m]),h.augmentTokenTypes([r]),l.has(t,T)&&(r.LABEL=t[T]),l.has(t,E)&&(r.GROUP=t[E]),l.has(t,y)&&(r.POP_MODE=t[y]),l.has(t,v)&&(r.PUSH_MODE=t[v]),l.has(t,_)&&(r.LONGER_ALT=t[_]),l.has(t,g)&&(r.LINE_BREAKS=t[g]),r}function u(t,e,n,r,i,o,a,s){return{image:e,startOffset:n,endOffset:r,startLine:i,endLine:o,startColumn:a,endColumn:s,tokenTypeIdx:t.tokenTypeIdx,tokenType:t}}function c(t,e){return h.tokenStructuredMatcher(t,e)}Object.defineProperty(e,"__esModule",{value:!0});var l=n(0),p=n(3),f=n(11),h=n(8);e.tokenLabel=r,e.hasTokenLabel=i,e.tokenName=o;var d="parent",m="categories",T="label",E="group",v="push_mode",y="pop_mode",_="longer_alt",g="line_breaks";e.createToken=a,e.EOF=a({name:"EOF",pattern:f.Lexer.NA}),h.augmentTokenTypes([e.EOF]),e.createTokenInstance=u,e.tokenMatcher=c},function(t,e,n){"use strict";function r(t){return i(t.constructor)}function i(t){var e=t.name;return e||t.toString().match(u)[1]}function o(t,e){var n=Object.getOwnPropertyDescriptor(t,c);return!(!s.isUndefined(n)&&!n.configurable)&&(Object.defineProperty(t,c,{enumerable:!1,configurable:!0,writable:!1,value:e}),!0)}Object.defineProperty(e,"__esModule",{value:!0});var a=n(0),s=n(0);e.classNameFromInstance=r;var u=/^\s*function\s*(\S*)\s*\(/,c="name";e.functionName=i,e.defineNameProp=o;var l=function(){function t(){this._state={}}return t.prototype.keys=function(){return a.keys(this._state)},t.prototype.values=function(){return a.values(this._state)},t.prototype.put=function(t,e){this._state[t]=e},t.prototype.putAll=function(t){this._state=a.assign(this._state,t._state)},t.prototype.get=function(t){return this._state[t]},t.prototype.containsKey=function(t){return a.has(this._state,t)},t.prototype.clear=function(){this._state={}},t}();e.HashTable=l},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(1),i=function(){function t(){}return t.prototype.visit=function(t){if(t instanceof r.NonTerminal)return this.visitNonTerminal(t);if(t instanceof r.Flat)return this.visitFlat(t);if(t instanceof r.Option)return this.visitOption(t);if(t instanceof r.RepetitionMandatory)return this.visitRepetitionMandatory(t);if(t instanceof r.RepetitionMandatoryWithSeparator)return this.visitRepetitionMandatoryWithSeparator(t);if(t instanceof r.RepetitionWithSeparator)return this.visitRepetitionWithSeparator(t);if(t instanceof r.Repetition)return this.visitRepetition(t);if(t instanceof r.Alternation)return this.visitAlternation(t);if(t instanceof r.Terminal)return this.visitTerminal(t);if(t instanceof r.Rule)return this.visitRule(t);throw Error("non exhaustive match")},t.prototype.visitNonTerminal=function(t){},t.prototype.visitFlat=function(t){},t.prototype.visitOption=function(t){},t.prototype.visitRepetition=function(t){},t.prototype.visitRepetitionMandatory=function(t){},t.prototype.visitRepetitionMandatoryWithSeparator=function(t){},t.prototype.visitRepetitionWithSeparator=function(t){},t.prototype.visitAlternation=function(t){},t.prototype.visitTerminal=function(t){},t.prototype.visitRule=function(t){},t}();e.GAstVisitor=i},function(t,e,n){"use strict";function r(t){return t instanceof l.Flat||t instanceof l.Option||t instanceof l.Repetition||t instanceof l.RepetitionMandatory||t instanceof l.RepetitionMandatoryWithSeparator||t instanceof l.RepetitionWithSeparator||t instanceof l.Terminal||t instanceof l.Rule}function i(t,e){return void 0===e&&(e=[]),!!(t instanceof l.Option||t instanceof l.Repetition||t instanceof l.RepetitionWithSeparator)||(t instanceof l.Alternation?c.some(t.definition,function(t){return i(t,e)}):!(t instanceof l.NonTerminal&&c.contains(e,t))&&t instanceof l.AbstractProduction&&(t instanceof l.NonTerminal&&e.push(t),c.every(t.definition,function(t){return i(t,e)})))}function o(t){return t instanceof l.Alternation}function a(t){if(t instanceof l.NonTerminal)return"SUBRULE";if(t instanceof l.Option)return"OPTION";if(t instanceof l.Alternation)return"OR";if(t instanceof l.RepetitionMandatory)return"AT_LEAST_ONE";if(t instanceof l.RepetitionMandatoryWithSeparator)return"AT_LEAST_ONE_SEP";if(t instanceof l.RepetitionWithSeparator)return"MANY_SEP";if(t instanceof l.Repetition)return"MANY";if(t instanceof l.Terminal)return"CONSUME";throw Error("non exhaustive match")}function s(t){return(new h).visit(t)}var u=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var c=n(0),l=n(1),p=n(4),f=n(2);e.isSequenceProd=r,e.isOptionalProd=i,e.isBranchingProd=o,e.getProductionDslName=a;var h=function(t){function e(){return null!==t&&t.apply(this,arguments)||this}return u(e,t),e.prototype.visitNonTerminal=function(t){return new l.NonTerminal({nonTerminalName:t.nonTerminalName,idx:t.idx})},e.prototype.visitFlat=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.Flat({definition:n,name:t.name})},e.prototype.visitOption=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.Option({definition:n,idx:t.idx,name:t.name})},e.prototype.visitRepetition=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.Repetition({definition:n,idx:t.idx,name:t.name})},e.prototype.visitRepetitionMandatory=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.RepetitionMandatory({definition:n,idx:t.idx,name:t.name})},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.RepetitionMandatoryWithSeparator({definition:n,separator:t.separator,idx:t.idx,name:t.name})},e.prototype.visitRepetitionWithSeparator=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.RepetitionWithSeparator({definition:n,separator:t.separator,idx:t.idx,name:t.name})},e.prototype.visitAlternation=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.Alternation({definition:n,idx:t.idx,name:t.name})},e.prototype.visitTerminal=function(t){return new l.Terminal({terminalType:t.terminalType,idx:t.idx})},e.prototype.visitRule=function(t){var e=this,n=c.map(t.definition,function(t){return e.visit(t)});return new l.Rule({name:t.name,definition:n,orgText:t.orgText})},e}(p.GAstVisitor);e.cloneProduction=s;var d=function(t){function e(){var e=null!==t&&t.apply(this,arguments)||this;return e.separator="-",e.dslMethods={option:[],alternation:[],repetition:[],repetitionWithSeparator:[],repetitionMandatory:[],repetitionMandatoryWithSeparator:[]},e}return u(e,t),e.prototype.visitTerminal=function(t){var e=f.tokenName(t.terminalType)+this.separator+"Terminal";c.has(this.dslMethods,e)||(this.dslMethods[e]=[]),this.dslMethods[e].push(t)},e.prototype.visitNonTerminal=function(t){var e=t.nonTerminalName+this.separator+"Terminal";c.has(this.dslMethods,e)||(this.dslMethods[e]=[]),this.dslMethods[e].push(t)},e.prototype.visitOption=function(t){this.dslMethods.option.push(t)},e.prototype.visitRepetitionWithSeparator=function(t){this.dslMethods.repetitionWithSeparator.push(t)},e.prototype.visitRepetitionMandatory=function(t){this.dslMethods.repetitionMandatory.push(t)},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){this.dslMethods.repetitionMandatoryWithSeparator.push(t)},e.prototype.visitRepetition=function(t){this.dslMethods.repetition.push(t)},e.prototype.visitAlternation=function(t){this.dslMethods.alternation.push(t)},e}(p.GAstVisitor);e.DslMethodsCollectorVisitor=d},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(2),i=n(0),o=n(0),a=n(1),s=n(5),u=n(7),c=n(14);e.defaultParserErrorProvider={buildMismatchTokenMessage:function(t){var e=t.expected,n=t.actual;t.ruleName;return"Expecting "+(r.hasTokenLabel(e)?"--\x3e "+r.tokenLabel(e)+" <--":"token of type --\x3e "+r.tokenName(e)+" <--")+" but found --\x3e '"+n.image+"' <--"},buildNotAllInputParsedMessage:function(t){var e=t.firstRedundant;t.ruleName;return"Redundant input, expecting EOF but found: "+e.image},buildNoViableAltMessage:function(t){var e=t.expectedPathsPerAlt,n=t.actual,i=t.customUserDescription,a=(t.ruleName,o.first(n).image),s="\nbut found: '"+a+"'";if(i)return"Expecting: "+i+s;var u=o.reduce(e,function(t,e){return t.concat(e)},[]),c=o.map(u,function(t){return"["+o.map(t,function(t){return r.tokenLabel(t)}).join(", ")+"]"});return"Expecting: one of these possible Token sequences:\n"+o.map(c,function(t,e){return"  "+(e+1)+". "+t}).join("\n")+s},buildEarlyExitMessage:function(t){var e=t.expectedIterationPaths,n=t.actual,i=t.customUserDescription,a=(t.ruleName,o.first(n).image),s="\nbut found: '"+a+"'";return i?"Expecting: "+i+s:"Expecting: expecting at least one iteration which starts with one of these possible Token sequences::\n  <"+o.map(e,function(t){return"["+o.map(t,function(t){return r.tokenLabel(t)}).join(",")+"]"}).join(" ,")+">"+s}},Object.freeze(e.defaultParserErrorProvider),e.defaultGrammarResolverErrorProvider={buildRuleNotFoundError:function(t,e){return"Invalid grammar, reference to a rule which is not defined: ->"+e.nonTerminalName+"<-\ninside top level rule: ->"+t.name+"<-"}},e.defaultGrammarValidatorErrorProvider={buildDuplicateFoundError:function(t,e){var n=t.name,i=o.first(e),u=i.idx,c=s.getProductionDslName(i),l=function(t){return t instanceof a.Terminal?r.tokenName(t.terminalType):t instanceof a.NonTerminal?t.nonTerminalName:""}(i),p="->"+c+"<- with numerical suffix: ->"+u+"<-\n                  "+(l?"and argument: ->"+l+"<-":"")+"\n                  appears more than once ("+e.length+" times) in the top level rule: ->"+n+"<-.\n                  "+(0===u?"Also note that numerical suffix 0 means "+c+" without any suffix.":"")+"\n                  To fix this make sure each usage of "+c+" "+(l?"with the argument: ->"+l+"<-":"")+"\n                  in the rule ->"+n+"<- has a different occurrence index (0-5), as that combination acts as a unique\n                  position key in the grammar, which is needed by the parsing engine.\n                  \n                  For further details see: http://sap.github.io/chevrotain/website/FAQ.html#NUMERICAL_SUFFIXES \n                  ";return p=p.replace(/[ \t]+/g," "),p=p.replace(/\s\s+/g,"\n")},buildInvalidNestedRuleNameError:function(t,e){return"Invalid nested rule name: ->"+e.name+"<- inside rule: ->"+t.name+"<-\nit must match the pattern: ->"+u.validNestedRuleName.toString()+"<-.\nNote that this means a nested rule name must start with the '$'(dollar) sign."},buildDuplicateNestedRuleNameError:function(t,e){return"Duplicate nested rule name: ->"+o.first(e).name+"<- inside rule: ->"+t.name+"<-\nA nested name must be unique in the scope of a top level grammar rule."},buildNamespaceConflictError:function(t){return"Namespace conflict found in grammar.\nThe grammar has both a Terminal(Token) and a Non-Terminal(Rule) named: <"+t.name+">.\nTo resolve this make sure each Terminal and Non-Terminal names are unique\nThis is easy to accomplish by using the convention that Terminal names start with an uppercase letter\nand Non-Terminal names start with a lower case letter."},buildAlternationPrefixAmbiguityError:function(t){var e=o.map(t.prefixPath,function(t){return r.tokenLabel(t)}).join(", "),n=0===t.alternation.idx?"":t.alternation.idx;return"Ambiguous alternatives: <"+t.ambiguityIndices.join(" ,")+"> due to common lookahead prefix\nin <OR"+n+"> inside <"+t.topLevelRule.name+"> Rule,\n<"+e+"> may appears as a prefix path in all these alternatives.\nhttp://sap.github.io/chevrotain/website/Building_Grammars/resolving_grammar_errors.html#COMMON_PREFIX For farther details."},buildAlternationAmbiguityError:function(t){var e=o.map(t.prefixPath,function(t){return r.tokenLabel(t)}).join(", "),n=0===t.alternation.idx?"":t.alternation.idx,i="Ambiguous alternatives: <"+t.ambiguityIndices.join(" ,")+"> in <OR"+n+"> inside <"+t.topLevelRule.name+"> Rule,\n<"+e+"> may appears as a prefix path in all these alternatives.\n";return i=i+"To Resolve this, try one of of the following: \n1. Refactor your grammar to be LL(K) for the current value of k (by default k=5)\n2. Increase the value of K for your grammar by providing a larger 'maxLookahead' value in the parser's config\n3. This issue can be ignored (if you know what you are doing...), see http://sap.github.io/chevrotain/documentation/"+c.VERSION.replace(/\./g,"_")+"/interfaces/iparserconfig.html#ignoredissues for more details\n"},buildEmptyRepetitionError:function(t){var e=s.getProductionDslName(t.repetition);return 0!==t.repetition.idx&&(e+=t.repetition.idx),"The repetition <"+e+"> within Rule <"+t.topLevelRule.name+"> can never consume any tokens.\nThis could lead to an infinite loop."},buildTokenNameError:function(t){return"Invalid Grammar Token name: ->"+r.tokenName(t.tokenType)+"<- it must match the pattern: ->"+t.expectedPattern.toString()+"<-"},buildEmptyAlternationError:function(t){return"Ambiguous empty alternative: <"+(t.emptyChoiceIdx+1)+"> in <OR"+t.alternation.idx+"> inside <"+t.topLevelRule.name+"> Rule.\nOnly the last alternative may be an empty alternative."},buildTooManyAlternativesError:function(t){return"An Alternation cannot have more than 256 alternatives:\n<OR"+t.alternation.idx+"> inside <"+t.topLevelRule.name+"> Rule.\n has "+(t.alternation.definition.length+1)+" alternatives."},buildLeftRecursionError:function(t){var e=t.topLevelRule.name;return"Left Recursion found in grammar.\nrule: <"+e+"> can be invoked from itself (directly or indirectly)\nwithout consuming any Tokens. The grammar path that causes this is: \n "+e+" --\x3e "+i.map(t.leftRecursionPath,function(t){return t.name}).concat([e]).join(" --\x3e ")+"\n To fix this refactor your grammar to remove the left recursion.\nsee: https://en.wikipedia.org/wiki/LL_parser#Left_Factoring."},buildInvalidRuleNameError:function(t){return"Invalid grammar rule name: ->"+t.topLevelRule.name+"<- it must match the pattern: ->"+t.expectedPattern.toString()+"<-"},buildDuplicateRuleNameError:function(t){return"Duplicate definition, rule: ->"+(t.topLevelRule instanceof a.Rule?t.topLevelRule.name:t.topLevelRule)+"<- is already defined in the grammar: ->"+t.grammarName+"<-"}}},function(t,e,n){"use strict";function r(t,e,n,r,a,s){void 0===r&&(r={}),void 0===a&&(a=F.defaultGrammarValidatorErrorProvider);var c=A.map(t,function(t){return o(t,a)}),f=A.map(t,function(t){return h(t,t,a)}),d=[],y=[];N.every(f,N.isEmpty)&&(d=N.map(t,function(t){return m(t,a)}),y=N.map(t,function(t){return T(t,e,r,a)}));var _=g(t,n,a),S=A.map(n,function(t){return l(t,a)}),O=i(t,a),I=R(t,a),L=v(t,e,a),k=N.map(t,function(t){return E(t,a)}),P=N.map(t,function(t){return u(t,a)}),x=N.map(t,function(e){return p(e,t,s,a)});return A.flatten(c.concat(S,O,I,L,f,d,y,_,k,P,x))}function i(t,e){var n=[];return N.forEach(t,function(t){var r=new P.NamedDSLMethodsCollectorVisitor("");t.accept(r);var i=N.map(r.result,function(t){return t.orgProd});n.push(N.map(i,function(n){return c(t,n,e)}))}),N.flatten(n)}function o(t,e){var n=new D;t.accept(n);var r=n.allProductions,i=A.groupBy(r,a),o=A.pick(i,function(t){return t.length>1});return A.map(A.values(o),function(n){var r=A.first(n),i=e.buildDuplicateFoundError(t,n),o=I.getProductionDslName(r),a={message:i,type:O.ParserDefinitionErrorType.DUPLICATE_PRODUCTIONS,ruleName:t.name,dslName:o,occurrence:r.idx},u=s(r);return u&&(a.parameter=u),a})}function a(t){return I.getProductionDslName(t)+"_#_"+t.idx+"_#_"+s(t)}function s(t){return t instanceof C.Terminal?L.tokenName(t.terminalType):t instanceof C.NonTerminal?t.nonTerminalName:""}function u(t,n){var r=[],i=t.name;return i.match(e.validTermsPattern)||r.push({message:n.buildInvalidRuleNameError({topLevelRule:t,expectedPattern:e.validTermsPattern}),type:O.ParserDefinitionErrorType.INVALID_RULE_NAME,ruleName:i}),r}function c(t,n,r){var i,o=[];return n.name.match(e.validNestedRuleName)||(i=r.buildInvalidNestedRuleNameError(t,n),o.push({message:i,type:O.ParserDefinitionErrorType.INVALID_NESTED_RULE_NAME,ruleName:t.name})),o}function l(t,n){var r=[];return L.tokenName(t).match(e.validTermsPattern)||r.push({message:n.buildTokenNameError({tokenType:t,expectedPattern:e.validTermsPattern}),type:O.ParserDefinitionErrorType.INVALID_TOKEN_NAME}),r}function p(t,e,n,r){var i=[];if(N.reduce(e,function(e,n){return n.name===t.name?e+1:e},0)>1){var o=r.buildDuplicateRuleNameError({topLevelRule:t,grammarName:n});i.push({message:o,type:O.ParserDefinitionErrorType.DUPLICATE_RULE_NAME,ruleName:t.name})}return i}function f(t,e,n){var r,i=[];return A.contains(e,t)||(r="Invalid rule override, rule: ->"+t+"<- cannot be overridden in the grammar: ->"+n+"<-as it is not defined in any of the super grammars ",i.push({message:r,type:O.ParserDefinitionErrorType.INVALID_RULE_OVERRIDE,ruleName:t})),i}function h(t,e,n,r){void 0===r&&(r=[]);var i=[],o=d(e.definition);if(A.isEmpty(o))return[];var a=t.name;A.contains(o,t)&&i.push({message:n.buildLeftRecursionError({topLevelRule:t,leftRecursionPath:r}),type:O.ParserDefinitionErrorType.LEFT_RECURSION,ruleName:a});var s=A.difference(o,r.concat([t])),u=A.map(s,function(e){var i=A.cloneArr(r);return i.push(e),h(t,e,n,i)});return i.concat(A.flatten(u))}function d(t){var e=[];if(A.isEmpty(t))return e;var n=A.first(t);if(n instanceof C.NonTerminal)e.push(n.referencedRule);else if(n instanceof C.Flat||n instanceof C.Option||n instanceof C.RepetitionMandatory||n instanceof C.RepetitionMandatoryWithSeparator||n instanceof C.RepetitionWithSeparator||n instanceof C.Repetition)e=e.concat(d(n.definition));else if(n instanceof C.Alternation)e=A.flatten(A.map(n.definition,function(t){return d(t.definition)}));else if(!(n instanceof C.Terminal))throw Error("non exhaustive match");var r=I.isOptionalProd(n),i=t.length>1;if(r&&i){var o=A.drop(t);return e.concat(d(o))}return e}function m(t,e){var n=new b;t.accept(n);var r=n.alternations;return A.reduce(r,function(n,r){var i=A.dropRight(r.definition),o=A.map(i,function(n,i){var o=x.nextPossibleTokensAfter([n],[],null,1);return A.isEmpty(o)?{message:e.buildEmptyAlternationError({topLevelRule:t,alternation:r,emptyChoiceIdx:i}),type:O.ParserDefinitionErrorType.NONE_LAST_EMPTY_ALT,ruleName:t.name,occurrence:r.idx,alternative:i+1}:null});return n.concat(A.compact(o))},[])}function T(t,e,n,r){var i=new b;t.accept(i);var o=i.alternations,a=n[t.name];return a&&(o=N.reject(o,function(t){return a[I.getProductionDslName(t)+(0===t.idx?"":t.idx)]})),A.reduce(o,function(n,i){var o=i.idx,a=k.getLookaheadPathsForOr(o,t,e),s=y(a,i,t,r),u=_(a,i,t,r);return n.concat(s,u)},[])}function E(t,e){var n=new b;t.accept(n);var r=n.alternations;return A.reduce(r,function(n,r){return r.definition.length>255&&n.push({message:e.buildTooManyAlternativesError({topLevelRule:t,alternation:r}),type:O.ParserDefinitionErrorType.TOO_MANY_ALTS,ruleName:t.name,occurrence:r.idx}),n},[])}function v(t,e,n){var r=[];return N.forEach(t,function(t){var i=new w;t.accept(i);var o=i.allProductions;N.forEach(o,function(i){var o=k.getProdType(i),a=i.idx,s=k.getLookaheadPathsForOptionalProd(a,t,o,e),u=s[0];if(N.isEmpty(N.flatten(u))){var c=n.buildEmptyRepetitionError({topLevelRule:t,repetition:i});r.push({message:c,type:O.ParserDefinitionErrorType.NO_NON_EMPTY_LOOKAHEAD,ruleName:t.name})}})}),r}function y(t,e,n,r){var i=[],o=N.reduce(t,function(e,n,r){return N.forEach(n,function(n){var o=[r];N.forEach(t,function(t,e){r!==e&&k.containsPath(t,n)&&o.push(e)}),o.length>1&&!k.containsPath(i,n)&&(i.push(n),e.push({alts:o,path:n}))}),e},[]);return A.map(o,function(t){var i=N.map(t.alts,function(t){return t+1});return{message:r.buildAlternationAmbiguityError({topLevelRule:n,alternation:e,ambiguityIndices:i,prefixPath:t.path}),type:O.ParserDefinitionErrorType.AMBIGUOUS_ALTS,ruleName:n.name,occurrence:e.idx,alternatives:[t.alts]}})}function _(t,e,n,r){var i=[],o=N.reduce(t,function(t,e,n){var r=N.map(e,function(t){return{idx:n,path:t}});return t.concat(r)},[]);return N.forEach(o,function(t){var a=t.idx,s=t.path,u=N.findAll(o,function(t){return t.idx<a&&k.isStrictPrefixOfPath(t.path,s)}),c=N.map(u,function(t){var i=[t.idx+1,a+1],o=0===e.idx?"":e.idx;return{message:r.buildAlternationPrefixAmbiguityError({topLevelRule:n,alternation:e,ambiguityIndices:i,prefixPath:t.path}),type:O.ParserDefinitionErrorType.AMBIGUOUS_PREFIX_ALTS,ruleName:n.name,occurrence:o,alternatives:i}});i=i.concat(c)}),i}function g(t,e,n){var r=[],i=N.map(e,function(t){return L.tokenName(t)});return N.forEach(t,function(t){var e=t.name;if(N.contains(i,e)){var o=n.buildNamespaceConflictError(t);r.push({message:o,type:O.ParserDefinitionErrorType.CONFLICT_TOKENS_RULES_NAMESPACE,ruleName:e})}}),r}function R(t,e){var n=[];return N.forEach(t,function(t){var r=new P.NamedDSLMethodsCollectorVisitor("");t.accept(r);var i=N.groupBy(r.result,function(t){return t.name}),o=N.pick(i,function(t){return t.length>1});N.forEach(N.values(o),function(r){var i=N.map(r,function(t){return t.orgProd}),o=e.buildDuplicateNestedRuleNameError(t,i);n.push({message:o,type:O.ParserDefinitionErrorType.DUPLICATE_NESTED_NAME,ruleName:t.name})})}),n}var S=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var A=n(0),N=n(0),O=n(9),I=n(5),L=n(2),k=n(18),P=n(20),x=n(12),C=n(1),M=n(4),F=n(6);e.validateGrammar=r,e.identifyProductionForDuplicates=a;var D=function(t){function e(){var e=null!==t&&t.apply(this,arguments)||this;return e.allProductions=[],e}return S(e,t),e.prototype.visitNonTerminal=function(t){this.allProductions.push(t)},e.prototype.visitOption=function(t){this.allProductions.push(t)},e.prototype.visitRepetitionWithSeparator=function(t){this.allProductions.push(t)},e.prototype.visitRepetitionMandatory=function(t){this.allProductions.push(t)},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){this.allProductions.push(t)},e.prototype.visitRepetition=function(t){this.allProductions.push(t)},e.prototype.visitAlternation=function(t){this.allProductions.push(t)},e.prototype.visitTerminal=function(t){this.allProductions.push(t)},e}(M.GAstVisitor);e.OccurrenceValidationCollector=D,e.validTermsPattern=/^[a-zA-Z_]\w*$/,e.validNestedRuleName=new RegExp(e.validTermsPattern.source.replace("^","^\\$")),e.validateRuleName=u,e.validateNestedRuleName=c,e.validateTokenName=l,e.validateRuleDoesNotAlreadyExist=p,e.validateRuleIsOverridden=f,e.validateNoLeftRecursion=h,e.getFirstNoneTerminal=d;var b=function(t){function e(){var e=null!==t&&t.apply(this,arguments)||this;return e.alternations=[],e}return S(e,t),e.prototype.visitAlternation=function(t){this.alternations.push(t)},e}(M.GAstVisitor);e.validateEmptyOrAlternative=m,e.validateAmbiguousAlternationAlternatives=T;var w=function(t){function e(){var e=null!==t&&t.apply(this,arguments)||this;return e.allProductions=[],e}return S(e,t),e.prototype.visitRepetitionWithSeparator=function(t){this.allProductions.push(t)},e.prototype.visitRepetitionMandatory=function(t){this.allProductions.push(t)},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){this.allProductions.push(t)},e.prototype.visitRepetition=function(t){this.allProductions.push(t)},e}(M.GAstVisitor);e.RepetionCollector=w,e.validateTooManyAlts=E,e.validateSomeNonEmptyLookaheadPath=v},function(t,e,n){"use strict";function r(t,e){var n=t.tokenTypeIdx;return n===e.tokenTypeIdx||!0===e.isParent&&!0===e.categoryMatchesMap[n]}function i(t,e){return t.tokenTypeIdx===e.tokenTypeIdx}function o(t){var e=a(t);s(e),c(e),u(e),E.forEach(e,function(t){t.isParent=t.categoryMatches.length>0})}function a(t){for(var e=E.cloneArr(t),n=t,r=!0;r;){n=E.compact(E.flatten(E.map(n,function(t){return t.CATEGORIES})));var i=E.difference(n,e);e=e.concat(i),E.isEmpty(i)?r=!1:n=i}return e}function s(t){E.forEach(t,function(t){p(t)||(e.tokenIdxToClass.put(e.tokenShortNameIdx,t),t.tokenTypeIdx=e.tokenShortNameIdx++),f(t)&&!E.isArray(t.CATEGORIES)&&(t.CATEGORIES=[t.CATEGORIES]),f(t)||(t.CATEGORIES=[]),h(t)||(t.categoryMatches=[]),d(t)||(t.categoryMatchesMap={}),m(t)||(t.tokenName=y.tokenName(t))})}function u(t){E.forEach(t,function(t){t.categoryMatches=[],E.forEach(t.categoryMatchesMap,function(n,r){t.categoryMatches.push(e.tokenIdxToClass.get(r).tokenTypeIdx)})})}function c(t){E.forEach(t,function(t){l([],t)})}function l(t,e){E.forEach(t,function(t){e.categoryMatchesMap[t.tokenTypeIdx]=!0}),E.forEach(e.CATEGORIES,function(n){var r=t.concat(e);E.contains(r,n)||l(r,n)})}function p(t){return E.has(t,"tokenTypeIdx")}function f(t){return E.has(t,"CATEGORIES")}function h(t){return E.has(t,"categoryMatches")}function d(t){return E.has(t,"categoryMatchesMap")}function m(t){return E.has(t,"tokenName")}function T(t){return E.has(t,"tokenTypeIdx")}Object.defineProperty(e,"__esModule",{value:!0});var E=n(0),v=n(3),y=n(2);e.tokenStructuredMatcher=r,e.tokenStructuredMatcherNoCategories=i,e.tokenShortNameIdx=1,e.tokenIdxToClass=new v.HashTable,e.augmentTokenTypes=o,e.expandCategories=a,e.assignTokenDefaultProps=s,e.assignCategoriesTokensProp=u,e.assignCategoriesMapProp=c,e.hasShortKeyProperty=p,e.hasCategoriesProperty=f,e.hasExtendingTokensTypesProperty=h,e.hasExtendingTokensTypesMapProperty=d,e.hasTokenNameProperty=m,e.isTokenType=T},function(t,e,n){"use strict";function r(t){return void 0===t&&(t=void 0),function(){return t}}function i(t){this.name=O,this.message=t}Object.defineProperty(e,"__esModule",{value:!0});var o,a=n(10),s=n(10),u=n(17),c=n(3),l=n(7),p=n(0),f=n(26),h=n(2),d=n(18),m=n(27),T=n(12),E=n(22),v=n(5),y=n(8),_=n(20),g=n(21),R=n(29),S=n(6),A=n(1),N=n(23);!function(t){t[t.INVALID_RULE_NAME=0]="INVALID_RULE_NAME",t[t.DUPLICATE_RULE_NAME=1]="DUPLICATE_RULE_NAME",t[t.INVALID_RULE_OVERRIDE=2]="INVALID_RULE_OVERRIDE",t[t.DUPLICATE_PRODUCTIONS=3]="DUPLICATE_PRODUCTIONS",t[t.UNRESOLVED_SUBRULE_REF=4]="UNRESOLVED_SUBRULE_REF",t[t.LEFT_RECURSION=5]="LEFT_RECURSION",t[t.NONE_LAST_EMPTY_ALT=6]="NONE_LAST_EMPTY_ALT",t[t.AMBIGUOUS_ALTS=7]="AMBIGUOUS_ALTS",t[t.CONFLICT_TOKENS_RULES_NAMESPACE=8]="CONFLICT_TOKENS_RULES_NAMESPACE",t[t.INVALID_TOKEN_NAME=9]="INVALID_TOKEN_NAME",t[t.INVALID_NESTED_RULE_NAME=10]="INVALID_NESTED_RULE_NAME",t[t.DUPLICATE_NESTED_NAME=11]="DUPLICATE_NESTED_NAME",t[t.NO_NON_EMPTY_LOOKAHEAD=12]="NO_NON_EMPTY_LOOKAHEAD",t[t.AMBIGUOUS_PREFIX_ALTS=13]="AMBIGUOUS_PREFIX_ALTS",t[t.TOO_MANY_ALTS=14]="TOO_MANY_ALTS"}(o=e.ParserDefinitionErrorType||(e.ParserDefinitionErrorType={}));var O="InRuleRecoveryException";e.END_OF_FILE=h.createTokenInstance(h.EOF,"",NaN,NaN,NaN,NaN,NaN,NaN),Object.freeze(e.END_OF_FILE);var I=Object.freeze({recoveryEnabled:!1,maxLookahead:4,ignoredIssues:{},dynamicTokensEnabled:!1,outputCst:!1,errorMessageProvider:S.defaultParserErrorProvider}),L=Object.freeze({recoveryValueFunc:function(){},resyncEnabled:!0});e.EMPTY_ALT=r;var k={},P=function(){function t(t,e,n){if(void 0===n&&(n=I),this._errors=[],this.isBackTrackingStack=[],this.RULE_STACK=[],this.RULE_OCCURRENCE_STACK=[],this.CST_STACK=[],this.tokensMap=void 0,this.definedRulesNames=[],this.shortRuleNameToFull=new c.HashTable,this.fullRuleNameToShort=new c.HashTable,this.ruleShortNameIdx=256,this.LAST_EXPLICIT_RULE_STACK=[],this.selfAnalysisDone=!1,this.currIdx=-1,this._productions=new c.HashTable,this.input=t,this.recoveryEnabled=p.has(n,"recoveryEnabled")?n.recoveryEnabled:I.recoveryEnabled,this.recoveryEnabled||(this.attemptInRepetitionRecovery=p.NOOP),this.dynamicTokensEnabled=p.has(n,"dynamicTokensEnabled")?n.dynamicTokensEnabled:I.dynamicTokensEnabled,this.maxLookahead=p.has(n,"maxLookahead")?n.maxLookahead:I.maxLookahead,this.ignoredIssues=p.has(n,"ignoredIssues")?n.ignoredIssues:I.ignoredIssues,this.outputCst=p.has(n,"outputCst")?n.outputCst:I.outputCst,this.errorMessageProvider=p.defaults(n.errorMessageProvider,I.errorMessageProvider),this.outputCst||(this.cstInvocationStateUpdate=p.NOOP,this.cstFinallyStateUpdate=p.NOOP,this.cstPostTerminal=p.NOOP,this.cstPostNonTerminal=p.NOOP,this.getLastExplicitRuleShortName=this.getLastExplicitRuleShortNameNoCst,this.getPreviousExplicitRuleShortName=this.getPreviousExplicitRuleShortNameNoCst,this.getLastExplicitRuleOccurrenceIndex=this.getLastExplicitRuleOccurrenceIndexNoCst,this.manyInternal=this.manyInternalNoCst,this.orInternal=this.orInternalNoCst,this.optionInternal=this.optionInternalNoCst,this.atLeastOneInternal=this.atLeastOneInternalNoCst,this.manySepFirstInternal=this.manySepFirstInternalNoCst,this.atLeastOneSepFirstInternal=this.atLeastOneSepFirstInternalNoCst),this.className=c.classNameFromInstance(this),this.firstAfterRepMap=a.getFirstAfterRepForClass(this.className),this.classLAFuncs=a.getLookaheadFuncsForClass(this.className),this.cstDictDefForRule=a.getCstDictDefPerRuleForClass(this.className),a.CLASS_TO_DEFINITION_ERRORS.containsKey(this.className)?this.definitionErrors=a.CLASS_TO_DEFINITION_ERRORS.get(this.className):(this.definitionErrors=[],a.CLASS_TO_DEFINITION_ERRORS.put(this.className,this.definitionErrors)),p.isArray(e))this.tokensMap=p.reduce(e,function(t,e){return t[h.tokenName(e)]=e,t},{});else if(p.has(e,"modes")&&p.every(p.flatten(p.values(e.modes)),y.isTokenType)){var r=p.flatten(p.values(e.modes)),i=p.uniq(r);this.tokensMap=p.reduce(i,function(t,e){return t[h.tokenName(e)]=e,t},{})}else{if(!p.isObject(e))throw new Error("<tokensDictionary> argument must be An Array of Token constructors A dictionary of Token constructors or an IMultiModeLexerDefinition");this.tokensMap=p.cloneObj(e)}var o=p.every(p.values(e),function(t){return p.isEmpty(t.categoryMatches)});this.tokenMatcher=o?y.tokenStructuredMatcherNoCategories:y.tokenStructuredMatcher,this.tokensMap.EOF=h.EOF,y.augmentTokenTypes(p.values(this.tokensMap))}return t.performSelfAnalysis=function(e){var n,r=[];e.selfAnalysisDone=!0;var i=c.classNameFromInstance(e);if(""===i)throw Error("A Parser's constructor may not be an anonymous Function, it must be a named function\nThe constructor's name is used at runtime for performance (caching) purposes.");if(!a.CLASS_TO_SELF_ANALYSIS_DONE.containsKey(i)){a.CLASS_TO_SELF_ANALYSIS_DONE.put(i,!0);var o=e._productions,s=new c.HashTable;p.forEach(o.keys(),function(t){var e=o.get(t);s.put(t,v.cloneProduction(e))}),a.getProductionsForClass(i).putAll(s),r=a.CLASS_TO_DEFINITION_ERRORS.get(i);var u=N.resolveGrammar({rules:s.values()});if(r.push.apply(r,u),p.isEmpty(u)){var l=N.validateGrammar({rules:s.values(),maxLookahead:e.maxLookahead,tokenTypes:p.values(e.tokensMap),ignoredIssues:e.ignoredIssues,errMsgProvider:S.defaultGrammarValidatorErrorProvider,grammarName:i});r.push.apply(r,l)}if(!p.isEmpty(r)&&!t.DEFER_DEFINITION_ERRORS_HANDLING)throw n=p.map(r,function(t){return t.message}),new Error("Parser Definition Errors detected:\n "+n.join("\n-------------------------------\n"));if(p.isEmpty(r)){var h=f.computeAllProdsFollows(s.values());a.setResyncFollowsForClass(i,h)}var d=_.analyzeCst(s.values(),e.fullRuleNameToShort);a.getCstDictDefPerRuleForClass(i).putAll(d.dictDef),a.CLASS_TO_ALL_RULE_NAMES.put(i,d.allRuleNames)}if(!p.isEmpty(a.CLASS_TO_DEFINITION_ERRORS.get(i))&&!t.DEFER_DEFINITION_ERRORS_HANDLING)throw n=p.map(a.CLASS_TO_DEFINITION_ERRORS.get(i),function(t){return t.message}),new Error("Parser Definition Errors detected:\n "+n.join("\n-------------------------------\n"))},Object.defineProperty(t.prototype,"errors",{get:function(){return p.cloneArr(this._errors)},set:function(t){this._errors=t},enumerable:!0,configurable:!0}),t.prototype.reset=function(){this.resetLexerState(),this.isBackTrackingStack=[],this.errors=[],this.RULE_STACK=[],this.LAST_EXPLICIT_RULE_STACK=[],this.CST_STACK=[],this.RULE_OCCURRENCE_STACK=[]},t.prototype.isAtEndOfInput=function(){return this.tokenMatcher(this.LA(1),h.EOF)},t.prototype.getBaseCstVisitorConstructor=function(){var t=s.CLASS_TO_BASE_CST_VISITOR.get(this.className);if(p.isUndefined(t)){var e=s.CLASS_TO_ALL_RULE_NAMES.get(this.className);t=R.createBaseSemanticVisitorConstructor(this.className,e),s.CLASS_TO_BASE_CST_VISITOR.put(this.className,t)}return t},t.prototype.getBaseCstVisitorConstructorWithDefaults=function(){var t=s.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS.get(this.className);if(p.isUndefined(t)){var e=s.CLASS_TO_ALL_RULE_NAMES.get(this.className),n=this.getBaseCstVisitorConstructor();t=R.createBaseVisitorConstructorWithDefaults(this.className,e,n),s.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS.put(this.className,t)}return t},t.prototype.getGAstProductions=function(){return a.getProductionsForClass(this.className)},t.prototype.getSerializedGastProductions=function(){return A.serializeGrammar(a.getProductionsForClass(this.className).values())},t.prototype.computeContentAssist=function(t,e){var n=a.getProductionsForClass(this.className).get(t);if(p.isUndefined(n))throw Error("Rule ->"+t+"<- does not exist in this grammar.");return T.nextPossibleTokensAfter([n],e,this.tokenMatcher,this.maxLookahead)},t.prototype.isBackTracking=function(){return!p.isEmpty(this.isBackTrackingStack)},t.prototype.getCurrRuleFullName=function(){var t=this.getLastExplicitRuleShortName();return this.shortRuleNameToFull.get(t)},t.prototype.shortRuleNameToFullName=function(t){return this.shortRuleNameToFull.get(t)},t.prototype.getHumanReadableRuleStack=function(){var t=this;return p.isEmpty(this.LAST_EXPLICIT_RULE_STACK)?p.map(this.RULE_STACK,function(e){return t.shortRuleNameToFullName(e)}):p.map(this.LAST_EXPLICIT_RULE_STACK,function(e){return t.shortRuleNameToFullName(t.RULE_STACK[e])})},t.prototype.SAVE_ERROR=function(t){if(u.isRecognitionException(t))return t.context={ruleStack:this.getHumanReadableRuleStack(),ruleOccurrenceStack:p.cloneArr(this.RULE_OCCURRENCE_STACK)},this._errors.push(t),t;throw Error("Trying to save an Error which is not a RecognitionException")},t.prototype.BACKTRACK=function(t,e){return function(){this.isBackTrackingStack.push(1);var n=this.saveRecogState();try{return t.apply(this,e),!0}catch(t){if(u.isRecognitionException(t))return!1;throw t}finally{this.reloadRecogState(n),this.isBackTrackingStack.pop()}}},t.prototype.CONSUME=function(t,e){return this.consumeInternal(t,0,e)},t.prototype.CONSUME1=function(t,e){return this.consumeInternal(t,1,e)},t.prototype.CONSUME2=function(t,e){return this.consumeInternal(t,2,e)},t.prototype.CONSUME3=function(t,e){return this.consumeInternal(t,3,e)},t.prototype.CONSUME4=function(t,e){return this.consumeInternal(t,4,e)},t.prototype.CONSUME5=function(t,e){return this.consumeInternal(t,5,e)},t.prototype.CONSUME6=function(t,e){return this.consumeInternal(t,6,e)},t.prototype.CONSUME7=function(t,e){return this.consumeInternal(t,7,e)},t.prototype.CONSUME8=function(t,e){return this.consumeInternal(t,8,e)},t.prototype.CONSUME9=function(t,e){return this.consumeInternal(t,9,e)},t.prototype.SUBRULE=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,0,e)},t.prototype.SUBRULE1=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,1,e)},t.prototype.SUBRULE2=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,2,e)},t.prototype.SUBRULE3=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,3,e)},t.prototype.SUBRULE4=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,4,e)},t.prototype.SUBRULE5=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,5,e)},t.prototype.SUBRULE6=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,6,e)},t.prototype.SUBRULE7=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,7,e)},t.prototype.SUBRULE8=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,8,e)},t.prototype.SUBRULE9=function(t,e){return void 0===e&&(e=void 0),this.subruleInternal(t,9,e)},t.prototype.OPTION=function(t){return this.optionInternal(t,0)},t.prototype.OPTION1=function(t){return this.optionInternal(t,1)},t.prototype.OPTION2=function(t){return this.optionInternal(t,2)},t.prototype.OPTION3=function(t){return this.optionInternal(t,3)},t.prototype.OPTION4=function(t){return this.optionInternal(t,4)},t.prototype.OPTION5=function(t){return this.optionInternal(t,5)},t.prototype.OPTION6=function(t){return this.optionInternal(t,6)},t.prototype.OPTION7=function(t){return this.optionInternal(t,7)},t.prototype.OPTION8=function(t){return this.optionInternal(t,8)},t.prototype.OPTION9=function(t){return this.optionInternal(t,9)},t.prototype.OR=function(t){return this.orInternal(t,0)},t.prototype.OR1=function(t){return this.orInternal(t,1)},t.prototype.OR2=function(t){return this.orInternal(t,2)},t.prototype.OR3=function(t){return this.orInternal(t,3)},t.prototype.OR4=function(t){return this.orInternal(t,4)},t.prototype.OR5=function(t){return this.orInternal(t,5)},t.prototype.OR6=function(t){return this.orInternal(t,6)},t.prototype.OR7=function(t){return this.orInternal(t,7)},t.prototype.OR8=function(t){return this.orInternal(t,8)},t.prototype.OR9=function(t){return this.orInternal(t,9)},t.prototype.MANY=function(t){return this.manyInternal(0,t,[])},t.prototype.MANY1=function(t){return this.manyInternal(1,t,[])},t.prototype.MANY2=function(t){return this.manyInternal(2,t,[])},t.prototype.MANY3=function(t){return this.manyInternal(3,t,[])},t.prototype.MANY4=function(t){return this.manyInternal(4,t,[])},t.prototype.MANY5=function(t){return this.manyInternal(5,t,[])},t.prototype.MANY6=function(t){return this.manyInternal(6,t,[])},t.prototype.MANY7=function(t){return this.manyInternal(7,t,[])},t.prototype.MANY8=function(t){return this.manyInternal(8,t,[])},t.prototype.MANY9=function(t){return this.manyInternal(9,t,[])},t.prototype.MANY_SEP=function(t){return this.manySepFirstInternal(0,t,{values:[],separators:[]})},t.prototype.MANY_SEP1=function(t){return this.manySepFirstInternal(1,t,{values:[],separators:[]})},t.prototype.MANY_SEP2=function(t){return this.manySepFirstInternal(2,t,{values:[],separators:[]})},t.prototype.MANY_SEP3=function(t){return this.manySepFirstInternal(3,t,{values:[],separators:[]})},t.prototype.MANY_SEP4=function(t){return this.manySepFirstInternal(4,t,{values:[],separators:[]})},t.prototype.MANY_SEP5=function(t){return this.manySepFirstInternal(5,t,{values:[],separators:[]})},t.prototype.MANY_SEP6=function(t){return this.manySepFirstInternal(6,t,{values:[],separators:[]})},t.prototype.MANY_SEP7=function(t){return this.manySepFirstInternal(7,t,{values:[],separators:[]})},t.prototype.MANY_SEP8=function(t){return this.manySepFirstInternal(8,t,{values:[],separators:[]})},t.prototype.MANY_SEP9=function(t){return this.manySepFirstInternal(9,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE=function(t){return this.atLeastOneInternal(0,t,[])},t.prototype.AT_LEAST_ONE1=function(t){return this.atLeastOneInternal(1,t,[])},t.prototype.AT_LEAST_ONE2=function(t){return this.atLeastOneInternal(2,t,[])},t.prototype.AT_LEAST_ONE3=function(t){return this.atLeastOneInternal(3,t,[])},t.prototype.AT_LEAST_ONE4=function(t){return this.atLeastOneInternal(4,t,[])},t.prototype.AT_LEAST_ONE5=function(t){return this.atLeastOneInternal(5,t,[])},t.prototype.AT_LEAST_ONE6=function(t){return this.atLeastOneInternal(6,t,[])},t.prototype.AT_LEAST_ONE7=function(t){return this.atLeastOneInternal(7,t,[])},t.prototype.AT_LEAST_ONE8=function(t){return this.atLeastOneInternal(8,t,[])},t.prototype.AT_LEAST_ONE9=function(t){return this.atLeastOneInternal(9,t,[])},t.prototype.AT_LEAST_ONE_SEP=function(t){return this.atLeastOneSepFirstInternal(0,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP1=function(t){return this.atLeastOneSepFirstInternal(1,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP2=function(t){return this.atLeastOneSepFirstInternal(2,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP3=function(t){return this.atLeastOneSepFirstInternal(3,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP4=function(t){return this.atLeastOneSepFirstInternal(4,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP5=function(t){return this.atLeastOneSepFirstInternal(5,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP6=function(t){return this.atLeastOneSepFirstInternal(6,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP7=function(t){return this.atLeastOneSepFirstInternal(7,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP8=function(t){return this.atLeastOneSepFirstInternal(8,t,{values:[],separators:[]})},t.prototype.AT_LEAST_ONE_SEP9=function(t){return this.atLeastOneSepFirstInternal(9,t,{values:[],separators:[]})},t.prototype.RULE=function(t,e,n){if(void 0===n&&(n=L),p.contains(this.definedRulesNames,t)){var r=S.defaultGrammarValidatorErrorProvider.buildDuplicateRuleNameError({topLevelRule:t,grammarName:this.className}),i={message:r,type:o.DUPLICATE_RULE_NAME,ruleName:t};this.definitionErrors.push(i)}if(this.definedRulesNames.push(t),this._productions.containsKey(t)){var s=a.getProductionsForClass(this.className),u=s.get(t);p.isUndefined(u)||this._productions.put(t,u)}else{var c=m.buildTopProduction(e.toString(),t,this.tokensMap);this._productions.put(t,c)}var l=this.defineRule(t,e,n);return this[t]=l,l},t.prototype.OVERRIDE_RULE=function(t,e,n){void 0===n&&(n=L);var r=[];r=r.concat(l.validateRuleIsOverridden(t,this.definedRulesNames,this.className)),this.definitionErrors.push.apply(this.definitionErrors,r);var i=a.getProductionOverriddenForClass(this.className);if(i.containsKey(t)){var o=a.getProductionsForClass(this.className);this._productions.put(t,o.get(t))}else{i.put(t,!0);var s=m.buildTopProduction(e.toString(),t,this.tokensMap);this._productions.put(t,s)}return this.defineRule(t,e,n)},t.prototype.ruleInvocationStateUpdate=function(t,e,n){this.RULE_OCCURRENCE_STACK.push(n),this.RULE_STACK.push(t),this.cstInvocationStateUpdate(e,t)},t.prototype.ruleFinallyStateUpdate=function(){if(this.RULE_STACK.pop(),this.RULE_OCCURRENCE_STACK.pop(),this.cstFinallyStateUpdate(),0===this.RULE_STACK.length&&!this.isAtEndOfInput()){var t=this.LA(1),e=this.errorMessageProvider.buildNotAllInputParsedMessage({firstRedundant:t,ruleName:this.getCurrRuleFullName()});this.SAVE_ERROR(new u.NotAllInputParsedException(e,t))}},t.prototype.nestedRuleInvocationStateUpdate=function(t,e){this.RULE_OCCURRENCE_STACK.push(1),this.RULE_STACK.push(e),this.cstNestedInvocationStateUpdate(t,e)},t.prototype.nestedRuleFinallyStateUpdate=function(){this.RULE_STACK.pop(),this.RULE_OCCURRENCE_STACK.pop(),this.cstNestedFinallyStateUpdate()},t.prototype.getTokenToInsert=function(t){var e=h.createTokenInstance(t,"",NaN,NaN,NaN,NaN,NaN,NaN);return e.isInsertedInRecovery=!0,e},t.prototype.canTokenTypeBeInsertedInRecovery=function(t){return!0},t.prototype.getCurrentGrammarPath=function(t,e){return{ruleStack:this.getHumanReadableRuleStack(),occurrenceStack:p.cloneArr(this.RULE_OCCURRENCE_STACK),lastTok:t,lastTokOccurrence:e}},t.prototype.getNextPossibleTokenTypes=function(t){var e=p.first(t.ruleStack),n=this.getGAstProductions(),r=n.get(e);return new T.NextAfterTokenWalker(r,t).startWalking()},t.prototype.subruleInternal=function(t,e,n){var r=t.call(this,e,n);return this.cstPostNonTerminal(r,t.ruleName),r},t.prototype.consumeInternal=function(t,e,n){var r;try{var i=this.LA(1);if(!0!==this.tokenMatcher(i,t)){var o=void 0;throw o=void 0!==n&&n.ERR_MSG?n.ERR_MSG:this.errorMessageProvider.buildMismatchTokenMessage({expected:t,actual:i,ruleName:this.getCurrRuleFullName()}),this.SAVE_ERROR(new u.MismatchedTokenException(o,i))}this.consumeToken(),r=i}catch(n){if(!this.recoveryEnabled||"MismatchedTokenException"!==n.name||this.isBackTracking())throw n;var a=this.getFollowsForInRuleRecovery(t,e);try{r=this.tryInRuleRecovery(t,a)}catch(t){throw t.name===O?n:t}}return this.cstPostTerminal(t,r),r},t.prototype.saveRecogState=function(){var t=this.errors,e=p.cloneArr(this.RULE_STACK);return{errors:t,lexerState:this.exportLexerState(),RULE_STACK:e,CST_STACK:this.CST_STACK,LAST_EXPLICIT_RULE_STACK:this.LAST_EXPLICIT_RULE_STACK}},t.prototype.reloadRecogState=function(t){this.errors=t.errors,this.importLexerState(t.lexerState),this.RULE_STACK=t.RULE_STACK},t.prototype.defineRule=function(t,e,n){function r(t){try{return!0===this.outputCst?(e.apply(this,t),this.CST_STACK[this.CST_STACK.length-1]):e.apply(this,t)}catch(t){var n=1===this.RULE_STACK.length,r=i&&!this.isBackTracking()&&this.recoveryEnabled;if(u.isRecognitionException(t)){if(r){var a=this.findReSyncTokenType();if(this.isInCurrentRuleReSyncSet(a)){if(t.resyncedTokens=this.reSyncTo(a),this.outputCst){var s=this.CST_STACK[this.CST_STACK.length-1];return s.recoveredNode=!0,s}return o()}if(this.outputCst){var c=this.getLastExplicitRuleShortNameNoCst(),l=this.shortRuleNameToFull.get(c),s=this.CST_STACK[this.CST_STACK.length-1];s.recoveredNode=!0,this.cstPostNonTerminalRecovery(s,l)}throw t}if(n)return this.moveToTerminatedState(),o();throw t}throw t}finally{this.ruleFinallyStateUpdate()}}if(this.selfAnalysisDone)throw Error("Grammar rule <"+t+"> may not be defined after the 'performSelfAnalysis' method has been called'\nMake sure that all grammar rule definitions are done before 'performSelfAnalysis' is called.");var i=p.has(n,"resyncEnabled")?n.resyncEnabled:L.resyncEnabled,o=p.has(n,"recoveryValueFunc")?n.recoveryValueFunc:L.recoveryValueFunc,a=this.ruleShortNameIdx<<g.BITS_FOR_METHOD_IDX+g.BITS_FOR_OCCURRENCE_IDX;this.ruleShortNameIdx++,this.shortRuleNameToFull.put(a,t),this.fullRuleNameToShort.put(t,a);var s;s=function(e,n){return void 0===e&&(e=0),this.ruleInvocationStateUpdate(a,t,e),r.call(this,n)};return s.ruleName=t,s},t.prototype.tryInRepetitionRecovery=function(t,e,n,r){for(var i=this,o=this.findReSyncTokenType(),a=this.exportLexerState(),s=[],c=!1,l=this.LA(1),f=this.LA(1),h=function(){var t=i.errorMessageProvider.buildMismatchTokenMessage({expected:r,actual:l,ruleName:i.getCurrRuleFullName()}),e=new u.MismatchedTokenException(t,l);e.resyncedTokens=p.dropRight(s),i.SAVE_ERROR(e)};!c;){if(this.tokenMatcher(f,r))return void h();if(n.call(this))return h(),void t.apply(this,e);this.tokenMatcher(f,o)?c=!0:(f=this.SKIP_TOKEN(),this.addToResyncTokens(f,s))}this.importLexerState(a)},t.prototype.shouldInRepetitionRecoveryBeTried=function(t,e){return void 0!==t&&void 0!==e&&(!this.tokenMatcher(this.LA(1),t)&&(!this.isBackTracking()&&!this.canPerformInRuleRecovery(t,this.getFollowsForInRuleRecovery(t,e))))},t.prototype.getFollowsForInRuleRecovery=function(t,e){var n=this.getCurrentGrammarPath(t,e);return this.getNextPossibleTokenTypes(n)},t.prototype.tryInRuleRecovery=function(t,e){if(this.canRecoverWithSingleTokenInsertion(t,e)){return this.getTokenToInsert(t)}if(this.canRecoverWithSingleTokenDeletion(t)){var n=this.SKIP_TOKEN();return this.consumeToken(),n}throw new i("sad sad panda")},t.prototype.canPerformInRuleRecovery=function(t,e){return this.canRecoverWithSingleTokenInsertion(t,e)||this.canRecoverWithSingleTokenDeletion(t)},t.prototype.canRecoverWithSingleTokenInsertion=function(t,e){var n=this;if(!this.canTokenTypeBeInsertedInRecovery(t))return!1;if(p.isEmpty(e))return!1;var r=this.LA(1);return void 0!==p.find(e,function(t){return n.tokenMatcher(r,t)})},t.prototype.canRecoverWithSingleTokenDeletion=function(t){return this.tokenMatcher(this.LA(2),t)},t.prototype.isInCurrentRuleReSyncSet=function(t){var e=this.getCurrFollowKey(),n=this.getFollowSetFromFollowKey(e);return p.contains(n,t)},t.prototype.findReSyncTokenType=function(){for(var t=this.flattenFollowSet(),e=this.LA(1),n=2;;){var r=e.tokenType;if(p.contains(t,r))return r;e=this.LA(n),n++}},t.prototype.getCurrFollowKey=function(){if(1===this.RULE_STACK.length)return k;var t=this.getLastExplicitRuleShortName(),e=this.getLastExplicitRuleOccurrenceIndex(),n=this.getPreviousExplicitRuleShortName();return{ruleName:this.shortRuleNameToFullName(t),idxInCallingRule:e,inRule:this.shortRuleNameToFullName(n)}},t.prototype.buildFullFollowKeyStack=function(){var t=this,e=this.RULE_STACK,n=this.RULE_OCCURRENCE_STACK;return p.isEmpty(this.LAST_EXPLICIT_RULE_STACK)||(e=p.map(this.LAST_EXPLICIT_RULE_STACK,function(e){return t.RULE_STACK[e]}),n=p.map(this.LAST_EXPLICIT_RULE_STACK,function(e){return t.RULE_OCCURRENCE_STACK[e]})),p.map(e,function(r,i){return 0===i?k:{ruleName:t.shortRuleNameToFullName(r),idxInCallingRule:n[i],inRule:t.shortRuleNameToFullName(e[i-1])}})},t.prototype.flattenFollowSet=function(){var t=this,e=p.map(this.buildFullFollowKeyStack(),function(e){return t.getFollowSetFromFollowKey(e)});return p.flatten(e)},t.prototype.getFollowSetFromFollowKey=function(t){if(t===k)return[h.EOF];var e=t.ruleName+t.idxInCallingRule+E.IN+t.inRule;return a.getResyncFollowsForClass(this.className).get(e)},t.prototype.addToResyncTokens=function(t,e){return this.tokenMatcher(t,h.EOF)||e.push(t),e},t.prototype.reSyncTo=function(t){for(var e=[],n=this.LA(1);!1===this.tokenMatcher(n,t);)n=this.SKIP_TOKEN(),this.addToResyncTokens(n,e);return p.dropRight(e)},t.prototype.attemptInRepetitionRecovery=function(t,e,n,r,i,o){var a=this.getKeyForAutomaticLookahead(r,i),s=this.firstAfterRepMap.get(a);if(void 0===s){var u=this.getCurrRuleFullName();s=new o(this.getGAstProductions().get(u),i).startWalking(),this.firstAfterRepMap.put(a,s)}var c=s.token,l=s.occurrence,p=s.isEndOfRule;1===this.RULE_STACK.length&&p&&void 0===c&&(c=h.EOF,l=1),this.shouldInRepetitionRecoveryBeTried(c,l)&&this.tryInRepetitionRecovery(t,e,n,c)},t.prototype.cstNestedInvocationStateUpdate=function(t,e){var n=this.cstDictDefForRule.get(e);this.CST_STACK.push({name:t,fullName:this.shortRuleNameToFull.get(this.getLastExplicitRuleShortName())+t,children:n()})},t.prototype.cstInvocationStateUpdate=function(t,e){this.LAST_EXPLICIT_RULE_STACK.push(this.RULE_STACK.length-1);var n=this.cstDictDefForRule.get(e);this.CST_STACK.push({name:t,children:n()})},t.prototype.cstFinallyStateUpdate=function(){this.LAST_EXPLICIT_RULE_STACK.pop(),this.CST_STACK.pop()},t.prototype.cstNestedFinallyStateUpdate=function(){this.CST_STACK.pop()},t.prototype.optionInternal=function(t,e){var n=this.getKeyForAutomaticLookahead(g.OPTION_IDX,e),r=this.nestedRuleBeforeClause(t,n);try{return this.optionInternalLogic(t,e,n)}finally{void 0!==r&&this.nestedRuleFinallyClause(n,r)}},t.prototype.optionInternalNoCst=function(t,e){var n=this.getKeyForAutomaticLookahead(g.OPTION_IDX,e);return this.optionInternalLogic(t,e,n)},t.prototype.optionInternalLogic=function(t,e,n){var r,i,o=this,a=this.getLookaheadFuncForOption(n,e);if(void 0!==t.DEF){if(r=t.DEF,void 0!==(i=t.GATE)){var s=a;a=function(){return i.call(o)&&s.call(o)}}}else r=t;if(!0===a.call(this))return r.call(this)},t.prototype.atLeastOneInternal=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.AT_LEAST_ONE_IDX,t),i=this.nestedRuleBeforeClause(e,r);try{return this.atLeastOneInternalLogic(t,e,n,r)}finally{void 0!==i&&this.nestedRuleFinallyClause(r,i)}},t.prototype.atLeastOneInternalNoCst=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.AT_LEAST_ONE_IDX,t);return this.atLeastOneInternalLogic(t,e,n,r)},t.prototype.atLeastOneInternalLogic=function(t,e,n,r){var i,o,a=this,s=this.getLookaheadFuncForAtLeastOne(r,t);if(void 0!==e.DEF){if(i=e.DEF,void 0!==(o=e.GATE)){var u=s;s=function(){return o.call(a)&&u.call(a)}}}else i=e;if(!0!==s.call(this))throw this.raiseEarlyExitException(t,d.PROD_TYPE.REPETITION_MANDATORY,e.ERR_MSG);for(n.push(i.call(this));!0===s.call(this);)n.push(i.call(this));return this.attemptInRepetitionRecovery(this.atLeastOneInternal,[t,e,n],s,g.AT_LEAST_ONE_IDX,t,T.NextTerminalAfterAtLeastOneWalker),n},t.prototype.atLeastOneSepFirstInternal=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.AT_LEAST_ONE_SEP_IDX,t),i=this.nestedRuleBeforeClause(e,r);try{return this.atLeastOneSepFirstInternalLogic(t,e,n,r)}finally{void 0!==i&&this.nestedRuleFinallyClause(r,i)}},t.prototype.atLeastOneSepFirstInternalNoCst=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.AT_LEAST_ONE_SEP_IDX,t);return this.atLeastOneSepFirstInternalLogic(t,e,n,r)},t.prototype.atLeastOneSepFirstInternalLogic=function(t,e,n,r){var i=this,o=e.DEF,a=e.SEP,s=this.getLookaheadFuncForAtLeastOneSep(r,t),u=n.values,c=n.separators;if(!0!==s.call(this))throw this.raiseEarlyExitException(t,d.PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR,e.ERR_MSG);u.push(o.call(this));for(var l=function(){return i.tokenMatcher(i.LA(1),a)};!0===this.tokenMatcher(this.LA(1),a);)c.push(this.CONSUME(a)),u.push(o.call(this));return this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal,[t,a,l,o,T.NextTerminalAfterAtLeastOneSepWalker,n],l,g.AT_LEAST_ONE_SEP_IDX,t,T.NextTerminalAfterAtLeastOneSepWalker),n},t.prototype.manyInternal=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.MANY_IDX,t),i=this.nestedRuleBeforeClause(e,r);try{return this.manyInternalLogic(t,e,n,r)}finally{void 0!==i&&this.nestedRuleFinallyClause(r,i)}},t.prototype.manyInternalNoCst=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.MANY_IDX,t);return this.manyInternalLogic(t,e,n,r)},t.prototype.manyInternalLogic=function(t,e,n,r){var i,o,a=this,s=this.getLookaheadFuncForMany(r,t);if(void 0!==e.DEF){if(i=e.DEF,void 0!==(o=e.GATE)){var u=s;s=function(){return o.call(a)&&u.call(a)}}}else i=e;for(;s.call(this);)n.push(i.call(this));return this.attemptInRepetitionRecovery(this.manyInternal,[t,e,n],s,g.MANY_IDX,t,T.NextTerminalAfterManyWalker),n},t.prototype.manySepFirstInternal=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.MANY_SEP_IDX,t),i=this.nestedRuleBeforeClause(e,r);try{return this.manySepFirstInternalLogic(t,e,n,r)}finally{void 0!==i&&this.nestedRuleFinallyClause(r,i)}},t.prototype.manySepFirstInternalNoCst=function(t,e,n){var r=this.getKeyForAutomaticLookahead(g.MANY_SEP_IDX,t);return this.manySepFirstInternalLogic(t,e,n,r)},t.prototype.manySepFirstInternalLogic=function(t,e,n,r){var i=this,o=e.DEF,a=e.SEP,s=this.getLookaheadFuncForManySep(r,t),u=n.values,c=n.separators;if(!0===s.call(this)){u.push(o.call(this));for(var l=function(){return i.tokenMatcher(i.LA(1),a)};!0===this.tokenMatcher(this.LA(1),a);)c.push(this.CONSUME(a)),u.push(o.call(this));this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal,[t,a,l,o,T.NextTerminalAfterManySepWalker,n],l,g.MANY_SEP_IDX,t,T.NextTerminalAfterManySepWalker)}return n},t.prototype.repetitionSepSecondInternal=function(t,e,n,r,i,o){for(;n();)o.separators.push(this.CONSUME(e)),o.values.push(r.call(this));this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal,[t,e,n,r,i,o],n,g.AT_LEAST_ONE_SEP_IDX,t,i)},t.prototype.orInternalNoCst=function(t,e){var n=p.isArray(t)?t:t.DEF,r=this.getLookaheadFuncForOr(e,n),i=r.call(this,n);if(void 0!==i){return n[i].ALT.call(this)}this.raiseNoAltException(e,t.ERR_MSG)},t.prototype.orInternal=function(t,e){var n=this.getKeyForAutomaticLookahead(g.OR_IDX,e),r=this.nestedRuleBeforeClause(t,n);try{var i=p.isArray(t)?t:t.DEF,o=this.getLookaheadFuncForOr(e,i),a=o.call(this,i);if(void 0!==a){var s=i[a],u=this.nestedAltBeforeClause(s,e,g.OR_IDX,a);try{return s.ALT.call(this)}finally{void 0!==u&&this.nestedRuleFinallyClause(u.shortName,u.nestedName)}}this.raiseNoAltException(e,t.ERR_MSG)}finally{void 0!==r&&this.nestedRuleFinallyClause(n,r)}},t.prototype.getKeyForAutomaticLookahead=function(t,e){var n=this.getLastExplicitRuleShortName();return g.getKeyForAutomaticLookahead(n,t,e)},t.prototype.getLookaheadFuncForOr=function(t,e){var n=this.getKeyForAutomaticLookahead(g.OR_IDX,t),r=this.classLAFuncs.get(n);if(void 0===r){var i=this.getCurrRuleFullName(),o=this.getGAstProductions().get(i),a=p.some(e,function(t){return p.isFunction(t.GATE)});return r=d.buildLookaheadFuncForOr(t,o,this.maxLookahead,a,this.dynamicTokensEnabled,this.lookAheadBuilderForAlternatives),this.classLAFuncs.put(n,r),r}return r},t.prototype.getLookaheadFuncForOption=function(t,e){return this.getLookaheadFuncFor(t,e,this.maxLookahead,d.PROD_TYPE.OPTION)},t.prototype.getLookaheadFuncForMany=function(t,e){return this.getLookaheadFuncFor(t,e,this.maxLookahead,d.PROD_TYPE.REPETITION)},t.prototype.getLookaheadFuncForManySep=function(t,e){return this.getLookaheadFuncFor(t,e,this.maxLookahead,d.PROD_TYPE.REPETITION_WITH_SEPARATOR)},t.prototype.getLookaheadFuncForAtLeastOne=function(t,e){return this.getLookaheadFuncFor(t,e,this.maxLookahead,d.PROD_TYPE.REPETITION_MANDATORY)},t.prototype.getLookaheadFuncForAtLeastOneSep=function(t,e){return this.getLookaheadFuncFor(t,e,this.maxLookahead,d.PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR)},t.prototype.raiseNoAltException=function(t,e){for(var n=this.getCurrRuleFullName(),r=this.getGAstProductions().get(n),i=d.getLookaheadPathsForOr(t,r,this.maxLookahead),o=[],a=1;a<this.maxLookahead;a++)o.push(this.LA(a));var s=this.errorMessageProvider.buildNoViableAltMessage({expectedPathsPerAlt:i,actual:o,customUserDescription:e,ruleName:this.getCurrRuleFullName()});throw this.SAVE_ERROR(new u.NoViableAltException(s,this.LA(1)))},t.prototype.getLookaheadFuncFor=function(t,e,n,r){var i=this.classLAFuncs.get(t);if(void 0===i){var o=this.getCurrRuleFullName(),a=this.getGAstProductions().get(o);return i=d.buildLookaheadFuncForOptionalProd(e,a,n,this.dynamicTokensEnabled,r,this.lookAheadBuilderForOptional),this.classLAFuncs.put(t,i),i}return i},t.prototype.raiseEarlyExitException=function(t,e,n){for(var r=this.getCurrRuleFullName(),i=this.getGAstProductions().get(r),o=d.getLookaheadPathsForOptionalProd(t,i,e,this.maxLookahead),a=o[0],s=[],c=1;c<this.maxLookahead;c++)s.push(this.LA(c));var l=this.errorMessageProvider.buildEarlyExitMessage({expectedIterationPaths:a,actual:s,previous:this.LA(0),customUserDescription:n,ruleName:r});throw this.SAVE_ERROR(new u.EarlyExitException(l,this.LA(1),this.LA(0)))},t.prototype.getLastExplicitRuleShortName=function(){var t=this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length-1];return this.RULE_STACK[t]},t.prototype.getLastExplicitRuleShortNameNoCst=function(){var t=this.RULE_STACK;return t[t.length-1]},t.prototype.getPreviousExplicitRuleShortName=function(){var t=this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length-2];return this.RULE_STACK[t]},t.prototype.getPreviousExplicitRuleShortNameNoCst=function(){var t=this.RULE_STACK;return t[t.length-2]},t.prototype.getLastExplicitRuleOccurrenceIndex=function(){var t=this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length-1];return this.RULE_OCCURRENCE_STACK[t]},t.prototype.getLastExplicitRuleOccurrenceIndexNoCst=function(){var t=this.RULE_OCCURRENCE_STACK;return t[t.length-1]},t.prototype.nestedRuleBeforeClause=function(t,e){var n;return void 0!==t.NAME?(n=t.NAME,this.nestedRuleInvocationStateUpdate(n,e),n):void 0},t.prototype.nestedAltBeforeClause=function(t,e,n,r){var i,o=this.getLastExplicitRuleShortName(),a=g.getKeyForAltIndex(o,n,e,r);return void 0!==t.NAME?(i=t.NAME,this.nestedRuleInvocationStateUpdate(i,a),{shortName:a,nestedName:i}):void 0},t.prototype.nestedRuleFinallyClause=function(t,e){var n=this.CST_STACK,r=n[n.length-1];this.nestedRuleFinallyStateUpdate();var i=n[n.length-1];_.addNoneTerminalToCst(i,e,r)},t.prototype.cstPostTerminal=function(t,e){var n=t.tokenName,r=this.CST_STACK[this.CST_STACK.length-1];_.addTerminalToCst(r,e,n)},t.prototype.cstPostNonTerminal=function(t,e){_.addNoneTerminalToCst(this.CST_STACK[this.CST_STACK.length-1],e,t)},t.prototype.cstPostNonTerminalRecovery=function(t,e){_.addNoneTerminalToCst(this.CST_STACK[this.CST_STACK.length-2],e,t)},Object.defineProperty(t.prototype,"input",{get:function(){return this.tokVector},set:function(t){this.reset(),this.tokVector=t,this.tokVectorLength=t.length},enumerable:!0,configurable:!0}),t.prototype.SKIP_TOKEN=function(){return this.currIdx<=this.tokVector.length-2?(this.consumeToken(),this.LA(1)):e.END_OF_FILE},t.prototype.LA=function(t){return this.currIdx+t<0||this.tokVectorLength<=this.currIdx+t?e.END_OF_FILE:this.tokVector[this.currIdx+t]},t.prototype.consumeToken=function(){this.currIdx++},t.prototype.exportLexerState=function(){return this.currIdx},t.prototype.importLexerState=function(t){this.currIdx=t},t.prototype.resetLexerState=function(){this.currIdx=-1},t.prototype.moveToTerminatedState=function(){this.currIdx=this.tokVector.length-1},t.prototype.lookAheadBuilderForOptional=function(t,e,n){return d.buildSingleAlternativeLookaheadFunction(t,e,n)},t.prototype.lookAheadBuilderForAlternatives=function(t,e,n,r){return d.buildAlternativesLookAheadFunc(t,e,n,r)},t.NO_RESYNC=!1,t.DEFER_DEFINITION_ERRORS_HANDLING=!1,t}();e.Parser=P,i.prototype=Error.prototype},function(t,e,n){"use strict";function r(t){return l(t,e.CLASS_TO_GRAMMAR_PRODUCTIONS)}function i(t){return l(t,e.CLASS_TO_RESYNC_FOLLOW_SETS)}function o(t,n){e.CLASS_TO_RESYNC_FOLLOW_SETS.put(t,n)}function a(t){return l(t,e.CLASS_TO_LOOKAHEAD_FUNCS)}function s(t){return l(t,e.CLASS_TO_FIRST_AFTER_REPETITION)}function u(t){return l(t,e.CLASS_TO_PRODUCTION_OVERRIDEN)}function c(t){return l(t,e.CLASS_TO_CST_DICT_DEF_PER_RULE)}function l(t,e){var n=e.get(t);return void 0===n&&(e.put(t,new f.HashTable),n=e.get(t)),n}function p(){var e=h.filter(h.values(t.exports),function(t){return t instanceof f.HashTable});h.forEach(e,function(t){return t.clear()})}Object.defineProperty(e,"__esModule",{value:!0});var f=n(3),h=n(0);e.CLASS_TO_DEFINITION_ERRORS=new f.HashTable,e.CLASS_TO_SELF_ANALYSIS_DONE=new f.HashTable,e.CLASS_TO_GRAMMAR_PRODUCTIONS=new f.HashTable,e.getProductionsForClass=r,e.CLASS_TO_RESYNC_FOLLOW_SETS=new f.HashTable,e.getResyncFollowsForClass=i,e.setResyncFollowsForClass=o,e.CLASS_TO_LOOKAHEAD_FUNCS=new f.HashTable,e.getLookaheadFuncsForClass=a,e.CLASS_TO_FIRST_AFTER_REPETITION=new f.HashTable,e.getFirstAfterRepForClass=s,e.CLASS_TO_PRODUCTION_OVERRIDEN=new f.HashTable,e.getProductionOverriddenForClass=u,e.CLASS_TO_CST_DICT_DEF_PER_RULE=new f.HashTable,e.getCstDictDefPerRuleForClass=c,e.CLASS_TO_BASE_CST_VISITOR=new f.HashTable,e.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS=new f.HashTable,e.CLASS_TO_ALL_RULE_NAMES=new f.HashTable,e.MAX_OCCURRENCE_INDEX=5,e.clearCache=p},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(25),i=n(0),o=n(8);!function(t){t[t.MISSING_PATTERN=0]="MISSING_PATTERN",t[t.INVALID_PATTERN=1]="INVALID_PATTERN",t[t.EOI_ANCHOR_FOUND=2]="EOI_ANCHOR_FOUND",t[t.UNSUPPORTED_FLAGS_FOUND=3]="UNSUPPORTED_FLAGS_FOUND",t[t.DUPLICATE_PATTERNS_FOUND=4]="DUPLICATE_PATTERNS_FOUND",t[t.INVALID_GROUP_TYPE_FOUND=5]="INVALID_GROUP_TYPE_FOUND",t[t.PUSH_MODE_DOES_NOT_EXIST=6]="PUSH_MODE_DOES_NOT_EXIST",t[t.MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE=7]="MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE",t[t.MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY=8]="MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY",t[t.MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST=9]="MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST",t[t.LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED=10]="LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED",t[t.SOI_ANCHOR_FOUND=11]="SOI_ANCHOR_FOUND",t[t.EMPTY_MATCH_PATTERN=12]="EMPTY_MATCH_PATTERN",t[t.NO_LINE_BREAKS_FLAGS=13]="NO_LINE_BREAKS_FLAGS",t[t.UNREACHABLE_PATTERN=14]="UNREACHABLE_PATTERN"}(e.LexerDefinitionErrorType||(e.LexerDefinitionErrorType={}));var a={deferDefinitionErrorsHandling:!1,positionTracking:"full",lineTerminatorsPattern:/\n|\r\n?/g};Object.freeze(a);var s=function(){function t(t,e){void 0===e&&(e=a);var n=this;if(this.lexerDefinition=t,this.lexerDefinitionErrors=[],this.patternIdxToConfig={},this.modes=[],this.emptyGroups={},this.config=void 0,this.trackStartLines=!0,this.trackEndLines=!0,this.hasCustom=!1,"boolean"==typeof e)throw Error("The second argument to the Lexer constructor is now an ILexerConfig Object.\na boolean 2nd argument is no longer supported");this.config=i.merge(a,e),this.config.lineTerminatorsPattern===a.lineTerminatorsPattern&&(this.config.lineTerminatorsPattern=r.LineTerminatorOptimizedTester),this.trackStartLines=/full|onlyStart/i.test(this.config.positionTracking),this.trackEndLines=/full/i.test(this.config.positionTracking);var s,u=!0;i.isArray(t)?(s={modes:{}},s.modes[r.DEFAULT_MODE]=i.cloneArr(t),s[r.DEFAULT_MODE]=r.DEFAULT_MODE):(u=!1,s=i.cloneObj(t)),this.lexerDefinitionErrors=this.lexerDefinitionErrors.concat(r.performRuntimeChecks(s,this.trackStartLines)),s.modes=s.modes?s.modes:{},i.forEach(s.modes,function(t,e){s.modes[e]=i.reject(t,function(t){return i.isUndefined(t)})});var c=i.keys(s.modes);if(i.forEach(s.modes,function(t,e){if(n.modes.push(e),n.lexerDefinitionErrors=n.lexerDefinitionErrors.concat(r.validatePatterns(t,c)),i.isEmpty(n.lexerDefinitionErrors)){o.augmentTokenTypes(t);var a=r.analyzeTokenTypes(t);n.patternIdxToConfig[e]=a.patternIdxToConfig,n.emptyGroups=i.merge(n.emptyGroups,a.emptyGroups),n.hasCustom=a.hasCustom||n.hasCustom}}),this.defaultMode=s.defaultMode,!i.isEmpty(this.lexerDefinitionErrors)&&!this.config.deferDefinitionErrorsHandling){var l=i.map(this.lexerDefinitionErrors,function(t){return t.message}),p=l.join("-----------------------\n");throw new Error("Errors detected in definition of Lexer:\n"+p)}if(r.SUPPORT_STICKY?(this.chopInput=i.IDENTITY,this.match=this.matchWithTest):(this.updateLastIndex=i.NOOP,this.match=this.matchWithExec),u&&(this.handleModes=i.NOOP),!1===this.trackStartLines&&(this.computeNewColumn=i.IDENTITY),!1===this.trackEndLines&&(this.updateTokenEndLineColumnLocation=i.NOOP),/full/i.test(this.config.positionTracking))this.createTokenInstance=this.createFullToken;else if(/onlyStart/i.test(this.config.positionTracking))this.createTokenInstance=this.createStartOnlyToken;else{if(!/onlyOffset/i.test(this.config.positionTracking))throw Error('Invalid <positionTracking> config option: "'+this.config.positionTracking+'"');this.createTokenInstance=this.createOffsetOnlyToken}this.hasCustom?this.addToken=this.addTokenUsingPush:this.addToken=this.addTokenUsingMemberAccess}return t.prototype.tokenize=function(t,e){if(void 0===e&&(e=this.defaultMode),!i.isEmpty(this.lexerDefinitionErrors)){var n=i.map(this.lexerDefinitionErrors,function(t){return t.message}),r=n.join("-----------------------\n");throw new Error("Unable to Tokenize because Errors detected in definition of Lexer:\n"+r)}return this.tokenizeInternal(t,e)},t.prototype.tokenizeInternal=function(t,e){function n(t){C.push(t),x=this.patternIdxToConfig[t],P=x.length}var o,a,s,u,c,l,p,f,h,d,m,T,E=this,v=t,y=v.length,_=0,g=0,R=this.hasCustom?0:Math.floor(t.length/10),S=new Array(R),A=[],N=this.trackStartLines?1:void 0,O=this.trackStartLines?1:void 0,I=r.cloneEmptyGroups(this.emptyGroups),L=this.trackStartLines,k=this.config.lineTerminatorsPattern,P=0,x=[],C=[],M=function(t){if(1===C.length&&void 0===t.tokenType.PUSH_MODE){var e="Unable to pop Lexer Mode after encountering Token ->"+t.image+"<- The Mode Stack is empty";A.push({offset:t.startOffset,line:void 0!==t.startLine?t.startLine:void 0,column:void 0!==t.startColumn?t.startColumn:void 0,length:t.image.length,message:e})}else{C.pop();var n=i.last(C);x=E.patternIdxToConfig[n],P=x.length}};n.call(this,e);for(var F;_<y;){for(c=null,o=0;o<P;o++){F=x[o];var D=F.pattern,b=F.short;if(!1!==b?v.charCodeAt(_)===b&&(c=D):!0===F.isCustom?(T=D.exec(v,_,S,I),c=null!==T?T[0]:T):(this.updateLastIndex(D,_),c=this.match(D,t,_)),null!==c){if(void 0!==(u=F.longerAlt)){var w=x[u],U=w.pattern;!0===w.isCustom?(T=U.exec(v,_,S,I),s=null!==T?T[0]:T):(this.updateLastIndex(U,_),s=this.match(U,t,_)),s&&s.length>c.length&&(c=s,F=w)}break}}if(null!==c){if(l=c.length,p=F.group,void 0!==p&&(f=F.tokenTypeIdx,h=this.createTokenInstance(c,_,f,F.tokenType,N,O,l),!1===p?g=this.addToken(S,g,h):I[p].push(h)),t=this.chopInput(t,l),_+=l,O=this.computeNewColumn(O,l),!0===L&&!0===F.canLineTerminator){var B=0,K=void 0,j=void 0;k.lastIndex=0;do{!0===(K=k.test(c))&&(j=k.lastIndex-1,B++)}while(K);0!==B&&(N+=B,O=l-j,this.updateTokenEndLineColumnLocation(h,p,j,B,N,O,l))}this.handleModes(o,F,M,n,h)}else{for(var G=_,W=N,V=O,Y=!1;!Y&&_<y;)for(v.charCodeAt(_),t=this.chopInput(t,1),_++,a=0;a<P;a++){var H=x[a],D=H.pattern,b=H.short;if(!1!==b?v.charCodeAt(_)===b&&(Y=!0):!0===H.isCustom?Y=null!==D.exec(v,_,S,I):(this.updateLastIndex(D,_),Y=null!==D.exec(t)),!0===Y)break}d=_-G,m="unexpected character: ->"+v.charAt(G)+"<- at offset: "+G+", skipped "+(_-G)+" characters.",A.push({offset:G,line:W,column:V,length:d,message:m})}}return this.hasCustom||(S.length=g),{tokens:S,groups:I,errors:A}},t.prototype.handleModes=function(t,e,n,r,i){if(!0===e.pop){var o=e.push;n(i),void 0!==o&&r.call(this,o)}else void 0!==e.push&&r.call(this,e.push)},t.prototype.chopInput=function(t,e){return t.substring(e)},t.prototype.updateLastIndex=function(t,e){t.lastIndex=e},t.prototype.updateTokenEndLineColumnLocation=function(t,e,n,r,i,o,a){var s,u;void 0!==e&&(s=n===a-1,u=s?-1:0,1===r&&!0===s||(t.endLine=i+u,t.endColumn=o-1-u))},t.prototype.computeNewColumn=function(t,e){return t+e},t.prototype.createTokenInstance=function(){for(var t=[],e=0;e<arguments.length;e++)t[e]=arguments[e];return null},t.prototype.createOffsetOnlyToken=function(t,e,n,r){return{image:t,startOffset:e,tokenTypeIdx:n,tokenType:r}},t.prototype.createStartOnlyToken=function(t,e,n,r,i,o){return{image:t,startOffset:e,startLine:i,startColumn:o,tokenTypeIdx:n,tokenType:r}},t.prototype.createFullToken=function(t,e,n,r,i,o,a){return{image:t,startOffset:e,endOffset:e+a-1,startLine:i,endLine:i,startColumn:o,endColumn:o+a-1,tokenTypeIdx:n,tokenType:r}},t.prototype.addToken=function(t,e,n){return 666},t.prototype.addTokenUsingPush=function(t,e,n){return t.push(n),e},t.prototype.addTokenUsingMemberAccess=function(t,e,n){return t[e]=n,++e},t.prototype.match=function(t,e,n){return null},t.prototype.matchWithTest=function(t,e,n){return!0===t.test(e)?e.substring(n,t.lastIndex):null},t.prototype.matchWithExec=function(t,e){var n=t.exec(e);return null!==n?n[0]:n},t.SKIPPED="This marks a skipped Token pattern, this means each token identified by it willbe consumed and then thrown into oblivion, this can be used to for example to completely ignore whitespace.",t.NA=/NOT_APPLICABLE/,t}();e.Lexer=s},function(t,e,n){"use strict";function r(t,e,n){function i(e){return e.concat(u.drop(t,s+1))}function o(t){var o=r(i(t),e,n);return a.concat(o)}void 0===n&&(n=[]),n=u.cloneArr(n);for(var a=[],s=0;n.length<e&&s<t.length;){var c=t[s];if(c instanceof p.Flat)return o(c.definition);if(c instanceof p.NonTerminal)return o(c.definition);if(c instanceof p.Option)a=o(c.definition);else{if(c instanceof p.RepetitionMandatory)return o(c.definition);if(c instanceof p.RepetitionMandatoryWithSeparator){var l=[new p.Flat({definition:c.definition}),new p.Repetition({definition:[new p.Terminal({terminalType:c.separator})].concat(c.definition)})];return o(l)}if(c instanceof p.RepetitionWithSeparator){var l=c.definition.concat([new p.Repetition({definition:[new p.Terminal({terminalType:c.separator})].concat(c.definition)})]);a=o(l)}else if(c instanceof p.Repetition)a=o(c.definition);else{if(c instanceof p.Alternation)return u.forEach(c.definition,function(t){a=o(t.definition)}),a;if(!(c instanceof p.Terminal))throw Error("non exhaustive match");n.push(c.terminalType)}}s++}return a.push({partialPath:n,suffixDef:u.drop(t,s)}),a}function i(t,e,n,r){var i=["EXIT_NONE_TERMINAL"],a=!1,s=e.length,c=s-r-1,l=[],f=[];for(f.push({idx:-1,def:t,ruleStack:[],occurrenceStack:[]});!u.isEmpty(f);){var h=f.pop();if("EXIT_ALTERNATIVE"!==h){var d=h.def,m=h.idx,T=h.ruleStack,E=h.occurrenceStack;if(!u.isEmpty(d)){var v=d[0];if("EXIT_NONE_TERMINAL"===v){var y={idx:m,def:u.drop(d),ruleStack:u.dropRight(T),occurrenceStack:u.dropRight(E)};f.push(y)}else if(v instanceof p.Terminal)if(m<s-1){var _=m+1,g=e[_];if(n(g,v.terminalType)){var y={idx:_,def:u.drop(d),ruleStack:T,occurrenceStack:E};f.push(y)}}else{if(m!==s-1)throw Error("non exhaustive match");l.push({nextTokenType:v.terminalType,nextTokenOccurrence:v.idx,ruleStack:T,occurrenceStack:E}),a=!0}else if(v instanceof p.NonTerminal){var R=u.cloneArr(T);R.push(v.nonTerminalName);var S=u.cloneArr(E);S.push(v.idx);var y={idx:m,def:v.definition.concat(i,u.drop(d)),ruleStack:R,occurrenceStack:S};f.push(y)}else if(v instanceof p.Option){var A={idx:m,def:u.drop(d),ruleStack:T,occurrenceStack:E};f.push(A),f.push("EXIT_ALTERNATIVE");var N={idx:m,def:v.definition.concat(u.drop(d)),ruleStack:T,occurrenceStack:E};f.push(N)}else if(v instanceof p.RepetitionMandatory){var O=new p.Repetition({definition:v.definition,idx:v.idx}),I=v.definition.concat([O],u.drop(d)),y={idx:m,def:I,ruleStack:T,occurrenceStack:E};f.push(y)}else if(v instanceof p.RepetitionMandatoryWithSeparator){var L=new p.Terminal({terminalType:v.separator}),O=new p.Repetition({definition:[L].concat(v.definition),idx:v.idx}),I=v.definition.concat([O],u.drop(d)),y={idx:m,def:I,ruleStack:T,occurrenceStack:E};f.push(y)}else if(v instanceof p.RepetitionWithSeparator){var A={idx:m,def:u.drop(d),ruleStack:T,occurrenceStack:E};f.push(A),f.push("EXIT_ALTERNATIVE");var L=new p.Terminal({terminalType:v.separator}),k=new p.Repetition({definition:[L].concat(v.definition),idx:v.idx}),I=v.definition.concat([k],u.drop(d)),N={idx:m,def:I,ruleStack:T,occurrenceStack:E};f.push(N)}else if(v instanceof p.Repetition){var A={idx:m,def:u.drop(d),ruleStack:T,occurrenceStack:E};f.push(A),f.push("EXIT_ALTERNATIVE");var k=new p.Repetition({definition:v.definition,idx:v.idx}),I=v.definition.concat([k],u.drop(d)),N={idx:m,def:I,ruleStack:T,occurrenceStack:E};f.push(N)}else if(v instanceof p.Alternation)for(var P=v.definition.length-1;P>=0;P--){var x=v.definition[P],C={idx:m,def:x.definition.concat(u.drop(d)),ruleStack:T,occurrenceStack:E};f.push(C),f.push("EXIT_ALTERNATIVE")}else if(v instanceof p.Flat)f.push({idx:m,def:v.definition.concat(u.drop(d)),ruleStack:T,occurrenceStack:E});else{if(!(v instanceof p.Rule))throw Error("non exhaustive match");f.push(o(v,m,T,E))}}}else a&&u.last(f).idx<=c&&f.pop()}return l}function o(t,e,n,r){var i=u.cloneArr(n);i.push(t.name);var o=u.cloneArr(r);return o.push(1),{idx:e,def:t.definition,ruleStack:i,occurrenceStack:o}}var a=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var s=n(13),u=n(0),c=n(2),l=n(19),p=n(1),f=function(t){function e(e,n){var r=t.call(this)||this;return r.topProd=e,r.path=n,r.possibleTokTypes=[],r.nextProductionName="",r.nextProductionOccurrence=0,r.found=!1,r.isAtEndOfPath=!1,r}return a(e,t),e.prototype.startWalking=function(){if(this.found=!1,this.path.ruleStack[0]!==this.topProd.name)throw Error("The path does not start with the walker's top Rule!");return this.ruleStack=u.cloneArr(this.path.ruleStack).reverse(),this.occurrenceStack=u.cloneArr(this.path.occurrenceStack).reverse(),this.ruleStack.pop(),this.occurrenceStack.pop(),this.updateExpectedNext(),this.walk(this.topProd),this.possibleTokTypes},e.prototype.walk=function(e,n){void 0===n&&(n=[]),this.found||t.prototype.walk.call(this,e,n)},e.prototype.walkProdRef=function(t,e,n){if(t.referencedRule.name===this.nextProductionName&&t.idx===this.nextProductionOccurrence){var r=e.concat(n);this.updateExpectedNext(),this.walk(t.referencedRule,r)}},e.prototype.updateExpectedNext=function(){u.isEmpty(this.ruleStack)?(this.nextProductionName="",this.nextProductionOccurrence=0,this.isAtEndOfPath=!0):(this.nextProductionName=this.ruleStack.pop(),this.nextProductionOccurrence=this.occurrenceStack.pop())},e}(s.RestWalker);e.AbstractNextPossibleTokensWalker=f;var h=function(t){function e(e,n){var r=t.call(this,e,n)||this;return r.path=n,r.nextTerminalName="",r.nextTerminalOccurrence=0,r.nextTerminalName=c.tokenName(r.path.lastTok),r.nextTerminalOccurrence=r.path.lastTokOccurrence,r}return a(e,t),e.prototype.walkTerminal=function(t,e,n){if(this.isAtEndOfPath&&c.tokenName(t.terminalType)===this.nextTerminalName&&t.idx===this.nextTerminalOccurrence&&!this.found){var r=e.concat(n),i=new p.Flat({definition:r});this.possibleTokTypes=l.first(i),this.found=!0}},e}(f);e.NextAfterTokenWalker=h;var d=function(t){function e(e,n){var r=t.call(this)||this;return r.topRule=e,r.occurrence=n,r.result={token:void 0,occurrence:void 0,isEndOfRule:void 0},r}return a(e,t),e.prototype.startWalking=function(){return this.walk(this.topRule),this.result},e}(s.RestWalker);e.AbstractNextTerminalAfterProductionWalker=d;var m=function(t){function e(){return null!==t&&t.apply(this,arguments)||this}return a(e,t),e.prototype.walkMany=function(e,n,r){if(e.idx===this.occurrence){var i=u.first(n.concat(r));this.result.isEndOfRule=void 0===i,i instanceof p.Terminal&&(this.result.token=i.terminalType,this.result.occurrence=i.idx)}else t.prototype.walkMany.call(this,e,n,r)},e}(d);e.NextTerminalAfterManyWalker=m;var T=function(t){function e(){return null!==t&&t.apply(this,arguments)||this}return a(e,t),e.prototype.walkManySep=function(e,n,r){if(e.idx===this.occurrence){var i=u.first(n.concat(r));this.result.isEndOfRule=void 0===i,i instanceof p.Terminal&&(this.result.token=i.terminalType,this.result.occurrence=i.idx)}else t.prototype.walkManySep.call(this,e,n,r)},e}(d);e.NextTerminalAfterManySepWalker=T;var E=function(t){function e(){return null!==t&&t.apply(this,arguments)||this}return a(e,t),e.prototype.walkAtLeastOne=function(e,n,r){if(e.idx===this.occurrence){var i=u.first(n.concat(r));this.result.isEndOfRule=void 0===i,i instanceof p.Terminal&&(this.result.token=i.terminalType,this.result.occurrence=i.idx)}else t.prototype.walkAtLeastOne.call(this,e,n,r)},e}(d);e.NextTerminalAfterAtLeastOneWalker=E;var v=function(t){function e(){return null!==t&&t.apply(this,arguments)||this}return a(e,t),e.prototype.walkAtLeastOneSep=function(e,n,r){if(e.idx===this.occurrence){var i=u.first(n.concat(r));this.result.isEndOfRule=void 0===i,i instanceof p.Terminal&&(this.result.token=i.terminalType,this.result.occurrence=i.idx)}else t.prototype.walkAtLeastOneSep.call(this,e,n,r)},e}(d);e.NextTerminalAfterAtLeastOneSepWalker=v,e.possiblePathsFrom=r,e.nextPossibleTokensAfter=i},function(t,e,n){"use strict";function r(t,e,n){return[new o.Option({definition:[new o.Terminal({terminalType:t.separator})].concat(t.definition)})].concat(e,n)}Object.defineProperty(e,"__esModule",{value:!0});var i=n(0),o=n(1),a=function(){function t(){}return t.prototype.walk=function(t,e){var n=this;void 0===e&&(e=[]),i.forEach(t.definition,function(r,a){var s=i.drop(t.definition,a+1);if(r instanceof o.NonTerminal)n.walkProdRef(r,s,e);else if(r instanceof o.Terminal)n.walkTerminal(r,s,e);else if(r instanceof o.Flat)n.walkFlat(r,s,e);else if(r instanceof o.Option)n.walkOption(r,s,e);else if(r instanceof o.RepetitionMandatory)n.walkAtLeastOne(r,s,e);else if(r instanceof o.RepetitionMandatoryWithSeparator)n.walkAtLeastOneSep(r,s,e);else if(r instanceof o.RepetitionWithSeparator)n.walkManySep(r,s,e);else if(r instanceof o.Repetition)n.walkMany(r,s,e);else{if(!(r instanceof o.Alternation))throw Error("non exhaustive match");n.walkOr(r,s,e)}})},t.prototype.walkTerminal=function(t,e,n){},t.prototype.walkProdRef=function(t,e,n){},t.prototype.walkFlat=function(t,e,n){var r=e.concat(n);this.walk(t,r)},t.prototype.walkOption=function(t,e,n){var r=e.concat(n);this.walk(t,r)},t.prototype.walkAtLeastOne=function(t,e,n){var r=[new o.Option({definition:t.definition})].concat(e,n);this.walk(t,r)},t.prototype.walkAtLeastOneSep=function(t,e,n){var i=r(t,e,n);this.walk(t,i)},t.prototype.walkMany=function(t,e,n){var r=[new o.Option({definition:t.definition})].concat(e,n);this.walk(t,r)},t.prototype.walkManySep=function(t,e,n){var i=r(t,e,n);this.walk(t,i)},t.prototype.walkOr=function(t,e,n){var r=this,a=e.concat(n);i.forEach(t.definition,function(t){var e=new o.Flat({definition:[t]});r.walk(e,a)})},t}();e.RestWalker=a},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.VERSION="2.0.2"},function(t,e,n){"use strict";function r(t){if(Array.isArray(t)){for(var e=0,n=Array(t.length);e<t.length;e++)n[e]=t[e];return n}return Array.from(t)}function i(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}function o(t,e){if(!t)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return!e||"object"!=typeof e&&"function"!=typeof e?t:e}function a(t,e){if("function"!=typeof e&&null!==e)throw new TypeError("Super expression must either be null or a function, not "+typeof e);t.prototype=Object.create(e&&e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e&&(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}function s(t,e){for(var n="",r=e;"`"===t[r];)n+=t[r],r+=1;return""===n?null:(R=null==R?n:null,[n])}function u(t,e){for(var n="",r=e,i="";null!=R&&null!=t[r]&&(n.length<R.length||"`"===t[r]);)n="`"===t[r]?n+t[r]:"",i+=t[r],r+=1;return i=i.replace(new RegExp(n+"$"),""),""===i?null:[i]}function c(t){return R=null,O.tokenize(t)}function l(t){return{offset:t.startOffset,line:t.startLine-1,col:t.startColumn-1}}function p(t){return{offset:t.endOffset,line:t.endLine-1,col:t.endColumn-1}}function f(t){var e={offset:t.offset,line:t.line-1,col:t.column-1},n={offset:t.offset+t.length,line:t.line-1,col:t.column+t.length-1};return{message:t.message,position:{start:e,end:n}}}function h(t){var e=l(t.token),n=p(t.resyncedTokens.length?t.resyncedTokens[t.resyncedTokens.length-1]:t.token);return{message:t.message,position:{start:e,end:n}}}function d(t){var e=c(t);L.input=e.tokens;var n=L.document();return{errors:[].concat(r(e.errors.map(f)),r(L.errors.map(h))),tokens:P.visit(n)}}Object.defineProperty(e,"__esModule",{value:!0});var m=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}();e.parse=d;var T=n(16),E=(0,T.createToken)({name:"RegularText",pattern:/[^\\{}`\r\n]+/}),v=(0,T.createToken)({name:"Newline",pattern:/(\r\n|\r|\n)/,line_breaks:!0}),y=(0,T.createToken)({name:"Tag",pattern:/\\([\s\\{}`]|[^\s\\{}`]+)/}),_=(0,T.createToken)({name:"LeftCurly",pattern:/{/}),g=(0,T.createToken)({name:"RightCurly",pattern:/}/}),R=null,S=(0,T.createToken)({name:"Fence",pattern:s});S.LABEL="'`'";var A=(0,T.createToken)({name:"FenceContents",pattern:u,line_breaks:!0}),N=[A,y,_,g,S,E,v],O=new T.Lexer(N,{positionTracking:"full",debug:"production"===production}),I=function(t){function e(t){i(this,e);var n=o(this,(e.__proto__||Object.getPrototypeOf(e)).call(this,t,N,{recoveryEnabled:!0,outputCst:!0}));return n.RULE("document",function(){n.MANY(function(){n.OR([{ALT:function(){n.CONSUME(E)}},{ALT:function(){n.CONSUME(v)}},{ALT:function(){n.SUBRULE(n.tag)}}])})}),n.RULE("tag",function(){n.CONSUME(y),n.MANY(function(){n.OR([{ALT:function(){n.SUBRULE(n.curlyGroup)}},{ALT:function(){n.SUBRULE(n.backtickGroup)}}])})}),n.RULE("curlyContents",function(){n.MANY(function(){n.OR([{ALT:function(){n.CONSUME(E)}},{ALT:function(){n.SUBRULE(n.tag)}}])})}),n.RULE("curlyGroup",function(){n.CONSUME(_),n.SUBRULE(n.curlyContents),n.CONSUME(g)}),n.RULE("backtickGroup",function(){n.CONSUME(S),n.CONSUME(A),n.CONSUME2(S)}),T.Parser.performSelfAnalysis(n),n}return a(e,t),e}(T.Parser),L=new I([],{outputCst:!0}),k=function(t){function e(){i(this,e);var t=o(this,(e.__proto__||Object.getPrototypeOf(e)).call(this));return t.validateVisitor(),t}return a(e,t),m(e,[{key:"nodeCompare",value:function(t,e){return t.position.start.offset-e.position.start.offset}},{key:"document",value:function(t){var e=this,n=t.RegularText.map(function(t){return{type:"text",text:t.image,position:{start:l(t),end:p(t)}}}),r=t.Newline.map(function(t){return{type:"text",text:t.image,newline:!0,position:{start:l(t),end:p(t)}}}),i=t.tag.map(function(t){return e.visit(t)});return n.concat(r).concat(i).sort(this.nodeCompare)}},{key:"tag",value:function(t){var e=this,n=t.Tag[0],r=n.image.slice(1),i=l(n),o=p(n),a=t.curlyGroup.map(function(t){return e.visit(t)}),s=t.backtickGroup.map(function(t){return e.visit(t)});return{type:"tag",name:r,groups:a.concat(s).sort(this.nodeCompare),position:{start:i,end:o}}}},{key:"curlyGroup",value:function(t){var e=t.LeftCurly[0],n=t.RightCurly[0],r=this.visit(t.curlyContents),i=l(e),o=void 0;return o=null!=n?p(n):null!=r[r.length-1]?r[r.length-1].position.end:i,{type:"group",contents:this.visit(t.curlyContents),position:{start:i,end:o}}}},{key:"curlyContents",value:function(t){var e=this,n=t.RegularText.map(function(t){return{type:"text",text:t.image,position:{start:l(t),end:p(t)}}}),r=t.tag.map(function(t){return e.visit(t)});return n.concat(r).sort(this.nodeCompare)}},{key:"backtickGroup",value:function(t){var e=t.Fence[0],n=t.Fence[1],r=t.FenceContents[0],i=null!=r?[{type:"text",text:r.image,position:{start:l(r),end:p(r)}}]:[],o=l(e),a=void 0;return a=null!=n?p(n):null!=r?p(r):o,{type:"group",contents:i,position:{start:o,end:a}}}}]),e}(L.getBaseCstVisitorConstructor()),P=new k},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0});var r=n(9),i=n(11),o=n(2),a=n(17),s=n(31),u=n(14),c=n(6),l=n(32),p=n(4),f=n(1),h=n(23),d=n(33),m={};m.VERSION=u.VERSION,m.Parser=r.Parser,m.ParserDefinitionErrorType=r.ParserDefinitionErrorType,m.Lexer=i.Lexer,m.LexerDefinitionErrorType=i.LexerDefinitionErrorType,m.EOF=o.EOF,m.tokenName=o.tokenName,m.tokenLabel=o.tokenLabel,m.tokenMatcher=o.tokenMatcher,m.createToken=o.createToken,m.createTokenInstance=o.createTokenInstance,m.EMPTY_ALT=r.EMPTY_ALT,m.defaultParserErrorProvider=c.defaultParserErrorProvider,m.isRecognitionException=a.isRecognitionException,m.EarlyExitException=a.EarlyExitException,m.MismatchedTokenException=a.MismatchedTokenException,m.NotAllInputParsedException=a.NotAllInputParsedException,m.NoViableAltException=a.NoViableAltException,m.gast={},m.Flat=f.Flat,m.Repetition=f.Repetition,m.RepetitionWithSeparator=f.RepetitionWithSeparator,m.RepetitionMandatory=f.RepetitionMandatory,m.RepetitionMandatoryWithSeparator=f.RepetitionMandatoryWithSeparator,m.Option=f.Option,m.Alternation=f.Alternation,m.NonTerminal=f.NonTerminal,m.Terminal=f.Terminal,m.Rule=f.Rule,m.GAstVisitor=p.GAstVisitor,m.serializeGrammar=f.serializeGrammar,m.serializeProduction=f.serializeProduction,m.resolveGrammar=h.resolveGrammar,m.defaultGrammarResolverErrorProvider=c.defaultGrammarResolverErrorProvider,m.validateGrammar=h.validateGrammar,m.defaultGrammarValidatorErrorProvider=c.defaultGrammarValidatorErrorProvider,m.assignOccurrenceIndices=h.assignOccurrenceIndices,m.clearCache=s.clearCache,m.createSyntaxDiagramsCode=l.createSyntaxDiagramsCode,m.generateParserFactory=d.generateParserFactory,m.generateParserModule=d.generateParserModule,t.exports=m},function(t,e,n){"use strict";function r(t){return u.contains(h,t.name)}function i(t,e){this.name=c,this.message=t,this.token=e,this.resyncedTokens=[]}function o(t,e){this.name=l,this.message=t,this.token=e,this.resyncedTokens=[]}function a(t,e){this.name=f,this.message=t,this.token=e,this.resyncedTokens=[]}function s(t,e,n){this.name=p,this.message=t,this.token=e,this.previousToken=n,this.resyncedTokens=[]}Object.defineProperty(e,"__esModule",{value:!0});var u=n(0),c="MismatchedTokenException",l="NoViableAltException",p="EarlyExitException",f="NotAllInputParsedException",h=[c,l,p,f];Object.freeze(h),e.isRecognitionException=r,e.MismatchedTokenException=i,i.prototype=Error.prototype,e.NoViableAltException=o,o.prototype=Error.prototype,e.NotAllInputParsedException=a,a.prototype=Error.prototype,e.EarlyExitException=s,s.prototype=Error.prototype},function(t,e,n){"use strict";function r(t){if(t instanceof _.Option)return m.OPTION;if(t instanceof _.Repetition)return m.REPETITION;if(t instanceof _.RepetitionMandatory)return m.REPETITION_MANDATORY;if(t instanceof _.RepetitionMandatoryWithSeparator)return m.REPETITION_MANDATORY_WITH_SEPARATOR;if(t instanceof _.RepetitionWithSeparator)return m.REPETITION_WITH_SEPARATOR;if(t instanceof _.Alternation)return m.ALTERNATION;throw Error("non exhaustive match")}function i(t,e,n,r,i,o){var a=c(t,e,n);return o(a,r,h(a)?y.tokenStructuredMatcherNoCategories:y.tokenStructuredMatcher,i)}function o(t,e,n,r,i,o){var a=l(t,e,i,n),s=h(a)?y.tokenStructuredMatcherNoCategories:y.tokenStructuredMatcher;return o(a[0],s,r)}function a(t,e,n,r){var i=t.length,o=T.every(t,function(t){return T.every(t,function(t){return 1===t.length})});if(e)return function(e){for(var r=T.map(e,function(t){return t.GATE}),o=0;o<i;o++){var a=t[o],s=a.length,u=r[o];if(!u||u.call(this))t:for(var c=0;c<s;c++){for(var l=a[c],p=l.length,f=0;f<p;f++){var h=this.LA(f+1);if(!1===n(h,l[f]))continue t}return o}}};if(o&&!r){var a=T.map(t,function(t){return T.flatten(t)}),s=T.reduce(a,function(t,e,n){return T.forEach(e,function(e){T.has(t,e.tokenTypeIdx)||(t[e.tokenTypeIdx]=n),T.forEach(e.categoryMatches,function(e){T.has(t,e)||(t[e]=n)})}),t},{});return function(){var t=this.LA(1);return s[t.tokenTypeIdx]}}return function(){for(var e=0;e<i;e++){var r=t[e],o=r.length;t:for(var a=0;a<o;a++){for(var s=r[a],u=s.length,c=0;c<u;c++){var l=this.LA(c+1);if(!1===n(l,s[c]))continue t}return e}}}}function s(t,e,n){var r=T.every(t,function(t){return 1===t.length}),i=t.length;if(r&&!n){var o=T.flatten(t);if(1===o.length&&T.isEmpty(o[0].categoryMatches)){var a=o[0],s=a.tokenTypeIdx;return function(){return this.LA(1).tokenTypeIdx===s}}var u=T.reduce(o,function(t,e,n){return t[e.tokenTypeIdx]=!0,T.forEach(e.categoryMatches,function(e){t[e]=!0}),t},{});return function(){var t=this.LA(1);return!0===u[t.tokenTypeIdx]}}return function(){t:for(var n=0;n<i;n++){for(var r=t[n],o=r.length,a=0;a<o;a++){var s=this.LA(a+1);if(!1===e(s,r[a]))continue t}return!0}return!1}}function u(t,e){function n(t){for(var e=[],n=0;n<t;n++)e.push([]);return e}for(var r=T.map(t,function(t){return E.possiblePathsFrom([t],1)}),i=n(r.length),o=r,a=1;a<=e;a++){var s=o;o=n(s.length);for(var u=0;u<s.length;u++)for(var c=s[u],l=function(t,e){return T.reduce(t,function(t,n,r){if(r!==e){var i=T.map(n,function(t){return t.partialPath});return t.concat(i)}return t},[])}(s,u),f=0;f<c.length;f++){var h=c[f].partialPath,d=c[f].suffixDef,m=function(t,e){return void 0===T.find(t,function(t){return T.every(e,function(e,n){return e===t[n]})})}(l,h);if(m||T.isEmpty(d)||h.length===e){var v=i[u];p(v,h)||v.push(h)}else{var y=E.possiblePathsFrom(d,a+1,h);o[u]=o[u].concat(y)}}}return i}function c(t,e,n){var r=new S(t,m.ALTERNATION);return e.accept(r),u(r.result,n)}function l(t,e,n,r){var i=new S(t,n);e.accept(i);var o=i.result,a=new R(e,t,n),s=a.startWalking();return u([new _.Flat({definition:o}),new _.Flat({definition:s})],r)}function p(t,e){return void 0!==T.find(t,function(t){return e.length===t.length&&T.every(e,function(e,n){return e===t[n]})})}function f(t,e){return t.length<e.length&&T.every(t,function(t,n){return t===e[n]})}function h(t){return T.every(t,function(t){return T.every(t,function(t){return T.every(t,function(t){return T.isEmpty(t.categoryMatches)})})})}var d=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var m,T=n(0),E=n(12),v=n(13),y=n(8),_=n(1),g=n(4);!function(t){t[t.OPTION=0]="OPTION",t[t.REPETITION=1]="REPETITION",t[t.REPETITION_MANDATORY=2]="REPETITION_MANDATORY",t[t.REPETITION_MANDATORY_WITH_SEPARATOR=3]="REPETITION_MANDATORY_WITH_SEPARATOR",t[t.REPETITION_WITH_SEPARATOR=4]="REPETITION_WITH_SEPARATOR",t[t.ALTERNATION=5]="ALTERNATION"}(m=e.PROD_TYPE||(e.PROD_TYPE={})),e.getProdType=r,e.buildLookaheadFuncForOr=i,e.buildLookaheadFuncForOptionalProd=o,e.buildAlternativesLookAheadFunc=a,e.buildSingleAlternativeLookaheadFunction=s;var R=function(t){function e(e,n,r){var i=t.call(this)||this;return i.topProd=e,i.targetOccurrence=n,i.targetProdType=r,i}return d(e,t),e.prototype.startWalking=function(){return this.walk(this.topProd),this.restDef},e.prototype.checkIsTarget=function(t,e,n,r){return t.idx===this.targetOccurrence&&this.targetProdType===e&&(this.restDef=n.concat(r),!0)},e.prototype.walkOption=function(e,n,r){this.checkIsTarget(e,m.OPTION,n,r)||t.prototype.walkOption.call(this,e,n,r)},e.prototype.walkAtLeastOne=function(e,n,r){this.checkIsTarget(e,m.REPETITION_MANDATORY,n,r)||t.prototype.walkOption.call(this,e,n,r)},e.prototype.walkAtLeastOneSep=function(e,n,r){this.checkIsTarget(e,m.REPETITION_MANDATORY_WITH_SEPARATOR,n,r)||t.prototype.walkOption.call(this,e,n,r)},e.prototype.walkMany=function(e,n,r){this.checkIsTarget(e,m.REPETITION,n,r)||t.prototype.walkOption.call(this,e,n,r)},e.prototype.walkManySep=function(e,n,r){this.checkIsTarget(e,m.REPETITION_WITH_SEPARATOR,n,r)||t.prototype.walkOption.call(this,e,n,r)},e}(v.RestWalker),S=function(t){function e(e,n){var r=t.call(this)||this;return r.targetOccurrence=e,r.targetProdType=n,r.result=[],r}return d(e,t),e.prototype.checkIsTarget=function(t,e){t.idx===this.targetOccurrence&&this.targetProdType===e&&(this.result=t.definition)},e.prototype.visitOption=function(t){this.checkIsTarget(t,m.OPTION)},e.prototype.visitRepetition=function(t){this.checkIsTarget(t,m.REPETITION)},e.prototype.visitRepetitionMandatory=function(t){this.checkIsTarget(t,m.REPETITION_MANDATORY)},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){this.checkIsTarget(t,m.REPETITION_MANDATORY_WITH_SEPARATOR)},e.prototype.visitRepetitionWithSeparator=function(t){this.checkIsTarget(t,m.REPETITION_WITH_SEPARATOR)},e.prototype.visitAlternation=function(t){this.checkIsTarget(t,m.ALTERNATION)},e}(g.GAstVisitor);e.lookAheadSequenceFromAlternatives=u,e.getLookaheadPathsForOr=c,e.getLookaheadPathsForOptionalProd=l,e.containsPath=p,e.isStrictPrefixOfPath=f,e.areTokenCategoriesNotUsed=h},function(t,e,n){"use strict";function r(t){if(t instanceof u.NonTerminal)return r(t.referencedRule);if(t instanceof u.Terminal)return a(t);if(c.isSequenceProd(t))return i(t);if(c.isBranchingProd(t))return o(t);throw Error("non exhaustive match")}function i(t){for(var e,n=[],i=t.definition,o=0,a=i.length>o,u=!0;a&&u;)e=i[o],u=c.isOptionalProd(e),n=n.concat(r(e)),o+=1,a=i.length>o;return s.uniq(n)}function o(t){var e=s.map(t.definition,function(t){return r(t)});return s.uniq(s.flatten(e))}function a(t){return[t.terminalType]}Object.defineProperty(e,"__esModule",{value:!0});var s=n(0),u=n(1),c=n(5);e.first=r,e.firstForSequence=i,e.firstForBranching=o,e.firstForTerminal=a},function(t,e,n){"use strict";function r(t,e,n){t.children[n].push(e)}function i(t,e,n){t.children[e].push(n)}function o(t,e){var n={dictDef:new p.HashTable,allRuleNames:[]};return l.forEach(t,function(t){var r=s(t.definition),i=e.get(t.name);n.dictDef.put(i,a(r)),n.allRuleNames.push(t.name);var o=new m(i);t.accept(o),l.forEach(o.result,function(e){var r=e.def,i=e.key,o=e.name,u=s(r);n.dictDef.put(i,a(u)),n.allRuleNames.push(t.name+o)})}),n}function a(t){var e="return {\n";return e+=l.map(t,function(t){return'"'+t+'" : []'}).join(",\n"),e+="}",Function(e)}function s(t){function e(t){n.push(t);var e={def:l.drop(i),inIteration:o,inOption:a,currResult:l.cloneObj(s)};r.push(e)}var n=[],r=[];r.push({def:t});for(var i,o,a,s;!l.isEmpty(r);){var u=r.pop();if(i=u.def,o=u.inIteration,a=u.inOption,s=u.currResult,!l.isEmpty(i)){var p=i[0];if(p instanceof h.Terminal){e(c.tokenName(p.terminalType))}else if(p instanceof h.NonTerminal){var f=p.nonTerminalName;e(f)}else if(p instanceof h.Option)if(l.isUndefined(p.name)){var d={def:p.definition.concat(l.drop(i))};r.push(d)}else e(p.name);else if(p instanceof h.RepetitionMandatory||p instanceof h.Repetition)if(l.isUndefined(p.name)){var m=p.definition.concat(l.drop(i)),T={def:m};r.push(T)}else e(p.name);else if(p instanceof h.RepetitionMandatoryWithSeparator||p instanceof h.RepetitionWithSeparator)if(l.isUndefined(p.name)){var E=new h.Terminal({terminalType:p.separator}),v=new h.Repetition({definition:[E].concat(p.definition),idx:p.idx}),m=[v].concat(l.drop(i)),T={def:m};r.push(T)}else e(p.name);else{if(!(p instanceof h.Alternation))throw Error("non exhaustive match");if(l.isUndefined(p.name))for(var y=p.definition.length-1;y>=0;y--){var _=p.definition[y];if(l.isUndefined(_.name)){var g=_.definition.concat(l.drop(i)),R={def:g};r.push(R)}else e(_.name)}else e(p.name)}}}return n}var u=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var c=n(2),l=n(0),p=n(3),f=n(21),h=n(1),d=n(4);e.addTerminalToCst=r,e.addNoneTerminalToCst=i;var m=function(t){function e(e){var n=t.call(this)||this;return n.result=[],n.ruleIdx=e,n}return u(e,t),e.prototype.collectNamedDSLMethod=function(t,e,n){if(!l.isUndefined(t.name)){var r=void 0;if(t instanceof h.Option||t instanceof h.Repetition||t instanceof h.RepetitionMandatory||t instanceof h.Alternation)r=new e({definition:t.definition,idx:t.idx});else{if(!(t instanceof h.RepetitionMandatoryWithSeparator||t instanceof h.RepetitionWithSeparator))throw Error("non exhaustive match");r=new e({definition:t.definition,idx:t.idx,separator:t.separator})}var i=[r],o=f.getKeyForAutomaticLookahead(this.ruleIdx,n,t.idx);this.result.push({def:i,key:o,name:t.name,orgProd:t})}},e.prototype.visitOption=function(t){this.collectNamedDSLMethod(t,h.Option,f.OPTION_IDX)},e.prototype.visitRepetition=function(t){this.collectNamedDSLMethod(t,h.Repetition,f.MANY_IDX)},e.prototype.visitRepetitionMandatory=function(t){this.collectNamedDSLMethod(t,h.RepetitionMandatory,f.AT_LEAST_ONE_IDX)},e.prototype.visitRepetitionMandatoryWithSeparator=function(t){this.collectNamedDSLMethod(t,h.RepetitionMandatoryWithSeparator,f.AT_LEAST_ONE_SEP_IDX)},e.prototype.visitRepetitionWithSeparator=function(t){this.collectNamedDSLMethod(t,h.RepetitionWithSeparator,f.MANY_SEP_IDX)},e.prototype.visitAlternation=function(t){var e=this;this.collectNamedDSLMethod(t,h.Alternation,f.OR_IDX);var n=t.definition.length>1;l.forEach(t.definition,function(r,i){if(!l.isUndefined(r.name)){var o=r.definition;o=n?[new h.Option({definition:r.definition})]:r.definition;var a=f.getKeyForAltIndex(e.ruleIdx,f.OR_IDX,t.idx,i);e.result.push({def:o,key:a,name:r.name,orgProd:r})}})},e}(d.GAstVisitor);e.NamedDSLMethodsCollectorVisitor=m,e.analyzeCst=o,e.buildChildDictionaryDef=s},function(t,e,n){"use strict";function r(t,e,n){return n|e|t}function i(t,e,n,i){var a=i+1<<o;return r(t,e,n)|a}Object.defineProperty(e,"__esModule",{value:!0}),e.BITS_FOR_METHOD_IDX=4,e.BITS_FOR_OCCURRENCE_IDX=4,e.BITS_FOR_RULE_IDX=24,e.BITS_FOR_ALT_IDX=8,e.OR_IDX=1<<e.BITS_FOR_METHOD_IDX,e.OPTION_IDX=2<<e.BITS_FOR_METHOD_IDX,e.MANY_IDX=3<<e.BITS_FOR_METHOD_IDX,e.AT_LEAST_ONE_IDX=4<<e.BITS_FOR_METHOD_IDX,e.MANY_SEP_IDX=5<<e.BITS_FOR_METHOD_IDX,e.AT_LEAST_ONE_SEP_IDX=6<<e.BITS_FOR_METHOD_IDX,e.getKeyForAutomaticLookahead=r;var o=32-e.BITS_FOR_ALT_IDX;e.getKeyForAltIndex=i},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.IN="_~IN~_"},function(t,e,n){"use strict";function r(t){var e=new s.HashTable;return a.forEach(t.rules,function(t){e.put(t.name,t)}),u.resolveGrammar(e)}function i(t){return c.validateGrammar(t.rules,t.maxLookahead,t.tokenTypes,t.ignoredIssues,t.errMsgProvider?t.errMsgProvider:l.defaultGrammarValidatorErrorProvider,t.grammarName)}function o(t){a.forEach(t.rules,function(t){var e=new p.DslMethodsCollectorVisitor;t.accept(e),a.forEach(e.dslMethods,function(t){a.forEach(t,function(t,e){t.idx=e+1})})})}Object.defineProperty(e,"__esModule",{value:!0});var a=n(0),s=n(3),u=n(30),c=n(7),l=n(6),p=n(5);e.resolveGrammar=r,e.validateGrammar=i,e.assignOccurrenceIndices=o},function(t,e,n){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.Interpreter=e.parse=void 0;var r=n(15),i=n(35),o=function(t){return t&&t.__esModule?t:{default:t}}(i);e.parse=r.parse,e.Interpreter=o.default},function(t,e,n){"use strict";function r(){e.SUPPORT_STICKY=!1}function i(){e.SUPPORT_STICKY=!0}function o(t,n){void 0===n&&(n=e.SUPPORT_STICKY);var r=L.reject(t,function(t){return t[k]===I.Lexer.NA}),i=!1,o=L.map(r,function(t){var e=t[k];if(L.isRegExp(e)){var r=e.source;return 1===r.length&&"^"!==r&&"$"!==r&&"."!==r?r:2!==r.length||"\\"!==r[0]||L.contains(["d","D","s","S","t","r","n","t","0","c","b","B","f","v","w","W"],r[1])?n?g(e):_(e):r[1]}if(L.isFunction(e))return i=!0,{exec:e};if(L.has(e,"exec"))return i=!0,e;if("string"==typeof e){if(1===e.length)return e;var o=e.replace(/[\\^$.*+?()[\]{}|]/g,"\\$&"),a=new RegExp(o);return n?g(a):_(a)}throw Error("non exhaustive match")}),a=L.map(r,function(t){return t.tokenTypeIdx}),s=L.map(r,function(t){var e=t.GROUP;if(e!==I.Lexer.SKIPPED){if(L.isString(e))return e;if(L.isUndefined(e))return!1;throw Error("non exhaustive match")}}),u=L.map(r,function(t){var e=t.LONGER_ALT;if(e){return L.indexOf(r,e)}}),c=L.map(r,function(t){return t.PUSH_MODE}),l=L.map(r,function(t){return L.has(t,"POP_MODE")}),p=L.map(r,function(t){return!0===t.LINE_BREAKS}),f=L.map(r,A),h=L.map(o,N);return{emptyGroups:L.reduce(r,function(t,e){var n=e.GROUP;return L.isString(n)&&n!==I.Lexer.SKIPPED&&(t[n]=[]),t},{}),patternIdxToConfig:L.map(o,function(t,e){return{pattern:o[e],longerAlt:u[e],canLineTerminator:p[e],isCustom:f[e],short:h[e],group:s[e],push:c[e],pop:l[e],tokenTypeIdx:a[e],tokenType:r[e]}}),hasCustom:i}}function a(t,e){var n=[],r=u(t);n=n.concat(r.errors);var i=c(r.valid),o=i.valid;return n=n.concat(i.errors),n=n.concat(s(o)),n=n.concat(m(o)),n=n.concat(T(o,e)),n=n.concat(E(o))}function s(t){var e=[],n=L.filter(t,function(t){return L.isRegExp(t[k])});return e=e.concat(l(n)),e=e.concat(f(n)),e=e.concat(h(n)),e=e.concat(d(n)),e=e.concat(p(n))}function u(t){var e=L.filter(t,function(t){return!L.has(t,k)});return{errors:L.map(e,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- missing static 'PATTERN' property",type:I.LexerDefinitionErrorType.MISSING_PATTERN,tokenTypes:[t]}}),valid:L.difference(t,e)}}function c(t){var e=L.filter(t,function(t){var e=t[k];return!(L.isRegExp(e)||L.isFunction(e)||L.has(e,"exec")||L.isString(e))});return{errors:L.map(e,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- static 'PATTERN' can only be a RegExp, a Function matching the {CustomPatternMatcherFunc} type or an Object matching the {ICustomPattern} interface.",type:I.LexerDefinitionErrorType.INVALID_PATTERN,tokenTypes:[t]}}),valid:L.difference(t,e)}}function l(t){var e=L.filter(t,function(t){var e=t[k];return P.test(e.source)});return L.map(e,function(t){return{message:"Unexpected RegExp Anchor Error:\n\tToken Type: ->"+O.tokenName(t)+"<- static 'PATTERN' cannot contain end of input anchor '$'\n\tSee sap.github.io/chevrotain/website/Building_Grammars/resolving_lexer_errors.html#ANCHORS\tfor details.",type:I.LexerDefinitionErrorType.EOI_ANCHOR_FOUND,tokenTypes:[t]}})}function p(t){var e=L.filter(t,function(t){return t[k].test("")});return L.map(e,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- static 'PATTERN' must not match an empty string",type:I.LexerDefinitionErrorType.EMPTY_MATCH_PATTERN,tokenTypes:[t]}})}function f(t){var e=L.filter(t,function(t){var e=t[k];return x.test(e.source)});return L.map(e,function(t){return{message:"Unexpected RegExp Anchor Error:\n\tToken Type: ->"+O.tokenName(t)+"<- static 'PATTERN' cannot contain start of input anchor '^'\n\tSee https://github.com/SAP/chevrotain/blob/master/docs/resolving_lexer_errors.md#ANCHORS\n\tfor details.",type:I.LexerDefinitionErrorType.SOI_ANCHOR_FOUND,tokenTypes:[t]}})}function h(t){var e=L.filter(t,function(t){var e=t[k];return e instanceof RegExp&&(e.multiline||e.global)});return L.map(e,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- static 'PATTERN' may NOT contain global('g') or multiline('m')",type:I.LexerDefinitionErrorType.UNSUPPORTED_FLAGS_FOUND,tokenTypes:[t]}})}function d(t){var e=[],n=L.map(t,function(n){return L.reduce(t,function(t,r){return n.PATTERN.source!==r.PATTERN.source||L.contains(e,r)||r.PATTERN===I.Lexer.NA?t:(e.push(r),t.push(r),t)},[])});n=L.compact(n);var r=L.filter(n,function(t){return t.length>1});return L.map(r,function(t){var e=L.map(t,function(t){return O.tokenName(t)});return{message:"The same RegExp pattern ->"+L.first(t).PATTERN+"<-has been used in all of the following Token Types: "+e.join(", ")+" <-",type:I.LexerDefinitionErrorType.DUPLICATE_PATTERNS_FOUND,tokenTypes:t}})}function m(t){var e=L.filter(t,function(t){if(!L.has(t,"GROUP"))return!1;var e=t.GROUP;return e!==I.Lexer.SKIPPED&&e!==I.Lexer.NA&&!L.isString(e)});return L.map(e,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- static 'GROUP' can only be Lexer.SKIPPED/Lexer.NA/A String",type:I.LexerDefinitionErrorType.INVALID_GROUP_TYPE_FOUND,tokenTypes:[t]}})}function T(t,e){var n=L.filter(t,function(t){return void 0!==t.PUSH_MODE&&!L.contains(e,t.PUSH_MODE)});return L.map(n,function(t){return{message:"Token Type: ->"+O.tokenName(t)+"<- static 'PUSH_MODE' value cannot refer to a Lexer Mode ->"+t.PUSH_MODE+"<-which does not exist",type:I.LexerDefinitionErrorType.PUSH_MODE_DOES_NOT_EXIST,tokenTypes:[t]}})}function E(t){var e=[],n=L.reduce(t,function(t,e,n){var r=e.PATTERN;return r===I.Lexer.NA?t:(L.isString(r)?t.push({str:r,idx:n,tokenType:e}):L.isRegExp(r)&&y(r)&&t.push({str:r.source,idx:n,tokenType:e}),t)},[]);return L.forEach(t,function(t,r){L.forEach(n,function(n){var i=n.str,o=n.idx,a=n.tokenType;if(r<o&&v(i,t.PATTERN)){var s="Token: ->"+O.tokenName(a)+"<- can never be matched.\nBecause it appears AFTER the Token Type ->"+O.tokenName(t)+"<-in the lexer's definition.\nSee http://sap.github.io/chevrotain/website/Building_Grammars/resolving_lexer_errors.html#UNREACHABLE";e.push({message:s,type:I.LexerDefinitionErrorType.UNREACHABLE_PATTERN,tokenTypes:[t,a]})}})}),e}function v(t,e){if(L.isRegExp(e)){var n=e.exec(t);return null!==n&&0===n.index}if(L.isFunction(e))return e(t,0,[],{});if(L.has(e,"exec"))return e.exec(t,0,[],{});if("string"==typeof e)return e===t;throw Error("non exhaustive match")}function y(t){var e=[".","\\","[","]","|","^","$","(",")","?","*","+","{"];return void 0===L.find(e,function(e){return-1!==t.source.indexOf(e)})}function _(t){var e=t.ignoreCase?"i":"";return new RegExp("^(?:"+t.source+")",e)}function g(t){var e=t.ignoreCase?"iy":"y";return new RegExp(""+t.source,e)}function R(t,n){var r=[];L.has(t,e.DEFAULT_MODE)||r.push({message:"A MultiMode Lexer cannot be initialized without a <"+e.DEFAULT_MODE+"> property in its definition\n",type:I.LexerDefinitionErrorType.MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE}),L.has(t,e.MODES)||r.push({message:"A MultiMode Lexer cannot be initialized without a <"+e.MODES+"> property in its definition\n",type:I.LexerDefinitionErrorType.MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY}),L.has(t,e.MODES)&&L.has(t,e.DEFAULT_MODE)&&!L.has(t.modes,t.defaultMode)&&r.push({message:"A MultiMode Lexer cannot be initialized with a "+e.DEFAULT_MODE+": <"+t.defaultMode+">which does not exist\n",type:I.LexerDefinitionErrorType.MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST}),L.has(t,e.MODES)&&L.forEach(t.modes,function(t,e){L.forEach(t,function(t,n){L.isUndefined(t)&&r.push({message:"A Lexer cannot be initialized using an undefined Token Type. Mode:<"+e+"> at index: <"+n+">\n",type:I.LexerDefinitionErrorType.LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED})})});var i=L.flatten(L.mapValues(t.modes,function(t){return t}));return n&&void 0===L.find(i,function(t){return t.LINE_BREAKS})&&r.push({message:"No LINE_BREAKS Error:\n\tThis Lexer has been defined to track line and column information,\n\tyet none of the Token definitions contain a LINE_BREAK flag.\n\tSee http://sap.github.io/chevrotain/website/Building_Grammars/resolving_lexer_errors.html#LINE_BREAKS \n\tfor details.",type:I.LexerDefinitionErrorType.NO_LINE_BREAKS_FLAGS}),r}function S(t){var e={},n=L.keys(t);return L.forEach(n,function(n){var r=t[n];if(!L.isArray(r))throw Error("non exhaustive match");e[n]=[]}),e}function A(t){var e=t.PATTERN;if(L.isRegExp(e))return!1;if(L.isFunction(e))return!0;if(L.has(e,"exec"))return!0;if(L.isString(e))return!1;throw Error("non exhaustive match")}function N(t){return!(!L.isString(t)||1!==t.length)&&t.charCodeAt(0)}Object.defineProperty(e,"__esModule",{value:!0});var O=n(2),I=n(11),L=n(0),k="PATTERN";e.DEFAULT_MODE="defaultMode",e.MODES="modes",e.SUPPORT_STICKY="boolean"==typeof new RegExp("(?:)").sticky,e.disableSticky=r,e.enableSticky=i,e.analyzeTokenTypes=o,e.validatePatterns=a,e.findMissingPatterns=u,e.findInvalidPatterns=c;var P=/[^\\][\$]/;e.findEndOfInputAnchor=l,e.findEmptyMatchRegExps=p;var x=/[^\\[][\^]|^\^/;e.findStartOfInputAnchor=f,e.findUnsupportedFlags=h,e.findDuplicatePatterns=d,e.findInvalidGroupType=m,e.findModesThatDoNotExist=T,e.findUnreachablePatterns=E,e.addStartOfInput=_,e.addStickyFlag=g,e.performRuntimeChecks=R,e.cloneEmptyGroups=S,e.isCustomPattern=A,e.isShortPattern=N,e.LineTerminatorOptimizedTester={test:function(t){for(var e=t.length,n=this.lastIndex;n<e;n++){var r=t.charCodeAt(n);if(10===r)return this.lastIndex=n+1,!0;if(13===r)return 10===t.charCodeAt(n+1)?this.lastIndex=n+2:this.lastIndex=n+1,!0}return!1},lastIndex:0}},function(t,e,n){"use strict";function r(t){var e=new u.HashTable;return l.forEach(t,function(t){var n=new d(t).startWalking();e.putAll(n)}),e}function i(t,e){return t.name+e+p.IN}function o(t){return f.tokenName(t.terminalType)+t.idx+p.IN}var a=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var s=n(13),u=n(3),c=n(19),l=n(0),p=n(22),f=n(2),h=n(1),d=function(t){function e(e){var n=t.call(this)||this;return n.topProd=e,n.follows=new u.HashTable,n}return a(e,t),e.prototype.startWalking=function(){return this.walk(this.topProd),this.follows},e.prototype.walkTerminal=function(t,e,n){},e.prototype.walkProdRef=function(t,e,n){var r=i(t.referencedRule,t.idx)+this.topProd.name,o=e.concat(n),a=new h.Flat({definition:o}),s=c.first(a);this.follows.put(r,s)},e}(s.RestWalker);e.ResyncFollowsWalker=d,e.computeAllProdsFollows=r,e.buildBetweenProdsFollowPrefix=i,e.buildInProdFollowPrefix=o},function(t,e,n){"use strict";function r(t,n,r){e.terminalNameToConstructor=r;var o=" "+t,a=y(" "+o),s=g(a),u=R(s);return i(n,new w.Range(0,t.length+2),u,t)}function i(t,e,n,r){return E(new B.Rule({name:t,definition:[],orgText:r}),e,n)}function o(t,e){switch(t.type){case b.AT_LEAST_ONE:return c(t,e);case b.AT_LEAST_ONE_SEP:return l(t,e);case b.MANY_SEP:return f(t,e);case b.MANY:return p(t,e);case b.OPTION:return d(t,e);case b.OR:return m(t,e);case b.FLAT:return T(t,e);case b.REF:return a(t);case b.TERMINAL:return s(t);default:throw Error("non exhaustive match")}}function a(t){var e=V.exec(t.text),n=void 0===e[1],r=n?0:parseInt(e[1],10),i=e[2];return new B.NonTerminal({nonTerminalName:i,idx:r})}function s(t){var n=G.exec(t.text),r=void 0===n[1],i=r?0:parseInt(n[1],10),o=n[2],a=e.terminalNameToConstructor[o];if(!a)throw Error("Terminal Token name: "+o+" not found");return new B.Terminal({terminalType:a,idx:i})}function u(t,e,n,r){var i=t.exec(n.text),o=void 0===i[1];e.idx=o?0:parseInt(i[1],10);var a=i[2];return U.isUndefined(a)||(e.name=a),E(e,n.range,r)}function c(t,e){return u(at,new B.RepetitionMandatory({definition:[]}),t,e)}function l(t,e){return h(t,e,B.RepetitionMandatoryWithSeparator,rt)}function p(t,e){return u(q,new B.Repetition({definition:[]}),t,e)}function f(t,e){return h(t,e,B.RepetitionWithSeparator,tt)}function h(t,n,r,i){var o=i.exec(t.text),a=void 0===o[1],s=a?0:parseInt(o[1],10),u=o[3],c=e.terminalNameToConstructor[u];if(!c)throw Error("Separator Terminal Token name: "+u+" not found");var l=new r({definition:[],separator:c,idx:s});l.implicitOccurrenceIndex=a;var p=o[2];return U.isUndefined(p)||(l.name=p),E(l,t.range,n)}function d(t,e){return u(X,new B.Option({definition:[]}),t,e)}function m(t,e){return u(ct,new B.Alternation({definition:[]}),t,e)}function T(t,e){var n=new B.Flat({definition:[]}),r=ft.exec(t.text),i=r[1];return U.isUndefined(i)||(n.name=i),E(n,t.range,e)}function E(t,e,n){var r=v(e,n),i=U.sortBy(r,function(t){return t.range.start}),a=[];return U.forEach(i,function(t){a.push(o(t,n))}),t.definition=a,t}function v(t,e){return U.filter(e,function(n){var r=t.strictlyContainsRange(n.range),i=U.every(e,function(e){var r=e.range.strictlyContainsRange(n.range),i=e.range.isStrictlyContainedInRange(t);return!(r&&i)});return r&&i})}function y(t){return t.replace(dt,"").replace(mt,"")}function _(t,e){return void 0!==e?t:""}function g(t){return t.replace(Tt,_).replace(Et,_)}function R(t){return[].concat(S(t),A(t),N(t),O(t),I(t),L(t),k(t),P(t))}function S(t){return C(t,b.TERMINAL,W)}function A(t){return C(t,b.REF,Y)}function N(t){return M(t,b.AT_LEAST_ONE,st)}function O(t){return M(t,b.AT_LEAST_ONE_SEP,it)}function I(t){return M(t,b.MANY,Z)}function L(t){return M(t,b.MANY_SEP,et)}function k(t){return M(t,b.OPTION,z)}function P(t){var e=M(t,b.OR,lt),n=x(e);return e.concat(n)}function x(t){var e=[];return U.forEach(t,function(t){var n=F(t.text,b.FLAT,ht,vt),r=t.range.start;U.forEach(n,function(t){t.range.start+=r,t.range.end+=r}),e=e.concat(n)}),U.uniq(e,function(t){return t.type+"~"+t.range.start+"~"+t.range.end+"~"+t.text})}function C(t,e,n){for(var r,i=[];r=n.exec(t);){var o=r.index,a=n.lastIndex,s=new w.Range(o,a),u=r[0];i.push({range:s,text:u,type:e})}return i}function M(t,e,n){return F(t,e,n,yt)}function F(t,e,n,r){for(var i,o=[];i=n.exec(t);){var a=i.index,s=r(a+i[0].length,t),u=new w.Range(a,s),c=t.substr(a,s-a+1);o.push({range:u,text:c,type:e})}return o}function D(t,e,n,r){for(var i=[1],o=-1;!U.isEmpty(i)&&o+n<r.length;){o++;var a=r.charAt(n+o);a===t?i.push(1):a===e&&i.pop()}if(U.isEmpty(i))return o+n;throw new Error("INVALID INPUT TEXT, UNTERMINATED PARENTHESIS")}Object.defineProperty(e,"__esModule",{value:!0});var b,w=n(28),U=n(0),B=n(1);!function(t){t[t.OPTION=0]="OPTION",t[t.OR=1]="OR",t[t.MANY=2]="MANY",t[t.MANY_SEP=3]="MANY_SEP",t[t.AT_LEAST_ONE=4]="AT_LEAST_ONE",t[t.AT_LEAST_ONE_SEP=5]="AT_LEAST_ONE_SEP",t[t.REF=6]="REF",t[t.TERMINAL=7]="TERMINAL",t[t.FLAT=8]="FLAT"}(b=e.ProdType||(e.ProdType={}));var K=/(?:\s*{\s*NAME\s*:\s*["'`]([\w$]*)["'`])?/,j=new RegExp(K.source.replace("{","").replace(")?","\\s*,)?")),G=/\.\s*CONSUME(\d+)?\s*\(\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/,W=new RegExp(G.source,"g"),V=/\.\s*SUBRULE(\d+)?\s*\(\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/,Y=new RegExp(V.source,"g"),H=/\.\s*OPTION(\d+)?\s*\(/,X=new RegExp(H.source+K.source),z=new RegExp(H.source,"g"),$=/\.\s*MANY(\d+)?\s*\(/,q=new RegExp($.source+K.source),Z=new RegExp($.source,"g"),J=/\s*SEP\s*:\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/,Q=/\.\s*MANY_SEP(\d+)?\s*\(\s*{/,tt=new RegExp(Q.source+j.source+J.source),et=new RegExp(tt.source,"g"),nt=/\.\s*AT_LEAST_ONE_SEP(\d+)?\s*\(\s*{/,rt=new RegExp(nt.source+j.source+J.source),it=new RegExp(rt.source,"g"),ot=/\.\s*AT_LEAST_ONE(\d+)?\s*\(/,at=new RegExp(ot.source+K.source),st=new RegExp(ot.source,"g"),ut=/\.\s*OR(\d+)?\s*\(/,ct=new RegExp(ut.source+K.source),lt=new RegExp(ut.source,"g"),pt=/\s*(ALT)\s*:/,ft=new RegExp(j.source+pt.source),ht=new RegExp(ft.source,"g");e.terminalNameToConstructor={},e.buildTopProduction=r,e.buildProdGast=o,e.getDirectlyContainedRanges=v;var dt=/\/\/.*/g,mt=/\/\*([^*]|[\r\n]|(\*+([^*\/]|[\r\n])))*\*+\//g,Tt=/(NAME\s*:\s*)?"([^\\"]|\\([bfnrtv"\\/]|u[0-9a-fA-F]{4}))*"/g,Et=/(NAME\s*:\s*)?'([^\\']|\\([bfnrtv'\\/]|u[0-9a-fA-F]{4}))*'/g;e.removeComments=y,e.removeStringLiterals=g,e.createRanges=R,e.createTerminalRanges=S,e.createRefsRanges=A,e.createAtLeastOneRanges=N,e.createAtLeastOneSepRanges=O,e.createManyRanges=I,e.createManySepRanges=L,e.createOptionRanges=k,e.createOrRanges=P;var vt=U.partial(D,"{","}"),yt=U.partial(D,"(",")");e.createOrPartRanges=x,e.findClosingOffset=D},function(t,e,n){"use strict";function r(t,e){return!(t<0||e<t)}Object.defineProperty(e,"__esModule",{value:!0});var i=function(){function t(t,e){if(this.start=t,this.end=e,!r(t,e))throw new Error("INVALID RANGE")}return t.prototype.contains=function(t){return this.start<=t&&this.end>=t},t.prototype.containsRange=function(t){return this.start<=t.start&&this.end>=t.end},t.prototype.isContainedInRange=function(t){return t.containsRange(this)},t.prototype.strictlyContainsRange=function(t){return this.start<t.start&&this.end>t.end},t.prototype.isStrictlyContainedInRange=function(t){return t.strictlyContainsRange(this)},t}();e.Range=i,e.isValidRange=r},function(t,e,n){"use strict";function r(t,e){for(var n=c.keys(t),r=n.length,i=0;i<r;i++)for(var o=n[i],a=t[o],s=a.length,u=0;u<s;u++){var l=a[u];void 0===l.tokenTypeIdx&&(void 0!==l.fullName?this[l.fullName](l.children,e):this[l.name](l.children,e))}}function i(t,e){var n=function(){};return l.defineNameProp(n,t+"BaseSemantics"),n.prototype={visit:function(t,e){if(c.isArray(t)){if(!(t.length>0))return;t=t[0]}return void 0!==t.fullName?this[t.fullName](t.children,e):this[t.name](t.children,e)},validateVisitor:function(){var t=a(this,e);if(!c.isEmpty(t)){var n=c.map(t,function(t){return t.msg});throw Error("Errors Detected in CST Visitor <"+l.functionName(this.constructor)+">:\n\t"+n.join("\n\n").replace(/\n/g,"\n\t"))}}},n.prototype.constructor=n,n._RULE_NAMES=e,n}function o(t,e,n){var i=function(){};l.defineNameProp(i,t+"BaseSemanticsWithDefaults");var o=Object.create(n.prototype);return c.forEach(e,function(t){o[t]=r}),i.prototype=o,i.prototype.constructor=i,i}function a(t,e){var n=s(t,e),r=u(t,e);return n.concat(r)}function s(t,e){var n=c.map(e,function(e){if(!c.isFunction(t[e]))return{msg:"Missing visitor method: <"+e+"> on "+l.functionName(t.constructor)+" CST Visitor.",type:f.MISSING_METHOD,methodName:e}});return c.compact(n)}function u(t,e){var n=[];for(var r in t)p.validTermsPattern.test(r)&&c.isFunction(t[r])&&!c.contains(h,r)&&!c.contains(e,r)&&n.push({msg:"Redundant visitor method: <"+r+"> on "+l.functionName(t.constructor)+" CST Visitor\nThere is no Grammar Rule corresponding to this method's name.\nFor utility methods on visitor classes use methods names that do not match /"+p.validTermsPattern.source+"/.",type:f.REDUNDANT_METHOD,methodName:r});return n}Object.defineProperty(e,"__esModule",{value:!0});var c=n(0),l=n(3),p=n(7);e.defaultVisit=r,e.createBaseSemanticVisitorConstructor=i,e.createBaseVisitorConstructorWithDefaults=o;var f;!function(t){t[t.REDUNDANT_METHOD=0]="REDUNDANT_METHOD",t[t.MISSING_METHOD=1]="MISSING_METHOD"}(f=e.CstVisitorDefinitionError||(e.CstVisitorDefinitionError={})),e.validateVisitor=a,e.validateMissingCstMethods=s;var h=["constructor","visit","validateVisitor"];e.validateRedundantMethods=u},function(t,e,n){"use strict";function r(t,e){void 0===e&&(e=u.defaultGrammarResolverErrorProvider);var n=new c(t,e);return n.resolveRefs(),n.errors}var i=this&&this.__extends||function(){var t=Object.setPrototypeOf||{__proto__:[]}instanceof Array&&function(t,e){t.__proto__=e}||function(t,e){for(var n in e)e.hasOwnProperty(n)&&(t[n]=e[n])};return function(e,n){function r(){this.constructor=e}t(e,n),e.prototype=null===n?Object.create(n):(r.prototype=n.prototype,new r)}}();Object.defineProperty(e,"__esModule",{value:!0});var o=n(9),a=n(0),s=n(4),u=n(6);e.resolveGrammar=r;var c=function(t){function e(e,n){var r=t.call(this)||this;return r.nameToTopRule=e,r.errMsgProvider=n,r.errors=[],r}return i(e,t),e.prototype.resolveRefs=function(){var t=this;a.forEach(this.nameToTopRule.values(),function(e){t.currTopLevel=e,e.accept(t)})},e.prototype.visitNonTerminal=function(t){var e=this.nameToTopRule.get(t.nonTerminalName);if(e)t.referencedRule=e;else{var n=this.errMsgProvider.buildRuleNotFoundError(this.currTopLevel,t);this.errors.push({message:n,type:o.ParserDefinitionErrorType.UNRESOLVED_SUBRULE_REF,ruleName:this.currTopLevel.name,unresolvedRefName:t.nonTerminalName})}},e}(s.GAstVisitor);e.GastRefResolverVisitor=c},function(t,e,n){"use strict";function r(){i.clearCache()}Object.defineProperty(e,"__esModule",{value:!0});var i=n(10);e.clearCache=r},function(t,e,n){"use strict";function r(t,e){var n=void 0===e?{}:e,r=n.resourceBase,o=void 0===r?"https://unpkg.com/chevrotain@"+i.VERSION+"/diagrams/":r,a=n.css;return"\n\x3c!-- This is a generated file --\x3e\n<!DOCTYPE html>\n<meta charset=\"utf-8\">\n<style>\n  body {\n    background-color: hsl(30, 20%, 95%)\n  }\n</style>\n\n\n<link rel='stylesheet' href='"+(void 0===a?"https://unpkg.com/chevrotain@"+i.VERSION+"/diagrams/diagrams.css":a)+"'>\n\n<script src='"+o+"vendor/railroad-diagrams.js'><\/script>\n<script src='"+o+"src/diagrams_builder.js'><\/script>\n<script src='"+o+"src/diagrams_behavior.js'><\/script>\n<script src='"+o+'src/main.js\'><\/script>\n\n<div id="diagrams" align="center"></div>    \n\n<script>\n    window.serializedGrammar = '+JSON.stringify(t,null,"  ")+';\n<\/script>\n\n<script>\n    var diagramsDiv = document.getElementById("diagrams");\n    main.drawDiagramsFromSerializedGrammar(serializedGrammar, diagramsDiv);\n<\/script>\n'}Object.defineProperty(e,"__esModule",{value:!0});var i=n(14);e.createSyntaxDiagramsCode=r},function(t,e,n){"use strict";function r(t){var e=o.genWrapperFunction({name:t.name,rules:t.rules}),r=new Function("tokenVocabulary","config","chevrotain",e);return function(e){return r(t.tokenVocabulary,e,n(16))}}function i(t){return o.genUmdModule({name:t.name,rules:t.rules})}Object.defineProperty(e,"__esModule",{value:!0});var o=n(34);e.generateParserFactory=r,e.generateParserModule=i},function(t,e,n){"use strict";function r(t){return"\n(function (root, factory) {\n    if (typeof define === 'function' && define.amd) {\n        // AMD. Register as an anonymous module.\n        define(['chevrotain'], factory);\n    } else if (typeof module === 'object' && module.exports) {\n        // Node. Does not work with strict CommonJS, but\n        // only CommonJS-like environments that support module.exports,\n        // like Node.\n        module.exports = factory(require('chevrotain'));\n    } else {\n        // Browser globals (root is window)\n        root.returnExports = factory(root.b);\n    }\n}(typeof self !== 'undefined' ? self : this, function (chevrotain) {\n\n"+o(t)+"\n    \nreturn {\n    "+t.name+": "+t.name+" \n}\n}));\n"}function i(t){return"    \n"+o(t)+"\nreturn new "+t.name+"(tokenVocabulary, config)    \n"}function o(t){return"\nfunction "+t.name+"(tokenVocabulary, config) {\n    // invoke super constructor\n    chevrotain.Parser.call(this, [], tokenVocabulary, config)\n\n    const $ = this\n\n    "+a(t.rules)+"\n\n    // very important to call this after all the rules have been defined.\n    // otherwise the parser may not work correctly as it will lack information\n    // derived during the self analysis phase.\n    chevrotain.Parser.performSelfAnalysis(this)\n}\n\n// inheritance as implemented in javascript in the previous decade... :(\n"+t.name+".prototype = Object.create(chevrotain.Parser.prototype)\n"+t.name+".prototype.constructor = "+t.name+"    \n    "}function a(t){return E.map(t,function(t){return s(t,1)}).join("\n")}function s(t,e){var n=T(e,'$.RULE("'+t.name+'", function() {')+_;return n+=m(t.definition,e+1),n+=T(e+1,"})")+_}function u(t,e){var n=v.tokenName(t.terminalType);return T(e,"$.CONSUME"+t.idx+"(this.tokensMap."+n+")"+_)}function c(t,e){return T(e,"$.SUBRULE"+t.idx+"($."+t.nonTerminalName+")"+_)}function l(t,e){var n=T(e,"$.OR"+t.idx+"([")+_;return n+=E.map(t.definition,function(t){return p(t,e+1)}).join(","+_),n+=_+T(e,"])"+_)}function p(t,e){var n=T(e,"{")+_;return t.name&&(n+=T(e+1,'NAME: "'+t.name+'",')+_),n+=T(e+1,"ALT: function() {")+_,n+=m(t.definition,e+1),n+=T(e+1,"}")+_,n+=T(e,"}")}function f(t,e){if(t instanceof y.NonTerminal)return c(t,e);if(t instanceof y.Option)return h("OPTION",t,e);if(t instanceof y.RepetitionMandatory)return h("AT_LEAST_ONE",t,e);if(t instanceof y.RepetitionMandatoryWithSeparator)return h("AT_LEAST_ONE_SEP",t,e);if(t instanceof y.RepetitionWithSeparator)return h("MANY_SEP",t,e);if(t instanceof y.Repetition)return h("MANY",t,e);if(t instanceof y.Alternation)return l(t,e);if(t instanceof y.Terminal)return u(t,e);if(t instanceof y.Flat)return m(t.definition,e);throw Error("non exhaustive match")}function h(t,e,n){var r=T(n,"$."+(t+e.idx)+"(");return e.name||e.separator?(r+="{"+_,e.name&&(r+=T(n+1,'NAME: "'+e.name+'"')+","+_),e.separator&&(r+=T(n+1,"SEP: this.tokensMap."+v.tokenName(e.separator))+","+_),r+="DEF: "+d(e.definition,n+2)+_,r+=T(n,"}")+_):r+=d(e.definition,n+1),r+=T(n,")")+_}function d(t,e){var n="function() {"+_;return n+=m(t,e),n+=T(e,"}")+_}function m(t,e){var n="";return E.forEach(t,function(t){n+=f(t,e+1)}),n}function T(t,e){return Array(4*t+1).join(" ")+e}Object.defineProperty(e,"__esModule",{value:!0});var E=n(0),v=n(2),y=n(1),_="\n";e.genUmdModule=r,e.genWrapperFunction=i,e.genClass=o,e.genAllRules=a,e.genRule=s,e.genTerminal=u,e.genNonTerminal=c,e.genAlternation=l,e.genSingleAlt=p},function(t,e,n){"use strict";function r(t,e){if(!(t instanceof e))throw new TypeError("Cannot call a class as a function")}function i(t,e,n){return e in t?Object.defineProperty(t,e,{value:n,enumerable:!0,configurable:!0,writable:!0}):t[e]=n,t}function o(t,e){var n=!0,r=!1,i=void 0;try{for(var o,a=e[Symbol.iterator]();!(n=(o=a.next()).done);n=!0){var s=o.value,u=t[s],c=!0,l=!1,p=void 0;try{for(var f,h=Object.keys(u)[Symbol.iterator]();!(c=(f=h.next()).done);c=!0){var d=f.value;"function"==typeof u[d]&&(u[d]=u[d].bind(t))}}catch(t){l=!0,p=t}finally{try{!c&&h.return&&h.return()}finally{if(l)throw p}}}}catch(t){r=!0,i=t}finally{try{!n&&a.return&&a.return()}finally{if(r)throw i}}return t}function a(t,e,n){return Object.keys(t).reduce(function(r,s){var u=t[s];return u=n.reduce(function(t,n){return p({},t,i({},n,p({},e[n],u[n])))},p({},e,u,{defaultRule:e})),u=o(u,n),u.childRules&&(u=p({},u,{childRules:a(u.childRules,e,n)})),p({},r,i({},s,u))},t)}function s(t,e,n,r){for(var o=arguments.length,a=Array(o>4?o-4:0),s=4;s<o;s++)a[s-4]=arguments[s];return p({},t,{data:Object.keys(t.data).reduce(function(t,o){var s;return p({},t,i({},o,n[o].join(t[o],(s=n[o])[r].apply(s,[e].concat(a)))))},t.data)})}function u(t,e){return e.isBlock&&(t=t.map(function(t,n){return Object.keys(t.data).reduce(function(t,r){return p({},t,{data:p({},t.data,i({},r,e[r].line(t,n)))})},t)})),t.slice(1).reduce(function(t,n){return Object.keys(t).reduce(function(t,r){return p({},t,i({},r,e[r].join(t[r],n.data[r])))},t)},t[0]?t[0].data:{})}Object.defineProperty(e,"__esModule",{value:!0});var c=function(){function t(t,e){var n=[],r=!0,i=!1,o=void 0;try{for(var a,s=t[Symbol.iterator]();!(r=(a=s.next()).done)&&(n.push(a.value),!e||n.length!==e);r=!0);}catch(t){i=!0,o=t}finally{try{!r&&s.return&&s.return()}finally{if(i)throw o}}return n}return function(e,n){if(Array.isArray(e))return e;if(Symbol.iterator in Object(e))return t(e,n);throw new TypeError("Invalid attempt to destructure non-iterable instance")}}(),l=function(){function t(t,e){for(var n=0;n<e.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,"value"in r&&(r.writable=!0),Object.defineProperty(t,r.key,r)}}return function(e,n,r){return n&&t(e.prototype,n),r&&t(e,r),e}}(),p=Object.assign||function(t){for(var e=1;e<arguments.length;e++){var n=arguments[e];for(var r in n)Object.prototype.hasOwnProperty.call(n,r)&&(t[r]=n[r])}return t},f=n(15),h=n(36),d={text:"",html:"",errors:[]},m=function(){function t(){var e=arguments.length>0&&void 0!==arguments[0]?arguments[0]:{};r(this,t),this.defaultRule=e.defaultRule||h.defaultRule,this.initial=e.initial||d,this.rules=e.rules||h.rules,this._rules=a(this.rules,this.defaultRule,Object.keys(this.initial))}return l(t,[{key:"getRule",value:function(t,e){var n=this._rules,r=!0,i=!1,o=void 0;try{for(var a,s=e[Symbol.iterator]();!(r=(a=s.next()).done);r=!0){var u=a.value;n=p({},n,n[u].childRules)}}catch(t){i=!0,o=t}finally{try{!r&&s.return&&s.return()}finally{if(i)throw o}}return n[t]||this.defaultRule}},{key:"mergeRules",value:function(t,e,n){function r(t,e){return Object.keys(e||{}).reduce(function(n,o){return p({},n,i({},o,p({},t[o],e[o],{childRules:r(t[o].childRules,e[o].childRules)})))},t)}this.initial=p({},this.initial,n),this.defaultRule=p({},this.defaultRule,e),this.rules=r(this.rules,t),this._rules=a(this.rules,this.defaultRule,Object.keys(this.initial))}},{key:"_runTokens",value:function(t,e,n,r){r=r.bind(this),n=n||{preventBlock:!1,namepath:[]};var i=void 0,o=void 0,a=r(null,null,t,e,n),s=c(a,3);for(i=s[0],o=s[1],t=s[2];t.length>0;){o=t[0],t=t.slice(1);var u=e;if("tag"===o.type&&(u=this.getRule(o.name,n.namepath),!u.isBlock||e.isBlock&&!n.preventBlock||(u=this.defaultRule)),"text"===o.type)n=e.textState(n,o);else{if("tag"!==o.type)throw new Error("Unexpected token type: "+o.type);n=u.nextState(n,o)}var l=r(i,o,t,u,n),p=c(l,3);i=p[0],o=p[1],t=p[2]}return i}},{key:"_group",value:function(t,e,n,r,i){var o=this;if(null==t)return[[],e,n];if("tag"===e.type){i=r.childState(i,e);var a=r.group(e,n,this,i),s=c(a,2);e=s[0],n=s[1];var u=e.groups.map(function(t){return p({},t,{contents:o.groupTokens(t.contents,r,r.childState(i,e))})});e=p({},e,{groups:u})}return t.push(e),[t,e,n]}},{key:"groupTokens",value:function(t,e,n){return e=e||p({},this.defaultRule,{isBlock:!0}),this._runTokens(t,e,n,this._group)}},{key:"_interpret",value:function(t,e,n,r,i){var o=this;if(null==t)t=[{data:p({},this.initial),wrap:!0}];else if("text"===e.type)e.newline&&r.isBlock?t.push({data:p({},this.initial),wrap:!0}):t.push(s(t.pop(),e,r,"text",i));else if("tag"===e.type){var a=e.groups.map(function(t){return p({},t,{data:o.interpretTokens(t.contents,r,r.childState(i,e))})});e=p({},e,{groups:a}),r.isBlock&&t.push({data:p({},this.initial),wrap:!1}),t.push(s(t.pop(),e,r,"tag",i)),r.isBlock&&t.push({data:p({},this.initial),wrap:!0})}return[t,e,n]}},{key:"interpretTokens",value:function(t,e,n){return e=e||p({},this.defaultRule,{isBlock:!0}),u(this._runTokens(t,e,n,this._interpret),e)}},{key:"parse",value:function(t){var e=(0,f.parse)(t),n=this.groupTokens(e.tokens);return n=this.interpretTokens(n),p({},n,{errors:e.errors.concat(n.errors||[])})}}]),t}();e.default=m},function(t,e,n){"use strict";function r(t,e){for(var n=[],r=0,i=-1,o=0;o<t.length;o++){var a=t[o];if(r<=0&&e(a)){i=o;break}"begin"===a.name?r++:"end"===a.name&&(r=Math.max(0,r-1)),n.push(a)}return[n,-1===i?[]:t.slice(i)]}function i(t){return{type:"group",implicit:!0,contents:t,position:{start:t[0].position&&t[0].position.start,end:t[t.length-1].position&&t[t.length-1].position.end}}}function o(t,e){return{type:"tag",name:t,implicit:!0,groups:e,position:arguments.length>2&&void 0!==arguments[2]?arguments[2]:{}}}Object.defineProperty(e,"__esModule",{value:!0});var a=function(){function t(t,e){var n=[],r=!0,i=!1,o=void 0;try{for(var a,s=t[Symbol.iterator]();!(r=(a=s.next()).done)&&(n.push(a.value),!e||n.length!==e);r=!0);}catch(t){i=!0,o=t}finally{try{!r&&s.return&&s.return()}finally{if(i)throw o}}return n}return function(e,n){if(Array.isArray(e))return e;if(Symbol.iterator in Object(e))return t(e,n);throw new TypeError("Invalid attempt to destructure non-iterable instance")}}(),s=Object.assign||function(t){for(var e=1;e<arguments.length;e++){var n=arguments[e];for(var r in n)Object.prototype.hasOwnProperty.call(n,r)&&(t[r]=n[r])}return t};e.splitTokensBeforeWhere=r,e.makeImplicitGroup=i,e.makeImplicitTag=o;var u={isBlock:!0,childState:function(t){return t=this.defaultRule.childState.apply(this,arguments),s({},t,{preventBlock:!1})},group:function(t,e,n,u){var c=this.defaultRule.group.apply(this,arguments),l=a(c,2);t=l[0],e=l[1];var p=t.groups[0]?n.interpretTokens(t.groups[0].contents).text.trim():"",f=r(e,function(t){return"end"===t.name}),h=a(f,2),d=h[0],m=h[1],T=t.groups.slice(1);if(d.length&&(T=T.concat([i(d)])),n.getRule(p,u.namepath).isBlock){var E=o(p,T,t.groups[0]?t.groups[0].position:null),v=i([E]);t=s({},t,{groups:t.groups.slice(0,1).concat([v])})}else t=s({},t,{groups:t.groups.slice(0,1).concat(T)});return[t,m]},text:{tag:function(t){var e=t.groups;return e.length<=1?"":e[e.length-1].data.text.trim()}},html:{tag:function(t){var e=t.groups;return e.length<=1?"":e[e.length-1].data.html.trim()}}},c={isBlock:!0,text:{tag:function(){return""}},html:{tag:function(){return""}}},l={isBlock:!0},p={isBlock:!0,html:{line:function(t){return t.wrap?"<h1>"+t.data.html.trim()+"</h1>":t.data.html}}},f={isBlock:!0,html:{line:function(t){return t.wrap?"<h2>"+t.data.html.trim()+"</h2>":t.data.html}}},h={isBlock:!0,html:{line:function(t){return t.wrap?"<h3>"+t.data.html.trim()+"</h3>":t.data.html}}},d={isBlock:!0,html:{line:function(t){return t.wrap?"<h4>"+t.data.html.trim()+"</h4>":t.data.html}}},m={isBlock:!0,html:{line:function(t){return t.wrap?"<h5>"+t.data.html.trim()+"</h5>":t.data.html}}},T={isBlock:!0,html:{line:function(t){return t.wrap?"<h6>"+t.data.html.trim()+"</h6>":t.data.html}}},E={isBlock:!0,html:{tag:function(){return"<hr />"}}},v={html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<strong>"+e[e.length-1].data.html.trim()+"</strong>"}}},y={html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<em>"+e[e.length-1].data.html.trim()+"</em>"}}},_={html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<strike>"+e[e.length-1].data.html.trim()+"</strike>"}}},g={html:{tag:function(t){var e=t.groups;if(0===e.length)return"";var n=e[0].data.html.trim(),r=e[e.length-1].data.html.trim();return"<a"+(n?' href="'+n+'"':"")+">"+r+"</a>"}}},R={html:{tag:function(t){var e=t.groups;if(0===e.length)return"";var n=e[0].data.text.trim(),r=e[1]?e[1].data.html.trim():"";return"<img"+(n?' src="'+n+'"':"")+(r?' alt="'+r+'"':"")+">"}}},S={isBlock:!0,childState:function(t){return t=this.defaultRule.childState.apply(this,arguments),s({},t,{preventBlock:!1})},nextState:function(t){return t=this.defaultRule.nextState.apply(this,arguments),s({},t,{preventBlock:!1})},group:function(t,e){var n=r(e,function(e){return e.name===t.name}),o=a(n,2),u=o[0],c=o[1];if(u.length){var l=i(u);return t=s({},t,{groups:t.groups.concat([l])}),[t,c]}return[t,e]},html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<li>"+e[e.length-1].data.html.trim()+"</li>"}}},A={isBlock:!0,html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<ol>"+e[e.length-1].data.html.trim()+"</ol>"}},childRules:{"-":S}},N={isBlock:!0,html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<ul>"+e[e.length-1].data.html.trim()+"</ul>"}},childRules:{"-":S}},O={isBlock:!0,html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<blockquote>"+e[e.length-1].data.html.trim()+"</blockquote>"}}},I={html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<code>"+e[e.length-1].data.html.trim()+"</code>"}}},L={isBlock:!0,group:function(t,e){return[t,e]},html:{tag:function(t){var e=t.groups;if(0===e.length)return"";var n=void 0;e.length>1&&(n=e[0].data.text.trim());var r=e[e.length-1].data.html;return'<pre><code class="hljs'+(n?" language-"+n:"")+'">'+r+"</code></pre>"},text:function(t){return t.text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")},line:function(t){return t.data.html.replace(/^\n/,"")}}},k={group:function(t,e){var n=r(e,function(e){return e.newline||e.name===t.name}),o=a(n,2),u=o[0],c=o[1];if(u.length){var l=i(u);return t=s({},t,{groups:t.groups.concat([l])}),[t,c]}return[t,e]},html:{tag:function(t){var e=t.groups;return 0===e.length?"<td></td>":"<td>"+e[e.length-1].data.html.trim()+"</td>"}}},P={group:function(t,e){var n=r(e,function(e){return e.newline||e.name===t.name}),o=a(n,2),u=o[0],c=o[1];if(u.length){var l=i(u);return t=s({},t,{groups:t.groups.concat([l])}),[t,c]}return[t,e]},html:{tag:function(t){var e=t.groups;return 0===e.length?"<th></th>":"<th>"+e[e.length-1].data.html.trim()+"</th>"}}},x={isBlock:!0,html:{line:function(t){return t.data.html.trim()?"<tr>"+t.data.html.trim()+"</tr>":""}},childRules:{"|":P}},C={isBlock:!0,group:function(t,e){var n=t.groups;if(0===n.length)return[t,e];var u=r(n[n.length-1].contents,function(t){return"tag"===t.type||t.text.trim()}),c=a(u,2),l=c[0],p=c[1],f=o("__header",[],null),h=l.concat([f]).concat(p);return t=s({},t,{groups:t.groups.concat([i(h)])}),[t,e]},html:{tag:function(t){var e=t.groups;return 0===e.length?"":"<table>"+e[e.length-1].data.html.trim()+"</table>"},line:function(t){return t.wrap?t.data.html.trim()?"<tr>"+t.data.html.trim()+"</tr>":"":t.data.html}},childRules:{"|":k,__header:x}},M={text:{tag:function(t){return t.name}},html:{tag:function(t){return t.name}}},F={text:{tag:function(){return" "}},html:{tag:function(){return"&nbsp;"}}},D={text:{tag:function(){return"\n"}},html:{tag:function(){return"<br />"}}},b=e.escapeRules={"\\":M,"{":M,"}":M,"`":M," ":F,"\n":D};e.rules=s({begin:u,end:c,document:l,h1:p,h2:f,h3:h,h4:d,h5:m,h6:T,hr:E,b:v,i:y,strike:_,link:g,image:R,steps:A,points:N,blockquote:O,code:I,codeblock:L,table:C},b),e.defaultRule={isBlock:!1,group:function(t,e){if(this.isBlock){var n=r(e,function(t){return t.newline}),o=a(n,2),u=o[0],c=o[1];if(u.length>0){var l=t.groups.concat([i(u)]);t=s({},t,{groups:l})}return[t,c]}return[t,e]},childState:function(t,e){return s({},t,{namepath:t.namepath.concat(e.name),lineStart:!1,preventBlock:!0})},textState:function(t,e){return s({},t,{lineStart:e.newline||!e.text.trim(),preventBlock:(!!e.text.trim()||t.preventBlock)&&!e.newline})},nextState:function(t){return s({},t,{lineStart:!1,preventBlock:!0})},text:{tag:function(t){var e=t.groups;return 0===e.length?"":e[e.length-1].data.text.trim()},text:function(t){return t.text},line:function(t){return t.data.text.trim()?t.data.text.trim()+"\n":""},join:function(t,e){return t+e}},html:{tag:function(t){var e=t.groups;return 0===e.length?"":e[e.length-1].data.html.trim()},text:function(t){return t.text.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace('"',"&quot;")},line:function(t){return t.wrap?t.data.html.trim()?"<p>"+t.data.html.trim()+"</p>":"":t.data.html},join:function(t,e){return t+e}},errors:{tag:function(t){return t.groups.reduce(function(t,e){return t.concat(e.data.errors||[])},[])},text:function(){return null},line:function(t){return t.data.errors},join:function(t,e){return null!=e?t.concat(e):t}}}}])});
+(function webpackUniversalModuleDefinition(root, factory) {
+	if(typeof exports === 'object' && typeof module === 'object')
+		module.exports = factory();
+	else if(typeof define === 'function' && define.amd)
+		define([], factory);
+	else {
+		var a = factory();
+		for(var i in a) (typeof exports === 'object' ? exports : root)[i] = a[i];
+	}
+})(typeof self !== 'undefined' ? self : this, function() {
+return /******/ (function(modules) { // webpackBootstrap
+/******/ 	// The module cache
+/******/ 	var installedModules = {};
+/******/
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/
+/******/ 		// Check if module is in cache
+/******/ 		if(installedModules[moduleId]) {
+/******/ 			return installedModules[moduleId].exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = installedModules[moduleId] = {
+/******/ 			i: moduleId,
+/******/ 			l: false,
+/******/ 			exports: {}
+/******/ 		};
+/******/
+/******/ 		// Execute the module function
+/******/ 		modules[moduleId].call(module.exports, module, module.exports, __webpack_require__);
+/******/
+/******/ 		// Flag the module as loaded
+/******/ 		module.l = true;
+/******/
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/
+/******/
+/******/ 	// expose the modules object (__webpack_modules__)
+/******/ 	__webpack_require__.m = modules;
+/******/
+/******/ 	// expose the module cache
+/******/ 	__webpack_require__.c = installedModules;
+/******/
+/******/ 	// define getter function for harmony exports
+/******/ 	__webpack_require__.d = function(exports, name, getter) {
+/******/ 		if(!__webpack_require__.o(exports, name)) {
+/******/ 			Object.defineProperty(exports, name, {
+/******/ 				configurable: false,
+/******/ 				enumerable: true,
+/******/ 				get: getter
+/******/ 			});
+/******/ 		}
+/******/ 	};
+/******/
+/******/ 	// getDefaultExport function for compatibility with non-harmony modules
+/******/ 	__webpack_require__.n = function(module) {
+/******/ 		var getter = module && module.__esModule ?
+/******/ 			function getDefault() { return module['default']; } :
+/******/ 			function getModuleExports() { return module; };
+/******/ 		__webpack_require__.d(getter, 'a', getter);
+/******/ 		return getter;
+/******/ 	};
+/******/
+/******/ 	// Object.prototype.hasOwnProperty.call
+/******/ 	__webpack_require__.o = function(object, property) { return Object.prototype.hasOwnProperty.call(object, property); };
+/******/
+/******/ 	// __webpack_public_path__
+/******/ 	__webpack_require__.p = "";
+/******/
+/******/ 	// Load entry module and return exports
+/******/ 	return __webpack_require__(__webpack_require__.s = 24);
+/******/ })
+/************************************************************************/
+/******/ ([
+/* 0 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+/*
+ Utils using lodash style API. (not necessarily 100% compliant) for functional and other utils.
+ These utils should replace usage of lodash in the production code base. not because they are any better...
+ but for the purpose of being a dependency free library.
+
+ The hotspots in the code are already written in imperative style for performance reasons.
+ so writing several dozen utils which may be slower than the original lodash, does not matter as much
+ considering they will not be invoked in hotspots...
+ */
+function isEmpty(arr) {
+    return arr && arr.length === 0;
+}
+exports.isEmpty = isEmpty;
+function keys(obj) {
+    if (obj === undefined || obj === null) {
+        return [];
+    }
+    return Object.keys(obj);
+}
+exports.keys = keys;
+function values(obj) {
+    var vals = [];
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+        vals.push(obj[keys[i]]);
+    }
+    return vals;
+}
+exports.values = values;
+function mapValues(obj, callback) {
+    var result = [];
+    var objKeys = keys(obj);
+    for (var idx = 0; idx < objKeys.length; idx++) {
+        var currKey = objKeys[idx];
+        result.push(callback.call(null, obj[currKey], currKey));
+    }
+    return result;
+}
+exports.mapValues = mapValues;
+function map(arr, callback) {
+    var result = [];
+    for (var idx = 0; idx < arr.length; idx++) {
+        result.push(callback.call(null, arr[idx], idx));
+    }
+    return result;
+}
+exports.map = map;
+function flatten(arr) {
+    var result = [];
+    for (var idx = 0; idx < arr.length; idx++) {
+        var currItem = arr[idx];
+        if (Array.isArray(currItem)) {
+            result = result.concat(flatten(currItem));
+        }
+        else {
+            result.push(currItem);
+        }
+    }
+    return result;
+}
+exports.flatten = flatten;
+function first(arr) {
+    return isEmpty(arr) ? undefined : arr[0];
+}
+exports.first = first;
+function last(arr) {
+    var len = arr && arr.length;
+    return len ? arr[len - 1] : undefined;
+}
+exports.last = last;
+function forEach(collection, iteratorCallback) {
+    /* istanbul ignore else */
+    if (Array.isArray(collection)) {
+        for (var i = 0; i < collection.length; i++) {
+            iteratorCallback.call(null, collection[i], i);
+        }
+    }
+    else if (isObject(collection)) {
+        var colKeys = keys(collection);
+        for (var i = 0; i < colKeys.length; i++) {
+            var key = colKeys[i];
+            var value = collection[key];
+            iteratorCallback.call(null, value, key);
+        }
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.forEach = forEach;
+function isString(item) {
+    return typeof item === "string";
+}
+exports.isString = isString;
+function isUndefined(item) {
+    return item === undefined;
+}
+exports.isUndefined = isUndefined;
+function isFunction(item) {
+    return item instanceof Function;
+}
+exports.isFunction = isFunction;
+function drop(arr, howMuch) {
+    if (howMuch === void 0) { howMuch = 1; }
+    return arr.slice(howMuch, arr.length);
+}
+exports.drop = drop;
+function dropRight(arr, howMuch) {
+    if (howMuch === void 0) { howMuch = 1; }
+    return arr.slice(0, arr.length - howMuch);
+}
+exports.dropRight = dropRight;
+function filter(arr, predicate) {
+    var result = [];
+    if (Array.isArray(arr)) {
+        for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (predicate.call(null, item)) {
+                result.push(item);
+            }
+        }
+    }
+    return result;
+}
+exports.filter = filter;
+function reject(arr, predicate) {
+    return filter(arr, function (item) { return !predicate(item); });
+}
+exports.reject = reject;
+function pick(obj, predicate) {
+    var keys = Object.keys(obj);
+    var result = {};
+    for (var i = 0; i < keys.length; i++) {
+        var currKey = keys[i];
+        var currItem = obj[currKey];
+        if (predicate(currItem)) {
+            result[currKey] = currItem;
+        }
+    }
+    return result;
+}
+exports.pick = pick;
+function has(obj, prop) {
+    if (isObject(obj)) {
+        return obj.hasOwnProperty(prop);
+    }
+    return false;
+}
+exports.has = has;
+function contains(arr, item) {
+    return find(arr, function (currItem) { return currItem === item; }) !== undefined ? true : false;
+}
+exports.contains = contains;
+/**
+ * shallow clone
+ */
+function cloneArr(arr) {
+    var newArr = [];
+    for (var i = 0; i < arr.length; i++) {
+        newArr.push(arr[i]);
+    }
+    return newArr;
+}
+exports.cloneArr = cloneArr;
+/**
+ * shallow clone
+ */
+function cloneObj(obj) {
+    var clonedObj = {};
+    for (var key in obj) {
+        /* istanbul ignore else */
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            clonedObj[key] = obj[key];
+        }
+    }
+    return clonedObj;
+}
+exports.cloneObj = cloneObj;
+function find(arr, predicate) {
+    for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        if (predicate.call(null, item)) {
+            return item;
+        }
+    }
+    return undefined;
+}
+exports.find = find;
+function findAll(arr, predicate) {
+    var found = [];
+    for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        if (predicate.call(null, item)) {
+            found.push(item);
+        }
+    }
+    return found;
+}
+exports.findAll = findAll;
+function reduce(arrOrObj, iterator, initial) {
+    var isArr = Array.isArray(arrOrObj);
+    var vals = isArr ? arrOrObj : values(arrOrObj);
+    var objKeys = isArr ? [] : keys(arrOrObj);
+    var accumulator = initial;
+    for (var i = 0; i < vals.length; i++) {
+        accumulator = iterator.call(null, accumulator, vals[i], isArr ? i : objKeys[i]);
+    }
+    return accumulator;
+}
+exports.reduce = reduce;
+function compact(arr) {
+    return reject(arr, function (item) { return item === null || item === undefined; });
+}
+exports.compact = compact;
+function uniq(arr, identity) {
+    if (identity === void 0) { identity = function (item) { return item; }; }
+    var identities = [];
+    return reduce(arr, function (result, currItem) {
+        var currIdentity = identity(currItem);
+        if (contains(identities, currIdentity)) {
+            return result;
+        }
+        else {
+            identities.push(currIdentity);
+            return result.concat(currItem);
+        }
+    }, []);
+}
+exports.uniq = uniq;
+function partial(func) {
+    var restArgs = [];
+    for (var _i = 1; _i < arguments.length; _i++) {
+        restArgs[_i - 1] = arguments[_i];
+    }
+    var firstArg = [null];
+    var allArgs = firstArg.concat(restArgs);
+    return Function.bind.apply(func, allArgs);
+}
+exports.partial = partial;
+function isArray(obj) {
+    return Array.isArray(obj);
+}
+exports.isArray = isArray;
+function isRegExp(obj) {
+    return obj instanceof RegExp;
+}
+exports.isRegExp = isRegExp;
+function isObject(obj) {
+    return obj instanceof Object;
+}
+exports.isObject = isObject;
+function every(arr, predicate) {
+    for (var i = 0; i < arr.length; i++) {
+        if (!predicate(arr[i], i)) {
+            return false;
+        }
+    }
+    return true;
+}
+exports.every = every;
+function difference(arr, values) {
+    return reject(arr, function (item) { return contains(values, item); });
+}
+exports.difference = difference;
+function some(arr, predicate) {
+    for (var i = 0; i < arr.length; i++) {
+        if (predicate(arr[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+exports.some = some;
+function indexOf(arr, value) {
+    for (var i = 0; i < arr.length; i++) {
+        if (arr[i] === value) {
+            return i;
+        }
+    }
+    return -1;
+}
+exports.indexOf = indexOf;
+function sortBy(arr, orderFunc) {
+    var result = cloneArr(arr);
+    result.sort(function (a, b) { return orderFunc(a) - orderFunc(b); });
+    return result;
+}
+exports.sortBy = sortBy;
+function zipObject(keys, values) {
+    if (keys.length !== values.length) {
+        throw Error("can't zipObject with different number of keys and values!");
+    }
+    var result = {};
+    for (var i = 0; i < keys.length; i++) {
+        result[keys[i]] = values[i];
+    }
+    return result;
+}
+exports.zipObject = zipObject;
+/**
+ * mutates! (and returns) target
+ */
+function assign(target) {
+    var sources = [];
+    for (var _i = 1; _i < arguments.length; _i++) {
+        sources[_i - 1] = arguments[_i];
+    }
+    for (var i = 0; i < sources.length; i++) {
+        var curSource = sources[i];
+        var currSourceKeys = keys(curSource);
+        for (var j = 0; j < currSourceKeys.length; j++) {
+            var currKey = currSourceKeys[j];
+            target[currKey] = curSource[currKey];
+        }
+    }
+    return target;
+}
+exports.assign = assign;
+/**
+ * mutates! (and returns) target
+ */
+function assignNoOverwrite(target) {
+    var sources = [];
+    for (var _i = 1; _i < arguments.length; _i++) {
+        sources[_i - 1] = arguments[_i];
+    }
+    for (var i = 0; i < sources.length; i++) {
+        var curSource = sources[i];
+        if (isUndefined(curSource)) {
+            continue;
+        }
+        var currSourceKeys = keys(curSource);
+        for (var j = 0; j < currSourceKeys.length; j++) {
+            var currKey = currSourceKeys[j];
+            if (!has(target, currKey)) {
+                target[currKey] = curSource[currKey];
+            }
+        }
+    }
+    return target;
+}
+exports.assignNoOverwrite = assignNoOverwrite;
+function defaults() {
+    var sources = [];
+    for (var _i = 0; _i < arguments.length; _i++) {
+        sources[_i] = arguments[_i];
+    }
+    return assignNoOverwrite.apply(null, [{}].concat(sources));
+}
+exports.defaults = defaults;
+function groupBy(arr, groupKeyFunc) {
+    var result = {};
+    forEach(arr, function (item) {
+        var currGroupKey = groupKeyFunc(item);
+        var currGroupArr = result[currGroupKey];
+        if (currGroupArr) {
+            currGroupArr.push(item);
+        }
+        else {
+            result[currGroupKey] = [item];
+        }
+    });
+    return result;
+}
+exports.groupBy = groupBy;
+/**
+ * Merge obj2 into obj1.
+ * Will overwrite existing properties with the same name
+ */
+function merge(obj1, obj2) {
+    var result = cloneObj(obj1);
+    var keys2 = keys(obj2);
+    for (var i = 0; i < keys2.length; i++) {
+        var key = keys2[i];
+        var value = obj2[key];
+        result[key] = value;
+    }
+    return result;
+}
+exports.merge = merge;
+function NOOP() { }
+exports.NOOP = NOOP;
+function IDENTITY(item) {
+    return item;
+}
+exports.IDENTITY = IDENTITY;
+/**
+ * Will return a new packed array with same values.
+ */
+function packArray(holeyArr) {
+    var result = [];
+    for (var i = 0; i < holeyArr.length; i++) {
+        var orgValue = holeyArr[i];
+        result.push(orgValue !== undefined ? orgValue : undefined);
+    }
+    return result;
+}
+exports.packArray = packArray;
+function PRINT_ERROR(msg) {
+    /* istanbul ignore else - can't override global.console in node.js */
+    if (console && console.error) {
+        console.error("Error: " + msg);
+    }
+}
+exports.PRINT_ERROR = PRINT_ERROR;
+function PRINT_WARNNING(msg) {
+    /* istanbul ignore else - can't override global.console in node.js*/
+    if (console && console.warn) {
+        console.warn("Error: " + msg);
+    }
+}
+exports.PRINT_WARNNING = PRINT_WARNNING;
+//# sourceMappingURL=utils.js.map
+
+/***/ }),
+/* 1 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var tokens_public_1 = __webpack_require__(2);
+var AbstractProduction = /** @class */ (function () {
+    function AbstractProduction(definition) {
+        this.definition = definition;
+    }
+    AbstractProduction.prototype.accept = function (visitor) {
+        visitor.visit(this);
+        utils_1.forEach(this.definition, function (prod) {
+            prod.accept(visitor);
+        });
+    };
+    return AbstractProduction;
+}());
+exports.AbstractProduction = AbstractProduction;
+var NonTerminal = /** @class */ (function (_super) {
+    __extends(NonTerminal, _super);
+    function NonTerminal(options) {
+        var _this = _super.call(this, []) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    Object.defineProperty(NonTerminal.prototype, "definition", {
+        get: function () {
+            if (this.referencedRule !== undefined) {
+                return this.referencedRule.definition;
+            }
+            return [];
+        },
+        set: function (definition) {
+            // immutable
+        },
+        enumerable: true,
+        configurable: true
+    });
+    NonTerminal.prototype.accept = function (visitor) {
+        visitor.visit(this);
+        // don't visit children of a reference, we will get cyclic infinite loops if we do so
+    };
+    return NonTerminal;
+}(AbstractProduction));
+exports.NonTerminal = NonTerminal;
+var Rule = /** @class */ (function (_super) {
+    __extends(Rule, _super);
+    function Rule(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.orgText = "";
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return Rule;
+}(AbstractProduction));
+exports.Rule = Rule;
+var Flat = /** @class */ (function (_super) {
+    __extends(Flat, _super);
+    // A named Flat production is used to indicate a Nested Rule in an alternation
+    function Flat(options) {
+        var _this = _super.call(this, options.definition) || this;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return Flat;
+}(AbstractProduction));
+exports.Flat = Flat;
+var Option = /** @class */ (function (_super) {
+    __extends(Option, _super);
+    function Option(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return Option;
+}(AbstractProduction));
+exports.Option = Option;
+var RepetitionMandatory = /** @class */ (function (_super) {
+    __extends(RepetitionMandatory, _super);
+    function RepetitionMandatory(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return RepetitionMandatory;
+}(AbstractProduction));
+exports.RepetitionMandatory = RepetitionMandatory;
+var RepetitionMandatoryWithSeparator = /** @class */ (function (_super) {
+    __extends(RepetitionMandatoryWithSeparator, _super);
+    function RepetitionMandatoryWithSeparator(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return RepetitionMandatoryWithSeparator;
+}(AbstractProduction));
+exports.RepetitionMandatoryWithSeparator = RepetitionMandatoryWithSeparator;
+var Repetition = /** @class */ (function (_super) {
+    __extends(Repetition, _super);
+    function Repetition(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return Repetition;
+}(AbstractProduction));
+exports.Repetition = Repetition;
+var RepetitionWithSeparator = /** @class */ (function (_super) {
+    __extends(RepetitionWithSeparator, _super);
+    function RepetitionWithSeparator(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return RepetitionWithSeparator;
+}(AbstractProduction));
+exports.RepetitionWithSeparator = RepetitionWithSeparator;
+var Alternation = /** @class */ (function (_super) {
+    __extends(Alternation, _super);
+    function Alternation(options) {
+        var _this = _super.call(this, options.definition) || this;
+        _this.idx = 1;
+        utils_1.assign(_this, options);
+        return _this;
+    }
+    return Alternation;
+}(AbstractProduction));
+exports.Alternation = Alternation;
+var Terminal = /** @class */ (function () {
+    function Terminal(options) {
+        this.idx = 1;
+        utils_1.assign(this, options);
+    }
+    Terminal.prototype.accept = function (visitor) {
+        visitor.visit(this);
+    };
+    return Terminal;
+}());
+exports.Terminal = Terminal;
+function serializeGrammar(topRules) {
+    return utils_1.map(topRules, serializeProduction);
+}
+exports.serializeGrammar = serializeGrammar;
+function serializeProduction(node) {
+    function convertDefinition(definition) {
+        return utils_1.map(definition, serializeProduction);
+    }
+    /* istanbul ignore else */
+    if (node instanceof NonTerminal) {
+        return {
+            type: "NonTerminal",
+            name: node.nonTerminalName,
+            idx: node.idx
+        };
+    }
+    else if (node instanceof Flat) {
+        return {
+            type: "Flat",
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof Option) {
+        return {
+            type: "Option",
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof RepetitionMandatory) {
+        return {
+            type: "RepetitionMandatory",
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof RepetitionMandatoryWithSeparator) {
+        return {
+            type: "RepetitionMandatoryWithSeparator",
+            separator: serializeProduction(new Terminal({ terminalType: node.separator })),
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof RepetitionWithSeparator) {
+        return {
+            type: "RepetitionWithSeparator",
+            separator: serializeProduction(new Terminal({ terminalType: node.separator })),
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof Repetition) {
+        return {
+            type: "Repetition",
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof Alternation) {
+        return {
+            type: "Alternation",
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else if (node instanceof Terminal) {
+        var serializedTerminal = {
+            type: "Terminal",
+            name: tokens_public_1.tokenName(node.terminalType),
+            label: tokens_public_1.tokenLabel(node.terminalType),
+            idx: node.idx
+        };
+        var pattern = node.terminalType.PATTERN;
+        if (node.terminalType.PATTERN) {
+            serializedTerminal.pattern = utils_1.isRegExp(pattern)
+                ? pattern.source
+                : pattern;
+        }
+        return serializedTerminal;
+    }
+    else if (node instanceof Rule) {
+        return {
+            type: "Rule",
+            name: node.name,
+            definition: convertDefinition(node.definition)
+        };
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.serializeProduction = serializeProduction;
+//# sourceMappingURL=gast_public.js.map
+
+/***/ }),
+/* 2 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var lang_extensions_1 = __webpack_require__(3);
+var lexer_public_1 = __webpack_require__(10);
+var tokens_1 = __webpack_require__(7);
+/**
+ *  This can be used to improve the quality/readability of error messages or syntax diagrams.
+ *
+ * @param {TokenType} clazz - A constructor for a Token subclass
+ * @returns {string} - The Human readable label for a Token if it exists.
+ */
+function tokenLabel(clazz) {
+    if (hasTokenLabel(clazz)) {
+        return clazz.LABEL;
+    }
+    else {
+        return tokenName(clazz);
+    }
+}
+exports.tokenLabel = tokenLabel;
+function hasTokenLabel(obj) {
+    return utils_1.isString(obj.LABEL) && obj.LABEL !== "";
+}
+exports.hasTokenLabel = hasTokenLabel;
+function tokenName(obj) {
+    // The tokenName property is needed under some old versions of node.js (0.10/0.12)
+    // where the Function.prototype.name property is not defined as a 'configurable' property
+    // enable producing readable error messages.
+    /* istanbul ignore if -> will only run in old versions of node.js */
+    if (utils_1.isObject(obj) &&
+        obj.hasOwnProperty("tokenName") &&
+        utils_1.isString(obj.tokenName)) {
+        return obj.tokenName;
+    }
+    else {
+        return lang_extensions_1.functionName(obj);
+    }
+}
+exports.tokenName = tokenName;
+var PARENT = "parent";
+var CATEGORIES = "categories";
+var LABEL = "label";
+var GROUP = "group";
+var PUSH_MODE = "push_mode";
+var POP_MODE = "pop_mode";
+var LONGER_ALT = "longer_alt";
+var LINE_BREAKS = "line_breaks";
+var START_CHARS_HINT = "start_chars_hint";
+/**
+ * @param {ITokenConfig} config - The configuration for
+ * @returns {TokenType} - A constructor for the new Token subclass
+ */
+function createToken(config) {
+    return createTokenInternal(config);
+}
+exports.createToken = createToken;
+function createTokenInternal(config) {
+    var tokenName = config.name;
+    var pattern = config.pattern;
+    var tokenType = {};
+    // can be overwritten according to:
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/
+    // name?redirectlocale=en-US&redirectslug=JavaScript%2FReference%2FGlobal_Objects%2FFunction%2Fname
+    /* istanbul ignore if -> will only run in old versions of node.js */
+    if (!lang_extensions_1.defineNameProp(tokenType, tokenName)) {
+        // hack to save the tokenName in situations where the constructor's name property cannot be reconfigured
+        tokenType.tokenName = tokenName;
+    }
+    if (!utils_1.isUndefined(pattern)) {
+        tokenType.PATTERN = pattern;
+    }
+    if (utils_1.has(config, PARENT)) {
+        throw "The parent property is no longer supported.\n" +
+            "See: https://github.com/SAP/chevrotain/issues/564#issuecomment-349062346 for details.";
+    }
+    if (utils_1.has(config, CATEGORIES)) {
+        tokenType.CATEGORIES = config[CATEGORIES];
+    }
+    tokens_1.augmentTokenTypes([tokenType]);
+    if (utils_1.has(config, LABEL)) {
+        tokenType.LABEL = config[LABEL];
+    }
+    if (utils_1.has(config, GROUP)) {
+        tokenType.GROUP = config[GROUP];
+    }
+    if (utils_1.has(config, POP_MODE)) {
+        tokenType.POP_MODE = config[POP_MODE];
+    }
+    if (utils_1.has(config, PUSH_MODE)) {
+        tokenType.PUSH_MODE = config[PUSH_MODE];
+    }
+    if (utils_1.has(config, LONGER_ALT)) {
+        tokenType.LONGER_ALT = config[LONGER_ALT];
+    }
+    if (utils_1.has(config, LINE_BREAKS)) {
+        tokenType.LINE_BREAKS = config[LINE_BREAKS];
+    }
+    if (utils_1.has(config, START_CHARS_HINT)) {
+        tokenType.START_CHARS_HINT = config[START_CHARS_HINT];
+    }
+    return tokenType;
+}
+exports.EOF = createToken({ name: "EOF", pattern: lexer_public_1.Lexer.NA });
+tokens_1.augmentTokenTypes([exports.EOF]);
+/**
+ * Utility to create Chevrotain Token "instances"
+ * Note that Chevrotain tokens are not real instances, and thus the instanceOf cannot be used.
+ *
+ * @param tokType
+ * @param image
+ * @param startOffset
+ * @param endOffset
+ * @param startLine
+ * @param endLine
+ * @param startColumn
+ * @param endColumn
+ * @returns {{image: string,
+ *            startOffset: number,
+ *            endOffset: number,
+ *            startLine: number,
+ *            endLine: number,
+ *            startColumn: number,
+ *            endColumn: number,
+ *            tokenType}}
+ */
+function createTokenInstance(tokType, image, startOffset, endOffset, startLine, endLine, startColumn, endColumn) {
+    return {
+        image: image,
+        startOffset: startOffset,
+        endOffset: endOffset,
+        startLine: startLine,
+        endLine: endLine,
+        startColumn: startColumn,
+        endColumn: endColumn,
+        tokenTypeIdx: tokType.tokenTypeIdx,
+        tokenType: tokType
+    };
+}
+exports.createTokenInstance = createTokenInstance;
+/**
+ * A Utility method to check if a token is of the type of the argument Token class.
+ * This utility is needed because Chevrotain tokens support "categories" which means
+ * A TokenType may have multiple categories, so a TokenType for the "true" literal in JavaScript
+ * May be both a Keyword Token and a Literal Token.
+ *
+ * @param token {IToken}
+ * @param tokType {TokenType}
+ * @returns {boolean}
+ */
+function tokenMatcher(token, tokType) {
+    return tokens_1.tokenStructuredMatcher(token, tokType);
+}
+exports.tokenMatcher = tokenMatcher;
+//# sourceMappingURL=tokens_public.js.map
+
+/***/ }),
+/* 3 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils = __webpack_require__(0);
+var utils_1 = __webpack_require__(0);
+function classNameFromInstance(instance) {
+    return functionName(instance.constructor);
+}
+exports.classNameFromInstance = classNameFromInstance;
+var FUNC_NAME_REGEXP = /^\s*function\s*(\S*)\s*\(/;
+var NAME = "name";
+/* istanbul ignore next too many hacks for IE/old versions of node.js here*/
+function functionName(func) {
+    // Engines that support Function.prototype.name OR the nth (n>1) time after
+    // the name has been computed in the following else block.
+    var existingNameProp = func.name;
+    if (existingNameProp) {
+        return existingNameProp;
+    }
+    // hack for IE and engines that do not support Object.defineProperty on function.name (Node.js 0.10 && 0.12)
+    var computedName = func.toString().match(FUNC_NAME_REGEXP)[1];
+    return computedName;
+}
+exports.functionName = functionName;
+/**
+ * @returns {boolean} - has the property been successfully defined
+ */
+function defineNameProp(obj, nameValue) {
+    var namePropDescriptor = Object.getOwnPropertyDescriptor(obj, NAME);
+    /* istanbul ignore else -> will only run in old versions of node.js */
+    if (utils_1.isUndefined(namePropDescriptor) || namePropDescriptor.configurable) {
+        Object.defineProperty(obj, NAME, {
+            enumerable: false,
+            configurable: true,
+            writable: false,
+            value: nameValue
+        });
+        return true;
+    }
+    /* istanbul ignore next -> will only run in old versions of node.js */
+    return false;
+}
+exports.defineNameProp = defineNameProp;
+/**
+ * simple Hashtable between a string and some generic value
+ * this should be removed once typescript supports ES6 style Hashtable
+ */
+var HashTable = /** @class */ (function () {
+    function HashTable() {
+        this._state = {};
+    }
+    HashTable.prototype.keys = function () {
+        return utils.keys(this._state);
+    };
+    HashTable.prototype.values = function () {
+        return utils.values(this._state);
+    };
+    HashTable.prototype.put = function (key, value) {
+        this._state[key] = value;
+    };
+    HashTable.prototype.putAll = function (other) {
+        this._state = utils.assign(this._state, other._state);
+    };
+    HashTable.prototype.get = function (key) {
+        // To avoid edge case with a key called "hasOwnProperty" we need to perform the commented out check below
+        // -> if (Object.prototype.hasOwnProperty.call(this._state, key)) { ... } <-
+        // however this costs nearly 25% of the parser's runtime.
+        // if someone decides to name their Parser class "hasOwnProperty" they deserve what they will get :)
+        return this._state[key];
+    };
+    HashTable.prototype.containsKey = function (key) {
+        return utils.has(this._state, key);
+    };
+    HashTable.prototype.clear = function () {
+        this._state = {};
+    };
+    return HashTable;
+}());
+exports.HashTable = HashTable;
+//# sourceMappingURL=lang_extensions.js.map
+
+/***/ }),
+/* 4 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var gast_public_1 = __webpack_require__(1);
+var GAstVisitor = /** @class */ (function () {
+    function GAstVisitor() {
+    }
+    GAstVisitor.prototype.visit = function (node) {
+        /* istanbul ignore next */
+        if (node instanceof gast_public_1.NonTerminal) {
+            return this.visitNonTerminal(node);
+        }
+        else if (node instanceof gast_public_1.Flat) {
+            return this.visitFlat(node);
+        }
+        else if (node instanceof gast_public_1.Option) {
+            return this.visitOption(node);
+        }
+        else if (node instanceof gast_public_1.RepetitionMandatory) {
+            return this.visitRepetitionMandatory(node);
+        }
+        else if (node instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+            return this.visitRepetitionMandatoryWithSeparator(node);
+        }
+        else if (node instanceof gast_public_1.RepetitionWithSeparator) {
+            return this.visitRepetitionWithSeparator(node);
+        }
+        else if (node instanceof gast_public_1.Repetition) {
+            return this.visitRepetition(node);
+        }
+        else if (node instanceof gast_public_1.Alternation) {
+            return this.visitAlternation(node);
+        }
+        else if (node instanceof gast_public_1.Terminal) {
+            return this.visitTerminal(node);
+        }
+        else if (node instanceof gast_public_1.Rule) {
+            return this.visitRule(node);
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+    };
+    GAstVisitor.prototype.visitNonTerminal = function (node) { };
+    GAstVisitor.prototype.visitFlat = function (node) { };
+    GAstVisitor.prototype.visitOption = function (node) { };
+    GAstVisitor.prototype.visitRepetition = function (node) { };
+    GAstVisitor.prototype.visitRepetitionMandatory = function (node) { };
+    GAstVisitor.prototype.visitRepetitionMandatoryWithSeparator = function (node) { };
+    GAstVisitor.prototype.visitRepetitionWithSeparator = function (node) { };
+    GAstVisitor.prototype.visitAlternation = function (node) { };
+    GAstVisitor.prototype.visitTerminal = function (node) { };
+    GAstVisitor.prototype.visitRule = function (node) { };
+    return GAstVisitor;
+}());
+exports.GAstVisitor = GAstVisitor;
+//# sourceMappingURL=gast_visitor_public.js.map
+
+/***/ }),
+/* 5 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var gast_public_1 = __webpack_require__(1);
+var gast_visitor_public_1 = __webpack_require__(4);
+var tokens_public_1 = __webpack_require__(2);
+function isSequenceProd(prod) {
+    return (prod instanceof gast_public_1.Flat ||
+        prod instanceof gast_public_1.Option ||
+        prod instanceof gast_public_1.Repetition ||
+        prod instanceof gast_public_1.RepetitionMandatory ||
+        prod instanceof gast_public_1.RepetitionMandatoryWithSeparator ||
+        prod instanceof gast_public_1.RepetitionWithSeparator ||
+        prod instanceof gast_public_1.Terminal ||
+        prod instanceof gast_public_1.Rule);
+}
+exports.isSequenceProd = isSequenceProd;
+function isOptionalProd(prod, alreadyVisited) {
+    if (alreadyVisited === void 0) { alreadyVisited = []; }
+    var isDirectlyOptional = prod instanceof gast_public_1.Option ||
+        prod instanceof gast_public_1.Repetition ||
+        prod instanceof gast_public_1.RepetitionWithSeparator;
+    if (isDirectlyOptional) {
+        return true;
+    }
+    // note that this can cause infinite loop if one optional empty TOP production has a cyclic dependency with another
+    // empty optional top rule
+    // may be indirectly optional ((A?B?C?) | (D?E?F?))
+    if (prod instanceof gast_public_1.Alternation) {
+        // for OR its enough for just one of the alternatives to be optional
+        return utils_1.some(prod.definition, function (subProd) {
+            return isOptionalProd(subProd, alreadyVisited);
+        });
+    }
+    else if (prod instanceof gast_public_1.NonTerminal && utils_1.contains(alreadyVisited, prod)) {
+        // avoiding stack overflow due to infinite recursion
+        return false;
+    }
+    else if (prod instanceof gast_public_1.AbstractProduction) {
+        if (prod instanceof gast_public_1.NonTerminal) {
+            alreadyVisited.push(prod);
+        }
+        return utils_1.every(prod.definition, function (subProd) {
+            return isOptionalProd(subProd, alreadyVisited);
+        });
+    }
+    else {
+        return false;
+    }
+}
+exports.isOptionalProd = isOptionalProd;
+function isBranchingProd(prod) {
+    return prod instanceof gast_public_1.Alternation;
+}
+exports.isBranchingProd = isBranchingProd;
+function getProductionDslName(prod) {
+    /* istanbul ignore else */
+    if (prod instanceof gast_public_1.NonTerminal) {
+        return "SUBRULE";
+    }
+    else if (prod instanceof gast_public_1.Option) {
+        return "OPTION";
+    }
+    else if (prod instanceof gast_public_1.Alternation) {
+        return "OR";
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatory) {
+        return "AT_LEAST_ONE";
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+        return "AT_LEAST_ONE_SEP";
+    }
+    else if (prod instanceof gast_public_1.RepetitionWithSeparator) {
+        return "MANY_SEP";
+    }
+    else if (prod instanceof gast_public_1.Repetition) {
+        return "MANY";
+    }
+    else if (prod instanceof gast_public_1.Terminal) {
+        return "CONSUME";
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.getProductionDslName = getProductionDslName;
+var GastCloneVisitor = /** @class */ (function (_super) {
+    __extends(GastCloneVisitor, _super);
+    function GastCloneVisitor() {
+        return _super !== null && _super.apply(this, arguments) || this;
+    }
+    GastCloneVisitor.prototype.visitNonTerminal = function (node) {
+        return new gast_public_1.NonTerminal({
+            nonTerminalName: node.nonTerminalName,
+            idx: node.idx
+        });
+    };
+    GastCloneVisitor.prototype.visitFlat = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.Flat({ definition: definition, name: node.name });
+    };
+    GastCloneVisitor.prototype.visitOption = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.Option({
+            definition: definition,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitRepetition = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.Repetition({
+            definition: definition,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitRepetitionMandatory = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.RepetitionMandatory({
+            definition: definition,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitRepetitionMandatoryWithSeparator = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.RepetitionMandatoryWithSeparator({
+            definition: definition,
+            separator: node.separator,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitRepetitionWithSeparator = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.RepetitionWithSeparator({
+            definition: definition,
+            separator: node.separator,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitAlternation = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.Alternation({
+            definition: definition,
+            idx: node.idx,
+            name: node.name
+        });
+    };
+    GastCloneVisitor.prototype.visitTerminal = function (node) {
+        return new gast_public_1.Terminal({
+            terminalType: node.terminalType,
+            idx: node.idx
+        });
+    };
+    GastCloneVisitor.prototype.visitRule = function (node) {
+        var _this = this;
+        var definition = utils_1.map(node.definition, function (currSubDef) {
+            return _this.visit(currSubDef);
+        });
+        return new gast_public_1.Rule({
+            name: node.name,
+            definition: definition,
+            orgText: node.orgText
+        });
+    };
+    return GastCloneVisitor;
+}(gast_visitor_public_1.GAstVisitor));
+function cloneProduction(prod) {
+    var cloningVisitor = new GastCloneVisitor();
+    return cloningVisitor.visit(prod);
+}
+exports.cloneProduction = cloneProduction;
+var DslMethodsCollectorVisitor = /** @class */ (function (_super) {
+    __extends(DslMethodsCollectorVisitor, _super);
+    function DslMethodsCollectorVisitor() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        // A minus is never valid in an identifier name
+        _this.separator = "-";
+        _this.dslMethods = {
+            option: [],
+            alternation: [],
+            repetition: [],
+            repetitionWithSeparator: [],
+            repetitionMandatory: [],
+            repetitionMandatoryWithSeparator: []
+        };
+        return _this;
+    }
+    DslMethodsCollectorVisitor.prototype.visitTerminal = function (terminal) {
+        var key = tokens_public_1.tokenName(terminal.terminalType) + this.separator + "Terminal";
+        if (!utils_1.has(this.dslMethods, key)) {
+            this.dslMethods[key] = [];
+        }
+        this.dslMethods[key].push(terminal);
+    };
+    DslMethodsCollectorVisitor.prototype.visitNonTerminal = function (subrule) {
+        var key = subrule.nonTerminalName + this.separator + "Terminal";
+        if (!utils_1.has(this.dslMethods, key)) {
+            this.dslMethods[key] = [];
+        }
+        this.dslMethods[key].push(subrule);
+    };
+    DslMethodsCollectorVisitor.prototype.visitOption = function (option) {
+        this.dslMethods.option.push(option);
+    };
+    DslMethodsCollectorVisitor.prototype.visitRepetitionWithSeparator = function (manySep) {
+        this.dslMethods.repetitionWithSeparator.push(manySep);
+    };
+    DslMethodsCollectorVisitor.prototype.visitRepetitionMandatory = function (atLeastOne) {
+        this.dslMethods.repetitionMandatory.push(atLeastOne);
+    };
+    DslMethodsCollectorVisitor.prototype.visitRepetitionMandatoryWithSeparator = function (atLeastOneSep) {
+        this.dslMethods.repetitionMandatoryWithSeparator.push(atLeastOneSep);
+    };
+    DslMethodsCollectorVisitor.prototype.visitRepetition = function (many) {
+        this.dslMethods.repetition.push(many);
+    };
+    DslMethodsCollectorVisitor.prototype.visitAlternation = function (or) {
+        this.dslMethods.alternation.push(or);
+    };
+    return DslMethodsCollectorVisitor;
+}(gast_visitor_public_1.GAstVisitor));
+exports.DslMethodsCollectorVisitor = DslMethodsCollectorVisitor;
+//# sourceMappingURL=gast.js.map
+
+/***/ }),
+/* 6 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils = __webpack_require__(0);
+var utils_1 = __webpack_require__(0);
+var parser_public_1 = __webpack_require__(8);
+var gast_1 = __webpack_require__(5);
+var tokens_public_1 = __webpack_require__(2);
+var lookahead_1 = __webpack_require__(18);
+var cst_1 = __webpack_require__(20);
+var interpreter_1 = __webpack_require__(11);
+var gast_public_1 = __webpack_require__(1);
+var gast_visitor_public_1 = __webpack_require__(4);
+function validateGrammar(topLevels, maxLookahead, tokenTypes, ignoredIssues, errMsgProvider, grammarName) {
+    var duplicateErrors = utils.map(topLevels, function (currTopLevel) {
+        return validateDuplicateProductions(currTopLevel, errMsgProvider);
+    });
+    var leftRecursionErrors = utils.map(topLevels, function (currTopRule) {
+        return validateNoLeftRecursion(currTopRule, currTopRule, errMsgProvider);
+    });
+    var emptyAltErrors = [];
+    var ambiguousAltsErrors = [];
+    // left recursion could cause infinite loops in the following validations.
+    // It is safest to first have the user fix the left recursion errors first and only then examine farther issues.
+    if (utils_1.every(leftRecursionErrors, utils_1.isEmpty)) {
+        emptyAltErrors = utils_1.map(topLevels, function (currTopRule) {
+            return validateEmptyOrAlternative(currTopRule, errMsgProvider);
+        });
+        ambiguousAltsErrors = utils_1.map(topLevels, function (currTopRule) {
+            return validateAmbiguousAlternationAlternatives(currTopRule, maxLookahead, ignoredIssues, errMsgProvider);
+        });
+    }
+    var termsNamespaceConflictErrors = checkTerminalAndNoneTerminalsNameSpace(topLevels, tokenTypes, errMsgProvider);
+    var tokenNameErrors = utils.map(tokenTypes, function (currTokType) {
+        return validateTokenName(currTokType, errMsgProvider);
+    });
+    var nestedRulesNameErrors = validateNestedRulesNames(topLevels, errMsgProvider);
+    var nestedRulesDuplicateErrors = validateDuplicateNestedRules(topLevels, errMsgProvider);
+    var emptyRepetitionErrors = validateSomeNonEmptyLookaheadPath(topLevels, maxLookahead, errMsgProvider);
+    var tooManyAltsErrors = utils_1.map(topLevels, function (curRule) {
+        return validateTooManyAlts(curRule, errMsgProvider);
+    });
+    var ruleNameErrors = utils_1.map(topLevels, function (curRule) {
+        return validateRuleName(curRule, errMsgProvider);
+    });
+    var duplicateRulesError = utils_1.map(topLevels, function (curRule) {
+        return validateRuleDoesNotAlreadyExist(curRule, topLevels, grammarName, errMsgProvider);
+    });
+    return utils.flatten(duplicateErrors.concat(tokenNameErrors, nestedRulesNameErrors, nestedRulesDuplicateErrors, emptyRepetitionErrors, leftRecursionErrors, emptyAltErrors, ambiguousAltsErrors, termsNamespaceConflictErrors, tooManyAltsErrors, ruleNameErrors, duplicateRulesError));
+}
+exports.validateGrammar = validateGrammar;
+function validateNestedRulesNames(topLevels, errMsgProvider) {
+    var result = [];
+    utils_1.forEach(topLevels, function (curTopLevel) {
+        var namedCollectorVisitor = new cst_1.NamedDSLMethodsCollectorVisitor("");
+        curTopLevel.accept(namedCollectorVisitor);
+        var nestedProds = utils_1.map(namedCollectorVisitor.result, function (currItem) { return currItem.orgProd; });
+        result.push(utils_1.map(nestedProds, function (currNestedProd) {
+            return validateNestedRuleName(curTopLevel, currNestedProd, errMsgProvider);
+        }));
+    });
+    return utils_1.flatten(result);
+}
+function validateDuplicateProductions(topLevelRule, errMsgProvider) {
+    var collectorVisitor = new OccurrenceValidationCollector();
+    topLevelRule.accept(collectorVisitor);
+    var allRuleProductions = collectorVisitor.allProductions;
+    var productionGroups = utils.groupBy(allRuleProductions, identifyProductionForDuplicates);
+    var duplicates = utils.pick(productionGroups, function (currGroup) {
+        return currGroup.length > 1;
+    });
+    var errors = utils.map(utils.values(duplicates), function (currDuplicates) {
+        var firstProd = utils.first(currDuplicates);
+        var msg = errMsgProvider.buildDuplicateFoundError(topLevelRule, currDuplicates);
+        var dslName = gast_1.getProductionDslName(firstProd);
+        var defError = {
+            message: msg,
+            type: parser_public_1.ParserDefinitionErrorType.DUPLICATE_PRODUCTIONS,
+            ruleName: topLevelRule.name,
+            dslName: dslName,
+            occurrence: firstProd.idx
+        };
+        var param = getExtraProductionArgument(firstProd);
+        if (param) {
+            defError.parameter = param;
+        }
+        return defError;
+    });
+    return errors;
+}
+function identifyProductionForDuplicates(prod) {
+    return gast_1.getProductionDslName(prod) + "_#_" + prod.idx + "_#_" + getExtraProductionArgument(prod);
+}
+exports.identifyProductionForDuplicates = identifyProductionForDuplicates;
+function getExtraProductionArgument(prod) {
+    if (prod instanceof gast_public_1.Terminal) {
+        return tokens_public_1.tokenName(prod.terminalType);
+    }
+    else if (prod instanceof gast_public_1.NonTerminal) {
+        return prod.nonTerminalName;
+    }
+    else {
+        return "";
+    }
+}
+var OccurrenceValidationCollector = /** @class */ (function (_super) {
+    __extends(OccurrenceValidationCollector, _super);
+    function OccurrenceValidationCollector() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        _this.allProductions = [];
+        return _this;
+    }
+    OccurrenceValidationCollector.prototype.visitNonTerminal = function (subrule) {
+        this.allProductions.push(subrule);
+    };
+    OccurrenceValidationCollector.prototype.visitOption = function (option) {
+        this.allProductions.push(option);
+    };
+    OccurrenceValidationCollector.prototype.visitRepetitionWithSeparator = function (manySep) {
+        this.allProductions.push(manySep);
+    };
+    OccurrenceValidationCollector.prototype.visitRepetitionMandatory = function (atLeastOne) {
+        this.allProductions.push(atLeastOne);
+    };
+    OccurrenceValidationCollector.prototype.visitRepetitionMandatoryWithSeparator = function (atLeastOneSep) {
+        this.allProductions.push(atLeastOneSep);
+    };
+    OccurrenceValidationCollector.prototype.visitRepetition = function (many) {
+        this.allProductions.push(many);
+    };
+    OccurrenceValidationCollector.prototype.visitAlternation = function (or) {
+        this.allProductions.push(or);
+    };
+    OccurrenceValidationCollector.prototype.visitTerminal = function (terminal) {
+        this.allProductions.push(terminal);
+    };
+    return OccurrenceValidationCollector;
+}(gast_visitor_public_1.GAstVisitor));
+exports.OccurrenceValidationCollector = OccurrenceValidationCollector;
+exports.validTermsPattern = /^[a-zA-Z_]\w*$/;
+exports.validNestedRuleName = new RegExp(exports.validTermsPattern.source.replace("^", "^\\$"));
+function validateRuleName(rule, errMsgProvider) {
+    var errors = [];
+    var ruleName = rule.name;
+    if (!ruleName.match(exports.validTermsPattern)) {
+        errors.push({
+            message: errMsgProvider.buildInvalidRuleNameError({
+                topLevelRule: rule,
+                expectedPattern: exports.validTermsPattern
+            }),
+            type: parser_public_1.ParserDefinitionErrorType.INVALID_RULE_NAME,
+            ruleName: ruleName
+        });
+    }
+    return errors;
+}
+exports.validateRuleName = validateRuleName;
+function validateNestedRuleName(topLevel, nestedProd, errMsgProvider) {
+    var errors = [];
+    var errMsg;
+    if (!nestedProd.name.match(exports.validNestedRuleName)) {
+        errMsg = errMsgProvider.buildInvalidNestedRuleNameError(topLevel, nestedProd);
+        errors.push({
+            message: errMsg,
+            type: parser_public_1.ParserDefinitionErrorType.INVALID_NESTED_RULE_NAME,
+            ruleName: topLevel.name
+        });
+    }
+    return errors;
+}
+exports.validateNestedRuleName = validateNestedRuleName;
+function validateTokenName(tokenType, errMsgProvider) {
+    var errors = [];
+    var tokTypeName = tokens_public_1.tokenName(tokenType);
+    if (!tokTypeName.match(exports.validTermsPattern)) {
+        errors.push({
+            message: errMsgProvider.buildTokenNameError({
+                tokenType: tokenType,
+                expectedPattern: exports.validTermsPattern
+            }),
+            type: parser_public_1.ParserDefinitionErrorType.INVALID_TOKEN_NAME
+        });
+    }
+    return errors;
+}
+exports.validateTokenName = validateTokenName;
+function validateRuleDoesNotAlreadyExist(rule, allRules, className, errMsgProvider) {
+    var errors = [];
+    var occurrences = utils_1.reduce(allRules, function (result, curRule) {
+        if (curRule.name === rule.name) {
+            return result + 1;
+        }
+        return result;
+    }, 0);
+    if (occurrences > 1) {
+        var errMsg = errMsgProvider.buildDuplicateRuleNameError({
+            topLevelRule: rule,
+            grammarName: className
+        });
+        errors.push({
+            message: errMsg,
+            type: parser_public_1.ParserDefinitionErrorType.DUPLICATE_RULE_NAME,
+            ruleName: rule.name
+        });
+    }
+    return errors;
+}
+exports.validateRuleDoesNotAlreadyExist = validateRuleDoesNotAlreadyExist;
+// TODO: is there anyway to get only the rule names of rules inherited from the super grammars?
+// This is not part of the IGrammarErrorProvider because the validation cannot be performed on
+// The grammar structure, only at runtime.
+function validateRuleIsOverridden(ruleName, definedRulesNames, className) {
+    var errors = [];
+    var errMsg;
+    if (!utils.contains(definedRulesNames, ruleName)) {
+        errMsg =
+            "Invalid rule override, rule: ->" + ruleName + "<- cannot be overridden in the grammar: ->" + className + "<-" +
+                "as it is not defined in any of the super grammars ";
+        errors.push({
+            message: errMsg,
+            type: parser_public_1.ParserDefinitionErrorType.INVALID_RULE_OVERRIDE,
+            ruleName: ruleName
+        });
+    }
+    return errors;
+}
+exports.validateRuleIsOverridden = validateRuleIsOverridden;
+function validateNoLeftRecursion(topRule, currRule, errMsgProvider, path) {
+    if (path === void 0) { path = []; }
+    var errors = [];
+    var nextNonTerminals = getFirstNoneTerminal(currRule.definition);
+    if (utils.isEmpty(nextNonTerminals)) {
+        return [];
+    }
+    else {
+        var ruleName = topRule.name;
+        var foundLeftRecursion = utils.contains(nextNonTerminals, topRule);
+        if (foundLeftRecursion) {
+            errors.push({
+                message: errMsgProvider.buildLeftRecursionError({
+                    topLevelRule: topRule,
+                    leftRecursionPath: path
+                }),
+                type: parser_public_1.ParserDefinitionErrorType.LEFT_RECURSION,
+                ruleName: ruleName
+            });
+        }
+        // we are only looking for cyclic paths leading back to the specific topRule
+        // other cyclic paths are ignored, we still need this difference to avoid infinite loops...
+        var validNextSteps = utils.difference(nextNonTerminals, path.concat([topRule]));
+        var errorsFromNextSteps = utils.map(validNextSteps, function (currRefRule) {
+            var newPath = utils.cloneArr(path);
+            newPath.push(currRefRule);
+            return validateNoLeftRecursion(topRule, currRefRule, errMsgProvider, newPath);
+        });
+        return errors.concat(utils.flatten(errorsFromNextSteps));
+    }
+}
+exports.validateNoLeftRecursion = validateNoLeftRecursion;
+function getFirstNoneTerminal(definition) {
+    var result = [];
+    if (utils.isEmpty(definition)) {
+        return result;
+    }
+    var firstProd = utils.first(definition);
+    /* istanbul ignore else */
+    if (firstProd instanceof gast_public_1.NonTerminal) {
+        result.push(firstProd.referencedRule);
+    }
+    else if (firstProd instanceof gast_public_1.Flat ||
+        firstProd instanceof gast_public_1.Option ||
+        firstProd instanceof gast_public_1.RepetitionMandatory ||
+        firstProd instanceof gast_public_1.RepetitionMandatoryWithSeparator ||
+        firstProd instanceof gast_public_1.RepetitionWithSeparator ||
+        firstProd instanceof gast_public_1.Repetition) {
+        result = result.concat(getFirstNoneTerminal(firstProd.definition));
+    }
+    else if (firstProd instanceof gast_public_1.Alternation) {
+        // each sub definition in alternation is a FLAT
+        result = utils.flatten(utils.map(firstProd.definition, function (currSubDef) {
+            return getFirstNoneTerminal(currSubDef.definition);
+        }));
+    }
+    else if (firstProd instanceof gast_public_1.Terminal) {
+        // nothing to see, move along
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+    var isFirstOptional = gast_1.isOptionalProd(firstProd);
+    var hasMore = definition.length > 1;
+    if (isFirstOptional && hasMore) {
+        var rest = utils.drop(definition);
+        return result.concat(getFirstNoneTerminal(rest));
+    }
+    else {
+        return result;
+    }
+}
+exports.getFirstNoneTerminal = getFirstNoneTerminal;
+var OrCollector = /** @class */ (function (_super) {
+    __extends(OrCollector, _super);
+    function OrCollector() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        _this.alternations = [];
+        return _this;
+    }
+    OrCollector.prototype.visitAlternation = function (node) {
+        this.alternations.push(node);
+    };
+    return OrCollector;
+}(gast_visitor_public_1.GAstVisitor));
+function validateEmptyOrAlternative(topLevelRule, errMsgProvider) {
+    var orCollector = new OrCollector();
+    topLevelRule.accept(orCollector);
+    var ors = orCollector.alternations;
+    var errors = utils.reduce(ors, function (errors, currOr) {
+        var exceptLast = utils.dropRight(currOr.definition);
+        var currErrors = utils.map(exceptLast, function (currAlternative, currAltIdx) {
+            var possibleFirstInAlt = interpreter_1.nextPossibleTokensAfter([currAlternative], [], null, 1);
+            if (utils.isEmpty(possibleFirstInAlt)) {
+                return {
+                    message: errMsgProvider.buildEmptyAlternationError({
+                        topLevelRule: topLevelRule,
+                        alternation: currOr,
+                        emptyChoiceIdx: currAltIdx
+                    }),
+                    type: parser_public_1.ParserDefinitionErrorType.NONE_LAST_EMPTY_ALT,
+                    ruleName: topLevelRule.name,
+                    occurrence: currOr.idx,
+                    alternative: currAltIdx + 1
+                };
+            }
+            else {
+                return null;
+            }
+        });
+        return errors.concat(utils.compact(currErrors));
+    }, []);
+    return errors;
+}
+exports.validateEmptyOrAlternative = validateEmptyOrAlternative;
+function validateAmbiguousAlternationAlternatives(topLevelRule, maxLookahead, ignoredIssues, errMsgProvider) {
+    var orCollector = new OrCollector();
+    topLevelRule.accept(orCollector);
+    var ors = orCollector.alternations;
+    var ignoredIssuesForCurrentRule = ignoredIssues[topLevelRule.name];
+    if (ignoredIssuesForCurrentRule) {
+        ors = utils_1.reject(ors, function (currOr) {
+            return ignoredIssuesForCurrentRule[gast_1.getProductionDslName(currOr) +
+                (currOr.idx === 0 ? "" : currOr.idx)];
+        });
+    }
+    var errors = utils.reduce(ors, function (result, currOr) {
+        var currOccurrence = currOr.idx;
+        var alternatives = lookahead_1.getLookaheadPathsForOr(currOccurrence, topLevelRule, maxLookahead);
+        var altsAmbiguityErrors = checkAlternativesAmbiguities(alternatives, currOr, topLevelRule, errMsgProvider);
+        var altsPrefixAmbiguityErrors = checkPrefixAlternativesAmbiguities(alternatives, currOr, topLevelRule, errMsgProvider);
+        return result.concat(altsAmbiguityErrors, altsPrefixAmbiguityErrors);
+    }, []);
+    return errors;
+}
+exports.validateAmbiguousAlternationAlternatives = validateAmbiguousAlternationAlternatives;
+var RepetionCollector = /** @class */ (function (_super) {
+    __extends(RepetionCollector, _super);
+    function RepetionCollector() {
+        var _this = _super !== null && _super.apply(this, arguments) || this;
+        _this.allProductions = [];
+        return _this;
+    }
+    RepetionCollector.prototype.visitRepetitionWithSeparator = function (manySep) {
+        this.allProductions.push(manySep);
+    };
+    RepetionCollector.prototype.visitRepetitionMandatory = function (atLeastOne) {
+        this.allProductions.push(atLeastOne);
+    };
+    RepetionCollector.prototype.visitRepetitionMandatoryWithSeparator = function (atLeastOneSep) {
+        this.allProductions.push(atLeastOneSep);
+    };
+    RepetionCollector.prototype.visitRepetition = function (many) {
+        this.allProductions.push(many);
+    };
+    return RepetionCollector;
+}(gast_visitor_public_1.GAstVisitor));
+exports.RepetionCollector = RepetionCollector;
+function validateTooManyAlts(topLevelRule, errMsgProvider) {
+    var orCollector = new OrCollector();
+    topLevelRule.accept(orCollector);
+    var ors = orCollector.alternations;
+    var errors = utils.reduce(ors, function (errors, currOr) {
+        if (currOr.definition.length > 255) {
+            errors.push({
+                message: errMsgProvider.buildTooManyAlternativesError({
+                    topLevelRule: topLevelRule,
+                    alternation: currOr
+                }),
+                type: parser_public_1.ParserDefinitionErrorType.TOO_MANY_ALTS,
+                ruleName: topLevelRule.name,
+                occurrence: currOr.idx
+            });
+        }
+        return errors;
+    }, []);
+    return errors;
+}
+exports.validateTooManyAlts = validateTooManyAlts;
+function validateSomeNonEmptyLookaheadPath(topLevelRules, maxLookahead, errMsgProvider) {
+    var errors = [];
+    utils_1.forEach(topLevelRules, function (currTopRule) {
+        var collectorVisitor = new RepetionCollector();
+        currTopRule.accept(collectorVisitor);
+        var allRuleProductions = collectorVisitor.allProductions;
+        utils_1.forEach(allRuleProductions, function (currProd) {
+            var prodType = lookahead_1.getProdType(currProd);
+            var currOccurrence = currProd.idx;
+            var paths = lookahead_1.getLookaheadPathsForOptionalProd(currOccurrence, currTopRule, prodType, maxLookahead);
+            var pathsInsideProduction = paths[0];
+            if (utils_1.isEmpty(utils_1.flatten(pathsInsideProduction))) {
+                var errMsg = errMsgProvider.buildEmptyRepetitionError({
+                    topLevelRule: currTopRule,
+                    repetition: currProd
+                });
+                errors.push({
+                    message: errMsg,
+                    type: parser_public_1.ParserDefinitionErrorType.NO_NON_EMPTY_LOOKAHEAD,
+                    ruleName: currTopRule.name
+                });
+            }
+        });
+    });
+    return errors;
+}
+exports.validateSomeNonEmptyLookaheadPath = validateSomeNonEmptyLookaheadPath;
+function checkAlternativesAmbiguities(alternatives, alternation, rule, errMsgProvider) {
+    var foundAmbiguousPaths = [];
+    var identicalAmbiguities = utils_1.reduce(alternatives, function (result, currAlt, currAltIdx) {
+        utils_1.forEach(currAlt, function (currPath) {
+            var altsCurrPathAppearsIn = [currAltIdx];
+            utils_1.forEach(alternatives, function (currOtherAlt, currOtherAltIdx) {
+                if (currAltIdx !== currOtherAltIdx &&
+                    lookahead_1.containsPath(currOtherAlt, currPath)) {
+                    altsCurrPathAppearsIn.push(currOtherAltIdx);
+                }
+            });
+            if (altsCurrPathAppearsIn.length > 1 &&
+                !lookahead_1.containsPath(foundAmbiguousPaths, currPath)) {
+                foundAmbiguousPaths.push(currPath);
+                result.push({
+                    alts: altsCurrPathAppearsIn,
+                    path: currPath
+                });
+            }
+        });
+        return result;
+    }, []);
+    var currErrors = utils.map(identicalAmbiguities, function (currAmbDescriptor) {
+        var ambgIndices = utils_1.map(currAmbDescriptor.alts, function (currAltIdx) { return currAltIdx + 1; });
+        var currMessage = errMsgProvider.buildAlternationAmbiguityError({
+            topLevelRule: rule,
+            alternation: alternation,
+            ambiguityIndices: ambgIndices,
+            prefixPath: currAmbDescriptor.path
+        });
+        return {
+            message: currMessage,
+            type: parser_public_1.ParserDefinitionErrorType.AMBIGUOUS_ALTS,
+            ruleName: rule.name,
+            occurrence: alternation.idx,
+            alternatives: [currAmbDescriptor.alts]
+        };
+    });
+    return currErrors;
+}
+function checkPrefixAlternativesAmbiguities(alternatives, alternation, rule, errMsgProvider) {
+    var errors = [];
+    // flatten
+    var pathsAndIndices = utils_1.reduce(alternatives, function (result, currAlt, idx) {
+        var currPathsAndIdx = utils_1.map(currAlt, function (currPath) {
+            return { idx: idx, path: currPath };
+        });
+        return result.concat(currPathsAndIdx);
+    }, []);
+    utils_1.forEach(pathsAndIndices, function (currPathAndIdx) {
+        var targetIdx = currPathAndIdx.idx;
+        var targetPath = currPathAndIdx.path;
+        var prefixAmbiguitiesPathsAndIndices = utils_1.findAll(pathsAndIndices, function (searchPathAndIdx) {
+            // prefix ambiguity can only be created from lower idx (higher priority) path
+            return (searchPathAndIdx.idx < targetIdx &&
+                // checking for strict prefix because identical lookaheads
+                // will be be detected using a different validation.
+                lookahead_1.isStrictPrefixOfPath(searchPathAndIdx.path, targetPath));
+        });
+        var currPathPrefixErrors = utils_1.map(prefixAmbiguitiesPathsAndIndices, function (currAmbPathAndIdx) {
+            var ambgIndices = [currAmbPathAndIdx.idx + 1, targetIdx + 1];
+            var occurrence = alternation.idx === 0 ? "" : alternation.idx;
+            var message = errMsgProvider.buildAlternationPrefixAmbiguityError({
+                topLevelRule: rule,
+                alternation: alternation,
+                ambiguityIndices: ambgIndices,
+                prefixPath: currAmbPathAndIdx.path
+            });
+            return {
+                message: message,
+                type: parser_public_1.ParserDefinitionErrorType.AMBIGUOUS_PREFIX_ALTS,
+                ruleName: rule.name,
+                occurrence: occurrence,
+                alternatives: ambgIndices
+            };
+        });
+        errors = errors.concat(currPathPrefixErrors);
+    });
+    return errors;
+}
+function checkTerminalAndNoneTerminalsNameSpace(topLevels, tokenTypes, errMsgProvider) {
+    var errors = [];
+    var tokenNames = utils_1.map(tokenTypes, function (currToken) { return tokens_public_1.tokenName(currToken); });
+    utils_1.forEach(topLevels, function (currRule) {
+        var currRuleName = currRule.name;
+        if (utils_1.contains(tokenNames, currRuleName)) {
+            var errMsg = errMsgProvider.buildNamespaceConflictError(currRule);
+            errors.push({
+                message: errMsg,
+                type: parser_public_1.ParserDefinitionErrorType.CONFLICT_TOKENS_RULES_NAMESPACE,
+                ruleName: currRuleName
+            });
+        }
+    });
+    return errors;
+}
+function validateDuplicateNestedRules(topLevelRules, errMsgProvider) {
+    var errors = [];
+    utils_1.forEach(topLevelRules, function (currTopRule) {
+        var namedCollectorVisitor = new cst_1.NamedDSLMethodsCollectorVisitor("");
+        currTopRule.accept(namedCollectorVisitor);
+        var prodsByGroup = utils_1.groupBy(namedCollectorVisitor.result, function (item) { return item.name; });
+        var duplicates = utils_1.pick(prodsByGroup, function (currGroup) {
+            return currGroup.length > 1;
+        });
+        utils_1.forEach(utils_1.values(duplicates), function (currDupGroup) {
+            var currDupProds = utils_1.map(currDupGroup, function (dupGroup) { return dupGroup.orgProd; });
+            var errMsg = errMsgProvider.buildDuplicateNestedRuleNameError(currTopRule, currDupProds);
+            errors.push({
+                message: errMsg,
+                type: parser_public_1.ParserDefinitionErrorType.DUPLICATE_NESTED_NAME,
+                ruleName: currTopRule.name
+            });
+        });
+    });
+    return errors;
+}
+//# sourceMappingURL=checks.js.map
+
+/***/ }),
+/* 7 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var lang_extensions_1 = __webpack_require__(3);
+var tokens_public_1 = __webpack_require__(2);
+function tokenStructuredMatcher(tokInstance, tokConstructor) {
+    var instanceType = tokInstance.tokenTypeIdx;
+    if (instanceType === tokConstructor.tokenTypeIdx) {
+        return true;
+    }
+    else {
+        return (tokConstructor.isParent === true &&
+            tokConstructor.categoryMatchesMap[instanceType] === true);
+    }
+}
+exports.tokenStructuredMatcher = tokenStructuredMatcher;
+// Optimized tokenMatcher in case our grammar does not use token categories
+// Being so tiny it is much more likely to be in-lined and this avoid the function call overhead
+function tokenStructuredMatcherNoCategories(token, tokType) {
+    return token.tokenTypeIdx === tokType.tokenTypeIdx;
+}
+exports.tokenStructuredMatcherNoCategories = tokenStructuredMatcherNoCategories;
+exports.tokenShortNameIdx = 1;
+exports.tokenIdxToClass = new lang_extensions_1.HashTable();
+function augmentTokenTypes(tokenTypes) {
+    // collect the parent Token Types as well.
+    var tokenTypesAndParents = expandCategories(tokenTypes);
+    // add required tokenType and categoryMatches properties
+    assignTokenDefaultProps(tokenTypesAndParents);
+    // fill up the categoryMatches
+    assignCategoriesMapProp(tokenTypesAndParents);
+    assignCategoriesTokensProp(tokenTypesAndParents);
+    utils_1.forEach(tokenTypesAndParents, function (tokType) {
+        tokType.isParent = tokType.categoryMatches.length > 0;
+    });
+}
+exports.augmentTokenTypes = augmentTokenTypes;
+function expandCategories(tokenTypes) {
+    var result = utils_1.cloneArr(tokenTypes);
+    var categories = tokenTypes;
+    var searching = true;
+    while (searching) {
+        categories = utils_1.compact(utils_1.flatten(utils_1.map(categories, function (currTokType) { return currTokType.CATEGORIES; })));
+        var newCategories = utils_1.difference(categories, result);
+        result = result.concat(newCategories);
+        if (utils_1.isEmpty(newCategories)) {
+            searching = false;
+        }
+        else {
+            categories = newCategories;
+        }
+    }
+    return result;
+}
+exports.expandCategories = expandCategories;
+function assignTokenDefaultProps(tokenTypes) {
+    utils_1.forEach(tokenTypes, function (currTokType) {
+        if (!hasShortKeyProperty(currTokType)) {
+            exports.tokenIdxToClass.put(exports.tokenShortNameIdx, currTokType);
+            currTokType.tokenTypeIdx = exports.tokenShortNameIdx++;
+        }
+        // CATEGORIES? : TokenType | TokenType[]
+        if (hasCategoriesProperty(currTokType) &&
+            !utils_1.isArray(currTokType.CATEGORIES)
+        // &&
+        // !isUndefined(currTokType.CATEGORIES.PATTERN)
+        ) {
+            currTokType.CATEGORIES = [currTokType.CATEGORIES];
+        }
+        if (!hasCategoriesProperty(currTokType)) {
+            currTokType.CATEGORIES = [];
+        }
+        if (!hasExtendingTokensTypesProperty(currTokType)) {
+            currTokType.categoryMatches = [];
+        }
+        if (!hasExtendingTokensTypesMapProperty(currTokType)) {
+            currTokType.categoryMatchesMap = {};
+        }
+        if (!hasTokenNameProperty(currTokType)) {
+            // saved for fast access during CST building.
+            currTokType.tokenName = tokens_public_1.tokenName(currTokType);
+        }
+    });
+}
+exports.assignTokenDefaultProps = assignTokenDefaultProps;
+function assignCategoriesTokensProp(tokenTypes) {
+    utils_1.forEach(tokenTypes, function (currTokType) {
+        // avoid duplications
+        currTokType.categoryMatches = [];
+        utils_1.forEach(currTokType.categoryMatchesMap, function (val, key) {
+            currTokType.categoryMatches.push(exports.tokenIdxToClass.get(key).tokenTypeIdx);
+        });
+    });
+}
+exports.assignCategoriesTokensProp = assignCategoriesTokensProp;
+function assignCategoriesMapProp(tokenTypes) {
+    utils_1.forEach(tokenTypes, function (currTokType) {
+        singleAssignCategoriesToksMap([], currTokType);
+    });
+}
+exports.assignCategoriesMapProp = assignCategoriesMapProp;
+function singleAssignCategoriesToksMap(path, nextNode) {
+    utils_1.forEach(path, function (pathNode) {
+        nextNode.categoryMatchesMap[pathNode.tokenTypeIdx] = true;
+    });
+    utils_1.forEach(nextNode.CATEGORIES, function (nextCategory) {
+        var newPath = path.concat(nextNode);
+        // avoids infinite loops due to cyclic categories.
+        if (!utils_1.contains(newPath, nextCategory)) {
+            singleAssignCategoriesToksMap(newPath, nextCategory);
+        }
+    });
+}
+exports.singleAssignCategoriesToksMap = singleAssignCategoriesToksMap;
+function hasShortKeyProperty(tokType) {
+    return utils_1.has(tokType, "tokenTypeIdx");
+}
+exports.hasShortKeyProperty = hasShortKeyProperty;
+function hasCategoriesProperty(tokType) {
+    return utils_1.has(tokType, "CATEGORIES");
+}
+exports.hasCategoriesProperty = hasCategoriesProperty;
+function hasExtendingTokensTypesProperty(tokType) {
+    return utils_1.has(tokType, "categoryMatches");
+}
+exports.hasExtendingTokensTypesProperty = hasExtendingTokensTypesProperty;
+function hasExtendingTokensTypesMapProperty(tokType) {
+    return utils_1.has(tokType, "categoryMatchesMap");
+}
+exports.hasExtendingTokensTypesMapProperty = hasExtendingTokensTypesMapProperty;
+function hasTokenNameProperty(tokType) {
+    return utils_1.has(tokType, "tokenName");
+}
+exports.hasTokenNameProperty = hasTokenNameProperty;
+function isTokenType(tokType) {
+    return utils_1.has(tokType, "tokenTypeIdx");
+}
+exports.isTokenType = isTokenType;
+//# sourceMappingURL=tokens.js.map
+
+/***/ }),
+/* 8 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var cache = __webpack_require__(9);
+var cache_1 = __webpack_require__(9);
+var exceptions_public_1 = __webpack_require__(17);
+var lang_extensions_1 = __webpack_require__(3);
+var checks_1 = __webpack_require__(6);
+var utils_1 = __webpack_require__(0);
+var follow_1 = __webpack_require__(29);
+var tokens_public_1 = __webpack_require__(2);
+var lookahead_1 = __webpack_require__(18);
+var gast_builder_1 = __webpack_require__(30);
+var interpreter_1 = __webpack_require__(11);
+var constants_1 = __webpack_require__(22);
+var gast_1 = __webpack_require__(5);
+var tokens_1 = __webpack_require__(7);
+var cst_1 = __webpack_require__(20);
+var keys_1 = __webpack_require__(21);
+var cst_visitor_1 = __webpack_require__(32);
+var errors_public_1 = __webpack_require__(13);
+var gast_public_1 = __webpack_require__(1);
+var gast_resolver_public_1 = __webpack_require__(23);
+var ParserDefinitionErrorType;
+(function (ParserDefinitionErrorType) {
+    ParserDefinitionErrorType[ParserDefinitionErrorType["INVALID_RULE_NAME"] = 0] = "INVALID_RULE_NAME";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["DUPLICATE_RULE_NAME"] = 1] = "DUPLICATE_RULE_NAME";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["INVALID_RULE_OVERRIDE"] = 2] = "INVALID_RULE_OVERRIDE";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["DUPLICATE_PRODUCTIONS"] = 3] = "DUPLICATE_PRODUCTIONS";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["UNRESOLVED_SUBRULE_REF"] = 4] = "UNRESOLVED_SUBRULE_REF";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["LEFT_RECURSION"] = 5] = "LEFT_RECURSION";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["NONE_LAST_EMPTY_ALT"] = 6] = "NONE_LAST_EMPTY_ALT";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["AMBIGUOUS_ALTS"] = 7] = "AMBIGUOUS_ALTS";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["CONFLICT_TOKENS_RULES_NAMESPACE"] = 8] = "CONFLICT_TOKENS_RULES_NAMESPACE";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["INVALID_TOKEN_NAME"] = 9] = "INVALID_TOKEN_NAME";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["INVALID_NESTED_RULE_NAME"] = 10] = "INVALID_NESTED_RULE_NAME";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["DUPLICATE_NESTED_NAME"] = 11] = "DUPLICATE_NESTED_NAME";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["NO_NON_EMPTY_LOOKAHEAD"] = 12] = "NO_NON_EMPTY_LOOKAHEAD";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["AMBIGUOUS_PREFIX_ALTS"] = 13] = "AMBIGUOUS_PREFIX_ALTS";
+    ParserDefinitionErrorType[ParserDefinitionErrorType["TOO_MANY_ALTS"] = 14] = "TOO_MANY_ALTS";
+})(ParserDefinitionErrorType = exports.ParserDefinitionErrorType || (exports.ParserDefinitionErrorType = {}));
+var IN_RULE_RECOVERY_EXCEPTION = "InRuleRecoveryException";
+exports.END_OF_FILE = tokens_public_1.createTokenInstance(tokens_public_1.EOF, "", NaN, NaN, NaN, NaN, NaN, NaN);
+Object.freeze(exports.END_OF_FILE);
+var DEFAULT_PARSER_CONFIG = Object.freeze({
+    recoveryEnabled: false,
+    maxLookahead: 4,
+    ignoredIssues: {},
+    dynamicTokensEnabled: false,
+    // TODO: Document this breaking change, can it be mitigated?
+    // TODO: change to true
+    outputCst: false,
+    errorMessageProvider: errors_public_1.defaultParserErrorProvider
+});
+var DEFAULT_RULE_CONFIG = Object.freeze({
+    recoveryValueFunc: function () { return undefined; },
+    resyncEnabled: true
+});
+/**
+ * Convenience used to express an empty alternative in an OR (alternation).
+ * can be used to more clearly describe the intent in a case of empty alternation.
+ *
+ * For example:
+ *
+ * 1. without using EMPTY_ALT:
+ *
+ *    this.OR([
+ *      {ALT: () => {
+ *        this.CONSUME1(OneTok)
+ *        return "1"
+ *      }},
+ *      {ALT: () => {
+ *        this.CONSUME1(TwoTok)
+ *        return "2"
+ *      }},
+ *      {ALT: () => { // implicitly empty because there are no invoked grammar rules (OR/MANY/CONSUME...) inside this alternative.
+ *        return "666"
+ *      }},
+ *    ])
+ *
+ *
+ * 2. using EMPTY_ALT:
+ *
+ *    this.OR([
+ *      {ALT: () => {
+ *        this.CONSUME1(OneTok)
+ *        return "1"
+ *      }},
+ *      {ALT: () => {
+ *        this.CONSUME1(TwoTok)
+ *        return "2"
+ *      }},
+ *      {ALT: EMPTY_ALT("666")}, // explicitly empty, clearer intent
+ *    ])
+ *
+ */
+function EMPTY_ALT(value) {
+    if (value === void 0) { value = undefined; }
+    return function () {
+        return value;
+    };
+}
+exports.EMPTY_ALT = EMPTY_ALT;
+var EOF_FOLLOW_KEY = {};
+/**
+ * A Recognizer capable of self analysis to determine it's grammar structure
+ * This is used for more advanced features requiring such information.
+ * For example: Error Recovery, Automatic lookahead calculation.
+ */
+var Parser = /** @class */ (function () {
+    function Parser(input, tokenVocabulary, config) {
+        if (config === void 0) { config = DEFAULT_PARSER_CONFIG; }
+        this._errors = [];
+        this.isBackTrackingStack = [];
+        this.RULE_STACK = [];
+        this.RULE_OCCURRENCE_STACK = [];
+        this.CST_STACK = [];
+        this.tokensMap = undefined;
+        this.definedRulesNames = [];
+        this.shortRuleNameToFull = new lang_extensions_1.HashTable();
+        this.fullRuleNameToShort = new lang_extensions_1.HashTable();
+        // The shortName Index must be coded "after" the first 8bits to enable building unique lookahead keys
+        this.ruleShortNameIdx = 256;
+        this.LAST_EXPLICIT_RULE_STACK = [];
+        this.selfAnalysisDone = false;
+        this.currIdx = -1;
+        /**
+         * Only used internally for storing productions as they are built for the first time.
+         * The final productions should be accessed from the static cache.
+         */
+        this._productions = new lang_extensions_1.HashTable();
+        this.input = input;
+        // configuration
+        this.recoveryEnabled = utils_1.has(config, "recoveryEnabled")
+            ? config.recoveryEnabled
+            : DEFAULT_PARSER_CONFIG.recoveryEnabled;
+        // performance optimization, NOOP will be inlined which
+        // effectively means that this optional feature does not exist
+        // when not used.
+        if (!this.recoveryEnabled) {
+            this.attemptInRepetitionRecovery = utils_1.NOOP;
+        }
+        this.dynamicTokensEnabled = utils_1.has(config, "dynamicTokensEnabled")
+            ? config.dynamicTokensEnabled
+            : DEFAULT_PARSER_CONFIG.dynamicTokensEnabled;
+        this.maxLookahead = utils_1.has(config, "maxLookahead")
+            ? config.maxLookahead
+            : DEFAULT_PARSER_CONFIG.maxLookahead;
+        this.ignoredIssues = utils_1.has(config, "ignoredIssues")
+            ? config.ignoredIssues
+            : DEFAULT_PARSER_CONFIG.ignoredIssues;
+        this.outputCst = utils_1.has(config, "outputCst")
+            ? config.outputCst
+            : DEFAULT_PARSER_CONFIG.outputCst;
+        this.errorMessageProvider = utils_1.defaults(config.errorMessageProvider, DEFAULT_PARSER_CONFIG.errorMessageProvider);
+        if (!this.outputCst) {
+            this.cstInvocationStateUpdate = utils_1.NOOP;
+            this.cstFinallyStateUpdate = utils_1.NOOP;
+            this.cstPostTerminal = utils_1.NOOP;
+            this.cstPostNonTerminal = utils_1.NOOP;
+            this.getLastExplicitRuleShortName = this.getLastExplicitRuleShortNameNoCst;
+            this.getPreviousExplicitRuleShortName = this.getPreviousExplicitRuleShortNameNoCst;
+            this.getLastExplicitRuleOccurrenceIndex = this.getLastExplicitRuleOccurrenceIndexNoCst;
+            this.manyInternal = this.manyInternalNoCst;
+            this.orInternal = this.orInternalNoCst;
+            this.optionInternal = this.optionInternalNoCst;
+            this.atLeastOneInternal = this.atLeastOneInternalNoCst;
+            this.manySepFirstInternal = this.manySepFirstInternalNoCst;
+            this.atLeastOneSepFirstInternal = this.atLeastOneSepFirstInternalNoCst;
+        }
+        this.className = lang_extensions_1.classNameFromInstance(this);
+        this.firstAfterRepMap = cache.getFirstAfterRepForClass(this.className);
+        this.classLAFuncs = cache.getLookaheadFuncsForClass(this.className);
+        if (!cache.CLASS_TO_DEFINITION_ERRORS.containsKey(this.className)) {
+            this.definitionErrors = [];
+            cache.CLASS_TO_DEFINITION_ERRORS.put(this.className, this.definitionErrors);
+        }
+        else {
+            this.definitionErrors = cache.CLASS_TO_DEFINITION_ERRORS.get(this.className);
+        }
+        if (utils_1.isArray(tokenVocabulary)) {
+            this.tokensMap = utils_1.reduce(tokenVocabulary, function (acc, tokenClazz) {
+                acc[tokens_public_1.tokenName(tokenClazz)] = tokenClazz;
+                return acc;
+            }, {});
+        }
+        else if (utils_1.has(tokenVocabulary, "modes") &&
+            utils_1.every(utils_1.flatten(utils_1.values(tokenVocabulary.modes)), tokens_1.isTokenType)) {
+            var allTokenTypes = utils_1.flatten(utils_1.values(tokenVocabulary.modes));
+            var uniqueTokens = utils_1.uniq(allTokenTypes);
+            this.tokensMap = utils_1.reduce(uniqueTokens, function (acc, tokenClazz) {
+                acc[tokens_public_1.tokenName(tokenClazz)] = tokenClazz;
+                return acc;
+            }, {});
+        }
+        else if (utils_1.isObject(tokenVocabulary)) {
+            this.tokensMap = utils_1.cloneObj(tokenVocabulary);
+        }
+        else {
+            throw new Error("<tokensDictionary> argument must be An Array of Token constructors" +
+                " A dictionary of Token constructors or an IMultiModeLexerDefinition");
+        }
+        var noTokenCategoriesUsed = utils_1.every(utils_1.values(tokenVocabulary), function (tokenConstructor) { return utils_1.isEmpty(tokenConstructor.categoryMatches); });
+        this.tokenMatcher = noTokenCategoriesUsed
+            ? tokens_1.tokenStructuredMatcherNoCategories
+            : tokens_1.tokenStructuredMatcher;
+        // always add EOF to the tokenNames -> constructors map. it is useful to assure all the input has been
+        // parsed with a clear error message ("expecting EOF but found ...")
+        /* tslint:disable */
+        this.tokensMap["EOF"] = tokens_public_1.EOF;
+        /* tslint:enable */
+        // Because ES2015+ syntax should be supported for creating Token classes
+        // We cannot assume that the Token classes were created using the "extendToken" utilities
+        // Therefore we must augment the Token classes both on Lexer initialization and on Parser initialization
+        tokens_1.augmentTokenTypes(utils_1.values(this.tokensMap));
+    }
+    Parser.performSelfAnalysis = function (parserInstance) {
+        var definitionErrors = [];
+        var defErrorsMsgs;
+        parserInstance.selfAnalysisDone = true;
+        var className = lang_extensions_1.classNameFromInstance(parserInstance);
+        // can't test this with nyc tool, instrumentation causes the class name to be not empty.
+        /* istanbul ignore if */
+        if (className === "") {
+            // just a simple "throw Error" without any fancy "definition error" because the logic below relies on a unique parser name to
+            // save/access those definition errors...
+            /* istanbul ignore next */
+            throw Error("A Parser's constructor may not be an anonymous Function, it must be a named function\n" +
+                "The constructor's name is used at runtime for performance (caching) purposes.");
+        }
+        // this information should only be computed once
+        if (!cache.CLASS_TO_SELF_ANALYSIS_DONE.containsKey(className)) {
+            cache.CLASS_TO_SELF_ANALYSIS_DONE.put(className, true);
+            var orgProductions_1 = parserInstance._productions;
+            var clonedProductions_1 = new lang_extensions_1.HashTable();
+            // clone the grammar productions to support grammar inheritance. requirements:
+            // 1. We want to avoid rebuilding the grammar every time so a cache for the productions is used.
+            // 2. We need to collect the production from multiple grammars in an inheritance scenario during constructor invocation
+            //    so the myGast variable is used.
+            // 3. If a Production has been overridden references to it in the GAST must also be updated.
+            utils_1.forEach(orgProductions_1.keys(), function (key) {
+                var value = orgProductions_1.get(key);
+                clonedProductions_1.put(key, gast_1.cloneProduction(value));
+            });
+            cache.getProductionsForClass(className).putAll(clonedProductions_1);
+            // assumes this cache has been initialized (in the relevant parser's constructor)
+            // TODO: consider making the self analysis a member method to resolve this.
+            // that way it won't be callable before the constructor has been invoked...
+            definitionErrors = cache.CLASS_TO_DEFINITION_ERRORS.get(className);
+            var resolverErrors = gast_resolver_public_1.resolveGrammar({
+                rules: clonedProductions_1.values()
+            });
+            definitionErrors.push.apply(definitionErrors, resolverErrors); // mutability for the win?
+            // only perform additional grammar validations IFF no resolving errors have occurred.
+            // as unresolved grammar may lead to unhandled runtime exceptions in the follow up validations.
+            if (utils_1.isEmpty(resolverErrors)) {
+                var validationErrors = gast_resolver_public_1.validateGrammar({
+                    rules: clonedProductions_1.values(),
+                    maxLookahead: parserInstance.maxLookahead,
+                    tokenTypes: utils_1.values(parserInstance.tokensMap),
+                    ignoredIssues: parserInstance.ignoredIssues,
+                    errMsgProvider: errors_public_1.defaultGrammarValidatorErrorProvider,
+                    grammarName: className
+                });
+                definitionErrors.push.apply(definitionErrors, validationErrors); // mutability for the win?
+            }
+            if (!utils_1.isEmpty(definitionErrors) &&
+                !Parser.DEFER_DEFINITION_ERRORS_HANDLING) {
+                defErrorsMsgs = utils_1.map(definitionErrors, function (defError) { return defError.message; });
+                throw new Error("Parser Definition Errors detected:\n " + defErrorsMsgs.join("\n-------------------------------\n"));
+            }
+            if (utils_1.isEmpty(definitionErrors)) {
+                // this analysis may fail if the grammar is not perfectly valid
+                var allFollows = follow_1.computeAllProdsFollows(clonedProductions_1.values());
+                cache.setResyncFollowsForClass(className, allFollows);
+            }
+            var cstAnalysisResult = cst_1.analyzeCst(clonedProductions_1.values(), parserInstance.fullRuleNameToShort);
+            cache.CLASS_TO_ALL_RULE_NAMES.put(className, cstAnalysisResult.allRuleNames);
+        }
+        // reThrow the validation errors each time an erroneous parser is instantiated
+        if (!utils_1.isEmpty(cache.CLASS_TO_DEFINITION_ERRORS.get(className)) &&
+            !Parser.DEFER_DEFINITION_ERRORS_HANDLING) {
+            defErrorsMsgs = utils_1.map(cache.CLASS_TO_DEFINITION_ERRORS.get(className), function (defError) { return defError.message; });
+            throw new Error("Parser Definition Errors detected:\n " + defErrorsMsgs.join("\n-------------------------------\n"));
+        }
+    };
+    Object.defineProperty(Parser.prototype, "errors", {
+        get: function () {
+            return utils_1.cloneArr(this._errors);
+        },
+        set: function (newErrors) {
+            this._errors = newErrors;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    /**
+     * Resets the parser state, should be overridden for custom parsers which "carry" additional state.
+     * When overriding, remember to also invoke the super implementation!
+     */
+    Parser.prototype.reset = function () {
+        this.resetLexerState();
+        this.isBackTrackingStack = [];
+        this.errors = [];
+        this.RULE_STACK = [];
+        this.LAST_EXPLICIT_RULE_STACK = [];
+        this.CST_STACK = [];
+        this.RULE_OCCURRENCE_STACK = [];
+    };
+    Parser.prototype.isAtEndOfInput = function () {
+        return this.tokenMatcher(this.LA(1), tokens_public_1.EOF);
+    };
+    Parser.prototype.getBaseCstVisitorConstructor = function () {
+        var cachedConstructor = cache_1.CLASS_TO_BASE_CST_VISITOR.get(this.className);
+        if (utils_1.isUndefined(cachedConstructor)) {
+            var allRuleNames = cache_1.CLASS_TO_ALL_RULE_NAMES.get(this.className);
+            cachedConstructor = cst_visitor_1.createBaseSemanticVisitorConstructor(this.className, allRuleNames);
+            cache_1.CLASS_TO_BASE_CST_VISITOR.put(this.className, cachedConstructor);
+        }
+        return cachedConstructor;
+    };
+    Parser.prototype.getBaseCstVisitorConstructorWithDefaults = function () {
+        var cachedConstructor = cache_1.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS.get(this.className);
+        if (utils_1.isUndefined(cachedConstructor)) {
+            var allRuleNames = cache_1.CLASS_TO_ALL_RULE_NAMES.get(this.className);
+            var baseConstructor = this.getBaseCstVisitorConstructor();
+            cachedConstructor = cst_visitor_1.createBaseVisitorConstructorWithDefaults(this.className, allRuleNames, baseConstructor);
+            cache_1.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS.put(this.className, cachedConstructor);
+        }
+        return cachedConstructor;
+    };
+    Parser.prototype.getGAstProductions = function () {
+        return cache.getProductionsForClass(this.className);
+    };
+    // This is more than a convenience method.
+    // It is mostly used to draw the diagrams and having this method present on the parser instance
+    // can avoid certain situations in which the serialization logic would fail due to multiple versions of chevrotain
+    // bundled (due to multiple prototype chains and "instanceof" usage).
+    Parser.prototype.getSerializedGastProductions = function () {
+        return gast_public_1.serializeGrammar(cache.getProductionsForClass(this.className).values());
+    };
+    /**
+     * @param startRuleName {string}
+     * @param precedingInput {IToken[]} - The token vector up to (not including) the content assist point
+     * @returns {ISyntacticContentAssistPath[]}
+     */
+    Parser.prototype.computeContentAssist = function (startRuleName, precedingInput) {
+        var startRuleGast = cache
+            .getProductionsForClass(this.className)
+            .get(startRuleName);
+        if (utils_1.isUndefined(startRuleGast)) {
+            throw Error("Rule ->" + startRuleName + "<- does not exist in this grammar.");
+        }
+        return interpreter_1.nextPossibleTokensAfter([startRuleGast], precedingInput, this.tokenMatcher, this.maxLookahead);
+    };
+    /**
+     * @param grammarRule - The rule to try and parse in backtracking mode.
+     * @param args - argumens to be passed to the grammar rule execution
+     *
+     * @return {TokenType():boolean} a lookahead function that will try to parse the given grammarRule and will return true if succeed.
+     */
+    Parser.prototype.BACKTRACK = function (grammarRule, args) {
+        return function () {
+            // save org state
+            this.isBackTrackingStack.push(1);
+            var orgState = this.saveRecogState();
+            try {
+                grammarRule.apply(this, args);
+                // if no exception was thrown we have succeed parsing the rule.
+                return true;
+            }
+            catch (e) {
+                if (exceptions_public_1.isRecognitionException(e)) {
+                    return false;
+                }
+                else {
+                    throw e;
+                }
+            }
+            finally {
+                this.reloadRecogState(orgState);
+                this.isBackTrackingStack.pop();
+            }
+        };
+    };
+    Parser.prototype.SAVE_ERROR = function (error) {
+        if (exceptions_public_1.isRecognitionException(error)) {
+            error.context = {
+                ruleStack: this.getHumanReadableRuleStack(),
+                ruleOccurrenceStack: utils_1.cloneArr(this.RULE_OCCURRENCE_STACK)
+            };
+            this._errors.push(error);
+            return error;
+        }
+        else {
+            throw Error("Trying to save an Error which is not a RecognitionException");
+        }
+    };
+    Parser.prototype.isBackTracking = function () {
+        return !utils_1.isEmpty(this.isBackTrackingStack);
+    };
+    Parser.prototype.getCurrRuleFullName = function () {
+        var shortName = this.getLastExplicitRuleShortName();
+        return this.shortRuleNameToFull.get(shortName);
+    };
+    Parser.prototype.shortRuleNameToFullName = function (shortName) {
+        return this.shortRuleNameToFull.get(shortName);
+    };
+    Parser.prototype.getHumanReadableRuleStack = function () {
+        var _this = this;
+        if (!utils_1.isEmpty(this.LAST_EXPLICIT_RULE_STACK)) {
+            return utils_1.map(this.LAST_EXPLICIT_RULE_STACK, function (currIdx) {
+                return _this.shortRuleNameToFullName(_this.RULE_STACK[currIdx]);
+            });
+        }
+        else {
+            return utils_1.map(this.RULE_STACK, function (currShortName) {
+                return _this.shortRuleNameToFullName(currShortName);
+            });
+        }
+    };
+    // Parsing DSL
+    /**
+     *
+     * A Parsing DSL method use to consume a single terminal Token.
+     * a Token will be consumed, IFF the next token in the token vector matches <tokType>.
+     * otherwise the parser will attempt to perform error recovery.
+     *
+     * The index in the method name indicates the unique occurrence of a terminal consumption
+     * inside a the top level rule. What this means is that if a terminal appears
+     * more than once in a single rule, each appearance must have a difference index.
+     *
+     * for example:
+     *
+     * function parseQualifiedName() {
+     *    this.CONSUME1(Identifier);
+     *    this.MANY(()=> {
+     *       this.CONSUME1(Dot);
+     *       this.CONSUME2(Identifier); // <-- here we use CONSUME2 because the terminal
+     *    });                           //     'Identifier' has already appeared previously in the
+     *                                  //     the rule 'parseQualifiedName'
+     * }
+     *
+     * @param tokType - The Type of the token to be consumed.
+     * @param options - optional properties to modify the behavior of CONSUME.
+     */
+    Parser.prototype.CONSUME = function (tokType, options) {
+        return this.consumeInternal(tokType, 0, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME1 = function (tokType, options) {
+        return this.consumeInternal(tokType, 1, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME2 = function (tokType, options) {
+        return this.consumeInternal(tokType, 2, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME3 = function (tokType, options) {
+        return this.consumeInternal(tokType, 3, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME4 = function (tokType, options) {
+        return this.consumeInternal(tokType, 4, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME5 = function (tokType, options) {
+        return this.consumeInternal(tokType, 5, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME6 = function (tokType, options) {
+        return this.consumeInternal(tokType, 6, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME7 = function (tokType, options) {
+        return this.consumeInternal(tokType, 7, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME8 = function (tokType, options) {
+        return this.consumeInternal(tokType, 8, options);
+    };
+    /**
+     * @see CONSUME
+     */
+    Parser.prototype.CONSUME9 = function (tokType, options) {
+        return this.consumeInternal(tokType, 9, options);
+    };
+    /**
+     * The Parsing DSL Method is used by one rule to call another.
+     *
+     * This may seem redundant as it does not actually do much.
+     * However using it is mandatory for all sub rule invocations.
+     * calling another rule without wrapping in SUBRULE(...)
+     * will cause errors/mistakes in the Recognizer's self analysis,
+     * which will lead to errors in error recovery/automatic lookahead calculation
+     * and any other functionality relying on the Recognizer's self analysis
+     * output.
+     *
+     * As in CONSUME the index in the method name indicates the occurrence
+     * of the sub rule invocation in its rule.
+     *
+     * @param {TokenType} ruleToCall - The rule to invoke.
+     * @param options - optional properties to modify the behavior of CONSUME.
+     * @returns {*} - The result of invoking ruleToCall.
+     */
+    Parser.prototype.SUBRULE = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 0, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE1 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 1, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE2 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 2, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE3 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 3, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE4 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 4, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE5 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 5, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE6 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 6, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE7 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 7, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE8 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 8, options);
+    };
+    /**
+     * @see SUBRULE
+     */
+    Parser.prototype.SUBRULE9 = function (ruleToCall, options) {
+        return this.subruleInternal(ruleToCall, 9, options);
+    };
+    /**
+     * Parsing DSL Method that Indicates an Optional production
+     * in EBNF notation: [...].
+     *
+     * Note that there are two syntax forms:
+     * - Passing the grammar action directly:
+     *      this.OPTION(()=> {
+     *        this.CONSUME(Digit)}
+     *      );
+     *
+     * - using an "options" object:
+     *      this.OPTION({
+     *        GATE:predicateFunc,
+     *        DEF: ()=>{
+     *          this.CONSUME(Digit)
+     *        }});
+     *
+     * The optional 'GATE' property in "options" object form can be used to add constraints
+     * to invoking the grammar action.
+     *
+     * As in CONSUME the index in the method name indicates the occurrence
+     * of the optional production in it's top rule.
+     *
+     * @param  actionORMethodDef - The grammar action to optionally invoke once
+     *                             or an "OPTIONS" object describing the grammar action and optional properties.
+     *
+     * @returns {OUT}
+     */
+    Parser.prototype.OPTION = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 0);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION1 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 1);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION2 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 2);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION3 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 3);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION4 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 4);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION5 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 5);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION6 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 6);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION7 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 7);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION8 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 8);
+    };
+    /**
+     * @see OPTION
+     */
+    Parser.prototype.OPTION9 = function (actionORMethodDef) {
+        return this.optionInternal(actionORMethodDef, 9);
+    };
+    /**
+     * Parsing DSL method that indicates a choice between a set of alternatives must be made.
+     * This is equivalent to EBNF alternation (A | B | C | D ...)
+     *
+     * There are a couple of syntax forms for the inner alternatives array.
+     *
+     * Passing alternatives array directly:
+     *        this.OR([
+     *           {ALT:()=>{this.CONSUME(One)}},
+     *           {ALT:()=>{this.CONSUME(Two)}},
+     *           {ALT:()=>{this.CONSUME(Three)}}
+     *        ])
+     *
+     * Passing alternative array directly with predicates (GATE).
+     *        this.OR([
+     *           {GATE: predicateFunc1, ALT:()=>{this.CONSUME(One)}},
+     *           {GATE: predicateFuncX, ALT:()=>{this.CONSUME(Two)}},
+     *           {GATE: predicateFuncX, ALT:()=>{this.CONSUME(Three)}}
+     *        ])
+     *
+     * These syntax forms can also be mixed:
+     *        this.OR([
+     *           {GATE: predicateFunc1, ALT:()=>{this.CONSUME(One)}},
+     *           {ALT:()=>{this.CONSUME(Two)}},
+     *           {ALT:()=>{this.CONSUME(Three)}}
+     *        ])
+     *
+     * Additionally an "options" object may be used:
+     * this.OR({
+     *          DEF:[
+     *            {ALT:()=>{this.CONSUME(One)}},
+     *            {ALT:()=>{this.CONSUME(Two)}},
+     *            {ALT:()=>{this.CONSUME(Three)}}
+     *          ],
+     *          // OPTIONAL property
+     *          ERR_MSG: "A Number"
+     *        })
+     *
+     * The 'predicateFuncX' in the long form can be used to add constraints to choosing the alternative.
+     *
+     * As in CONSUME the index in the method name indicates the occurrence
+     * of the alternation production in it's top rule.
+     *
+     * @param altsOrOpts - A set of alternatives or an "OPTIONS" object describing the alternatives and optional properties.
+     *
+     * @returns {*} - The result of invoking the chosen alternative.
+     */
+    Parser.prototype.OR = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 0);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR1 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 1);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR2 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 2);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR3 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 3);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR4 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 4);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR5 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 5);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR6 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 6);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR7 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 7);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR8 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 8);
+    };
+    /**
+     * @see OR
+     */
+    Parser.prototype.OR9 = function (altsOrOpts) {
+        return this.orInternal(altsOrOpts, 9);
+    };
+    /**
+     * Parsing DSL method, that indicates a repetition of zero or more.
+     * This is equivalent to EBNF repetition {...}.
+     *
+     * Note that there are two syntax forms:
+     * - Passing the grammar action directly:
+     *        this.MANY(()=>{
+     *                        this.CONSUME(Comma)
+     *                        this.CONSUME(Digit)
+     *                      })
+     *
+     * - using an "options" object:
+     *        this.MANY({
+     *                   GATE: predicateFunc,
+     *                   DEF: () => {
+     *                          this.CONSUME(Comma)
+     *                          this.CONSUME(Digit)
+     *                        }
+     *                 });
+     *
+     * The optional 'GATE' property in "options" object form can be used to add constraints
+     * to invoking the grammar action.
+     *
+     * As in CONSUME the index in the method name indicates the occurrence
+     * of the repetition production in it's top rule.
+     *
+     * @param actionORMethodDef - The grammar action to optionally invoke multiple times
+     *                             or an "OPTIONS" object describing the grammar action and optional properties.
+     *
+     * @returns {OUT[]}
+     */
+    Parser.prototype.MANY = function (actionORMethodDef) {
+        return this.manyInternal(0, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY1 = function (actionORMethodDef) {
+        return this.manyInternal(1, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY2 = function (actionORMethodDef) {
+        return this.manyInternal(2, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY3 = function (actionORMethodDef) {
+        return this.manyInternal(3, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY4 = function (actionORMethodDef) {
+        return this.manyInternal(4, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY5 = function (actionORMethodDef) {
+        return this.manyInternal(5, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY6 = function (actionORMethodDef) {
+        return this.manyInternal(6, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY7 = function (actionORMethodDef) {
+        return this.manyInternal(7, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY8 = function (actionORMethodDef) {
+        return this.manyInternal(8, actionORMethodDef, []);
+    };
+    /**
+     * @see MANY
+     */
+    Parser.prototype.MANY9 = function (actionORMethodDef) {
+        return this.manyInternal(9, actionORMethodDef, []);
+    };
+    /**
+     * Parsing DSL method, that indicates a repetition of zero or more with a separator
+     * Token between the repetitions.
+     *
+     * Example:
+     *
+     * this.MANY_SEP({
+     *                  SEP:Comma,
+     *                  DEF: () => {
+     *                         this.CONSUME(Number};
+     *                         ...
+     *                       );
+     *              })
+     *
+     * Note that because this DSL method always requires more than one argument the options object is always required
+     * and it is not possible to use a shorter form like in the MANY DSL method.
+     *
+     * Note that for the purposes of deciding on whether or not another iteration exists
+     * Only a single Token is examined (The separator). Therefore if the grammar being implemented is
+     * so "crazy" to require multiple tokens to identify an item separator please use the more basic DSL methods
+     * to implement it.
+     *
+     * As in CONSUME the index in the method name indicates the occurrence
+     * of the repetition production in it's top rule.
+     *
+     * Note that due to current limitations in the implementation the "SEP" property must appear BEFORE the "DEF" property.
+     *
+     * @param options - An object defining the grammar of each iteration and the separator between iterations
+     *
+     * @return {ISeparatedIterationResult<OUT>}
+     */
+    Parser.prototype.MANY_SEP = function (options) {
+        return this.manySepFirstInternal(0, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP1 = function (options) {
+        return this.manySepFirstInternal(1, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP2 = function (options) {
+        return this.manySepFirstInternal(2, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP3 = function (options) {
+        return this.manySepFirstInternal(3, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP4 = function (options) {
+        return this.manySepFirstInternal(4, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP5 = function (options) {
+        return this.manySepFirstInternal(5, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP6 = function (options) {
+        return this.manySepFirstInternal(6, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP7 = function (options) {
+        return this.manySepFirstInternal(7, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP8 = function (options) {
+        return this.manySepFirstInternal(8, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see MANY_SEP
+     */
+    Parser.prototype.MANY_SEP9 = function (options) {
+        return this.manySepFirstInternal(9, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * Convenience method, same as MANY but the repetition is of one or more.
+     * failing to match at least one repetition will result in a parsing error and
+     * cause a parsing error.
+     *
+     * @see MANY
+     *
+     * @param actionORMethodDef  - The grammar action to optionally invoke multiple times
+     *                             or an "OPTIONS" object describing the grammar action and optional properties.
+     *
+     * @return {OUT[]}
+     */
+    Parser.prototype.AT_LEAST_ONE = function (actionORMethodDef) {
+        return this.atLeastOneInternal(0, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE1 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(1, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE2 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(2, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE3 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(3, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE4 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(4, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE5 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(5, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE6 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(6, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE7 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(7, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE8 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(8, actionORMethodDef, []);
+    };
+    /**
+     * @see AT_LEAST_ONE
+     */
+    Parser.prototype.AT_LEAST_ONE9 = function (actionORMethodDef) {
+        return this.atLeastOneInternal(9, actionORMethodDef, []);
+    };
+    /**
+     * Convenience method, same as MANY_SEP but the repetition is of one or more.
+     * failing to match at least one repetition will result in a parsing error and
+     * cause the parser to attempt error recovery.
+     *
+     * Note that an additional optional property ERR_MSG can be used to provide custom error messages.
+     *
+     * @see MANY_SEP
+     *
+     * @param options - An object defining the grammar of each iteration and the separator between iterations
+     *
+     * @return {ISeparatedIterationResult<OUT>}
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP = function (options) {
+        return this.atLeastOneSepFirstInternal(0, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP1 = function (options) {
+        return this.atLeastOneSepFirstInternal(1, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP2 = function (options) {
+        return this.atLeastOneSepFirstInternal(2, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP3 = function (options) {
+        return this.atLeastOneSepFirstInternal(3, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP4 = function (options) {
+        return this.atLeastOneSepFirstInternal(4, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP5 = function (options) {
+        return this.atLeastOneSepFirstInternal(5, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP6 = function (options) {
+        return this.atLeastOneSepFirstInternal(6, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP7 = function (options) {
+        return this.atLeastOneSepFirstInternal(7, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP8 = function (options) {
+        return this.atLeastOneSepFirstInternal(8, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     * @see AT_LEAST_ONE_SEP
+     */
+    Parser.prototype.AT_LEAST_ONE_SEP9 = function (options) {
+        return this.atLeastOneSepFirstInternal(9, options, {
+            values: [],
+            separators: []
+        });
+    };
+    /**
+     *
+     * @param name - The name of the rule.
+     * @param implementation - The implementation of the rule.
+     * @param [config] - The rule's optional configuration.
+     *
+     * @returns - The parsing rule which is the production implementation wrapped with the parsing logic that handles
+     *                     Parser state / error recovery&reporting/ ...
+     */
+    Parser.prototype.RULE = function (name, implementation, 
+    // TODO: how to describe the optional return type of CSTNode? T|CstNode is not good because it is not backward
+    // compatible, T|any is very general...
+    config) {
+        if (config === void 0) { 
+        // TODO: how to describe the optional return type of CSTNode? T|CstNode is not good because it is not backward
+        // compatible, T|any is very general...
+        config = DEFAULT_RULE_CONFIG; }
+        if (utils_1.contains(this.definedRulesNames, name)) {
+            var errMsg = errors_public_1.defaultGrammarValidatorErrorProvider.buildDuplicateRuleNameError({
+                topLevelRule: name,
+                grammarName: this.className
+            });
+            var error = {
+                message: errMsg,
+                type: ParserDefinitionErrorType.DUPLICATE_RULE_NAME,
+                ruleName: name
+            };
+            this.definitionErrors.push(error);
+        }
+        this.definedRulesNames.push(name);
+        // only build the gast representation once.
+        if (!this._productions.containsKey(name)) {
+            var gastProduction = gast_builder_1.buildTopProduction(implementation.toString(), name, this.tokensMap);
+            this._productions.put(name, gastProduction);
+        }
+        else {
+            var parserClassProductions = cache.getProductionsForClass(this.className);
+            var cachedProduction = parserClassProductions.get(name);
+            // in case of duplicate rules the cache will not be filled at this point.
+            if (!utils_1.isUndefined(cachedProduction)) {
+                // filling up the _productions is always needed to inheriting grammars can access it (as an instance member)
+                // otherwise they will be unaware of productions defined in super grammars.
+                this._productions.put(name, cachedProduction);
+            }
+        }
+        var ruleImplementation = this.defineRule(name, implementation, config);
+        this[name] = ruleImplementation;
+        return ruleImplementation;
+    };
+    /**
+     * @See RULE
+     * Same as RULE, but should only be used in "extending" grammars to override rules/productions
+     * from the super grammar.
+     */
+    Parser.prototype.OVERRIDE_RULE = function (name, impl, config) {
+        if (config === void 0) { config = DEFAULT_RULE_CONFIG; }
+        var ruleErrors = [];
+        ruleErrors = ruleErrors.concat(checks_1.validateRuleIsOverridden(name, this.definedRulesNames, this.className));
+        this.definitionErrors.push.apply(this.definitionErrors, ruleErrors); // mutability for the win
+        var alreadyOverridden = cache.getProductionOverriddenForClass(this.className);
+        // only build the GAST of an overridden rule once.
+        if (!alreadyOverridden.containsKey(name)) {
+            alreadyOverridden.put(name, true);
+            var gastProduction = gast_builder_1.buildTopProduction(impl.toString(), name, this.tokensMap);
+            this._productions.put(name, gastProduction);
+        }
+        else {
+            var parserClassProductions = cache.getProductionsForClass(this.className);
+            // filling up the _productions is always needed to inheriting grammars can access it (as an instance member)
+            // otherwise they will be unaware of productions defined in super grammars.
+            this._productions.put(name, parserClassProductions.get(name));
+        }
+        return this.defineRule(name, impl, config);
+    };
+    Parser.prototype.ruleInvocationStateUpdate = function (shortName, fullName, idxInCallingRule) {
+        this.RULE_OCCURRENCE_STACK.push(idxInCallingRule);
+        this.RULE_STACK.push(shortName);
+        // NOOP when cst is disabled
+        this.cstInvocationStateUpdate(fullName, shortName);
+    };
+    Parser.prototype.ruleFinallyStateUpdate = function () {
+        this.RULE_STACK.pop();
+        this.RULE_OCCURRENCE_STACK.pop();
+        // NOOP when cst is disabled
+        this.cstFinallyStateUpdate();
+        if (this.RULE_STACK.length === 0 && !this.isAtEndOfInput()) {
+            var firstRedundantTok = this.LA(1);
+            var errMsg = this.errorMessageProvider.buildNotAllInputParsedMessage({
+                firstRedundant: firstRedundantTok,
+                ruleName: this.getCurrRuleFullName()
+            });
+            this.SAVE_ERROR(new exceptions_public_1.NotAllInputParsedException(errMsg, firstRedundantTok));
+        }
+    };
+    Parser.prototype.nestedRuleInvocationStateUpdate = function (nestedRuleName, shortNameKey) {
+        this.RULE_OCCURRENCE_STACK.push(1);
+        this.RULE_STACK.push(shortNameKey);
+        this.cstNestedInvocationStateUpdate(nestedRuleName, shortNameKey);
+    };
+    Parser.prototype.nestedRuleFinallyStateUpdate = function () {
+        this.RULE_STACK.pop();
+        this.RULE_OCCURRENCE_STACK.pop();
+        // NOOP when cst is disabled
+        this.cstNestedFinallyStateUpdate();
+    };
+    /**
+     * Returns an "imaginary" Token to insert when Single Token Insertion is done
+     * Override this if you require special behavior in your grammar.
+     * For example if an IntegerToken is required provide one with the image '0' so it would be valid syntactically.
+     */
+    Parser.prototype.getTokenToInsert = function (tokType) {
+        var tokToInsert = tokens_public_1.createTokenInstance(tokType, "", NaN, NaN, NaN, NaN, NaN, NaN);
+        tokToInsert.isInsertedInRecovery = true;
+        return tokToInsert;
+    };
+    /**
+     * By default all tokens type may be inserted. This behavior may be overridden in inheriting Recognizers
+     * for example: One may decide that only punctuation tokens may be inserted automatically as they have no additional
+     * semantic value. (A mandatory semicolon has no additional semantic meaning, but an Integer may have additional meaning
+     * depending on its int value and context (Inserting an integer 0 in cardinality: "[1..]" will cause semantic issues
+     * as the max of the cardinality will be greater than the min value (and this is a false error!).
+     */
+    Parser.prototype.canTokenTypeBeInsertedInRecovery = function (tokType) {
+        return true;
+    };
+    Parser.prototype.getCurrentGrammarPath = function (tokType, tokIdxInRule) {
+        var pathRuleStack = this.getHumanReadableRuleStack();
+        var pathOccurrenceStack = utils_1.cloneArr(this.RULE_OCCURRENCE_STACK);
+        var grammarPath = {
+            ruleStack: pathRuleStack,
+            occurrenceStack: pathOccurrenceStack,
+            lastTok: tokType,
+            lastTokOccurrence: tokIdxInRule
+        };
+        return grammarPath;
+    };
+    // TODO: should this be a member method or a utility? it does not have any state or usage of 'this'...
+    // TODO: should this be more explicitly part of the public API?
+    Parser.prototype.getNextPossibleTokenTypes = function (grammarPath) {
+        var topRuleName = utils_1.first(grammarPath.ruleStack);
+        var gastProductions = this.getGAstProductions();
+        var topProduction = gastProductions.get(topRuleName);
+        var nextPossibleTokenTypes = new interpreter_1.NextAfterTokenWalker(topProduction, grammarPath).startWalking();
+        return nextPossibleTokenTypes;
+    };
+    Parser.prototype.subruleInternal = function (ruleToCall, idx, options) {
+        var args = options !== undefined ? options.ARGS : undefined;
+        var ruleResult = ruleToCall.call(this, idx, args);
+        this.cstPostNonTerminal(ruleResult, options !== undefined && options.LABEL !== undefined
+            ? options.LABEL
+            : ruleToCall.ruleName);
+        return ruleResult;
+    };
+    /**
+     * @param tokType - The Type of Token we wish to consume (Reference to its constructor function).
+     * @param idx - Occurrence index of consumed token in the invoking parser rule text
+     *         for example:
+     *         IDENT (DOT IDENT)*
+     *         the first ident will have idx 1 and the second one idx 2
+     *         * note that for the second ident the idx is always 2 even if its invoked 30 times in the same rule
+     *           the idx is about the position in grammar (source code) and has nothing to do with a specific invocation
+     *           details.
+     * @param options -
+     *
+     * @returns {Token} - The consumed Token.
+     */
+    Parser.prototype.consumeInternal = function (tokType, idx, options) {
+        var consumedToken;
+        try {
+            var nextToken = this.LA(1);
+            if (this.tokenMatcher(nextToken, tokType) === true) {
+                this.consumeToken();
+                consumedToken = nextToken;
+            }
+            else {
+                var msg = void 0;
+                if (options !== undefined && options.ERR_MSG) {
+                    msg = options.ERR_MSG;
+                }
+                else {
+                    msg = this.errorMessageProvider.buildMismatchTokenMessage({
+                        expected: tokType,
+                        actual: nextToken,
+                        ruleName: this.getCurrRuleFullName()
+                    });
+                }
+                throw this.SAVE_ERROR(new exceptions_public_1.MismatchedTokenException(msg, nextToken));
+            }
+        }
+        catch (eFromConsumption) {
+            // no recovery allowed during backtracking, otherwise backtracking may recover invalid syntax and accept it
+            // but the original syntax could have been parsed successfully without any backtracking + recovery
+            if (this.recoveryEnabled &&
+                // TODO: more robust checking of the exception type. Perhaps Typescript extending expressions?
+                eFromConsumption.name === "MismatchedTokenException" &&
+                !this.isBackTracking()) {
+                var follows = this.getFollowsForInRuleRecovery(tokType, idx);
+                try {
+                    consumedToken = this.tryInRuleRecovery(tokType, follows);
+                }
+                catch (eFromInRuleRecovery) {
+                    if (eFromInRuleRecovery.name === IN_RULE_RECOVERY_EXCEPTION) {
+                        // failed in RuleRecovery.
+                        // throw the original error in order to trigger reSync error recovery
+                        throw eFromConsumption;
+                    }
+                    else {
+                        throw eFromInRuleRecovery;
+                    }
+                }
+            }
+            else {
+                throw eFromConsumption;
+            }
+        }
+        this.cstPostTerminal(options !== undefined && options.LABEL !== undefined
+            ? options.LABEL
+            : tokType.tokenName, consumedToken);
+        return consumedToken;
+    };
+    // other functionality
+    Parser.prototype.saveRecogState = function () {
+        // errors is a getter which will clone the errors array
+        var savedErrors = this.errors;
+        var savedRuleStack = utils_1.cloneArr(this.RULE_STACK);
+        return {
+            errors: savedErrors,
+            lexerState: this.exportLexerState(),
+            RULE_STACK: savedRuleStack,
+            CST_STACK: this.CST_STACK,
+            LAST_EXPLICIT_RULE_STACK: this.LAST_EXPLICIT_RULE_STACK
+        };
+    };
+    Parser.prototype.reloadRecogState = function (newState) {
+        this.errors = newState.errors;
+        this.importLexerState(newState.lexerState);
+        this.RULE_STACK = newState.RULE_STACK;
+    };
+    Parser.prototype.defineRule = function (ruleName, impl, config) {
+        if (this.selfAnalysisDone) {
+            throw Error("Grammar rule <" + ruleName + "> may not be defined after the 'performSelfAnalysis' method has been called'\n" +
+                "Make sure that all grammar rule definitions are done before 'performSelfAnalysis' is called.");
+        }
+        var resyncEnabled = utils_1.has(config, "resyncEnabled")
+            ? config.resyncEnabled
+            : DEFAULT_RULE_CONFIG.resyncEnabled;
+        var recoveryValueFunc = utils_1.has(config, "recoveryValueFunc")
+            ? config.recoveryValueFunc
+            : DEFAULT_RULE_CONFIG.recoveryValueFunc;
+        // performance optimization: Use small integers as keys for the longer human readable "full" rule names.
+        // this greatly improves Map access time (as much as 8% for some performance benchmarks).
+        /* tslint:disable */
+        var shortName = this.ruleShortNameIdx <<
+            (keys_1.BITS_FOR_METHOD_IDX + keys_1.BITS_FOR_OCCURRENCE_IDX);
+        /* tslint:enable */
+        this.ruleShortNameIdx++;
+        this.shortRuleNameToFull.put(shortName, ruleName);
+        this.fullRuleNameToShort.put(ruleName, shortName);
+        function invokeRuleWithTry(args) {
+            try {
+                // TODO: dynamically get rid of this?
+                if (this.outputCst === true) {
+                    impl.apply(this, args);
+                    return this.CST_STACK[this.CST_STACK.length - 1];
+                }
+                else {
+                    return impl.apply(this, args);
+                }
+            }
+            catch (e) {
+                var isFirstInvokedRule = this.RULE_STACK.length === 1;
+                // note the reSync is always enabled for the first rule invocation, because we must always be able to
+                // reSync with EOF and just output some INVALID ParseTree
+                // during backtracking reSync recovery is disabled, otherwise we can't be certain the backtracking
+                // path is really the most valid one
+                var reSyncEnabled = resyncEnabled &&
+                    !this.isBackTracking() &&
+                    this.recoveryEnabled;
+                if (exceptions_public_1.isRecognitionException(e)) {
+                    if (reSyncEnabled) {
+                        var reSyncTokType = this.findReSyncTokenType();
+                        if (this.isInCurrentRuleReSyncSet(reSyncTokType)) {
+                            e.resyncedTokens = this.reSyncTo(reSyncTokType);
+                            if (this.outputCst) {
+                                var partialCstResult = this.CST_STACK[this.CST_STACK.length - 1];
+                                partialCstResult.recoveredNode = true;
+                                return partialCstResult;
+                            }
+                            else {
+                                return recoveryValueFunc();
+                            }
+                        }
+                        else {
+                            if (this.outputCst) {
+                                // recovery is only for "real" non nested rules
+                                var prevRuleShortName = this.getLastExplicitRuleShortNameNoCst();
+                                var preRuleFullName = this.shortRuleNameToFull.get(prevRuleShortName);
+                                var partialCstResult = this.CST_STACK[this.CST_STACK.length - 1];
+                                partialCstResult.recoveredNode = true;
+                                this.cstPostNonTerminalRecovery(partialCstResult, preRuleFullName);
+                            }
+                            // to be handled farther up the call stack
+                            throw e;
+                        }
+                    }
+                    else if (isFirstInvokedRule) {
+                        // otherwise a Redundant input error will be created as well and we cannot guarantee that this is indeed the case
+                        this.moveToTerminatedState();
+                        // the parser should never throw one of its own errors outside its flow.
+                        // even if error recovery is disabled
+                        return recoveryValueFunc();
+                    }
+                    else {
+                        // to be handled farther up the call stack
+                        throw e;
+                    }
+                }
+                else {
+                    // some other Error type which we don't know how to handle (for example a built in JavaScript Error)
+                    throw e;
+                }
+            }
+            finally {
+                this.ruleFinallyStateUpdate();
+            }
+        }
+        var wrappedGrammarRule;
+        wrappedGrammarRule = function (idxInCallingRule, args) {
+            if (idxInCallingRule === void 0) { idxInCallingRule = 0; }
+            this.ruleInvocationStateUpdate(shortName, ruleName, idxInCallingRule);
+            return invokeRuleWithTry.call(this, args);
+        };
+        var ruleNamePropName = "ruleName";
+        wrappedGrammarRule[ruleNamePropName] = ruleName;
+        return wrappedGrammarRule;
+    };
+    Parser.prototype.tryInRepetitionRecovery = function (grammarRule, grammarRuleArgs, lookAheadFunc, expectedTokType) {
+        var _this = this;
+        // TODO: can the resyncTokenType be cached?
+        var reSyncTokType = this.findReSyncTokenType();
+        var savedLexerState = this.exportLexerState();
+        var resyncedTokens = [];
+        var passedResyncPoint = false;
+        var nextTokenWithoutResync = this.LA(1);
+        var currToken = this.LA(1);
+        var generateErrorMessage = function () {
+            // we are preemptively re-syncing before an error has been detected, therefor we must reproduce
+            // the error that would have been thrown
+            var msg = _this.errorMessageProvider.buildMismatchTokenMessage({
+                expected: expectedTokType,
+                actual: nextTokenWithoutResync,
+                ruleName: _this.getCurrRuleFullName()
+            });
+            var error = new exceptions_public_1.MismatchedTokenException(msg, nextTokenWithoutResync);
+            // the first token here will be the original cause of the error, this is not part of the resyncedTokens property.
+            error.resyncedTokens = utils_1.dropRight(resyncedTokens);
+            _this.SAVE_ERROR(error);
+        };
+        while (!passedResyncPoint) {
+            // re-synced to a point where we can safely exit the repetition/
+            if (this.tokenMatcher(currToken, expectedTokType)) {
+                generateErrorMessage();
+                return; // must return here to avoid reverting the inputIdx
+            }
+            else if (lookAheadFunc.call(this)) {
+                // we skipped enough tokens so we can resync right back into another iteration of the repetition grammar rule
+                generateErrorMessage();
+                // recursive invocation in other to support multiple re-syncs in the same top level repetition grammar rule
+                grammarRule.apply(this, grammarRuleArgs);
+                return; // must return here to avoid reverting the inputIdx
+            }
+            else if (this.tokenMatcher(currToken, reSyncTokType)) {
+                passedResyncPoint = true;
+            }
+            else {
+                currToken = this.SKIP_TOKEN();
+                this.addToResyncTokens(currToken, resyncedTokens);
+            }
+        }
+        // we were unable to find a CLOSER point to resync inside the Repetition, reset the state.
+        // The parsing exception we were trying to prevent will happen in the NEXT parsing step. it may be handled by
+        // "between rules" resync recovery later in the flow.
+        this.importLexerState(savedLexerState);
+    };
+    Parser.prototype.shouldInRepetitionRecoveryBeTried = function (expectTokAfterLastMatch, nextTokIdx) {
+        // arguments to try and perform resync into the next iteration of the many are missing
+        if (expectTokAfterLastMatch === undefined || nextTokIdx === undefined) {
+            return false;
+        }
+        // no need to recover, next token is what we expect...
+        if (this.tokenMatcher(this.LA(1), expectTokAfterLastMatch)) {
+            return false;
+        }
+        // error recovery is disabled during backtracking as it can make the parser ignore a valid grammar path
+        // and prefer some backtracking path that includes recovered errors.
+        if (this.isBackTracking()) {
+            return false;
+        }
+        // if we can perform inRule recovery (single token insertion or deletion) we always prefer that recovery algorithm
+        // because if it works, it makes the least amount of changes to the input stream (greedy algorithm)
+        //noinspection RedundantIfStatementJS
+        if (this.canPerformInRuleRecovery(expectTokAfterLastMatch, this.getFollowsForInRuleRecovery(expectTokAfterLastMatch, nextTokIdx))) {
+            return false;
+        }
+        return true;
+    };
+    // Error Recovery functionality
+    Parser.prototype.getFollowsForInRuleRecovery = function (tokType, tokIdxInRule) {
+        var grammarPath = this.getCurrentGrammarPath(tokType, tokIdxInRule);
+        var follows = this.getNextPossibleTokenTypes(grammarPath);
+        return follows;
+    };
+    Parser.prototype.tryInRuleRecovery = function (expectedTokType, follows) {
+        if (this.canRecoverWithSingleTokenInsertion(expectedTokType, follows)) {
+            var tokToInsert = this.getTokenToInsert(expectedTokType);
+            return tokToInsert;
+        }
+        if (this.canRecoverWithSingleTokenDeletion(expectedTokType)) {
+            var nextTok = this.SKIP_TOKEN();
+            this.consumeToken();
+            return nextTok;
+        }
+        throw new InRuleRecoveryException("sad sad panda");
+    };
+    Parser.prototype.canPerformInRuleRecovery = function (expectedToken, follows) {
+        return (this.canRecoverWithSingleTokenInsertion(expectedToken, follows) ||
+            this.canRecoverWithSingleTokenDeletion(expectedToken));
+    };
+    Parser.prototype.canRecoverWithSingleTokenInsertion = function (expectedTokType, follows) {
+        var _this = this;
+        if (!this.canTokenTypeBeInsertedInRecovery(expectedTokType)) {
+            return false;
+        }
+        // must know the possible following tokens to perform single token insertion
+        if (utils_1.isEmpty(follows)) {
+            return false;
+        }
+        var mismatchedTok = this.LA(1);
+        var isMisMatchedTokInFollows = utils_1.find(follows, function (possibleFollowsTokType) {
+            return _this.tokenMatcher(mismatchedTok, possibleFollowsTokType);
+        }) !== undefined;
+        return isMisMatchedTokInFollows;
+    };
+    Parser.prototype.canRecoverWithSingleTokenDeletion = function (expectedTokType) {
+        var isNextTokenWhatIsExpected = this.tokenMatcher(this.LA(2), expectedTokType);
+        return isNextTokenWhatIsExpected;
+    };
+    Parser.prototype.isInCurrentRuleReSyncSet = function (tokenTypeIdx) {
+        var followKey = this.getCurrFollowKey();
+        var currentRuleReSyncSet = this.getFollowSetFromFollowKey(followKey);
+        return utils_1.contains(currentRuleReSyncSet, tokenTypeIdx);
+    };
+    Parser.prototype.findReSyncTokenType = function () {
+        var allPossibleReSyncTokTypes = this.flattenFollowSet();
+        // this loop will always terminate as EOF is always in the follow stack and also always (virtually) in the input
+        var nextToken = this.LA(1);
+        var k = 2;
+        while (true) {
+            var nextTokenType = nextToken.tokenType;
+            if (utils_1.contains(allPossibleReSyncTokTypes, nextTokenType)) {
+                return nextTokenType;
+            }
+            nextToken = this.LA(k);
+            k++;
+        }
+    };
+    Parser.prototype.getCurrFollowKey = function () {
+        // the length is at least one as we always add the ruleName to the stack before invoking the rule.
+        if (this.RULE_STACK.length === 1) {
+            return EOF_FOLLOW_KEY;
+        }
+        var currRuleShortName = this.getLastExplicitRuleShortName();
+        var currRuleIdx = this.getLastExplicitRuleOccurrenceIndex();
+        var prevRuleShortName = this.getPreviousExplicitRuleShortName();
+        return {
+            ruleName: this.shortRuleNameToFullName(currRuleShortName),
+            idxInCallingRule: currRuleIdx,
+            inRule: this.shortRuleNameToFullName(prevRuleShortName)
+        };
+    };
+    Parser.prototype.buildFullFollowKeyStack = function () {
+        var _this = this;
+        var explicitRuleStack = this.RULE_STACK;
+        var explicitOccurrenceStack = this.RULE_OCCURRENCE_STACK;
+        if (!utils_1.isEmpty(this.LAST_EXPLICIT_RULE_STACK)) {
+            explicitRuleStack = utils_1.map(this.LAST_EXPLICIT_RULE_STACK, function (idx) { return _this.RULE_STACK[idx]; });
+            explicitOccurrenceStack = utils_1.map(this.LAST_EXPLICIT_RULE_STACK, function (idx) { return _this.RULE_OCCURRENCE_STACK[idx]; });
+        }
+        // TODO: only iterate over explicit rules here
+        return utils_1.map(explicitRuleStack, function (ruleName, idx) {
+            if (idx === 0) {
+                return EOF_FOLLOW_KEY;
+            }
+            return {
+                ruleName: _this.shortRuleNameToFullName(ruleName),
+                idxInCallingRule: explicitOccurrenceStack[idx],
+                inRule: _this.shortRuleNameToFullName(explicitRuleStack[idx - 1])
+            };
+        });
+    };
+    Parser.prototype.flattenFollowSet = function () {
+        var _this = this;
+        var followStack = utils_1.map(this.buildFullFollowKeyStack(), function (currKey) {
+            return _this.getFollowSetFromFollowKey(currKey);
+        });
+        return utils_1.flatten(followStack);
+    };
+    Parser.prototype.getFollowSetFromFollowKey = function (followKey) {
+        if (followKey === EOF_FOLLOW_KEY) {
+            return [tokens_public_1.EOF];
+        }
+        var followName = followKey.ruleName +
+            followKey.idxInCallingRule +
+            constants_1.IN +
+            followKey.inRule;
+        return cache.getResyncFollowsForClass(this.className).get(followName);
+    };
+    // It does not make any sense to include a virtual EOF token in the list of resynced tokens
+    // as EOF does not really exist and thus does not contain any useful information (line/column numbers)
+    Parser.prototype.addToResyncTokens = function (token, resyncTokens) {
+        if (!this.tokenMatcher(token, tokens_public_1.EOF)) {
+            resyncTokens.push(token);
+        }
+        return resyncTokens;
+    };
+    Parser.prototype.reSyncTo = function (tokType) {
+        var resyncedTokens = [];
+        var nextTok = this.LA(1);
+        while (this.tokenMatcher(nextTok, tokType) === false) {
+            nextTok = this.SKIP_TOKEN();
+            this.addToResyncTokens(nextTok, resyncedTokens);
+        }
+        // the last token is not part of the error.
+        return utils_1.dropRight(resyncedTokens);
+    };
+    Parser.prototype.attemptInRepetitionRecovery = function (prodFunc, args, lookaheadFunc, dslMethodIdx, prodOccurrence, nextToksWalker) {
+        var key = this.getKeyForAutomaticLookahead(dslMethodIdx, prodOccurrence);
+        var firstAfterRepInfo = this.firstAfterRepMap.get(key);
+        if (firstAfterRepInfo === undefined) {
+            var currRuleName = this.getCurrRuleFullName();
+            var ruleGrammar = this.getGAstProductions().get(currRuleName);
+            var walker = new nextToksWalker(ruleGrammar, prodOccurrence);
+            firstAfterRepInfo = walker.startWalking();
+            this.firstAfterRepMap.put(key, firstAfterRepInfo);
+        }
+        var expectTokAfterLastMatch = firstAfterRepInfo.token;
+        var nextTokIdx = firstAfterRepInfo.occurrence;
+        var isEndOfRule = firstAfterRepInfo.isEndOfRule;
+        // special edge case of a TOP most repetition after which the input should END.
+        // this will force an attempt for inRule recovery in that scenario.
+        if (this.RULE_STACK.length === 1 &&
+            isEndOfRule &&
+            expectTokAfterLastMatch === undefined) {
+            expectTokAfterLastMatch = tokens_public_1.EOF;
+            nextTokIdx = 1;
+        }
+        if (this.shouldInRepetitionRecoveryBeTried(expectTokAfterLastMatch, nextTokIdx)) {
+            // TODO: performance optimization: instead of passing the original args here, we modify
+            // the args param (or create a new one) and make sure the lookahead func is explicitly provided
+            // to avoid searching the cache for it once more.
+            this.tryInRepetitionRecovery(prodFunc, args, lookaheadFunc, expectTokAfterLastMatch);
+        }
+    };
+    Parser.prototype.cstNestedInvocationStateUpdate = function (nestedName, shortName) {
+        this.CST_STACK.push({
+            name: nestedName,
+            fullName: this.shortRuleNameToFull.get(this.getLastExplicitRuleShortName()) + nestedName,
+            children: {}
+        });
+    };
+    Parser.prototype.cstInvocationStateUpdate = function (fullRuleName, shortName) {
+        this.LAST_EXPLICIT_RULE_STACK.push(this.RULE_STACK.length - 1);
+        this.CST_STACK.push({
+            name: fullRuleName,
+            children: {}
+        });
+    };
+    Parser.prototype.cstFinallyStateUpdate = function () {
+        this.LAST_EXPLICIT_RULE_STACK.pop();
+        this.CST_STACK.pop();
+    };
+    Parser.prototype.cstNestedFinallyStateUpdate = function () {
+        this.CST_STACK.pop();
+    };
+    // Implementation of parsing DSL
+    Parser.prototype.optionInternal = function (actionORMethodDef, occurrence) {
+        var key = this.getKeyForAutomaticLookahead(keys_1.OPTION_IDX, occurrence);
+        var nestedName = this.nestedRuleBeforeClause(actionORMethodDef, key);
+        try {
+            return this.optionInternalLogic(actionORMethodDef, occurrence, key);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(key, nestedName);
+            }
+        }
+    };
+    Parser.prototype.optionInternalNoCst = function (actionORMethodDef, occurrence) {
+        var key = this.getKeyForAutomaticLookahead(keys_1.OPTION_IDX, occurrence);
+        return this.optionInternalLogic(actionORMethodDef, occurrence, key);
+    };
+    Parser.prototype.optionInternalLogic = function (actionORMethodDef, occurrence, key) {
+        var _this = this;
+        var lookAheadFunc = this.getLookaheadFuncForOption(key, occurrence);
+        var action;
+        var predicate;
+        if (actionORMethodDef.DEF !== undefined) {
+            action = actionORMethodDef.DEF;
+            predicate = actionORMethodDef.GATE;
+            // predicate present
+            if (predicate !== undefined) {
+                var orgLookaheadFunction_1 = lookAheadFunc;
+                lookAheadFunc = function () {
+                    return (predicate.call(_this) && orgLookaheadFunction_1.call(_this));
+                };
+            }
+        }
+        else {
+            action = actionORMethodDef;
+        }
+        if (lookAheadFunc.call(this) === true) {
+            return action.call(this);
+        }
+        return undefined;
+    };
+    Parser.prototype.atLeastOneInternal = function (prodOccurrence, actionORMethodDef, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.AT_LEAST_ONE_IDX, prodOccurrence);
+        var nestedName = this.nestedRuleBeforeClause(actionORMethodDef, laKey);
+        try {
+            return this.atLeastOneInternalLogic(prodOccurrence, actionORMethodDef, result, laKey);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(laKey, nestedName);
+            }
+        }
+    };
+    Parser.prototype.atLeastOneInternalNoCst = function (prodOccurrence, actionORMethodDef, result) {
+        var key = this.getKeyForAutomaticLookahead(keys_1.AT_LEAST_ONE_IDX, prodOccurrence);
+        return this.atLeastOneInternalLogic(prodOccurrence, actionORMethodDef, result, key);
+    };
+    Parser.prototype.atLeastOneInternalLogic = function (prodOccurrence, actionORMethodDef, result, key) {
+        var _this = this;
+        var lookAheadFunc = this.getLookaheadFuncForAtLeastOne(key, prodOccurrence);
+        var action;
+        var predicate;
+        if (actionORMethodDef.DEF !== undefined) {
+            action = actionORMethodDef.DEF;
+            predicate = actionORMethodDef.GATE;
+            // predicate present
+            if (predicate !== undefined) {
+                var orgLookaheadFunction_2 = lookAheadFunc;
+                lookAheadFunc = function () {
+                    return (predicate.call(_this) && orgLookaheadFunction_2.call(_this));
+                };
+            }
+        }
+        else {
+            action = actionORMethodDef;
+        }
+        if (lookAheadFunc.call(this) === true) {
+            result.push(action.call(this));
+            while (lookAheadFunc.call(this) === true) {
+                result.push(action.call(this));
+            }
+        }
+        else {
+            throw this.raiseEarlyExitException(prodOccurrence, lookahead_1.PROD_TYPE.REPETITION_MANDATORY, actionORMethodDef.ERR_MSG);
+        }
+        // note that while it may seem that this can cause an error because by using a recursive call to
+        // AT_LEAST_ONE we change the grammar to AT_LEAST_TWO, AT_LEAST_THREE ... , the possible recursive call
+        // from the tryInRepetitionRecovery(...) will only happen IFF there really are TWO/THREE/.... items.
+        // Performance optimization: "attemptInRepetitionRecovery" will be defined as NOOP unless recovery is enabled
+        this.attemptInRepetitionRecovery(this.atLeastOneInternal, [prodOccurrence, actionORMethodDef, result], lookAheadFunc, keys_1.AT_LEAST_ONE_IDX, prodOccurrence, interpreter_1.NextTerminalAfterAtLeastOneWalker);
+        return result;
+    };
+    Parser.prototype.atLeastOneSepFirstInternal = function (prodOccurrence, options, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.AT_LEAST_ONE_SEP_IDX, prodOccurrence);
+        var nestedName = this.nestedRuleBeforeClause(options, laKey);
+        try {
+            return this.atLeastOneSepFirstInternalLogic(prodOccurrence, options, result, laKey);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(laKey, nestedName);
+            }
+        }
+    };
+    Parser.prototype.atLeastOneSepFirstInternalNoCst = function (prodOccurrence, options, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.AT_LEAST_ONE_SEP_IDX, prodOccurrence);
+        return this.atLeastOneSepFirstInternalLogic(prodOccurrence, options, result, laKey);
+    };
+    Parser.prototype.atLeastOneSepFirstInternalLogic = function (prodOccurrence, options, result, key) {
+        var _this = this;
+        var action = options.DEF;
+        var separator = options.SEP;
+        var firstIterationLookaheadFunc = this.getLookaheadFuncForAtLeastOneSep(key, prodOccurrence);
+        var values = result.values;
+        var separators = result.separators;
+        // 1st iteration
+        if (firstIterationLookaheadFunc.call(this) === true) {
+            values.push(action.call(this));
+            var separatorLookAheadFunc = function () {
+                return _this.tokenMatcher(_this.LA(1), separator);
+            };
+            // 2nd..nth iterations
+            while (this.tokenMatcher(this.LA(1), separator) === true) {
+                // note that this CONSUME will never enter recovery because
+                // the separatorLookAheadFunc checks that the separator really does exist.
+                separators.push(this.CONSUME(separator));
+                values.push(action.call(this));
+            }
+            // Performance optimization: "attemptInRepetitionRecovery" will be defined as NOOP unless recovery is enabled
+            this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal, [
+                prodOccurrence,
+                separator,
+                separatorLookAheadFunc,
+                action,
+                interpreter_1.NextTerminalAfterAtLeastOneSepWalker,
+                result
+            ], separatorLookAheadFunc, keys_1.AT_LEAST_ONE_SEP_IDX, prodOccurrence, interpreter_1.NextTerminalAfterAtLeastOneSepWalker);
+        }
+        else {
+            throw this.raiseEarlyExitException(prodOccurrence, lookahead_1.PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR, options.ERR_MSG);
+        }
+        return result;
+    };
+    Parser.prototype.manyInternal = function (prodOccurrence, actionORMethodDef, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.MANY_IDX, prodOccurrence);
+        var nestedName = this.nestedRuleBeforeClause(actionORMethodDef, laKey);
+        try {
+            return this.manyInternalLogic(prodOccurrence, actionORMethodDef, result, laKey);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(laKey, nestedName);
+            }
+        }
+    };
+    Parser.prototype.manyInternalNoCst = function (prodOccurrence, actionORMethodDef, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.MANY_IDX, prodOccurrence);
+        return this.manyInternalLogic(prodOccurrence, actionORMethodDef, result, laKey);
+    };
+    Parser.prototype.manyInternalLogic = function (prodOccurrence, actionORMethodDef, result, key) {
+        var _this = this;
+        var lookaheadFunction = this.getLookaheadFuncForMany(key, prodOccurrence);
+        var action;
+        var predicate;
+        if (actionORMethodDef.DEF !== undefined) {
+            action = actionORMethodDef.DEF;
+            predicate = actionORMethodDef.GATE;
+            // predicate present
+            if (predicate !== undefined) {
+                var orgLookaheadFunction_3 = lookaheadFunction;
+                lookaheadFunction = function () {
+                    return (predicate.call(_this) && orgLookaheadFunction_3.call(_this));
+                };
+            }
+        }
+        else {
+            action = actionORMethodDef;
+        }
+        while (lookaheadFunction.call(this)) {
+            result.push(action.call(this));
+        }
+        // Performance optimization: "attemptInRepetitionRecovery" will be defined as NOOP unless recovery is enabled
+        this.attemptInRepetitionRecovery(this.manyInternal, [prodOccurrence, actionORMethodDef, result], lookaheadFunction, keys_1.MANY_IDX, prodOccurrence, interpreter_1.NextTerminalAfterManyWalker);
+        return result;
+    };
+    Parser.prototype.manySepFirstInternal = function (prodOccurrence, options, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.MANY_SEP_IDX, prodOccurrence);
+        var nestedName = this.nestedRuleBeforeClause(options, laKey);
+        try {
+            return this.manySepFirstInternalLogic(prodOccurrence, options, result, laKey);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(laKey, nestedName);
+            }
+        }
+    };
+    Parser.prototype.manySepFirstInternalNoCst = function (prodOccurrence, options, result) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.MANY_SEP_IDX, prodOccurrence);
+        return this.manySepFirstInternalLogic(prodOccurrence, options, result, laKey);
+    };
+    Parser.prototype.manySepFirstInternalLogic = function (prodOccurrence, options, result, key) {
+        var _this = this;
+        var action = options.DEF;
+        var separator = options.SEP;
+        var firstIterationLaFunc = this.getLookaheadFuncForManySep(key, prodOccurrence);
+        var values = result.values;
+        var separators = result.separators;
+        // 1st iteration
+        if (firstIterationLaFunc.call(this) === true) {
+            values.push(action.call(this));
+            var separatorLookAheadFunc = function () {
+                return _this.tokenMatcher(_this.LA(1), separator);
+            };
+            // 2nd..nth iterations
+            while (this.tokenMatcher(this.LA(1), separator) === true) {
+                // note that this CONSUME will never enter recovery because
+                // the separatorLookAheadFunc checks that the separator really does exist.
+                separators.push(this.CONSUME(separator));
+                values.push(action.call(this));
+            }
+            // Performance optimization: "attemptInRepetitionRecovery" will be defined as NOOP unless recovery is enabled
+            this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal, [
+                prodOccurrence,
+                separator,
+                separatorLookAheadFunc,
+                action,
+                interpreter_1.NextTerminalAfterManySepWalker,
+                result
+            ], separatorLookAheadFunc, keys_1.MANY_SEP_IDX, prodOccurrence, interpreter_1.NextTerminalAfterManySepWalker);
+        }
+        return result;
+    };
+    Parser.prototype.repetitionSepSecondInternal = function (prodOccurrence, separator, separatorLookAheadFunc, action, nextTerminalAfterWalker, result) {
+        while (separatorLookAheadFunc()) {
+            // note that this CONSUME will never enter recovery because
+            // the separatorLookAheadFunc checks that the separator really does exist.
+            result.separators.push(this.CONSUME(separator));
+            result.values.push(action.call(this));
+        }
+        // we can only arrive to this function after an error
+        // has occurred (hence the name 'second') so the following
+        // IF will always be entered, its possible to remove it...
+        // however it is kept to avoid confusion and be consistent.
+        // Performance optimization: "attemptInRepetitionRecovery" will be defined as NOOP unless recovery is enabled
+        /* istanbul ignore else */
+        this.attemptInRepetitionRecovery(this.repetitionSepSecondInternal, [
+            prodOccurrence,
+            separator,
+            separatorLookAheadFunc,
+            action,
+            nextTerminalAfterWalker,
+            result
+        ], separatorLookAheadFunc, keys_1.AT_LEAST_ONE_SEP_IDX, prodOccurrence, nextTerminalAfterWalker);
+    };
+    Parser.prototype.orInternalNoCst = function (altsOrOpts, occurrence) {
+        var alts = utils_1.isArray(altsOrOpts)
+            ? altsOrOpts
+            : altsOrOpts.DEF;
+        var laFunc = this.getLookaheadFuncForOr(occurrence, alts);
+        var altIdxToTake = laFunc.call(this, alts);
+        if (altIdxToTake !== undefined) {
+            var chosenAlternative = alts[altIdxToTake];
+            return chosenAlternative.ALT.call(this);
+        }
+        this.raiseNoAltException(occurrence, altsOrOpts.ERR_MSG);
+    };
+    Parser.prototype.orInternal = function (altsOrOpts, occurrence) {
+        var laKey = this.getKeyForAutomaticLookahead(keys_1.OR_IDX, occurrence);
+        var nestedName = this.nestedRuleBeforeClause(altsOrOpts, laKey);
+        try {
+            var alts = utils_1.isArray(altsOrOpts)
+                ? altsOrOpts
+                : altsOrOpts.DEF;
+            var laFunc = this.getLookaheadFuncForOr(occurrence, alts);
+            var altIdxToTake = laFunc.call(this, alts);
+            if (altIdxToTake !== undefined) {
+                var chosenAlternative = alts[altIdxToTake];
+                var nestedAltBeforeClauseResult = this.nestedAltBeforeClause(chosenAlternative, occurrence, keys_1.OR_IDX, altIdxToTake);
+                try {
+                    return chosenAlternative.ALT.call(this);
+                }
+                finally {
+                    if (nestedAltBeforeClauseResult !== undefined) {
+                        this.nestedRuleFinallyClause(nestedAltBeforeClauseResult.shortName, nestedAltBeforeClauseResult.nestedName);
+                    }
+                }
+            }
+            this.raiseNoAltException(occurrence, altsOrOpts.ERR_MSG);
+        }
+        finally {
+            if (nestedName !== undefined) {
+                this.nestedRuleFinallyClause(laKey, nestedName);
+            }
+        }
+    };
+    // this actually returns a number, but it is always used as a string (object prop key)
+    Parser.prototype.getKeyForAutomaticLookahead = function (dslMethodIdx, occurrence) {
+        var currRuleShortName = this.getLastExplicitRuleShortName();
+        return keys_1.getKeyForAutomaticLookahead(currRuleShortName, dslMethodIdx, occurrence);
+    };
+    Parser.prototype.getLookaheadFuncForOr = function (occurrence, alts) {
+        var key = this.getKeyForAutomaticLookahead(keys_1.OR_IDX, occurrence);
+        var laFunc = this.classLAFuncs[key];
+        if (laFunc === undefined) {
+            var ruleName = this.getCurrRuleFullName();
+            var ruleGrammar = this.getGAstProductions().get(ruleName);
+            // note that hasPredicates is only computed once.
+            var hasPredicates = utils_1.some(alts, function (currAlt) {
+                return utils_1.isFunction(currAlt.GATE);
+            });
+            laFunc = lookahead_1.buildLookaheadFuncForOr(occurrence, ruleGrammar, this.maxLookahead, hasPredicates, this.dynamicTokensEnabled, this.lookAheadBuilderForAlternatives);
+            this.classLAFuncs[key] = laFunc;
+            return laFunc;
+        }
+        else {
+            return laFunc;
+        }
+    };
+    // Automatic lookahead calculation
+    Parser.prototype.getLookaheadFuncForOption = function (key, occurrence) {
+        return this.getLookaheadFuncFor(key, occurrence, this.maxLookahead, lookahead_1.PROD_TYPE.OPTION);
+    };
+    Parser.prototype.getLookaheadFuncForMany = function (key, occurrence) {
+        return this.getLookaheadFuncFor(key, occurrence, this.maxLookahead, lookahead_1.PROD_TYPE.REPETITION);
+    };
+    Parser.prototype.getLookaheadFuncForManySep = function (key, occurrence) {
+        return this.getLookaheadFuncFor(key, occurrence, this.maxLookahead, lookahead_1.PROD_TYPE.REPETITION_WITH_SEPARATOR);
+    };
+    Parser.prototype.getLookaheadFuncForAtLeastOne = function (key, occurrence) {
+        return this.getLookaheadFuncFor(key, occurrence, this.maxLookahead, lookahead_1.PROD_TYPE.REPETITION_MANDATORY);
+    };
+    Parser.prototype.getLookaheadFuncForAtLeastOneSep = function (key, occurrence) {
+        return this.getLookaheadFuncFor(key, occurrence, this.maxLookahead, lookahead_1.PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR);
+    };
+    // TODO: consider caching the error message computed information
+    Parser.prototype.raiseNoAltException = function (occurrence, errMsgTypes) {
+        var ruleName = this.getCurrRuleFullName();
+        var ruleGrammar = this.getGAstProductions().get(ruleName);
+        // TODO: getLookaheadPathsForOr can be slow for large enough maxLookahead and certain grammars, consider caching ?
+        var lookAheadPathsPerAlternative = lookahead_1.getLookaheadPathsForOr(occurrence, ruleGrammar, this.maxLookahead);
+        var actualTokens = [];
+        for (var i = 1; i < this.maxLookahead; i++) {
+            actualTokens.push(this.LA(i));
+        }
+        var errMsg = this.errorMessageProvider.buildNoViableAltMessage({
+            expectedPathsPerAlt: lookAheadPathsPerAlternative,
+            actual: actualTokens,
+            customUserDescription: errMsgTypes,
+            ruleName: this.getCurrRuleFullName()
+        });
+        throw this.SAVE_ERROR(new exceptions_public_1.NoViableAltException(errMsg, this.LA(1)));
+    };
+    Parser.prototype.getLookaheadFuncFor = function (key, occurrence, maxLookahead, prodType) {
+        var laFunc = this.classLAFuncs[key];
+        if (laFunc === undefined) {
+            var ruleName = this.getCurrRuleFullName();
+            var ruleGrammar = this.getGAstProductions().get(ruleName);
+            laFunc = lookahead_1.buildLookaheadFuncForOptionalProd(occurrence, ruleGrammar, maxLookahead, this.dynamicTokensEnabled, prodType, this.lookAheadBuilderForOptional);
+            this.classLAFuncs[key] = laFunc;
+            return laFunc;
+        }
+        else {
+            return laFunc;
+        }
+    };
+    // TODO: consider caching the error message computed information
+    Parser.prototype.raiseEarlyExitException = function (occurrence, prodType, userDefinedErrMsg) {
+        var ruleName = this.getCurrRuleFullName();
+        var ruleGrammar = this.getGAstProductions().get(ruleName);
+        var lookAheadPathsPerAlternative = lookahead_1.getLookaheadPathsForOptionalProd(occurrence, ruleGrammar, prodType, this.maxLookahead);
+        var insideProdPaths = lookAheadPathsPerAlternative[0];
+        var actualTokens = [];
+        for (var i = 1; i < this.maxLookahead; i++) {
+            actualTokens.push(this.LA(i));
+        }
+        var msg = this.errorMessageProvider.buildEarlyExitMessage({
+            expectedIterationPaths: insideProdPaths,
+            actual: actualTokens,
+            previous: this.LA(0),
+            customUserDescription: userDefinedErrMsg,
+            ruleName: ruleName
+        });
+        throw this.SAVE_ERROR(new exceptions_public_1.EarlyExitException(msg, this.LA(1), this.LA(0)));
+    };
+    Parser.prototype.getLastExplicitRuleShortName = function () {
+        var lastExplictIndex = this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length - 1];
+        return this.RULE_STACK[lastExplictIndex];
+    };
+    Parser.prototype.getLastExplicitRuleShortNameNoCst = function () {
+        var ruleStack = this.RULE_STACK;
+        return ruleStack[ruleStack.length - 1];
+    };
+    Parser.prototype.getPreviousExplicitRuleShortName = function () {
+        var lastExplicitIndex = this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length - 2];
+        return this.RULE_STACK[lastExplicitIndex];
+    };
+    Parser.prototype.getPreviousExplicitRuleShortNameNoCst = function () {
+        var ruleStack = this.RULE_STACK;
+        return ruleStack[ruleStack.length - 2];
+    };
+    Parser.prototype.getLastExplicitRuleOccurrenceIndex = function () {
+        var lastExplicitIndex = this.LAST_EXPLICIT_RULE_STACK[this.LAST_EXPLICIT_RULE_STACK.length - 1];
+        return this.RULE_OCCURRENCE_STACK[lastExplicitIndex];
+    };
+    Parser.prototype.getLastExplicitRuleOccurrenceIndexNoCst = function () {
+        var occurrenceStack = this.RULE_OCCURRENCE_STACK;
+        return occurrenceStack[occurrenceStack.length - 1];
+    };
+    Parser.prototype.nestedRuleBeforeClause = function (methodOpts, laKey) {
+        var nestedName;
+        if (methodOpts.NAME !== undefined) {
+            nestedName = methodOpts.NAME;
+            this.nestedRuleInvocationStateUpdate(nestedName, laKey);
+            return nestedName;
+        }
+        else {
+            return undefined;
+        }
+    };
+    Parser.prototype.nestedAltBeforeClause = function (methodOpts, occurrence, methodKeyIdx, altIdx) {
+        var ruleIdx = this.getLastExplicitRuleShortName();
+        var shortName = keys_1.getKeyForAltIndex(ruleIdx, methodKeyIdx, occurrence, altIdx);
+        var nestedName;
+        if (methodOpts.NAME !== undefined) {
+            nestedName = methodOpts.NAME;
+            this.nestedRuleInvocationStateUpdate(nestedName, shortName);
+            return {
+                shortName: shortName,
+                nestedName: nestedName
+            };
+        }
+        else {
+            return undefined;
+        }
+    };
+    Parser.prototype.nestedRuleFinallyClause = function (laKey, nestedName) {
+        var cstStack = this.CST_STACK;
+        var nestedRuleCst = cstStack[cstStack.length - 1];
+        this.nestedRuleFinallyStateUpdate();
+        // this return a different result than the previous invocation because "nestedRuleFinallyStateUpdate" pops the cst stack
+        var parentCstNode = cstStack[cstStack.length - 1];
+        cst_1.addNoneTerminalToCst(parentCstNode, nestedName, nestedRuleCst);
+    };
+    Parser.prototype.cstPostTerminal = function (key, consumedToken) {
+        // TODO: would save the "current rootCST be faster than locating it for each terminal?
+        var rootCst = this.CST_STACK[this.CST_STACK.length - 1];
+        cst_1.addTerminalToCst(rootCst, consumedToken, key);
+    };
+    Parser.prototype.cstPostNonTerminal = function (ruleCstResult, ruleName) {
+        cst_1.addNoneTerminalToCst(this.CST_STACK[this.CST_STACK.length - 1], ruleName, ruleCstResult);
+    };
+    Parser.prototype.cstPostNonTerminalRecovery = function (ruleCstResult, ruleName) {
+        // TODO: assumes not first rule, is this assumption always correct?
+        cst_1.addNoneTerminalToCst(this.CST_STACK[this.CST_STACK.length - 2], ruleName, ruleCstResult);
+    };
+    Object.defineProperty(Parser.prototype, "input", {
+        get: function () {
+            return this.tokVector;
+        },
+        // lexer related methods
+        set: function (newInput) {
+            this.reset();
+            this.tokVector = newInput;
+            this.tokVectorLength = newInput.length;
+        },
+        enumerable: true,
+        configurable: true
+    });
+    // skips a token and returns the next token
+    Parser.prototype.SKIP_TOKEN = function () {
+        if (this.currIdx <= this.tokVector.length - 2) {
+            this.consumeToken();
+            return this.LA(1);
+        }
+        else {
+            return exports.END_OF_FILE;
+        }
+    };
+    // Lexer (accessing Token vector) related methods which can be overridden to implement lazy lexers
+    // or lexers dependent on parser context.
+    Parser.prototype.LA = function (howMuch) {
+        // does: is this optimization (saving tokVectorLength benefits?)
+        if (this.currIdx + howMuch < 0 ||
+            this.tokVectorLength <= this.currIdx + howMuch) {
+            return exports.END_OF_FILE;
+        }
+        else {
+            return this.tokVector[this.currIdx + howMuch];
+        }
+    };
+    Parser.prototype.consumeToken = function () {
+        this.currIdx++;
+    };
+    Parser.prototype.exportLexerState = function () {
+        return this.currIdx;
+    };
+    Parser.prototype.importLexerState = function (newState) {
+        this.currIdx = newState;
+    };
+    Parser.prototype.resetLexerState = function () {
+        this.currIdx = -1;
+    };
+    Parser.prototype.moveToTerminatedState = function () {
+        this.currIdx = this.tokVector.length - 1;
+    };
+    Parser.prototype.lookAheadBuilderForOptional = function (alt, tokenMatcher, dynamicTokensEnabled) {
+        return lookahead_1.buildSingleAlternativeLookaheadFunction(alt, tokenMatcher, dynamicTokensEnabled);
+    };
+    Parser.prototype.lookAheadBuilderForAlternatives = function (alts, hasPredicates, tokenMatcher, dynamicTokensEnabled) {
+        return lookahead_1.buildAlternativesLookAheadFunc(alts, hasPredicates, tokenMatcher, dynamicTokensEnabled);
+    };
+    Parser.NO_RESYNC = false;
+    // Set this flag to true if you don't want the Parser to throw error when problems in it's definition are detected.
+    // (normally during the parser's constructor).
+    // This is a design time flag, it will not affect the runtime error handling of the parser, just design time errors,
+    // for example: duplicate rule names, referencing an unresolved subrule, ect...
+    // This flag should not be enabled during normal usage, it is used in special situations, for example when
+    // needing to display the parser definition errors in some GUI(online playground).
+    Parser.DEFER_DEFINITION_ERRORS_HANDLING = false;
+    return Parser;
+}());
+exports.Parser = Parser;
+function InRuleRecoveryException(message) {
+    this.name = IN_RULE_RECOVERY_EXCEPTION;
+    this.message = message;
+}
+InRuleRecoveryException.prototype = Error.prototype;
+//# sourceMappingURL=parser_public.js.map
+
+/***/ }),
+/* 9 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+/**
+ * module used to cache static information about parsers,
+ */
+Object.defineProperty(exports, "__esModule", { value: true });
+var lang_extensions_1 = __webpack_require__(3);
+var utils_1 = __webpack_require__(0);
+exports.CLASS_TO_DEFINITION_ERRORS = new lang_extensions_1.HashTable();
+exports.CLASS_TO_SELF_ANALYSIS_DONE = new lang_extensions_1.HashTable();
+exports.CLASS_TO_GRAMMAR_PRODUCTIONS = new lang_extensions_1.HashTable();
+function getProductionsForClass(className) {
+    return getFromNestedHashTable(className, exports.CLASS_TO_GRAMMAR_PRODUCTIONS);
+}
+exports.getProductionsForClass = getProductionsForClass;
+exports.CLASS_TO_RESYNC_FOLLOW_SETS = new lang_extensions_1.HashTable();
+function getResyncFollowsForClass(className) {
+    return getFromNestedHashTable(className, exports.CLASS_TO_RESYNC_FOLLOW_SETS);
+}
+exports.getResyncFollowsForClass = getResyncFollowsForClass;
+function setResyncFollowsForClass(className, followSet) {
+    exports.CLASS_TO_RESYNC_FOLLOW_SETS.put(className, followSet);
+}
+exports.setResyncFollowsForClass = setResyncFollowsForClass;
+exports.CLASS_TO_LOOKAHEAD_FUNCS = new lang_extensions_1.HashTable();
+function getLookaheadFuncsForClass(className) {
+    return getArrFromHashTable(className, exports.CLASS_TO_LOOKAHEAD_FUNCS);
+}
+exports.getLookaheadFuncsForClass = getLookaheadFuncsForClass;
+exports.CLASS_TO_FIRST_AFTER_REPETITION = new lang_extensions_1.HashTable();
+function getFirstAfterRepForClass(className) {
+    return getFromNestedHashTable(className, exports.CLASS_TO_FIRST_AFTER_REPETITION);
+}
+exports.getFirstAfterRepForClass = getFirstAfterRepForClass;
+exports.CLASS_TO_PRODUCTION_OVERRIDEN = new lang_extensions_1.HashTable();
+function getProductionOverriddenForClass(className) {
+    return getFromNestedHashTable(className, exports.CLASS_TO_PRODUCTION_OVERRIDEN);
+}
+exports.getProductionOverriddenForClass = getProductionOverriddenForClass;
+exports.CLASS_TO_CST_DICT_DEF_PER_RULE = new lang_extensions_1.HashTable();
+exports.CLASS_TO_BASE_CST_VISITOR = new lang_extensions_1.HashTable();
+exports.CLASS_TO_BASE_CST_VISITOR_WITH_DEFAULTS = new lang_extensions_1.HashTable();
+exports.CLASS_TO_ALL_RULE_NAMES = new lang_extensions_1.HashTable();
+function getFromNestedHashTable(className, hashTable) {
+    var result = hashTable.get(className);
+    if (result === undefined) {
+        hashTable.put(className, new lang_extensions_1.HashTable());
+        result = hashTable.get(className);
+    }
+    return result;
+}
+function getArrFromHashTable(className, hashTable) {
+    var result = hashTable.get(className);
+    if (result === undefined) {
+        hashTable.put(className, []);
+        result = hashTable.get(className);
+    }
+    return result;
+}
+function clearCache() {
+    var hasTables = utils_1.filter(utils_1.values(module.exports), function (currHashTable) { return currHashTable instanceof lang_extensions_1.HashTable; });
+    utils_1.forEach(hasTables, function (currHashTable) { return currHashTable.clear(); });
+}
+exports.clearCache = clearCache;
+//# sourceMappingURL=cache.js.map
+
+/***/ }),
+/* 10 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var lexer_1 = __webpack_require__(26);
+var utils_1 = __webpack_require__(0);
+var tokens_1 = __webpack_require__(7);
+var LexerDefinitionErrorType;
+(function (LexerDefinitionErrorType) {
+    LexerDefinitionErrorType[LexerDefinitionErrorType["MISSING_PATTERN"] = 0] = "MISSING_PATTERN";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["INVALID_PATTERN"] = 1] = "INVALID_PATTERN";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["EOI_ANCHOR_FOUND"] = 2] = "EOI_ANCHOR_FOUND";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["UNSUPPORTED_FLAGS_FOUND"] = 3] = "UNSUPPORTED_FLAGS_FOUND";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["DUPLICATE_PATTERNS_FOUND"] = 4] = "DUPLICATE_PATTERNS_FOUND";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["INVALID_GROUP_TYPE_FOUND"] = 5] = "INVALID_GROUP_TYPE_FOUND";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["PUSH_MODE_DOES_NOT_EXIST"] = 6] = "PUSH_MODE_DOES_NOT_EXIST";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE"] = 7] = "MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY"] = 8] = "MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST"] = 9] = "MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED"] = 10] = "LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["SOI_ANCHOR_FOUND"] = 11] = "SOI_ANCHOR_FOUND";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["EMPTY_MATCH_PATTERN"] = 12] = "EMPTY_MATCH_PATTERN";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["NO_LINE_BREAKS_FLAGS"] = 13] = "NO_LINE_BREAKS_FLAGS";
+    LexerDefinitionErrorType[LexerDefinitionErrorType["UNREACHABLE_PATTERN"] = 14] = "UNREACHABLE_PATTERN";
+})(LexerDefinitionErrorType = exports.LexerDefinitionErrorType || (exports.LexerDefinitionErrorType = {}));
+var DEFAULT_LEXER_CONFIG = {
+    deferDefinitionErrorsHandling: false,
+    positionTracking: "full",
+    lineTerminatorsPattern: /\n|\r\n?/g,
+    ensureOptimizations: false,
+    safeMode: false
+};
+Object.freeze(DEFAULT_LEXER_CONFIG);
+var Lexer = /** @class */ (function () {
+    /**
+     * @param {SingleModeLexerDefinition | IMultiModeLexerDefinition} lexerDefinition -
+     *  Structure composed of constructor functions for the Tokens types this lexer will support.
+     *
+     *  In the case of {SingleModeLexerDefinition} the structure is simply an array of TokenTypes.
+     *  In the case of {IMultiModeLexerDefinition} the structure is an object with two properties:
+     *    1. a "modes" property where each value is an array of TokenTypes.
+     *    2. a "defaultMode" property specifying the initial lexer mode.
+     *
+     *  for example:
+     *  {
+     *     "modes" : {
+     *     "modeX" : [Token1, Token2]
+     *     "modeY" : [Token3, Token4]
+     *     }
+     *
+     *     "defaultMode" : "modeY"
+     *  }
+     *
+     *  A lexer with {MultiModesDefinition} is simply multiple Lexers where only one (mode) can be active at the same time.
+     *  This is useful for lexing languages where there are different lexing rules depending on context.
+     *
+     *  The current lexing mode is selected via a "mode stack".
+     *  The last (peek) value in the stack will be the current mode of the lexer.
+     *
+     *  Each Token Type can define that it will cause the Lexer to (after consuming an "instance" of the Token):
+     *  1. PUSH_MODE : push a new mode to the "mode stack"
+     *  2. POP_MODE  : pop the last mode from the "mode stack"
+     *
+     *  Examples:
+     *       export class Attribute {
+     *          static PATTERN = ...
+     *          static PUSH_MODE = "modeY"
+     *       }
+     *
+     *       export class EndAttribute {
+     *          static PATTERN = ...
+     *          static POP_MODE = true
+     *       }
+     *
+     *  The TokenTypes must be in one of these forms:
+     *
+     *  1. With a PATTERN property that has a RegExp value for tokens to match:
+     *     example: -->class Integer { static PATTERN = /[1-9]\d }<--
+     *
+     *  2. With a PATTERN property that has the value of the var Lexer.NA defined above.
+     *     This is a convenience form used to avoid matching Token classes that only act as categories.
+     *     example: -->class Keyword { static PATTERN = NA }<--
+     *
+     *
+     *   The following RegExp patterns are not supported:
+     *   a. '$' for match at end of input
+     *   b. /b global flag
+     *   c. /m multi-line flag
+     *
+     *   The Lexer will identify the first pattern that matches, Therefor the order of Token Constructors may be significant.
+     *   For example when one pattern may match a prefix of another pattern.
+     *
+     *   Note that there are situations in which we may wish to order the longer pattern after the shorter one.
+     *   For example: keywords vs Identifiers.
+     *   'do'(/do/) and 'donald'(/w+)
+     *
+     *   * If the Identifier pattern appears before the 'do' pattern, both 'do' and 'donald'
+     *     will be lexed as an Identifier.
+     *
+     *   * If the 'do' pattern appears before the Identifier pattern 'do' will be lexed correctly as a keyword.
+     *     however 'donald' will be lexed as TWO separate tokens: keyword 'do' and identifier 'nald'.
+     *
+     *   To resolve this problem, add a static property on the keyword's constructor named: LONGER_ALT
+     *   example:
+     *
+     *       export class Identifier extends Keyword { static PATTERN = /[_a-zA-Z][_a-zA-Z0-9]/ }
+     *       export class Keyword Token {
+     *          static PATTERN = Lexer.NA
+     *          static LONGER_ALT = Identifier
+     *       }
+     *       export class Do extends Keyword { static PATTERN = /do/ }
+     *       export class While extends Keyword { static PATTERN = /while/ }
+     *       export class Return extends Keyword { static PATTERN = /return/ }
+     *
+     *   The lexer will then also attempt to match a (longer) Identifier each time a keyword is matched.
+     *
+     *
+     * @param {ILexerConfig} [config=DEFAULT_LEXER_CONFIG] -
+     *                  The Lexer's configuration @see {ILexerConfig} for details.
+     */
+    function Lexer(lexerDefinition, config) {
+        if (config === void 0) { config = DEFAULT_LEXER_CONFIG; }
+        var _this = this;
+        this.lexerDefinition = lexerDefinition;
+        this.lexerDefinitionErrors = [];
+        this.patternIdxToConfig = {};
+        this.charCodeToPatternIdxToConfig = {};
+        this.modes = [];
+        this.emptyGroups = {};
+        this.config = undefined;
+        this.trackStartLines = true;
+        this.trackEndLines = true;
+        this.hasCustom = false;
+        this.canModeBeOptimized = {};
+        if (typeof config === "boolean") {
+            throw Error("The second argument to the Lexer constructor is now an ILexerConfig Object.\n" +
+                "a boolean 2nd argument is no longer supported");
+        }
+        // todo: defaults func?
+        this.config = utils_1.merge(DEFAULT_LEXER_CONFIG, config);
+        if (this.config.lineTerminatorsPattern ===
+            DEFAULT_LEXER_CONFIG.lineTerminatorsPattern) {
+            // optimized built-in implementation for the defaults definition of lineTerminators
+            this.config.lineTerminatorsPattern = lexer_1.LineTerminatorOptimizedTester;
+        }
+        if (config.safeMode && config.ensureOptimizations) {
+            throw Error('"safeMode" and "ensureOptimizations" flags are mutually exclusive.');
+        }
+        this.trackStartLines = /full|onlyStart/i.test(this.config.positionTracking);
+        this.trackEndLines = /full/i.test(this.config.positionTracking);
+        var hasOnlySingleMode = true;
+        var actualDefinition;
+        // Convert SingleModeLexerDefinition into a IMultiModeLexerDefinition.
+        if (utils_1.isArray(lexerDefinition)) {
+            actualDefinition = { modes: {} };
+            actualDefinition.modes[lexer_1.DEFAULT_MODE] = utils_1.cloneArr(lexerDefinition);
+            actualDefinition[lexer_1.DEFAULT_MODE] = lexer_1.DEFAULT_MODE;
+        }
+        else {
+            // no conversion needed, input should already be a IMultiModeLexerDefinition
+            hasOnlySingleMode = false;
+            actualDefinition = utils_1.cloneObj(lexerDefinition);
+        }
+        this.lexerDefinitionErrors = this.lexerDefinitionErrors.concat(lexer_1.performRuntimeChecks(actualDefinition, this.trackStartLines));
+        // for extra robustness to avoid throwing an none informative error message
+        actualDefinition.modes = actualDefinition.modes
+            ? actualDefinition.modes
+            : {};
+        // an error of undefined TokenTypes will be detected in "performRuntimeChecks" above.
+        // this transformation is to increase robustness in the case of partially invalid lexer definition.
+        utils_1.forEach(actualDefinition.modes, function (currModeValue, currModeName) {
+            actualDefinition.modes[currModeName] = utils_1.reject(currModeValue, function (currTokType) { return utils_1.isUndefined(currTokType); });
+        });
+        var allModeNames = utils_1.keys(actualDefinition.modes);
+        utils_1.forEach(actualDefinition.modes, function (currModDef, currModName) {
+            _this.modes.push(currModName);
+            _this.lexerDefinitionErrors = _this.lexerDefinitionErrors.concat(lexer_1.validatePatterns(currModDef, allModeNames));
+            // If definition errors were encountered, the analysis phase may fail unexpectedly/
+            // Considering a lexer with definition errors may never be used, there is no point
+            // to performing the analysis anyhow...
+            if (utils_1.isEmpty(_this.lexerDefinitionErrors)) {
+                tokens_1.augmentTokenTypes(currModDef);
+                var currAnalyzeResult = lexer_1.analyzeTokenTypes(currModDef, {
+                    ensureOptimizations: config.ensureOptimizations,
+                    safeMode: config.safeMode
+                });
+                _this.patternIdxToConfig[currModName] =
+                    currAnalyzeResult.patternIdxToConfig;
+                _this.charCodeToPatternIdxToConfig[currModName] =
+                    currAnalyzeResult.charCodeToPatternIdxToConfig;
+                _this.emptyGroups = utils_1.merge(_this.emptyGroups, currAnalyzeResult.emptyGroups);
+                _this.hasCustom =
+                    currAnalyzeResult.hasCustom || _this.hasCustom;
+                _this.canModeBeOptimized[currModName] =
+                    currAnalyzeResult.canBeOptimized;
+            }
+        });
+        this.defaultMode = actualDefinition.defaultMode;
+        if (!utils_1.isEmpty(this.lexerDefinitionErrors) &&
+            !this.config.deferDefinitionErrorsHandling) {
+            var allErrMessages = utils_1.map(this.lexerDefinitionErrors, function (error) {
+                return error.message;
+            });
+            var allErrMessagesString = allErrMessages.join("-----------------------\n");
+            throw new Error("Errors detected in definition of Lexer:\n" +
+                allErrMessagesString);
+        }
+        // Choose the relevant internal implementations for this specific parser.
+        // These implementations should be in-lined by the JavaScript engine
+        // to provide optimal performance in each scenario.
+        if (lexer_1.SUPPORT_STICKY) {
+            this.chopInput = utils_1.IDENTITY;
+            this.match = this.matchWithTest;
+        }
+        else {
+            this.updateLastIndex = utils_1.NOOP;
+            this.match = this.matchWithExec;
+        }
+        if (hasOnlySingleMode) {
+            this.handleModes = utils_1.NOOP;
+        }
+        if (this.trackStartLines === false) {
+            this.computeNewColumn = utils_1.IDENTITY;
+        }
+        if (this.trackEndLines === false) {
+            this.updateTokenEndLineColumnLocation = utils_1.NOOP;
+        }
+        if (/full/i.test(this.config.positionTracking)) {
+            this.createTokenInstance = this.createFullToken;
+        }
+        else if (/onlyStart/i.test(this.config.positionTracking)) {
+            this.createTokenInstance = this.createStartOnlyToken;
+        }
+        else if (/onlyOffset/i.test(this.config.positionTracking)) {
+            this.createTokenInstance = this.createOffsetOnlyToken;
+        }
+        else {
+            throw Error("Invalid <positionTracking> config option: \"" + this.config.positionTracking + "\"");
+        }
+        if (this.hasCustom) {
+            this.addToken = this.addTokenUsingPush;
+        }
+        else {
+            this.addToken = this.addTokenUsingMemberAccess;
+        }
+        var unOptimizedModes = utils_1.reduce(this.canModeBeOptimized, function (cannotBeOptimized, canBeOptimized, modeName) {
+            if (canBeOptimized === false) {
+                cannotBeOptimized.push(modeName);
+            }
+            return cannotBeOptimized;
+        }, []);
+        if (config.ensureOptimizations && !utils_1.isEmpty(unOptimizedModes)) {
+            throw Error("Lexer Modes: < " + unOptimizedModes.join(", ") + " > cannot be optimized.\n" +
+                '\t Disable the "ensureOptimizations" lexer config flag to silently ignore this and run the lexer in an un-optimized mode.\n' +
+                "\t Or inspect the console log for details on how to resolve these issues.");
+        }
+    }
+    /**
+     * Will lex(Tokenize) a string.
+     * Note that this can be called repeatedly on different strings as this method
+     * does not modify the state of the Lexer.
+     *
+     * @param {string} text - The string to lex
+     * @param {string} [initialMode] - The initial Lexer Mode to start with, by default this will be the first mode in the lexer's
+     *                                 definition. If the lexer has no explicit modes it will be the implicit single 'default_mode' mode.
+     *
+     * @returns {ILexingResult}
+     */
+    Lexer.prototype.tokenize = function (text, initialMode) {
+        if (initialMode === void 0) { initialMode = this.defaultMode; }
+        if (!utils_1.isEmpty(this.lexerDefinitionErrors)) {
+            var allErrMessages = utils_1.map(this.lexerDefinitionErrors, function (error) {
+                return error.message;
+            });
+            var allErrMessagesString = allErrMessages.join("-----------------------\n");
+            throw new Error("Unable to Tokenize because Errors detected in definition of Lexer:\n" +
+                allErrMessagesString);
+        }
+        var lexResult = this.tokenizeInternal(text, initialMode);
+        return lexResult;
+    };
+    // There is quite a bit of duplication between this and "tokenizeInternalLazy"
+    // This is intentional due to performance considerations.
+    Lexer.prototype.tokenizeInternal = function (text, initialMode) {
+        var _this = this;
+        var i, j, matchAltImage, longerAltIdx, matchedImage, imageLength, group, tokType, newToken, errLength, droppedChar, msg, match;
+        var orgText = text;
+        var orgLength = orgText.length;
+        var offset = 0;
+        var matchedTokensIndex = 0;
+        // initializing the tokensArray to the "guessed" size.
+        // guessing too little will still reduce the number of array re-sizes on pushes.
+        // guessing too large (Tested by guessing x4 too large) may cost a bit more of memory
+        // but would still have a faster runtime by avoiding (All but one) array resizing.
+        var guessedNumberOfTokens = this.hasCustom
+            ? 0 // will break custom token pattern APIs the matchedTokens array will contain undefined elements.
+            : Math.floor(text.length / 10);
+        var matchedTokens = new Array(guessedNumberOfTokens);
+        var errors = [];
+        var line = this.trackStartLines ? 1 : undefined;
+        var column = this.trackStartLines ? 1 : undefined;
+        var groups = lexer_1.cloneEmptyGroups(this.emptyGroups);
+        var trackLines = this.trackStartLines;
+        var lineTerminatorPattern = this.config.lineTerminatorsPattern;
+        var currModePatternsLength = 0;
+        var patternIdxToConfig = [];
+        var currCharCodeToPatternIdxToConfig = [];
+        var modeStack = [];
+        var emptyArray = [];
+        Object.freeze(emptyArray);
+        var getPossiblePatterns = undefined;
+        var pop_mode = function (popToken) {
+            // TODO: perhaps avoid this error in the edge case there is no more input?
+            if (modeStack.length === 1 &&
+                // if we have both a POP_MODE and a PUSH_MODE this is in-fact a "transition"
+                // So no error should occur.
+                popToken.tokenType.PUSH_MODE === undefined) {
+                // if we try to pop the last mode there lexer will no longer have ANY mode.
+                // thus the pop is ignored, an error will be created and the lexer will continue parsing in the previous mode.
+                var msg_1 = "Unable to pop Lexer Mode after encountering Token ->" + popToken.image + "<- The Mode Stack is empty";
+                errors.push({
+                    offset: popToken.startOffset,
+                    line: popToken.startLine !== undefined
+                        ? popToken.startLine
+                        : undefined,
+                    column: popToken.startColumn !== undefined
+                        ? popToken.startColumn
+                        : undefined,
+                    length: popToken.image.length,
+                    message: msg_1
+                });
+            }
+            else {
+                modeStack.pop();
+                var newMode = utils_1.last(modeStack);
+                patternIdxToConfig = _this.patternIdxToConfig[newMode];
+                currCharCodeToPatternIdxToConfig = _this
+                    .charCodeToPatternIdxToConfig[newMode];
+                currModePatternsLength = patternIdxToConfig.length;
+                var modeCanBeOptimized = _this.canModeBeOptimized[newMode] &&
+                    _this.config.safeMode === false;
+                if (currCharCodeToPatternIdxToConfig && modeCanBeOptimized) {
+                    getPossiblePatterns = function (charCode) {
+                        var possiblePatterns = currCharCodeToPatternIdxToConfig[charCode];
+                        if (possiblePatterns === undefined) {
+                            return emptyArray;
+                        }
+                        else {
+                            return possiblePatterns;
+                        }
+                    };
+                }
+                else {
+                    getPossiblePatterns = function () {
+                        return patternIdxToConfig;
+                    };
+                }
+            }
+        };
+        function push_mode(newMode) {
+            modeStack.push(newMode);
+            currCharCodeToPatternIdxToConfig = this
+                .charCodeToPatternIdxToConfig[newMode];
+            patternIdxToConfig = this.patternIdxToConfig[newMode];
+            currModePatternsLength = patternIdxToConfig.length;
+            currModePatternsLength = patternIdxToConfig.length;
+            var modeCanBeOptimized = this.canModeBeOptimized[newMode] &&
+                this.config.safeMode === false;
+            if (currCharCodeToPatternIdxToConfig && modeCanBeOptimized) {
+                getPossiblePatterns = function (charCode) {
+                    var possiblePatterns = currCharCodeToPatternIdxToConfig[charCode];
+                    if (possiblePatterns === undefined) {
+                        return emptyArray;
+                    }
+                    else {
+                        return possiblePatterns;
+                    }
+                };
+            }
+            else {
+                getPossiblePatterns = function () {
+                    return patternIdxToConfig;
+                };
+            }
+        }
+        // this pattern seems to avoid a V8 de-optimization, although that de-optimization does not
+        // seem to matter performance wise.
+        push_mode.call(this, initialMode);
+        var currConfig;
+        while (offset < orgLength) {
+            matchedImage = null;
+            var nextCharCode = orgText.charCodeAt(offset);
+            var chosenPatternIdxToConfig = getPossiblePatterns(nextCharCode);
+            var chosenPatternsLength = chosenPatternIdxToConfig.length;
+            for (i = 0; i < chosenPatternsLength; i++) {
+                currConfig = chosenPatternIdxToConfig[i];
+                var currPattern = currConfig.pattern;
+                // manually in-lined because > 600 chars won't be in-lined in V8
+                var singleCharCode = currConfig.short;
+                if (singleCharCode !== false) {
+                    if (nextCharCode === singleCharCode) {
+                        // single character string
+                        matchedImage = currPattern;
+                    }
+                }
+                else if (currConfig.isCustom === true) {
+                    match = currPattern.exec(orgText, offset, matchedTokens, groups);
+                    matchedImage = match !== null ? match[0] : match;
+                }
+                else {
+                    this.updateLastIndex(currPattern, offset);
+                    matchedImage = this.match(currPattern, text, offset);
+                }
+                if (matchedImage !== null) {
+                    // even though this pattern matched we must try a another longer alternative.
+                    // this can be used to prioritize keywords over identifiers
+                    longerAltIdx = currConfig.longerAlt;
+                    if (longerAltIdx !== undefined) {
+                        // TODO: micro optimize, avoid extra prop access
+                        // by saving/linking longerAlt on the original config?
+                        var longerAltConfig = patternIdxToConfig[longerAltIdx];
+                        var longerAltPattern = longerAltConfig.pattern;
+                        // single Char can never be a longer alt so no need to test it.
+                        // manually in-lined because > 600 chars won't be in-lined in V8
+                        if (longerAltConfig.isCustom === true) {
+                            match = longerAltPattern.exec(orgText, offset, matchedTokens, groups);
+                            matchAltImage = match !== null ? match[0] : match;
+                        }
+                        else {
+                            this.updateLastIndex(longerAltPattern, offset);
+                            matchAltImage = this.match(longerAltPattern, text, offset);
+                        }
+                        if (matchAltImage &&
+                            matchAltImage.length > matchedImage.length) {
+                            matchedImage = matchAltImage;
+                            currConfig = longerAltConfig;
+                        }
+                    }
+                    break;
+                }
+            }
+            // successful match
+            if (matchedImage !== null) {
+                // matchedImage = match[0]
+                imageLength = matchedImage.length;
+                group = currConfig.group;
+                if (group !== undefined) {
+                    tokType = currConfig.tokenTypeIdx;
+                    // TODO: "offset + imageLength" and the new column may be computed twice in case of "full" location information inside
+                    // createFullToken method
+                    newToken = this.createTokenInstance(matchedImage, offset, tokType, currConfig.tokenType, line, column, imageLength);
+                    if (group === false) {
+                        matchedTokensIndex = this.addToken(matchedTokens, matchedTokensIndex, newToken);
+                    }
+                    else {
+                        groups[group].push(newToken);
+                    }
+                }
+                text = this.chopInput(text, imageLength);
+                offset = offset + imageLength;
+                // TODO: with newlines the column may be assigned twice
+                column = this.computeNewColumn(column, imageLength);
+                if (trackLines === true &&
+                    currConfig.canLineTerminator === true) {
+                    var numOfLTsInMatch = 0;
+                    var foundTerminator = void 0;
+                    var lastLTEndOffset = void 0;
+                    lineTerminatorPattern.lastIndex = 0;
+                    do {
+                        foundTerminator = lineTerminatorPattern.test(matchedImage);
+                        if (foundTerminator === true) {
+                            lastLTEndOffset =
+                                lineTerminatorPattern.lastIndex - 1;
+                            numOfLTsInMatch++;
+                        }
+                    } while (foundTerminator);
+                    if (numOfLTsInMatch !== 0) {
+                        line = line + numOfLTsInMatch;
+                        column = imageLength - lastLTEndOffset;
+                        this.updateTokenEndLineColumnLocation(newToken, group, lastLTEndOffset, numOfLTsInMatch, line, column, imageLength);
+                    }
+                }
+                // will be NOOP if no modes present
+                this.handleModes(currConfig, pop_mode, push_mode, newToken);
+            }
+            else {
+                // error recovery, drop characters until we identify a valid token's start point
+                var errorStartOffset = offset;
+                var errorLine = line;
+                var errorColumn = column;
+                var foundResyncPoint = false;
+                while (!foundResyncPoint && offset < orgLength) {
+                    // drop chars until we succeed in matching something
+                    droppedChar = orgText.charCodeAt(offset);
+                    // Identity Func (when sticky flag is enabled)
+                    text = this.chopInput(text, 1);
+                    offset++;
+                    for (j = 0; j < currModePatternsLength; j++) {
+                        var currConfig_1 = patternIdxToConfig[j];
+                        var currPattern = currConfig_1.pattern;
+                        // manually in-lined because > 600 chars won't be in-lined in V8
+                        var singleCharCode = currConfig_1.short;
+                        if (singleCharCode !== false) {
+                            if (orgText.charCodeAt(offset) === singleCharCode) {
+                                // single character string
+                                foundResyncPoint = true;
+                            }
+                        }
+                        else if (currConfig_1.isCustom === true) {
+                            foundResyncPoint =
+                                currPattern.exec(orgText, offset, matchedTokens, groups) !== null;
+                        }
+                        else {
+                            this.updateLastIndex(currPattern, offset);
+                            foundResyncPoint = currPattern.exec(text) !== null;
+                        }
+                        if (foundResyncPoint === true) {
+                            break;
+                        }
+                    }
+                }
+                errLength = offset - errorStartOffset;
+                // at this point we either re-synced or reached the end of the input text
+                msg =
+                    "unexpected character: ->" + orgText.charAt(errorStartOffset) + "<- at offset: " + errorStartOffset + "," +
+                        (" skipped " + (offset - errorStartOffset) + " characters.");
+                errors.push({
+                    offset: errorStartOffset,
+                    line: errorLine,
+                    column: errorColumn,
+                    length: errLength,
+                    message: msg
+                });
+            }
+        }
+        // if we do have custom patterns which push directly into the
+        if (!this.hasCustom) {
+            // if we guessed a too large size for the tokens array this will shrink it to the right size.
+            matchedTokens.length = matchedTokensIndex;
+        }
+        return {
+            tokens: matchedTokens,
+            groups: groups,
+            errors: errors
+        };
+    };
+    Lexer.prototype.handleModes = function (config, pop_mode, push_mode, newToken) {
+        if (config.pop === true) {
+            // need to save the PUSH_MODE property as if the mode is popped
+            // patternIdxToPopMode is updated to reflect the new mode after popping the stack
+            var pushMode = config.push;
+            pop_mode(newToken);
+            if (pushMode !== undefined) {
+                push_mode.call(this, pushMode);
+            }
+        }
+        else if (config.push !== undefined) {
+            push_mode.call(this, config.push);
+        }
+    };
+    Lexer.prototype.chopInput = function (text, length) {
+        return text.substring(length);
+    };
+    Lexer.prototype.updateLastIndex = function (regExp, newLastIndex) {
+        regExp.lastIndex = newLastIndex;
+    };
+    // TODO: decrease this under 600 characters? inspect stripping comments option in TSC compiler
+    Lexer.prototype.updateTokenEndLineColumnLocation = function (newToken, group, lastLTIdx, numOfLTsInMatch, line, column, imageLength) {
+        var lastCharIsLT, fixForEndingInLT;
+        if (group !== undefined) {
+            // a none skipped multi line Token, need to update endLine/endColumn
+            lastCharIsLT = lastLTIdx === imageLength - 1;
+            fixForEndingInLT = lastCharIsLT ? -1 : 0;
+            if (!(numOfLTsInMatch === 1 && lastCharIsLT === true)) {
+                // if a token ends in a LT that last LT only affects the line numbering of following Tokens
+                newToken.endLine = line + fixForEndingInLT;
+                // the last LT in a token does not affect the endColumn either as the [columnStart ... columnEnd)
+                // inclusive to exclusive range.
+                newToken.endColumn = column - 1 + -fixForEndingInLT;
+            }
+            // else single LT in the last character of a token, no need to modify the endLine/EndColumn
+        }
+    };
+    Lexer.prototype.computeNewColumn = function (oldColumn, imageLength) {
+        return oldColumn + imageLength;
+    };
+    // Place holder, will be replaced by the correct variant according to the locationTracking option at runtime.
+    /* istanbul ignore next - place holder */
+    Lexer.prototype.createTokenInstance = function () {
+        var args = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+            args[_i] = arguments[_i];
+        }
+        return null;
+    };
+    Lexer.prototype.createOffsetOnlyToken = function (image, startOffset, tokenTypeIdx, tokenType) {
+        return {
+            image: image,
+            startOffset: startOffset,
+            tokenTypeIdx: tokenTypeIdx,
+            tokenType: tokenType
+        };
+    };
+    Lexer.prototype.createStartOnlyToken = function (image, startOffset, tokenTypeIdx, tokenType, startLine, startColumn) {
+        return {
+            image: image,
+            startOffset: startOffset,
+            startLine: startLine,
+            startColumn: startColumn,
+            tokenTypeIdx: tokenTypeIdx,
+            tokenType: tokenType
+        };
+    };
+    Lexer.prototype.createFullToken = function (image, startOffset, tokenTypeIdx, tokenType, startLine, startColumn, imageLength) {
+        return {
+            image: image,
+            startOffset: startOffset,
+            endOffset: startOffset + imageLength - 1,
+            startLine: startLine,
+            endLine: startLine,
+            startColumn: startColumn,
+            endColumn: startColumn + imageLength - 1,
+            tokenTypeIdx: tokenTypeIdx,
+            tokenType: tokenType
+        };
+    };
+    // Place holder, will be replaced by the correct variant according to the locationTracking option at runtime.
+    /* istanbul ignore next - place holder */
+    Lexer.prototype.addToken = function (tokenVector, index, tokenToAdd) {
+        return 666;
+    };
+    Lexer.prototype.addTokenUsingPush = function (tokenVector, index, tokenToAdd) {
+        tokenVector.push(tokenToAdd);
+        return index;
+    };
+    Lexer.prototype.addTokenUsingMemberAccess = function (tokenVector, index, tokenToAdd) {
+        tokenVector[index] = tokenToAdd;
+        index++;
+        return index;
+    };
+    /* istanbul ignore next - place holder to be replaced with chosen alternative at runtime */
+    Lexer.prototype.match = function (pattern, text, offset) {
+        return null;
+    };
+    Lexer.prototype.matchWithTest = function (pattern, text, offset) {
+        var found = pattern.test(text);
+        if (found === true) {
+            return text.substring(offset, pattern.lastIndex);
+        }
+        return null;
+    };
+    Lexer.prototype.matchWithExec = function (pattern, text) {
+        var regExpArray = pattern.exec(text);
+        return regExpArray !== null ? regExpArray[0] : regExpArray;
+    };
+    Lexer.SKIPPED = "This marks a skipped Token pattern, this means each token identified by it will" +
+        "be consumed and then thrown into oblivion, this can be used to for example to completely ignore whitespace.";
+    Lexer.NA = /NOT_APPLICABLE/;
+    return Lexer;
+}());
+exports.Lexer = Lexer;
+//# sourceMappingURL=lexer_public.js.map
+
+/***/ }),
+/* 11 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+/* istanbul ignore next */ var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var rest_1 = __webpack_require__(12);
+var utils_1 = __webpack_require__(0);
+var tokens_public_1 = __webpack_require__(2);
+var first_1 = __webpack_require__(19);
+var gast_public_1 = __webpack_require__(1);
+var AbstractNextPossibleTokensWalker = /** @class */ (function (_super) {
+    __extends(AbstractNextPossibleTokensWalker, _super);
+    function AbstractNextPossibleTokensWalker(topProd, path) {
+        var _this = _super.call(this) /* istanbul ignore next */ || this;
+        _this.topProd = topProd;
+        _this.path = path;
+        _this.possibleTokTypes = [];
+        _this.nextProductionName = "";
+        _this.nextProductionOccurrence = 0;
+        _this.found = false;
+        _this.isAtEndOfPath = false;
+        return _this;
+    }
+    AbstractNextPossibleTokensWalker.prototype.startWalking = function () {
+        this.found = false;
+        if (this.path.ruleStack[0] !== this.topProd.name) {
+            throw Error("The path does not start with the walker's top Rule!");
+        }
+        // immutable for the win
+        this.ruleStack = utils_1.cloneArr(this.path.ruleStack).reverse(); // intelij bug requires assertion
+        this.occurrenceStack = utils_1.cloneArr(this.path.occurrenceStack).reverse(); // intelij bug requires assertion
+        // already verified that the first production is valid, we now seek the 2nd production
+        this.ruleStack.pop();
+        this.occurrenceStack.pop();
+        this.updateExpectedNext();
+        this.walk(this.topProd);
+        return this.possibleTokTypes;
+    };
+    AbstractNextPossibleTokensWalker.prototype.walk = function (prod, prevRest) {
+        if (prevRest === void 0) { prevRest = []; }
+        // stop scanning once we found the path
+        if (!this.found) {
+            _super.prototype.walk.call(this, prod, prevRest);
+        }
+    };
+    AbstractNextPossibleTokensWalker.prototype.walkProdRef = function (refProd, currRest, prevRest) {
+        // found the next production, need to keep walking in it
+        if (refProd.referencedRule.name === this.nextProductionName &&
+            refProd.idx === this.nextProductionOccurrence) {
+            var fullRest = currRest.concat(prevRest);
+            this.updateExpectedNext();
+            this.walk(refProd.referencedRule, fullRest);
+        }
+    };
+    AbstractNextPossibleTokensWalker.prototype.updateExpectedNext = function () {
+        // need to consume the Terminal
+        if (utils_1.isEmpty(this.ruleStack)) {
+            // must reset nextProductionXXX to avoid walking down another Top Level production while what we are
+            // really seeking is the last Terminal...
+            this.nextProductionName = "";
+            this.nextProductionOccurrence = 0;
+            this.isAtEndOfPath = true;
+        }
+        else {
+            this.nextProductionName = this.ruleStack.pop();
+            this.nextProductionOccurrence = this.occurrenceStack.pop();
+        }
+    };
+    return AbstractNextPossibleTokensWalker;
+}(rest_1.RestWalker));
+exports.AbstractNextPossibleTokensWalker = AbstractNextPossibleTokensWalker;
+var NextAfterTokenWalker = /** @class */ (function (_super) {
+    __extends(NextAfterTokenWalker, _super);
+    function NextAfterTokenWalker(topProd, path) {
+        var _this = _super.call(this, topProd, path) /* istanbul ignore next */ || this;
+        _this.path = path;
+        _this.nextTerminalName = "";
+        _this.nextTerminalOccurrence = 0;
+        _this.nextTerminalName = tokens_public_1.tokenName(_this.path.lastTok);
+        _this.nextTerminalOccurrence = _this.path.lastTokOccurrence;
+        return _this;
+    }
+    NextAfterTokenWalker.prototype.walkTerminal = function (terminal, currRest, prevRest) {
+        if (this.isAtEndOfPath &&
+            tokens_public_1.tokenName(terminal.terminalType) === this.nextTerminalName &&
+            terminal.idx === this.nextTerminalOccurrence &&
+            !this.found) {
+            var fullRest = currRest.concat(prevRest);
+            var restProd = new gast_public_1.Flat({ definition: fullRest });
+            this.possibleTokTypes = first_1.first(restProd);
+            this.found = true;
+        }
+    };
+    return NextAfterTokenWalker;
+}(AbstractNextPossibleTokensWalker));
+exports.NextAfterTokenWalker = NextAfterTokenWalker;
+/**
+ * This walker only "walks" a single "TOP" level in the Grammar Ast, this means
+ * it never "follows" production refs
+ */
+var AbstractNextTerminalAfterProductionWalker = /** @class */ (function (_super) {
+    __extends(AbstractNextTerminalAfterProductionWalker, _super);
+    function AbstractNextTerminalAfterProductionWalker(topRule, occurrence) {
+        var _this = _super.call(this) /* istanbul ignore next */ || this;
+        _this.topRule = topRule;
+        _this.occurrence = occurrence;
+        _this.result = {
+            token: undefined,
+            occurrence: undefined,
+            isEndOfRule: undefined
+        };
+        return _this;
+    }
+    AbstractNextTerminalAfterProductionWalker.prototype.startWalking = function () {
+        this.walk(this.topRule);
+        return this.result;
+    };
+    return AbstractNextTerminalAfterProductionWalker;
+}(rest_1.RestWalker));
+exports.AbstractNextTerminalAfterProductionWalker = AbstractNextTerminalAfterProductionWalker;
+var NextTerminalAfterManyWalker = /** @class */ (function (_super) {
+    __extends(NextTerminalAfterManyWalker, _super);
+    function NextTerminalAfterManyWalker() {
+        return _super !== null && _super.apply(this, arguments) /* istanbul ignore next */ || this;
+    }
+    NextTerminalAfterManyWalker.prototype.walkMany = function (manyProd, currRest, prevRest) {
+        if (manyProd.idx === this.occurrence) {
+            var firstAfterMany = utils_1.first(currRest.concat(prevRest));
+            this.result.isEndOfRule = firstAfterMany === undefined;
+            if (firstAfterMany instanceof gast_public_1.Terminal) {
+                this.result.token = firstAfterMany.terminalType;
+                this.result.occurrence = firstAfterMany.idx;
+            }
+        }
+        else {
+            _super.prototype.walkMany.call(this, manyProd, currRest, prevRest);
+        }
+    };
+    return NextTerminalAfterManyWalker;
+}(AbstractNextTerminalAfterProductionWalker));
+exports.NextTerminalAfterManyWalker = NextTerminalAfterManyWalker;
+var NextTerminalAfterManySepWalker = /** @class */ (function (_super) {
+    __extends(NextTerminalAfterManySepWalker, _super);
+    function NextTerminalAfterManySepWalker() {
+        return _super !== null && _super.apply(this, arguments) /* istanbul ignore next */ || this;
+    }
+    NextTerminalAfterManySepWalker.prototype.walkManySep = function (manySepProd, currRest, prevRest) {
+        if (manySepProd.idx === this.occurrence) {
+            var firstAfterManySep = utils_1.first(currRest.concat(prevRest));
+            this.result.isEndOfRule = firstAfterManySep === undefined;
+            if (firstAfterManySep instanceof gast_public_1.Terminal) {
+                this.result.token = firstAfterManySep.terminalType;
+                this.result.occurrence = firstAfterManySep.idx;
+            }
+        }
+        else {
+            _super.prototype.walkManySep.call(this, manySepProd, currRest, prevRest);
+        }
+    };
+    return NextTerminalAfterManySepWalker;
+}(AbstractNextTerminalAfterProductionWalker));
+exports.NextTerminalAfterManySepWalker = NextTerminalAfterManySepWalker;
+var NextTerminalAfterAtLeastOneWalker = /** @class */ (function (_super) {
+    __extends(NextTerminalAfterAtLeastOneWalker, _super);
+    function NextTerminalAfterAtLeastOneWalker() {
+        return _super !== null && _super.apply(this, arguments) /* istanbul ignore next */ || this;
+    }
+    NextTerminalAfterAtLeastOneWalker.prototype.walkAtLeastOne = function (atLeastOneProd, currRest, prevRest) {
+        if (atLeastOneProd.idx === this.occurrence) {
+            var firstAfterAtLeastOne = utils_1.first(currRest.concat(prevRest));
+            this.result.isEndOfRule = firstAfterAtLeastOne === undefined;
+            if (firstAfterAtLeastOne instanceof gast_public_1.Terminal) {
+                this.result.token = firstAfterAtLeastOne.terminalType;
+                this.result.occurrence = firstAfterAtLeastOne.idx;
+            }
+        }
+        else {
+            _super.prototype.walkAtLeastOne.call(this, atLeastOneProd, currRest, prevRest);
+        }
+    };
+    return NextTerminalAfterAtLeastOneWalker;
+}(AbstractNextTerminalAfterProductionWalker));
+exports.NextTerminalAfterAtLeastOneWalker = NextTerminalAfterAtLeastOneWalker;
+// TODO: reduce code duplication in the AfterWalkers
+var NextTerminalAfterAtLeastOneSepWalker = /** @class */ (function (_super) {
+    __extends(NextTerminalAfterAtLeastOneSepWalker, _super);
+    function NextTerminalAfterAtLeastOneSepWalker() {
+        return _super !== null && _super.apply(this, arguments) /* istanbul ignore next */ || this;
+    }
+    NextTerminalAfterAtLeastOneSepWalker.prototype.walkAtLeastOneSep = function (atleastOneSepProd, currRest, prevRest) {
+        if (atleastOneSepProd.idx === this.occurrence) {
+            var firstAfterfirstAfterAtLeastOneSep = utils_1.first(currRest.concat(prevRest));
+            this.result.isEndOfRule =
+                firstAfterfirstAfterAtLeastOneSep === undefined;
+            if (firstAfterfirstAfterAtLeastOneSep instanceof gast_public_1.Terminal) {
+                this.result.token =
+                    firstAfterfirstAfterAtLeastOneSep.terminalType;
+                this.result.occurrence = firstAfterfirstAfterAtLeastOneSep.idx;
+            }
+        }
+        else {
+            _super.prototype.walkAtLeastOneSep.call(this, atleastOneSepProd, currRest, prevRest);
+        }
+    };
+    return NextTerminalAfterAtLeastOneSepWalker;
+}(AbstractNextTerminalAfterProductionWalker));
+exports.NextTerminalAfterAtLeastOneSepWalker = NextTerminalAfterAtLeastOneSepWalker;
+function possiblePathsFrom(targetDef, maxLength, currPath) {
+    if (currPath === void 0) { currPath = []; }
+    // avoid side effects
+    currPath = utils_1.cloneArr(currPath);
+    var result = [];
+    var i = 0;
+    function remainingPathWith(nextDef) {
+        return nextDef.concat(utils_1.drop(targetDef, i + 1));
+    }
+    function getAlternativesForProd(definition) {
+        var alternatives = possiblePathsFrom(remainingPathWith(definition), maxLength, currPath);
+        return result.concat(alternatives);
+    }
+    /**
+     * Mandatory productions will halt the loop as the paths computed from their recursive calls will already contain the
+     * following (rest) of the targetDef.
+     *
+     * For optional productions (Option/Repetition/...) the loop will continue to represent the paths that do not include the
+     * the optional production.
+     */
+    while (currPath.length < maxLength && i < targetDef.length) {
+        var prod = targetDef[i];
+        /* istanbul ignore else */
+        if (prod instanceof gast_public_1.Flat) {
+            return getAlternativesForProd(prod.definition);
+        }
+        else if (prod instanceof gast_public_1.NonTerminal) {
+            return getAlternativesForProd(prod.definition);
+        }
+        else if (prod instanceof gast_public_1.Option) {
+            result = getAlternativesForProd(prod.definition);
+        }
+        else if (prod instanceof gast_public_1.RepetitionMandatory) {
+            return getAlternativesForProd(prod.definition);
+        }
+        else if (prod instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+            var newDef = [
+                new gast_public_1.Flat({ definition: prod.definition }),
+                new gast_public_1.Repetition({
+                    definition: [
+                        new gast_public_1.Terminal({ terminalType: prod.separator })
+                    ].concat(prod.definition)
+                })
+            ];
+            return getAlternativesForProd(newDef);
+        }
+        else if (prod instanceof gast_public_1.RepetitionWithSeparator) {
+            var newDef = prod.definition.concat([
+                new gast_public_1.Repetition({
+                    definition: [
+                        new gast_public_1.Terminal({ terminalType: prod.separator })
+                    ].concat(prod.definition)
+                })
+            ]);
+            result = getAlternativesForProd(newDef);
+        }
+        else if (prod instanceof gast_public_1.Repetition) {
+            result = getAlternativesForProd(prod.definition);
+        }
+        else if (prod instanceof gast_public_1.Alternation) {
+            utils_1.forEach(prod.definition, function (currAlt) {
+                result = getAlternativesForProd(currAlt.definition);
+            });
+            return result;
+        }
+        else if (prod instanceof gast_public_1.Terminal) {
+            currPath.push(prod.terminalType);
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+        i++;
+    }
+    result.push({
+        partialPath: currPath,
+        suffixDef: utils_1.drop(targetDef, i)
+    });
+    return result;
+}
+exports.possiblePathsFrom = possiblePathsFrom;
+function nextPossibleTokensAfter(initialDef, tokenVector, tokMatcher, maxLookAhead) {
+    var EXIT_NON_TERMINAL = "EXIT_NONE_TERMINAL";
+    // to avoid creating a new Array each time.
+    var EXIT_NON_TERMINAL_ARR = [EXIT_NON_TERMINAL];
+    var EXIT_ALTERNATIVE = "EXIT_ALTERNATIVE";
+    var foundCompletePath = false;
+    var tokenVectorLength = tokenVector.length;
+    var minimalAlternativesIndex = tokenVectorLength - maxLookAhead - 1;
+    var result = [];
+    var possiblePaths = [];
+    possiblePaths.push({
+        idx: -1,
+        def: initialDef,
+        ruleStack: [],
+        occurrenceStack: []
+    });
+    while (!utils_1.isEmpty(possiblePaths)) {
+        var currPath = possiblePaths.pop();
+        // skip alternatives if no more results can be found (assuming deterministic grammar with fixed lookahead)
+        if (currPath === EXIT_ALTERNATIVE) {
+            if (foundCompletePath &&
+                utils_1.last(possiblePaths).idx <= minimalAlternativesIndex) {
+                // remove irrelevant alternative
+                possiblePaths.pop();
+            }
+            continue;
+        }
+        var currDef = currPath.def;
+        var currIdx = currPath.idx;
+        var currRuleStack = currPath.ruleStack;
+        var currOccurrenceStack = currPath.occurrenceStack;
+        // For Example: an empty path could exist in a valid grammar in the case of an EMPTY_ALT
+        if (utils_1.isEmpty(currDef)) {
+            continue;
+        }
+        var prod = currDef[0];
+        /* istanbul ignore else */
+        if (prod === EXIT_NON_TERMINAL) {
+            var nextPath = {
+                idx: currIdx,
+                def: utils_1.drop(currDef),
+                ruleStack: utils_1.dropRight(currRuleStack),
+                occurrenceStack: utils_1.dropRight(currOccurrenceStack)
+            };
+            possiblePaths.push(nextPath);
+        }
+        else if (prod instanceof gast_public_1.Terminal) {
+            /* istanbul ignore else */
+            if (currIdx < tokenVectorLength - 1) {
+                var nextIdx = currIdx + 1;
+                var actualToken = tokenVector[nextIdx];
+                if (tokMatcher(actualToken, prod.terminalType)) {
+                    var nextPath = {
+                        idx: nextIdx,
+                        def: utils_1.drop(currDef),
+                        ruleStack: currRuleStack,
+                        occurrenceStack: currOccurrenceStack
+                    };
+                    possiblePaths.push(nextPath);
+                }
+                // end of the line
+            }
+            else if (currIdx === tokenVectorLength - 1) {
+                // IGNORE ABOVE ELSE
+                result.push({
+                    nextTokenType: prod.terminalType,
+                    nextTokenOccurrence: prod.idx,
+                    ruleStack: currRuleStack,
+                    occurrenceStack: currOccurrenceStack
+                });
+                foundCompletePath = true;
+            }
+            else {
+                throw Error("non exhaustive match");
+            }
+        }
+        else if (prod instanceof gast_public_1.NonTerminal) {
+            var newRuleStack = utils_1.cloneArr(currRuleStack);
+            newRuleStack.push(prod.nonTerminalName);
+            var newOccurrenceStack = utils_1.cloneArr(currOccurrenceStack);
+            newOccurrenceStack.push(prod.idx);
+            var nextPath = {
+                idx: currIdx,
+                def: prod.definition.concat(EXIT_NON_TERMINAL_ARR, utils_1.drop(currDef)),
+                ruleStack: newRuleStack,
+                occurrenceStack: newOccurrenceStack
+            };
+            possiblePaths.push(nextPath);
+        }
+        else if (prod instanceof gast_public_1.Option) {
+            // the order of alternatives is meaningful, FILO (Last path will be traversed first).
+            var nextPathWithout = {
+                idx: currIdx,
+                def: utils_1.drop(currDef),
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWithout);
+            // required marker to avoid backtracking paths whose higher priority alternatives already matched
+            possiblePaths.push(EXIT_ALTERNATIVE);
+            var nextPathWith = {
+                idx: currIdx,
+                def: prod.definition.concat(utils_1.drop(currDef)),
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWith);
+        }
+        else if (prod instanceof gast_public_1.RepetitionMandatory) {
+            // TODO:(THE NEW operators here take a while...) (convert once?)
+            var secondIteration = new gast_public_1.Repetition({
+                definition: prod.definition,
+                idx: prod.idx
+            });
+            var nextDef = prod.definition.concat([secondIteration], utils_1.drop(currDef));
+            var nextPath = {
+                idx: currIdx,
+                def: nextDef,
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPath);
+        }
+        else if (prod instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+            // TODO:(THE NEW operators here take a while...) (convert once?)
+            var separatorGast = new gast_public_1.Terminal({
+                terminalType: prod.separator
+            });
+            var secondIteration = new gast_public_1.Repetition({
+                definition: [separatorGast].concat(prod.definition),
+                idx: prod.idx
+            });
+            var nextDef = prod.definition.concat([secondIteration], utils_1.drop(currDef));
+            var nextPath = {
+                idx: currIdx,
+                def: nextDef,
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPath);
+        }
+        else if (prod instanceof gast_public_1.RepetitionWithSeparator) {
+            // the order of alternatives is meaningful, FILO (Last path will be traversed first).
+            var nextPathWithout = {
+                idx: currIdx,
+                def: utils_1.drop(currDef),
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWithout);
+            // required marker to avoid backtracking paths whose higher priority alternatives already matched
+            possiblePaths.push(EXIT_ALTERNATIVE);
+            var separatorGast = new gast_public_1.Terminal({
+                terminalType: prod.separator
+            });
+            var nthRepetition = new gast_public_1.Repetition({
+                definition: [separatorGast].concat(prod.definition),
+                idx: prod.idx
+            });
+            var nextDef = prod.definition.concat([nthRepetition], utils_1.drop(currDef));
+            var nextPathWith = {
+                idx: currIdx,
+                def: nextDef,
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWith);
+        }
+        else if (prod instanceof gast_public_1.Repetition) {
+            // the order of alternatives is meaningful, FILO (Last path will be traversed first).
+            var nextPathWithout = {
+                idx: currIdx,
+                def: utils_1.drop(currDef),
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWithout);
+            // required marker to avoid backtracking paths whose higher priority alternatives already matched
+            possiblePaths.push(EXIT_ALTERNATIVE);
+            // TODO: an empty repetition will cause infinite loops here, will the parser detect this in selfAnalysis?
+            var nthRepetition = new gast_public_1.Repetition({
+                definition: prod.definition,
+                idx: prod.idx
+            });
+            var nextDef = prod.definition.concat([nthRepetition], utils_1.drop(currDef));
+            var nextPathWith = {
+                idx: currIdx,
+                def: nextDef,
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            };
+            possiblePaths.push(nextPathWith);
+        }
+        else if (prod instanceof gast_public_1.Alternation) {
+            // the order of alternatives is meaningful, FILO (Last path will be traversed first).
+            for (var i = prod.definition.length - 1; i >= 0; i--) {
+                var currAlt = prod.definition[i];
+                var currAltPath = {
+                    idx: currIdx,
+                    def: currAlt.definition.concat(utils_1.drop(currDef)),
+                    ruleStack: currRuleStack,
+                    occurrenceStack: currOccurrenceStack
+                };
+                possiblePaths.push(currAltPath);
+                possiblePaths.push(EXIT_ALTERNATIVE);
+            }
+        }
+        else if (prod instanceof gast_public_1.Flat) {
+            possiblePaths.push({
+                idx: currIdx,
+                def: prod.definition.concat(utils_1.drop(currDef)),
+                ruleStack: currRuleStack,
+                occurrenceStack: currOccurrenceStack
+            });
+        }
+        else if (prod instanceof gast_public_1.Rule) {
+            // last because we should only encounter at most a single one of these per invocation.
+            possiblePaths.push(expandTopLevelRule(prod, currIdx, currRuleStack, currOccurrenceStack));
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+    }
+    return result;
+}
+exports.nextPossibleTokensAfter = nextPossibleTokensAfter;
+function expandTopLevelRule(topRule, currIdx, currRuleStack, currOccurrenceStack) {
+    var newRuleStack = utils_1.cloneArr(currRuleStack);
+    newRuleStack.push(topRule.name);
+    var newCurrOccurrenceStack = utils_1.cloneArr(currOccurrenceStack);
+    // top rule is always assumed to have been called with occurrence index 1
+    newCurrOccurrenceStack.push(1);
+    return {
+        idx: currIdx,
+        def: topRule.definition,
+        ruleStack: newRuleStack,
+        occurrenceStack: newCurrOccurrenceStack
+    };
+}
+//# sourceMappingURL=interpreter.js.map
+
+/***/ }),
+/* 12 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var gast_public_1 = __webpack_require__(1);
+/**
+ *  A Grammar Walker that computes the "remaining" grammar "after" a productions in the grammar.
+ */
+var RestWalker = /** @class */ (function () {
+    function RestWalker() {
+    }
+    RestWalker.prototype.walk = function (prod, prevRest) {
+        var _this = this;
+        if (prevRest === void 0) { prevRest = []; }
+        utils_1.forEach(prod.definition, function (subProd, index) {
+            var currRest = utils_1.drop(prod.definition, index + 1);
+            /* istanbul ignore else */
+            if (subProd instanceof gast_public_1.NonTerminal) {
+                _this.walkProdRef(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.Terminal) {
+                _this.walkTerminal(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.Flat) {
+                _this.walkFlat(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.Option) {
+                _this.walkOption(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.RepetitionMandatory) {
+                _this.walkAtLeastOne(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+                _this.walkAtLeastOneSep(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.RepetitionWithSeparator) {
+                _this.walkManySep(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.Repetition) {
+                _this.walkMany(subProd, currRest, prevRest);
+            }
+            else if (subProd instanceof gast_public_1.Alternation) {
+                _this.walkOr(subProd, currRest, prevRest);
+            }
+            else {
+                throw Error("non exhaustive match");
+            }
+        });
+    };
+    RestWalker.prototype.walkTerminal = function (terminal, currRest, prevRest) { };
+    RestWalker.prototype.walkProdRef = function (refProd, currRest, prevRest) { };
+    RestWalker.prototype.walkFlat = function (flatProd, currRest, prevRest) {
+        // ABCDEF => after the D the rest is EF
+        var fullOrRest = currRest.concat(prevRest);
+        this.walk(flatProd, fullOrRest);
+    };
+    RestWalker.prototype.walkOption = function (optionProd, currRest, prevRest) {
+        // ABC(DE)?F => after the (DE)? the rest is F
+        var fullOrRest = currRest.concat(prevRest);
+        this.walk(optionProd, fullOrRest);
+    };
+    RestWalker.prototype.walkAtLeastOne = function (atLeastOneProd, currRest, prevRest) {
+        // ABC(DE)+F => after the (DE)+ the rest is (DE)?F
+        var fullAtLeastOneRest = [
+            new gast_public_1.Option({ definition: atLeastOneProd.definition })
+        ].concat(currRest, prevRest);
+        this.walk(atLeastOneProd, fullAtLeastOneRest);
+    };
+    RestWalker.prototype.walkAtLeastOneSep = function (atLeastOneSepProd, currRest, prevRest) {
+        // ABC DE(,DE)* F => after the (,DE)+ the rest is (,DE)?F
+        var fullAtLeastOneSepRest = restForRepetitionWithSeparator(atLeastOneSepProd, currRest, prevRest);
+        this.walk(atLeastOneSepProd, fullAtLeastOneSepRest);
+    };
+    RestWalker.prototype.walkMany = function (manyProd, currRest, prevRest) {
+        // ABC(DE)*F => after the (DE)* the rest is (DE)?F
+        var fullManyRest = [
+            new gast_public_1.Option({ definition: manyProd.definition })
+        ].concat(currRest, prevRest);
+        this.walk(manyProd, fullManyRest);
+    };
+    RestWalker.prototype.walkManySep = function (manySepProd, currRest, prevRest) {
+        // ABC (DE(,DE)*)? F => after the (,DE)* the rest is (,DE)?F
+        var fullManySepRest = restForRepetitionWithSeparator(manySepProd, currRest, prevRest);
+        this.walk(manySepProd, fullManySepRest);
+    };
+    RestWalker.prototype.walkOr = function (orProd, currRest, prevRest) {
+        var _this = this;
+        // ABC(D|E|F)G => when finding the (D|E|F) the rest is G
+        var fullOrRest = currRest.concat(prevRest);
+        // walk all different alternatives
+        utils_1.forEach(orProd.definition, function (alt) {
+            // wrapping each alternative in a single definition wrapper
+            // to avoid errors in computing the rest of that alternative in the invocation to computeInProdFollows
+            // (otherwise for OR([alt1,alt2]) alt2 will be considered in 'rest' of alt1
+            var prodWrapper = new gast_public_1.Flat({ definition: [alt] });
+            _this.walk(prodWrapper, fullOrRest);
+        });
+    };
+    return RestWalker;
+}());
+exports.RestWalker = RestWalker;
+function restForRepetitionWithSeparator(repSepProd, currRest, prevRest) {
+    var repSepRest = [
+        new gast_public_1.Option({
+            definition: [
+                new gast_public_1.Terminal({ terminalType: repSepProd.separator })
+            ].concat(repSepProd.definition)
+        })
+    ];
+    var fullRepSepRest = repSepRest.concat(currRest, prevRest);
+    return fullRepSepRest;
+}
+//# sourceMappingURL=rest.js.map
+
+/***/ }),
+/* 13 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var tokens_public_1 = __webpack_require__(2);
+var utils = __webpack_require__(0);
+var utils_1 = __webpack_require__(0);
+var gast_public_1 = __webpack_require__(1);
+var gast_1 = __webpack_require__(5);
+var checks_1 = __webpack_require__(6);
+var version_1 = __webpack_require__(14);
+/**
+ * This is the default logic Chevrotain uses to construct error messages.
+ * When constructing a custom error message provider it may be used as a reference
+ * or reused.
+ */
+exports.defaultParserErrorProvider = {
+    buildMismatchTokenMessage: function (_a) {
+        var expected = _a.expected, actual = _a.actual, ruleName = _a.ruleName;
+        var hasLabel = tokens_public_1.hasTokenLabel(expected);
+        var expectedMsg = hasLabel
+            ? "--> " + tokens_public_1.tokenLabel(expected) + " <--"
+            : "token of type --> " + tokens_public_1.tokenName(expected) + " <--";
+        var msg = "Expecting " + expectedMsg + " but found --> '" + actual.image + "' <--";
+        return msg;
+    },
+    buildNotAllInputParsedMessage: function (_a) {
+        var firstRedundant = _a.firstRedundant, ruleName = _a.ruleName;
+        return ("Redundant input, expecting EOF but found: " + firstRedundant.image);
+    },
+    buildNoViableAltMessage: function (_a) {
+        var expectedPathsPerAlt = _a.expectedPathsPerAlt, actual = _a.actual, customUserDescription = _a.customUserDescription, ruleName = _a.ruleName;
+        var errPrefix = "Expecting: ";
+        // TODO: issue: No Viable Alternative Error may have incomplete details. #502
+        var actualText = utils_1.first(actual).image;
+        var errSuffix = "\nbut found: '" + actualText + "'";
+        if (customUserDescription) {
+            return errPrefix + customUserDescription + errSuffix;
+        }
+        else {
+            var allLookAheadPaths = utils_1.reduce(expectedPathsPerAlt, function (result, currAltPaths) { return result.concat(currAltPaths); }, []);
+            var nextValidTokenSequences = utils_1.map(allLookAheadPaths, function (currPath) {
+                return "[" + utils_1.map(currPath, function (currTokenType) {
+                    return tokens_public_1.tokenLabel(currTokenType);
+                }).join(", ") + "]";
+            });
+            var nextValidSequenceItems = utils_1.map(nextValidTokenSequences, function (itemMsg, idx) { return "  " + (idx + 1) + ". " + itemMsg; });
+            var calculatedDescription = "one of these possible Token sequences:\n" + nextValidSequenceItems.join("\n");
+            return errPrefix + calculatedDescription + errSuffix;
+        }
+    },
+    buildEarlyExitMessage: function (_a) {
+        var expectedIterationPaths = _a.expectedIterationPaths, actual = _a.actual, customUserDescription = _a.customUserDescription, ruleName = _a.ruleName;
+        var errPrefix = "Expecting: ";
+        // TODO: issue: No Viable Alternative Error may have incomplete details. #502
+        var actualText = utils_1.first(actual).image;
+        var errSuffix = "\nbut found: '" + actualText + "'";
+        if (customUserDescription) {
+            return errPrefix + customUserDescription + errSuffix;
+        }
+        else {
+            var nextValidTokenSequences = utils_1.map(expectedIterationPaths, function (currPath) {
+                return "[" + utils_1.map(currPath, function (currTokenType) {
+                    return tokens_public_1.tokenLabel(currTokenType);
+                }).join(",") + "]";
+            });
+            var calculatedDescription = "expecting at least one iteration which starts with one of these possible Token sequences::\n  " +
+                ("<" + nextValidTokenSequences.join(" ,") + ">");
+            return errPrefix + calculatedDescription + errSuffix;
+        }
+    }
+};
+Object.freeze(exports.defaultParserErrorProvider);
+exports.defaultGrammarResolverErrorProvider = {
+    buildRuleNotFoundError: function (topLevelRule, undefinedRule) {
+        var msg = "Invalid grammar, reference to a rule which is not defined: ->" +
+            undefinedRule.nonTerminalName +
+            "<-\n" +
+            "inside top level rule: ->" +
+            topLevelRule.name +
+            "<-";
+        return msg;
+    }
+};
+exports.defaultGrammarValidatorErrorProvider = {
+    buildDuplicateFoundError: function (topLevelRule, duplicateProds) {
+        function getExtraProductionArgument(prod) {
+            if (prod instanceof gast_public_1.Terminal) {
+                return tokens_public_1.tokenName(prod.terminalType);
+            }
+            else if (prod instanceof gast_public_1.NonTerminal) {
+                return prod.nonTerminalName;
+            }
+            else {
+                return "";
+            }
+        }
+        var topLevelName = topLevelRule.name;
+        var duplicateProd = utils_1.first(duplicateProds);
+        var index = duplicateProd.idx;
+        var dslName = gast_1.getProductionDslName(duplicateProd);
+        var extraArgument = getExtraProductionArgument(duplicateProd);
+        var msg = "->" + dslName + "<- with numerical suffix: ->" + index + "<-\n                  " + (extraArgument ? "and argument: ->" + extraArgument + "<-" : "") + "\n                  appears more than once (" + duplicateProds.length + " times) in the top level rule: ->" + topLevelName + "<-.\n                  " + (index === 0
+            ? "Also note that numerical suffix 0 means " + dslName + " without any suffix."
+            : "") + "\n                  To fix this make sure each usage of " + dslName + " " + (extraArgument ? "with the argument: ->" + extraArgument + "<-" : "") + "\n                  in the rule ->" + topLevelName + "<- has a different occurrence index (0-5), as that combination acts as a unique\n                  position key in the grammar, which is needed by the parsing engine.\n                  \n                  For further details see: https://sap.github.io/chevrotain/docs/FAQ.html#NUMERICAL_SUFFIXES \n                  ";
+        // white space trimming time! better to trim afterwards as it allows to use WELL formatted multi line template strings...
+        msg = msg.replace(/[ \t]+/g, " ");
+        msg = msg.replace(/\s\s+/g, "\n");
+        return msg;
+    },
+    buildInvalidNestedRuleNameError: function (topLevelRule, nestedProd) {
+        var msg = "Invalid nested rule name: ->" + nestedProd.name + "<- inside rule: ->" + topLevelRule.name + "<-\n" +
+            ("it must match the pattern: ->" + checks_1.validNestedRuleName.toString() + "<-.\n") +
+            "Note that this means a nested rule name must start with the '$'(dollar) sign.";
+        return msg;
+    },
+    buildDuplicateNestedRuleNameError: function (topLevelRule, nestedProd) {
+        var duplicateName = utils_1.first(nestedProd).name;
+        var errMsg = "Duplicate nested rule name: ->" + duplicateName + "<- inside rule: ->" + topLevelRule.name + "<-\n" +
+            "A nested name must be unique in the scope of a top level grammar rule.";
+        return errMsg;
+    },
+    buildNamespaceConflictError: function (rule) {
+        var errMsg = "Namespace conflict found in grammar.\n" +
+            ("The grammar has both a Terminal(Token) and a Non-Terminal(Rule) named: <" + rule.name + ">.\n") +
+            "To resolve this make sure each Terminal and Non-Terminal names are unique\n" +
+            "This is easy to accomplish by using the convention that Terminal names start with an uppercase letter\n" +
+            "and Non-Terminal names start with a lower case letter.";
+        return errMsg;
+    },
+    buildAlternationPrefixAmbiguityError: function (options) {
+        var pathMsg = utils_1.map(options.prefixPath, function (currTok) {
+            return tokens_public_1.tokenLabel(currTok);
+        }).join(", ");
+        var occurrence = options.alternation.idx === 0 ? "" : options.alternation.idx;
+        var errMsg = "Ambiguous alternatives: <" + options.ambiguityIndices.join(" ,") + "> due to common lookahead prefix\n" +
+            ("in <OR" + occurrence + "> inside <" + options.topLevelRule.name + "> Rule,\n") +
+            ("<" + pathMsg + "> may appears as a prefix path in all these alternatives.\n") +
+            "https://sap.github.io/chevrotain/docs/guide/resolving_grammar_errors.html#COMMON_PREFIX\n" +
+            "For farther details.";
+        return errMsg;
+    },
+    buildAlternationAmbiguityError: function (options) {
+        var pathMsg = utils_1.map(options.prefixPath, function (currtok) {
+            return tokens_public_1.tokenLabel(currtok);
+        }).join(", ");
+        var occurrence = options.alternation.idx === 0 ? "" : options.alternation.idx;
+        var currMessage = "Ambiguous alternatives: <" + options.ambiguityIndices.join(" ,") + "> in <OR" + occurrence + ">" +
+            (" inside <" + options.topLevelRule.name + "> Rule,\n") +
+            ("<" + pathMsg + "> may appears as a prefix path in all these alternatives.\n");
+        var docs_version = version_1.VERSION.replace(/\./g, "_");
+        // Should this information be on the error message or in some common errors docs?
+        currMessage =
+            currMessage +
+                "To Resolve this, try one of of the following: \n" +
+                "1. Refactor your grammar to be LL(K) for the current value of k (by default k=5)\n" +
+                "2. Increase the value of K for your grammar by providing a larger 'maxLookahead' value in the parser's config\n" +
+                "3. This issue can be ignored (if you know what you are doing...), see" +
+                " https://sap.github.io/chevrotain/documentation/" +
+                docs_version +
+                "/interfaces/iparserconfig.html#ignoredissues for more" +
+                " details\n";
+        return currMessage;
+    },
+    buildEmptyRepetitionError: function (options) {
+        var dslName = gast_1.getProductionDslName(options.repetition);
+        if (options.repetition.idx !== 0) {
+            dslName += options.repetition.idx;
+        }
+        var errMsg = "The repetition <" + dslName + "> within Rule <" + options.topLevelRule.name + "> can never consume any tokens.\n" +
+            "This could lead to an infinite loop.";
+        return errMsg;
+    },
+    buildTokenNameError: function (options) {
+        var tokTypeName = tokens_public_1.tokenName(options.tokenType);
+        var errMsg = "Invalid Grammar Token name: ->" + tokTypeName + "<- it must match the pattern: ->" + options.expectedPattern.toString() + "<-";
+        return errMsg;
+    },
+    buildEmptyAlternationError: function (options) {
+        var errMsg = "Ambiguous empty alternative: <" + (options.emptyChoiceIdx + 1) + ">" +
+            (" in <OR" + options.alternation.idx + "> inside <" + options.topLevelRule.name + "> Rule.\n") +
+            "Only the last alternative may be an empty alternative.";
+        return errMsg;
+    },
+    buildTooManyAlternativesError: function (options) {
+        var errMsg = "An Alternation cannot have more than 256 alternatives:\n" +
+            ("<OR" + options.alternation.idx + "> inside <" + options.topLevelRule.name + "> Rule.\n has " + (options.alternation.definition.length +
+                1) + " alternatives.");
+        return errMsg;
+    },
+    buildLeftRecursionError: function (options) {
+        var ruleName = options.topLevelRule.name;
+        var pathNames = utils.map(options.leftRecursionPath, function (currRule) { return currRule.name; });
+        var leftRecursivePath = ruleName + " --> " + pathNames
+            .concat([ruleName])
+            .join(" --> ");
+        var errMsg = "Left Recursion found in grammar.\n" +
+            ("rule: <" + ruleName + "> can be invoked from itself (directly or indirectly)\n") +
+            ("without consuming any Tokens. The grammar path that causes this is: \n " + leftRecursivePath + "\n") +
+            " To fix this refactor your grammar to remove the left recursion.\n" +
+            "see: https://en.wikipedia.org/wiki/LL_parser#Left_Factoring.";
+        return errMsg;
+    },
+    buildInvalidRuleNameError: function (options) {
+        var ruleName = options.topLevelRule.name;
+        var expectedPatternString = options.expectedPattern.toString();
+        var errMsg = "Invalid grammar rule name: ->" + ruleName + "<- it must match the pattern: ->" + expectedPatternString + "<-";
+        return errMsg;
+    },
+    buildDuplicateRuleNameError: function (options) {
+        var ruleName;
+        if (options.topLevelRule instanceof gast_public_1.Rule) {
+            ruleName = options.topLevelRule.name;
+        }
+        else {
+            ruleName = options.topLevelRule;
+        }
+        var errMsg = "Duplicate definition, rule: ->" + ruleName + "<- is already defined in the grammar: ->" + options.grammarName + "<-";
+        return errMsg;
+    }
+};
+//# sourceMappingURL=errors_public.js.map
+
+/***/ }),
+/* 14 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+// needs a separate module as this is required inside chevrotain productive code
+// and also in the entry point for webpack(api.ts).
+// A separate file avoids cyclic dependencies and webpack errors.
+exports.VERSION = "3.2.0";
+//# sourceMappingURL=version.js.map
+
+/***/ }),
+/* 15 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+/* WEBPACK VAR INJECTION */(function(process) {
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+
+var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+exports.parse = parse;
+
+var _chevrotain = __webpack_require__(16);
+
+function _toConsumableArray(arr) { if (Array.isArray(arr)) { for (var i = 0, arr2 = Array(arr.length); i < arr.length; i++) { arr2[i] = arr[i]; } return arr2; } else { return Array.from(arr); } }
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _possibleConstructorReturn(self, call) { if (!self) { throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); } return call && (typeof call === "object" || typeof call === "function") ? call : self; }
+
+function _inherits(subClass, superClass) { if (typeof superClass !== "function" && superClass !== null) { throw new TypeError("Super expression must either be null or a function, not " + typeof superClass); } subClass.prototype = Object.create(superClass && superClass.prototype, { constructor: { value: subClass, enumerable: false, writable: true, configurable: true } }); if (superClass) Object.setPrototypeOf ? Object.setPrototypeOf(subClass, superClass) : subClass.__proto__ = superClass; }
+
+var RegularText = (0, _chevrotain.createToken)({
+  name: "RegularText",
+  pattern: /[^\\{}`\r\n]+/
+});
+
+var Newline = (0, _chevrotain.createToken)({
+  name: "Newline",
+  pattern: /(\r\n|\r|\n)/,
+  line_breaks: true
+});
+
+var Tag = (0, _chevrotain.createToken)({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
+
+var LeftCurly = (0, _chevrotain.createToken)({
+  name: "LeftCurly",
+  pattern: /{/,
+  start_chars_hint: ["{"]
+});
+
+var RightCurly = (0, _chevrotain.createToken)({ name: "RightCurly", pattern: /}/ });
+
+// NOTE: equivalent regex for backtick group: /(`+)([^`]*\1`*)?/
+var prevFence = null;
+function matchFence(text, startOffset) {
+  var fence = "";
+  var offset = startOffset;
+  while (text[offset] === "`") {
+    fence += text[offset];
+    offset += 1;
+  }
+  if (fence === "") {
+    return null;
+  }
+  prevFence = prevFence == null ? fence : null;
+  return [fence];
+}
+
+var Fence = (0, _chevrotain.createToken)({
+  name: "Fence",
+  pattern: matchFence,
+  start_chars_hint: ["`"]
+});
+Fence.LABEL = "'`'";
+
+function matchFencedContents(text, startOffset) {
+  var nextFence = "";
+  var offset = startOffset;
+  var contents = "";
+  while (prevFence != null && text[offset] != null && (nextFence.length < prevFence.length || text[offset] === "`")) {
+    nextFence = text[offset] === "`" ? nextFence + text[offset] : "";
+    contents += text[offset];
+    offset += 1;
+  }
+  contents = contents.replace(new RegExp(nextFence + "$"), "");
+  if (contents === "") {
+    return null;
+  }
+  return [contents];
+}
+
+var FenceContents = (0, _chevrotain.createToken)({
+  name: "FenceContents",
+  pattern: matchFencedContents,
+  line_breaks: true
+});
+
+var tokens = [FenceContents, Tag, LeftCurly, RightCurly, Fence, RegularText, Newline];
+
+var SupLexer = new _chevrotain.Lexer(tokens, {
+  positionTracking: "full",
+  debug: !(process && process.env && process.env.NODE_ENV === "production")
+});
+
+function tokenize(text) {
+  // NOTE: we need to make sure to reset token function closure between lexes
+  // Do not call SupLexer.tokenize directly.
+  prevFence = null;
+  return SupLexer.tokenize(text);
+}
+
+var SupParser = function (_Parser) {
+  _inherits(SupParser, _Parser);
+
+  function SupParser(input) {
+    _classCallCheck(this, SupParser);
+
+    var _this = _possibleConstructorReturn(this, (SupParser.__proto__ || Object.getPrototypeOf(SupParser)).call(this, input, tokens, {
+      recoveryEnabled: true,
+      // This will automatically create a Concrete Syntax Tree
+      // You can inspect this structure in the output window.
+      outputCst: true
+    }));
+
+    _this.RULE("document", function () {
+      _this.MANY(function () {
+        _this.OR([{
+          ALT: function ALT() {
+            _this.CONSUME(RegularText);
+          }
+        }, {
+          ALT: function ALT() {
+            _this.CONSUME(Newline);
+          }
+        }, {
+          ALT: function ALT() {
+            _this.SUBRULE(_this.tag);
+          }
+        }]);
+      });
+    });
+
+    _this.RULE("tag", function () {
+      _this.CONSUME(Tag);
+      _this.MANY(function () {
+        _this.OR([{
+          ALT: function ALT() {
+            _this.SUBRULE(_this.curlyGroup);
+          }
+        }, {
+          ALT: function ALT() {
+            _this.SUBRULE(_this.backtickGroup);
+          }
+        }]);
+      });
+    });
+
+    _this.RULE("curlyContents", function () {
+      _this.MANY(function () {
+        _this.OR([{
+          ALT: function ALT() {
+            _this.CONSUME(RegularText);
+          }
+        }, {
+          ALT: function ALT() {
+            _this.SUBRULE(_this.tag);
+          }
+        }]);
+      });
+    });
+
+    _this.RULE("curlyGroup", function () {
+      _this.CONSUME(LeftCurly);
+      _this.SUBRULE(_this.curlyContents);
+      _this.CONSUME(RightCurly);
+    });
+
+    _this.RULE("backtickGroup", function () {
+      _this.CONSUME(Fence);
+      _this.CONSUME(FenceContents);
+      _this.CONSUME2(Fence);
+    });
+
+    _chevrotain.Parser.performSelfAnalysis(_this);
+    return _this;
+  }
+
+  return SupParser;
+}(_chevrotain.Parser);
+
+var parser = new SupParser([], { outputCst: true });
+
+function getStart(token) {
+  return {
+    offset: token.startOffset,
+    line: token.startLine - 1,
+    col: token.startColumn - 1
+  };
+}
+
+function getEnd(token) {
+  return {
+    offset: token.endOffset,
+    line: token.endLine - 1,
+    col: token.endColumn - 1
+  };
+}
+
+var BaseSupVisitor = parser.getBaseCstVisitorConstructor();
+
+function nodeCompare(a, b) {
+  return a.position.start.offset - b.position.start.offset;
+}
+
+var JSONSupVisitor = function (_BaseSupVisitor) {
+  _inherits(JSONSupVisitor, _BaseSupVisitor);
+
+  function JSONSupVisitor() {
+    _classCallCheck(this, JSONSupVisitor);
+
+    var _this2 = _possibleConstructorReturn(this, (JSONSupVisitor.__proto__ || Object.getPrototypeOf(JSONSupVisitor)).call(this));
+
+    _this2.validateVisitor();
+    return _this2;
+  }
+
+  _createClass(JSONSupVisitor, [{
+    key: "document",
+    value: function document(ctx) {
+      var _this3 = this;
+
+      var texts = ctx.RegularText ? ctx.RegularText.map(function (t) {
+        return {
+          type: "text",
+          text: t.image,
+          position: {
+            start: getStart(t),
+            end: getEnd(t)
+          }
+        };
+      }) : [];
+      var newlines = ctx.Newline ? ctx.Newline.map(function (t) {
+        return {
+          type: "text",
+          text: t.image,
+          newline: true,
+          position: {
+            start: getStart(t),
+            end: getEnd(t)
+          }
+        };
+      }) : [];
+      var tags = ctx.tag ? ctx.tag.map(function (t) {
+        return _this3.visit(t);
+      }) : [];
+      return texts.concat(newlines).concat(tags).sort(nodeCompare);
+    }
+  }, {
+    key: "tag",
+    value: function tag(ctx) {
+      var _this4 = this;
+
+      var tagName = ctx.Tag[0];
+      var name = tagName.image.slice(1);
+      var start = getStart(tagName);
+      var end = getEnd(tagName);
+      var curlyGroups = ctx.curlyGroup ? ctx.curlyGroup.map(function (t) {
+        return _this4.visit(t);
+      }) : [];
+      var backtickGroups = ctx.backtickGroup ? ctx.backtickGroup.map(function (t) {
+        return _this4.visit(t);
+      }) : [];
+      var groups = curlyGroups.concat(backtickGroups).sort(nodeCompare);
+      return {
+        type: "tag",
+        name: name,
+        groups: groups,
+        position: { start: start, end: end }
+      };
+    }
+  }, {
+    key: "curlyGroup",
+    value: function curlyGroup(ctx) {
+      var leftCurly = ctx.LeftCurly[0];
+      var contents = this.visit(ctx.curlyContents);
+      var start = getStart(leftCurly);
+      var end = void 0;
+      if (ctx.rightCurly) {
+        end = getEnd(ctx.RightCurly[0]);
+      } else if (contents[contents.length - 1]) {
+        end = contents[contents.length - 1].position.end;
+      } else {
+        end = start;
+      }
+      return {
+        type: "group",
+        contents: contents,
+        position: { start: start, end: end }
+      };
+    }
+  }, {
+    key: "curlyContents",
+    value: function curlyContents(ctx) {
+      var _this5 = this;
+
+      var texts = ctx.RegularText ? ctx.RegularText.map(function (t) {
+        return {
+          type: "text",
+          text: t.image,
+          position: {
+            start: getStart(t),
+            end: getEnd(t)
+          }
+        };
+      }) : [];
+      var tags = ctx.tag ? ctx.tag.map(function (t) {
+        return _this5.visit(t);
+      }) : [];
+      return texts.concat(tags).sort(nodeCompare);
+    }
+  }, {
+    key: "backtickGroup",
+    value: function backtickGroup(ctx) {
+      var contents = [];
+      if (ctx.FenceContents) {
+        contents.push({
+          type: "text",
+          text: ctx.FenceContents[0].image,
+          position: {
+            start: getStart(ctx.FenceContents[0]),
+            end: getEnd(ctx.FenceContents[0])
+          }
+        });
+      }
+      var start = getStart(ctx.Fence[0]);
+      var end = void 0;
+      if (ctx.Fence[1]) {
+        end = getEnd(ctx.Fence[1]);
+      } else if (contents[contents.length - 1]) {
+        end = contents[contents.length - 1].position.end;
+      } else {
+        end = start;
+      }
+      return {
+        type: "group",
+        contents: contents,
+        position: { start: start, end: end }
+      };
+    }
+  }]);
+
+  return JSONSupVisitor;
+}(BaseSupVisitor);
+
+var visitor = new JSONSupVisitor();
+
+function formatLexerError(error) {
+  var start = {
+    offset: error.offset,
+    line: error.line - 1,
+    col: error.column - 1
+  };
+  var end = {
+    offset: error.offset + error.length,
+    // TODO: figure out if lexer errors can span multiple lines
+    line: error.line - 1,
+    col: error.column + error.length - 1
+  };
+  return {
+    message: error.message,
+    position: { start: start, end: end }
+  };
+}
+
+function formatParserError(error) {
+  var start = getStart(error.token);
+  var end = error.resyncedTokens.length ? getEnd(error.resyncedTokens[error.resyncedTokens.length - 1]) : getEnd(error.token);
+  return {
+    message: error.message,
+    position: { start: start, end: end }
+  };
+}
+
+function parse(text) {
+  var lexResult = tokenize(text);
+  parser.input = lexResult.tokens;
+  var result = parser.document();
+  var errors = [].concat(_toConsumableArray(lexResult.errors.map(formatLexerError)), _toConsumableArray(parser.errors.map(formatParserError)));
+  return {
+    errors: errors,
+    tokens: visitor.visit(result)
+  };
+}
+/* WEBPACK VAR INJECTION */}.call(exports, __webpack_require__(25)))
+
+/***/ }),
+/* 16 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var parser_public_1 = __webpack_require__(8);
+var lexer_public_1 = __webpack_require__(10);
+var tokens_public_1 = __webpack_require__(2);
+var exceptions_public_1 = __webpack_require__(17);
+var cache_public_1 = __webpack_require__(34);
+var version_1 = __webpack_require__(14);
+var errors_public_1 = __webpack_require__(13);
+var render_public_1 = __webpack_require__(35);
+var gast_visitor_public_1 = __webpack_require__(4);
+var gast_public_1 = __webpack_require__(1);
+var gast_resolver_public_1 = __webpack_require__(23);
+var generate_public_1 = __webpack_require__(36);
+/**
+ * defines the public API of
+ * changes here may require major version change. (semVer)
+ */
+var API = {};
+// semantic version
+API.VERSION = version_1.VERSION;
+// runtime API
+API.Parser = parser_public_1.Parser;
+API.ParserDefinitionErrorType = parser_public_1.ParserDefinitionErrorType;
+API.Lexer = lexer_public_1.Lexer;
+API.LexerDefinitionErrorType = lexer_public_1.LexerDefinitionErrorType;
+API.EOF = tokens_public_1.EOF;
+// Tokens utilities
+API.tokenName = tokens_public_1.tokenName;
+API.tokenLabel = tokens_public_1.tokenLabel;
+API.tokenMatcher = tokens_public_1.tokenMatcher;
+API.createToken = tokens_public_1.createToken;
+API.createTokenInstance = tokens_public_1.createTokenInstance;
+// Other Utilities
+API.EMPTY_ALT = parser_public_1.EMPTY_ALT;
+// TODO: Breaking Change -> renamed property
+API.defaultParserErrorProvider = errors_public_1.defaultParserErrorProvider;
+API.isRecognitionException = exceptions_public_1.isRecognitionException;
+API.EarlyExitException = exceptions_public_1.EarlyExitException;
+API.MismatchedTokenException = exceptions_public_1.MismatchedTokenException;
+API.NotAllInputParsedException = exceptions_public_1.NotAllInputParsedException;
+API.NoViableAltException = exceptions_public_1.NoViableAltException;
+// grammar reflection API
+API.gast = {};
+API.Flat = gast_public_1.Flat;
+API.Repetition = gast_public_1.Repetition;
+API.RepetitionWithSeparator = gast_public_1.RepetitionWithSeparator;
+API.RepetitionMandatory = gast_public_1.RepetitionMandatory;
+API.RepetitionMandatoryWithSeparator = gast_public_1.RepetitionMandatoryWithSeparator;
+API.Option = gast_public_1.Option;
+API.Alternation = gast_public_1.Alternation;
+API.NonTerminal = gast_public_1.NonTerminal;
+API.Terminal = gast_public_1.Terminal;
+API.Rule = gast_public_1.Rule;
+// GAST Utilities
+API.GAstVisitor = gast_visitor_public_1.GAstVisitor;
+API.serializeGrammar = gast_public_1.serializeGrammar;
+API.serializeProduction = gast_public_1.serializeProduction;
+API.resolveGrammar = gast_resolver_public_1.resolveGrammar;
+API.defaultGrammarResolverErrorProvider = errors_public_1.defaultGrammarResolverErrorProvider;
+API.validateGrammar = gast_resolver_public_1.validateGrammar;
+API.defaultGrammarValidatorErrorProvider = errors_public_1.defaultGrammarValidatorErrorProvider;
+API.assignOccurrenceIndices = gast_resolver_public_1.assignOccurrenceIndices;
+API.clearCache = cache_public_1.clearCache;
+API.createSyntaxDiagramsCode = render_public_1.createSyntaxDiagramsCode;
+API.generateParserFactory = generate_public_1.generateParserFactory;
+API.generateParserModule = generate_public_1.generateParserModule;
+module.exports = API;
+//# sourceMappingURL=api.js.map
+
+/***/ }),
+/* 17 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var MISMATCHED_TOKEN_EXCEPTION = "MismatchedTokenException";
+var NO_VIABLE_ALT_EXCEPTION = "NoViableAltException";
+var EARLY_EXIT_EXCEPTION = "EarlyExitException";
+var NOT_ALL_INPUT_PARSED_EXCEPTION = "NotAllInputParsedException";
+var RECOGNITION_EXCEPTION_NAMES = [
+    MISMATCHED_TOKEN_EXCEPTION,
+    NO_VIABLE_ALT_EXCEPTION,
+    EARLY_EXIT_EXCEPTION,
+    NOT_ALL_INPUT_PARSED_EXCEPTION
+];
+Object.freeze(RECOGNITION_EXCEPTION_NAMES);
+// hacks to bypass no support for custom Errors in javascript/typescript
+function isRecognitionException(error) {
+    // can't do instanceof on hacked custom js exceptions
+    return utils_1.contains(RECOGNITION_EXCEPTION_NAMES, error.name);
+}
+exports.isRecognitionException = isRecognitionException;
+function MismatchedTokenException(message, token) {
+    this.name = MISMATCHED_TOKEN_EXCEPTION;
+    this.message = message;
+    this.token = token;
+    this.resyncedTokens = [];
+}
+exports.MismatchedTokenException = MismatchedTokenException;
+// must use the "Error.prototype" instead of "new Error"
+// because the stack trace points to where "new Error" was invoked"
+MismatchedTokenException.prototype = Error.prototype;
+function NoViableAltException(message, token) {
+    this.name = NO_VIABLE_ALT_EXCEPTION;
+    this.message = message;
+    this.token = token;
+    this.resyncedTokens = [];
+}
+exports.NoViableAltException = NoViableAltException;
+NoViableAltException.prototype = Error.prototype;
+function NotAllInputParsedException(message, token) {
+    this.name = NOT_ALL_INPUT_PARSED_EXCEPTION;
+    this.message = message;
+    this.token = token;
+    this.resyncedTokens = [];
+}
+exports.NotAllInputParsedException = NotAllInputParsedException;
+NotAllInputParsedException.prototype = Error.prototype;
+function EarlyExitException(message, token, previousToken) {
+    this.name = EARLY_EXIT_EXCEPTION;
+    this.message = message;
+    this.token = token;
+    this.previousToken = previousToken;
+    this.resyncedTokens = [];
+}
+exports.EarlyExitException = EarlyExitException;
+EarlyExitException.prototype = Error.prototype;
+//# sourceMappingURL=exceptions_public.js.map
+
+/***/ }),
+/* 18 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var interpreter_1 = __webpack_require__(11);
+var rest_1 = __webpack_require__(12);
+var tokens_1 = __webpack_require__(7);
+var gast_public_1 = __webpack_require__(1);
+var gast_visitor_public_1 = __webpack_require__(4);
+var PROD_TYPE;
+(function (PROD_TYPE) {
+    PROD_TYPE[PROD_TYPE["OPTION"] = 0] = "OPTION";
+    PROD_TYPE[PROD_TYPE["REPETITION"] = 1] = "REPETITION";
+    PROD_TYPE[PROD_TYPE["REPETITION_MANDATORY"] = 2] = "REPETITION_MANDATORY";
+    PROD_TYPE[PROD_TYPE["REPETITION_MANDATORY_WITH_SEPARATOR"] = 3] = "REPETITION_MANDATORY_WITH_SEPARATOR";
+    PROD_TYPE[PROD_TYPE["REPETITION_WITH_SEPARATOR"] = 4] = "REPETITION_WITH_SEPARATOR";
+    PROD_TYPE[PROD_TYPE["ALTERNATION"] = 5] = "ALTERNATION";
+})(PROD_TYPE = exports.PROD_TYPE || (exports.PROD_TYPE = {}));
+function getProdType(prod) {
+    /* istanbul ignore else */
+    if (prod instanceof gast_public_1.Option) {
+        return PROD_TYPE.OPTION;
+    }
+    else if (prod instanceof gast_public_1.Repetition) {
+        return PROD_TYPE.REPETITION;
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatory) {
+        return PROD_TYPE.REPETITION_MANDATORY;
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+        return PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR;
+    }
+    else if (prod instanceof gast_public_1.RepetitionWithSeparator) {
+        return PROD_TYPE.REPETITION_WITH_SEPARATOR;
+    }
+    else if (prod instanceof gast_public_1.Alternation) {
+        return PROD_TYPE.ALTERNATION;
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.getProdType = getProdType;
+function buildLookaheadFuncForOr(occurrence, ruleGrammar, k, hasPredicates, dynamicTokensEnabled, laFuncBuilder) {
+    var lookAheadPaths = getLookaheadPathsForOr(occurrence, ruleGrammar, k);
+    var tokenMatcher = areTokenCategoriesNotUsed(lookAheadPaths)
+        ? tokens_1.tokenStructuredMatcherNoCategories
+        : tokens_1.tokenStructuredMatcher;
+    return laFuncBuilder(lookAheadPaths, hasPredicates, tokenMatcher, dynamicTokensEnabled);
+}
+exports.buildLookaheadFuncForOr = buildLookaheadFuncForOr;
+/**
+ *  When dealing with an Optional production (OPTION/MANY/2nd iteration of AT_LEAST_ONE/...) we need to compare
+ *  the lookahead "inside" the production and the lookahead immediately "after" it in the same top level rule (context free).
+ *
+ *  Example: given a production:
+ *  ABC(DE)?DF
+ *
+ *  The optional '(DE)?' should only be entered if we see 'DE'. a single Token 'D' is not sufficient to distinguish between the two
+ *  alternatives.
+ *
+ *  @returns A Lookahead function which will return true IFF the parser should parse the Optional production.
+ */
+function buildLookaheadFuncForOptionalProd(occurrence, ruleGrammar, k, dynamicTokensEnabled, prodType, lookaheadBuilder) {
+    var lookAheadPaths = getLookaheadPathsForOptionalProd(occurrence, ruleGrammar, prodType, k);
+    var tokenMatcher = areTokenCategoriesNotUsed(lookAheadPaths)
+        ? tokens_1.tokenStructuredMatcherNoCategories
+        : tokens_1.tokenStructuredMatcher;
+    return lookaheadBuilder(lookAheadPaths[0], tokenMatcher, dynamicTokensEnabled);
+}
+exports.buildLookaheadFuncForOptionalProd = buildLookaheadFuncForOptionalProd;
+function buildAlternativesLookAheadFunc(alts, hasPredicates, tokenMatcher, dynamicTokensEnabled) {
+    var numOfAlts = alts.length;
+    var areAllOneTokenLookahead = utils_1.every(alts, function (currAlt) {
+        return utils_1.every(currAlt, function (currPath) {
+            return currPath.length === 1;
+        });
+    });
+    // This version takes into account the predicates as well.
+    if (hasPredicates) {
+        /**
+         * @returns {number} - The chosen alternative index
+         */
+        return function (orAlts) {
+            // unfortunately the predicates must be extracted every single time
+            // as they cannot be cached due to references to parameters(vars) which are no longer valid.
+            // note that in the common case of no predicates, no cpu time will be wasted on this (see else block)
+            var predicates = utils_1.map(orAlts, function (currAlt) { return currAlt.GATE; });
+            for (var t = 0; t < numOfAlts; t++) {
+                var currAlt = alts[t];
+                var currNumOfPaths = currAlt.length;
+                var currPredicate = predicates[t];
+                if (currPredicate !== undefined &&
+                    currPredicate.call(this) === false) {
+                    // if the predicate does not match there is no point in checking the paths
+                    continue;
+                }
+                nextPath: for (var j = 0; j < currNumOfPaths; j++) {
+                    var currPath = currAlt[j];
+                    var currPathLength = currPath.length;
+                    for (var i = 0; i < currPathLength; i++) {
+                        var nextToken = this.LA(i + 1);
+                        if (tokenMatcher(nextToken, currPath[i]) === false) {
+                            // mismatch in current path
+                            // try the next pth
+                            continue nextPath;
+                        }
+                    }
+                    // found a full path that matches.
+                    // this will also work for an empty ALT as the loop will be skipped
+                    return t;
+                }
+                // none of the paths for the current alternative matched
+                // try the next alternative
+            }
+            // none of the alternatives could be matched
+            return undefined;
+        };
+    }
+    else if (areAllOneTokenLookahead && !dynamicTokensEnabled) {
+        // optimized (common) case of all the lookaheads paths requiring only
+        // a single token lookahead. These Optimizations cannot work if dynamically defined Tokens are used.
+        var singleTokenAlts = utils_1.map(alts, function (currAlt) {
+            return utils_1.flatten(currAlt);
+        });
+        var choiceToAlt_1 = utils_1.reduce(singleTokenAlts, function (result, currAlt, idx) {
+            utils_1.forEach(currAlt, function (currTokType) {
+                if (!utils_1.has(result, currTokType.tokenTypeIdx)) {
+                    result[currTokType.tokenTypeIdx] = idx;
+                }
+                utils_1.forEach(currTokType.categoryMatches, function (currExtendingType) {
+                    if (!utils_1.has(result, currExtendingType)) {
+                        result[currExtendingType] = idx;
+                    }
+                });
+            });
+            return result;
+        }, []);
+        /**
+         * @returns {number} - The chosen alternative index
+         */
+        return function () {
+            var nextToken = this.LA(1);
+            return choiceToAlt_1[nextToken.tokenTypeIdx];
+        };
+    }
+    else {
+        // optimized lookahead without needing to check the predicates at all.
+        // this causes code duplication which is intentional to improve performance.
+        /**
+         * @returns {number} - The chosen alternative index
+         */
+        return function () {
+            for (var t = 0; t < numOfAlts; t++) {
+                var currAlt = alts[t];
+                var currNumOfPaths = currAlt.length;
+                nextPath: for (var j = 0; j < currNumOfPaths; j++) {
+                    var currPath = currAlt[j];
+                    var currPathLength = currPath.length;
+                    for (var i = 0; i < currPathLength; i++) {
+                        var nextToken = this.LA(i + 1);
+                        if (tokenMatcher(nextToken, currPath[i]) === false) {
+                            // mismatch in current path
+                            // try the next pth
+                            continue nextPath;
+                        }
+                    }
+                    // found a full path that matches.
+                    // this will also work for an empty ALT as the loop will be skipped
+                    return t;
+                }
+                // none of the paths for the current alternative matched
+                // try the next alternative
+            }
+            // none of the alternatives could be matched
+            return undefined;
+        };
+    }
+}
+exports.buildAlternativesLookAheadFunc = buildAlternativesLookAheadFunc;
+function buildSingleAlternativeLookaheadFunction(alt, tokenMatcher, dynamicTokensEnabled) {
+    var areAllOneTokenLookahead = utils_1.every(alt, function (currPath) {
+        return currPath.length === 1;
+    });
+    var numOfPaths = alt.length;
+    // optimized (common) case of all the lookaheads paths requiring only
+    // a single token lookahead.
+    if (areAllOneTokenLookahead && !dynamicTokensEnabled) {
+        var singleTokensTypes = utils_1.flatten(alt);
+        if (singleTokensTypes.length === 1 &&
+            utils_1.isEmpty(singleTokensTypes[0].categoryMatches)) {
+            var expectedTokenType = singleTokensTypes[0];
+            var expectedTokenUniqueKey_1 = expectedTokenType.tokenTypeIdx;
+            return function () {
+                return this.LA(1).tokenTypeIdx === expectedTokenUniqueKey_1;
+            };
+        }
+        else {
+            var choiceToAlt_2 = utils_1.reduce(singleTokensTypes, function (result, currTokType, idx) {
+                result[currTokType.tokenTypeIdx] = true;
+                utils_1.forEach(currTokType.categoryMatches, function (currExtendingType) {
+                    result[currExtendingType] = true;
+                });
+                return result;
+            }, []);
+            return function () {
+                var nextToken = this.LA(1);
+                return choiceToAlt_2[nextToken.tokenTypeIdx] === true;
+            };
+        }
+    }
+    else {
+        return function () {
+            nextPath: for (var j = 0; j < numOfPaths; j++) {
+                var currPath = alt[j];
+                var currPathLength = currPath.length;
+                for (var i = 0; i < currPathLength; i++) {
+                    var nextToken = this.LA(i + 1);
+                    if (tokenMatcher(nextToken, currPath[i]) === false) {
+                        // mismatch in current path
+                        // try the next pth
+                        continue nextPath;
+                    }
+                }
+                // found a full path that matches.
+                return true;
+            }
+            // none of the paths matched
+            return false;
+        };
+    }
+}
+exports.buildSingleAlternativeLookaheadFunction = buildSingleAlternativeLookaheadFunction;
+var RestDefinitionFinderWalker = /** @class */ (function (_super) {
+    __extends(RestDefinitionFinderWalker, _super);
+    function RestDefinitionFinderWalker(topProd, targetOccurrence, targetProdType) {
+        var _this = _super.call(this) || this;
+        _this.topProd = topProd;
+        _this.targetOccurrence = targetOccurrence;
+        _this.targetProdType = targetProdType;
+        return _this;
+    }
+    RestDefinitionFinderWalker.prototype.startWalking = function () {
+        this.walk(this.topProd);
+        return this.restDef;
+    };
+    RestDefinitionFinderWalker.prototype.checkIsTarget = function (node, expectedProdType, currRest, prevRest) {
+        if (node.idx === this.targetOccurrence &&
+            this.targetProdType === expectedProdType) {
+            this.restDef = currRest.concat(prevRest);
+            return true;
+        }
+        // performance optimization, do not iterate over the entire Grammar ast after we have found the target
+        return false;
+    };
+    RestDefinitionFinderWalker.prototype.walkOption = function (optionProd, currRest, prevRest) {
+        if (!this.checkIsTarget(optionProd, PROD_TYPE.OPTION, currRest, prevRest)) {
+            _super.prototype.walkOption.call(this, optionProd, currRest, prevRest);
+        }
+    };
+    RestDefinitionFinderWalker.prototype.walkAtLeastOne = function (atLeastOneProd, currRest, prevRest) {
+        if (!this.checkIsTarget(atLeastOneProd, PROD_TYPE.REPETITION_MANDATORY, currRest, prevRest)) {
+            _super.prototype.walkOption.call(this, atLeastOneProd, currRest, prevRest);
+        }
+    };
+    RestDefinitionFinderWalker.prototype.walkAtLeastOneSep = function (atLeastOneSepProd, currRest, prevRest) {
+        if (!this.checkIsTarget(atLeastOneSepProd, PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR, currRest, prevRest)) {
+            _super.prototype.walkOption.call(this, atLeastOneSepProd, currRest, prevRest);
+        }
+    };
+    RestDefinitionFinderWalker.prototype.walkMany = function (manyProd, currRest, prevRest) {
+        if (!this.checkIsTarget(manyProd, PROD_TYPE.REPETITION, currRest, prevRest)) {
+            _super.prototype.walkOption.call(this, manyProd, currRest, prevRest);
+        }
+    };
+    RestDefinitionFinderWalker.prototype.walkManySep = function (manySepProd, currRest, prevRest) {
+        if (!this.checkIsTarget(manySepProd, PROD_TYPE.REPETITION_WITH_SEPARATOR, currRest, prevRest)) {
+            _super.prototype.walkOption.call(this, manySepProd, currRest, prevRest);
+        }
+    };
+    return RestDefinitionFinderWalker;
+}(rest_1.RestWalker));
+/**
+ * Returns the definition of a target production in a top level level rule.
+ */
+var InsideDefinitionFinderVisitor = /** @class */ (function (_super) {
+    __extends(InsideDefinitionFinderVisitor, _super);
+    function InsideDefinitionFinderVisitor(targetOccurrence, targetProdType) {
+        var _this = _super.call(this) || this;
+        _this.targetOccurrence = targetOccurrence;
+        _this.targetProdType = targetProdType;
+        _this.result = [];
+        return _this;
+    }
+    InsideDefinitionFinderVisitor.prototype.checkIsTarget = function (node, expectedProdName) {
+        if (node.idx === this.targetOccurrence &&
+            this.targetProdType === expectedProdName) {
+            this.result = node.definition;
+        }
+    };
+    InsideDefinitionFinderVisitor.prototype.visitOption = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.OPTION);
+    };
+    InsideDefinitionFinderVisitor.prototype.visitRepetition = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.REPETITION);
+    };
+    InsideDefinitionFinderVisitor.prototype.visitRepetitionMandatory = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.REPETITION_MANDATORY);
+    };
+    InsideDefinitionFinderVisitor.prototype.visitRepetitionMandatoryWithSeparator = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.REPETITION_MANDATORY_WITH_SEPARATOR);
+    };
+    InsideDefinitionFinderVisitor.prototype.visitRepetitionWithSeparator = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.REPETITION_WITH_SEPARATOR);
+    };
+    InsideDefinitionFinderVisitor.prototype.visitAlternation = function (node) {
+        this.checkIsTarget(node, PROD_TYPE.ALTERNATION);
+    };
+    return InsideDefinitionFinderVisitor;
+}(gast_visitor_public_1.GAstVisitor));
+function lookAheadSequenceFromAlternatives(altsDefs, k) {
+    function getOtherPaths(pathsAndSuffixes, filterIdx) {
+        return utils_1.reduce(pathsAndSuffixes, function (result, currPathsAndSuffixes, currIdx) {
+            if (currIdx !== filterIdx) {
+                var currPartialPaths = utils_1.map(currPathsAndSuffixes, function (singlePathAndSuffix) { return singlePathAndSuffix.partialPath; });
+                return result.concat(currPartialPaths);
+            }
+            return result;
+        }, []);
+    }
+    function isUniquePrefix(arr, item) {
+        return (utils_1.find(arr, function (currOtherPath) {
+            return utils_1.every(item, function (currPathTok, idx) { return currPathTok === currOtherPath[idx]; });
+        }) === undefined);
+    }
+    function initializeArrayOfArrays(size) {
+        var result = [];
+        for (var i = 0; i < size; i++) {
+            result.push([]);
+        }
+        return result;
+    }
+    var partialAlts = utils_1.map(altsDefs, function (currAlt) { return interpreter_1.possiblePathsFrom([currAlt], 1); });
+    var finalResult = initializeArrayOfArrays(partialAlts.length);
+    var newData = partialAlts;
+    // maxLookahead loop
+    for (var pathLength = 1; pathLength <= k; pathLength++) {
+        var currDataset = newData;
+        newData = initializeArrayOfArrays(currDataset.length);
+        // alternatives loop
+        for (var resultIdx = 0; resultIdx < currDataset.length; resultIdx++) {
+            var currAltPathsAndSuffixes = currDataset[resultIdx];
+            var otherPaths = getOtherPaths(currDataset, resultIdx);
+            // paths in current alternative loop
+            for (var currPathIdx = 0; currPathIdx < currAltPathsAndSuffixes.length; currPathIdx++) {
+                var currPathPrefix = currAltPathsAndSuffixes[currPathIdx].partialPath;
+                var suffixDef = currAltPathsAndSuffixes[currPathIdx].suffixDef;
+                var isUnique = isUniquePrefix(otherPaths, currPathPrefix);
+                // even if a path is not unique, but there are no longer alternatives to try
+                // or if we have reached the maximum lookahead (k) permitted.
+                if (isUnique ||
+                    utils_1.isEmpty(suffixDef) ||
+                    currPathPrefix.length === k) {
+                    var currAltResult = finalResult[resultIdx];
+                    if (!containsPath(currAltResult, currPathPrefix)) {
+                        currAltResult.push(currPathPrefix);
+                    }
+                }
+                else {
+                    var newPartialPathsAndSuffixes = interpreter_1.possiblePathsFrom(suffixDef, pathLength + 1, currPathPrefix);
+                    newData[resultIdx] = newData[resultIdx].concat(newPartialPathsAndSuffixes);
+                }
+            }
+        }
+    }
+    return finalResult;
+}
+exports.lookAheadSequenceFromAlternatives = lookAheadSequenceFromAlternatives;
+function getLookaheadPathsForOr(occurrence, ruleGrammar, k) {
+    var visitor = new InsideDefinitionFinderVisitor(occurrence, PROD_TYPE.ALTERNATION);
+    ruleGrammar.accept(visitor);
+    return lookAheadSequenceFromAlternatives(visitor.result, k);
+}
+exports.getLookaheadPathsForOr = getLookaheadPathsForOr;
+function getLookaheadPathsForOptionalProd(occurrence, ruleGrammar, prodType, k) {
+    var insideDefVisitor = new InsideDefinitionFinderVisitor(occurrence, prodType);
+    ruleGrammar.accept(insideDefVisitor);
+    var insideDef = insideDefVisitor.result;
+    var afterDefWalker = new RestDefinitionFinderWalker(ruleGrammar, occurrence, prodType);
+    var afterDef = afterDefWalker.startWalking();
+    var insideFlat = new gast_public_1.Flat({ definition: insideDef });
+    var afterFlat = new gast_public_1.Flat({ definition: afterDef });
+    return lookAheadSequenceFromAlternatives([insideFlat, afterFlat], k);
+}
+exports.getLookaheadPathsForOptionalProd = getLookaheadPathsForOptionalProd;
+function containsPath(alternative, path) {
+    var found = utils_1.find(alternative, function (otherPath) {
+        return (path.length === otherPath.length &&
+            utils_1.every(path, function (targetItem, idx) {
+                return targetItem === otherPath[idx];
+            }));
+    });
+    return found !== undefined;
+}
+exports.containsPath = containsPath;
+function isStrictPrefixOfPath(prefix, other) {
+    return (prefix.length < other.length &&
+        utils_1.every(prefix, function (tokType, idx) {
+            return tokType === other[idx];
+        }));
+}
+exports.isStrictPrefixOfPath = isStrictPrefixOfPath;
+function areTokenCategoriesNotUsed(lookAheadPaths) {
+    return utils_1.every(lookAheadPaths, function (singleAltPaths) {
+        return utils_1.every(singleAltPaths, function (singlePath) {
+            return utils_1.every(singlePath, function (token) { return utils_1.isEmpty(token.categoryMatches); });
+        });
+    });
+}
+exports.areTokenCategoriesNotUsed = areTokenCategoriesNotUsed;
+//# sourceMappingURL=lookahead.js.map
+
+/***/ }),
+/* 19 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var gast_public_1 = __webpack_require__(1);
+var gast_1 = __webpack_require__(5);
+function first(prod) {
+    /* istanbul ignore else */
+    if (prod instanceof gast_public_1.NonTerminal) {
+        // this could in theory cause infinite loops if
+        // (1) prod A refs prod B.
+        // (2) prod B refs prod A
+        // (3) AB can match the empty set
+        // in other words a cycle where everything is optional so the first will keep
+        // looking ahead for the next optional part and will never exit
+        // currently there is no safeguard for this unique edge case because
+        // (1) not sure a grammar in which this can happen is useful for anything (productive)
+        return first(prod.referencedRule);
+    }
+    else if (prod instanceof gast_public_1.Terminal) {
+        return firstForTerminal(prod);
+    }
+    else if (gast_1.isSequenceProd(prod)) {
+        return firstForSequence(prod);
+    }
+    else if (gast_1.isBranchingProd(prod)) {
+        return firstForBranching(prod);
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.first = first;
+function firstForSequence(prod) {
+    var firstSet = [];
+    var seq = prod.definition;
+    var nextSubProdIdx = 0;
+    var hasInnerProdsRemaining = seq.length > nextSubProdIdx;
+    var currSubProd;
+    // so we enter the loop at least once (if the definition is not empty
+    var isLastInnerProdOptional = true;
+    // scan a sequence until it's end or until we have found a NONE optional production in it
+    while (hasInnerProdsRemaining && isLastInnerProdOptional) {
+        currSubProd = seq[nextSubProdIdx];
+        isLastInnerProdOptional = gast_1.isOptionalProd(currSubProd);
+        firstSet = firstSet.concat(first(currSubProd));
+        nextSubProdIdx = nextSubProdIdx + 1;
+        hasInnerProdsRemaining = seq.length > nextSubProdIdx;
+    }
+    return utils_1.uniq(firstSet);
+}
+exports.firstForSequence = firstForSequence;
+function firstForBranching(prod) {
+    var allAlternativesFirsts = utils_1.map(prod.definition, function (innerProd) {
+        return first(innerProd);
+    });
+    return utils_1.uniq(utils_1.flatten(allAlternativesFirsts));
+}
+exports.firstForBranching = firstForBranching;
+function firstForTerminal(terminal) {
+    return [terminal.terminalType];
+}
+exports.firstForTerminal = firstForTerminal;
+//# sourceMappingURL=first.js.map
+
+/***/ }),
+/* 20 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var lang_extensions_1 = __webpack_require__(3);
+var keys_1 = __webpack_require__(21);
+var gast_public_1 = __webpack_require__(1);
+var gast_visitor_public_1 = __webpack_require__(4);
+function addTerminalToCst(node, token, tokenTypeName) {
+    if (node.children[tokenTypeName] === undefined) {
+        node.children[tokenTypeName] = [token];
+    }
+    else {
+        node.children[tokenTypeName].push(token);
+    }
+}
+exports.addTerminalToCst = addTerminalToCst;
+function addNoneTerminalToCst(node, ruleName, ruleResult) {
+    if (node.children[ruleName] === undefined) {
+        node.children[ruleName] = [ruleResult];
+    }
+    else {
+        node.children[ruleName].push(ruleResult);
+    }
+}
+exports.addNoneTerminalToCst = addNoneTerminalToCst;
+var NamedDSLMethodsCollectorVisitor = /** @class */ (function (_super) {
+    __extends(NamedDSLMethodsCollectorVisitor, _super);
+    function NamedDSLMethodsCollectorVisitor(ruleIdx) {
+        var _this = _super.call(this) || this;
+        _this.result = [];
+        _this.ruleIdx = ruleIdx;
+        return _this;
+    }
+    NamedDSLMethodsCollectorVisitor.prototype.collectNamedDSLMethod = function (node, newNodeConstructor, methodIdx) {
+        // TODO: better hack to copy what we need here...
+        if (!utils_1.isUndefined(node.name)) {
+            // copy without name so this will indeed be processed later.
+            var nameLessNode 
+            /* istanbul ignore else */
+            = void 0;
+            /* istanbul ignore else */
+            if (node instanceof gast_public_1.Option ||
+                node instanceof gast_public_1.Repetition ||
+                node instanceof gast_public_1.RepetitionMandatory ||
+                node instanceof gast_public_1.Alternation) {
+                nameLessNode = new newNodeConstructor({
+                    definition: node.definition,
+                    idx: node.idx
+                });
+            }
+            else if (node instanceof gast_public_1.RepetitionMandatoryWithSeparator ||
+                node instanceof gast_public_1.RepetitionWithSeparator) {
+                nameLessNode = new newNodeConstructor({
+                    definition: node.definition,
+                    idx: node.idx,
+                    separator: node.separator
+                });
+            }
+            else {
+                throw Error("non exhaustive match");
+            }
+            var def = [nameLessNode];
+            var key = keys_1.getKeyForAutomaticLookahead(this.ruleIdx, methodIdx, node.idx);
+            this.result.push({ def: def, key: key, name: node.name, orgProd: node });
+        }
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitOption = function (node) {
+        this.collectNamedDSLMethod(node, gast_public_1.Option, keys_1.OPTION_IDX);
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitRepetition = function (node) {
+        this.collectNamedDSLMethod(node, gast_public_1.Repetition, keys_1.MANY_IDX);
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitRepetitionMandatory = function (node) {
+        this.collectNamedDSLMethod(node, gast_public_1.RepetitionMandatory, keys_1.AT_LEAST_ONE_IDX);
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitRepetitionMandatoryWithSeparator = function (node) {
+        this.collectNamedDSLMethod(node, gast_public_1.RepetitionMandatoryWithSeparator, keys_1.AT_LEAST_ONE_SEP_IDX);
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitRepetitionWithSeparator = function (node) {
+        this.collectNamedDSLMethod(node, gast_public_1.RepetitionWithSeparator, keys_1.MANY_SEP_IDX);
+    };
+    NamedDSLMethodsCollectorVisitor.prototype.visitAlternation = function (node) {
+        var _this = this;
+        this.collectNamedDSLMethod(node, gast_public_1.Alternation, keys_1.OR_IDX);
+        var hasMoreThanOneAlternative = node.definition.length > 1;
+        utils_1.forEach(node.definition, function (currFlatAlt, altIdx) {
+            if (!utils_1.isUndefined(currFlatAlt.name)) {
+                var def = currFlatAlt.definition;
+                if (hasMoreThanOneAlternative) {
+                    def = [new gast_public_1.Option({ definition: currFlatAlt.definition })];
+                }
+                else {
+                    // mandatory
+                    def = currFlatAlt.definition;
+                }
+                var key = keys_1.getKeyForAltIndex(_this.ruleIdx, keys_1.OR_IDX, node.idx, altIdx);
+                _this.result.push({
+                    def: def,
+                    key: key,
+                    name: currFlatAlt.name,
+                    orgProd: currFlatAlt
+                });
+            }
+        });
+    };
+    return NamedDSLMethodsCollectorVisitor;
+}(gast_visitor_public_1.GAstVisitor));
+exports.NamedDSLMethodsCollectorVisitor = NamedDSLMethodsCollectorVisitor;
+function analyzeCst(topRules, fullToShortName) {
+    var result = {
+        dictDef: new lang_extensions_1.HashTable(),
+        allRuleNames: []
+    };
+    utils_1.forEach(topRules, function (currTopRule) {
+        var currTopRuleShortName = fullToShortName.get(currTopRule.name);
+        result.allRuleNames.push(currTopRule.name);
+        var namedCollectorVisitor = new NamedDSLMethodsCollectorVisitor(currTopRuleShortName);
+        currTopRule.accept(namedCollectorVisitor);
+        utils_1.forEach(namedCollectorVisitor.result, function (_a) {
+            var def = _a.def, key = _a.key, name = _a.name;
+            result.allRuleNames.push(currTopRule.name + name);
+        });
+    });
+    return result;
+}
+exports.analyzeCst = analyzeCst;
+//# sourceMappingURL=cst.js.map
+
+/***/ }),
+/* 21 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+// Lookahead keys are 32Bit integers in the form
+// TTTTTTTTT-ZZZZZZZZZZZZZZZ-YYYY-XXXX
+// XXXX -> Occurrence Index bitmap.
+// YYYY -> DSL Method Name bitmap.
+// ZZZZZZZZZZZZZZZ -> Rule short Index bitmap.
+// TTTTTTTTT -> alternation alternative index bitmap
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.BITS_FOR_METHOD_IDX = 4;
+exports.BITS_FOR_OCCURRENCE_IDX = 4;
+exports.BITS_FOR_RULE_IDX = 24;
+// TODO: validation, this means that there may at most 2^8 --> 256 alternatives for an alternation.
+exports.BITS_FOR_ALT_IDX = 8;
+// short string used as part of mapping keys.
+// being short improves the performance when composing KEYS for maps out of these
+// The 5 - 8 bits (16 possible values, are reserved for the DSL method indices)
+/* tslint:disable */
+exports.OR_IDX = 1 << exports.BITS_FOR_METHOD_IDX;
+exports.OPTION_IDX = 2 << exports.BITS_FOR_METHOD_IDX;
+exports.MANY_IDX = 3 << exports.BITS_FOR_METHOD_IDX;
+exports.AT_LEAST_ONE_IDX = 4 << exports.BITS_FOR_METHOD_IDX;
+exports.MANY_SEP_IDX = 5 << exports.BITS_FOR_METHOD_IDX;
+exports.AT_LEAST_ONE_SEP_IDX = 6 << exports.BITS_FOR_METHOD_IDX;
+/* tslint:enable */
+// this actually returns a number, but it is always used as a string (object prop key)
+function getKeyForAutomaticLookahead(ruleIdx, dslMethodIdx, occurrence) {
+    /* tslint:disable */
+    return occurrence | dslMethodIdx | ruleIdx;
+    /* tslint:enable */
+}
+exports.getKeyForAutomaticLookahead = getKeyForAutomaticLookahead;
+var BITS_START_FOR_ALT_IDX = 32 - exports.BITS_FOR_ALT_IDX;
+function getKeyForAltIndex(ruleIdx, dslMethodIdx, occurrence, altIdx) {
+    /* tslint:disable */
+    // alternative indices are zero based, thus must always add one (turn on one bit) to guarantee uniqueness.
+    var altIdxBitMap = (altIdx + 1) << BITS_START_FOR_ALT_IDX;
+    return (getKeyForAutomaticLookahead(ruleIdx, dslMethodIdx, occurrence) |
+        altIdxBitMap);
+    /* tslint:enable */
+}
+exports.getKeyForAltIndex = getKeyForAltIndex;
+//# sourceMappingURL=keys.js.map
+
+/***/ }),
+/* 22 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+// TODO: can this be removed? where is it used?
+exports.IN = "_~IN~_";
+//# sourceMappingURL=constants.js.map
+
+/***/ }),
+/* 23 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var lang_extensions_1 = __webpack_require__(3);
+var resolver_1 = __webpack_require__(33);
+var checks_1 = __webpack_require__(6);
+var errors_public_1 = __webpack_require__(13);
+var gast_1 = __webpack_require__(5);
+function resolveGrammar(options) {
+    options = utils_1.defaults(options, {
+        errMsgProvider: errors_public_1.defaultGrammarResolverErrorProvider
+    });
+    var topRulesTable = new lang_extensions_1.HashTable();
+    utils_1.forEach(options.rules, function (rule) {
+        topRulesTable.put(rule.name, rule);
+    });
+    return resolver_1.resolveGrammar(topRulesTable, options.errMsgProvider);
+}
+exports.resolveGrammar = resolveGrammar;
+function validateGrammar(options) {
+    options = utils_1.defaults(options, {
+        errMsgProvider: errors_public_1.defaultGrammarValidatorErrorProvider,
+        ignoredIssues: {}
+    });
+    return checks_1.validateGrammar(options.rules, options.maxLookahead, options.tokenTypes, options.ignoredIssues, options.errMsgProvider, options.grammarName);
+}
+exports.validateGrammar = validateGrammar;
+function assignOccurrenceIndices(options) {
+    utils_1.forEach(options.rules, function (currRule) {
+        var methodsCollector = new gast_1.DslMethodsCollectorVisitor();
+        currRule.accept(methodsCollector);
+        utils_1.forEach(methodsCollector.dslMethods, function (methods) {
+            utils_1.forEach(methods, function (currMethod, arrIdx) {
+                currMethod.idx = arrIdx + 1;
+            });
+        });
+    });
+}
+exports.assignOccurrenceIndices = assignOccurrenceIndices;
+//# sourceMappingURL=gast_resolver_public.js.map
+
+/***/ }),
+/* 24 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+exports.Interpreter = exports.parse = undefined;
+
+var _parser = __webpack_require__(15);
+
+var _interpreter = __webpack_require__(38);
+
+var _interpreter2 = _interopRequireDefault(_interpreter);
+
+function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
+
+exports.parse = _parser.parse;
+exports.Interpreter = _interpreter2.default;
+
+/***/ }),
+/* 25 */
+/***/ (function(module, exports) {
+
+// shim for using process in browser
+var process = module.exports = {};
+
+// cached from whatever global is present so that test runners that stub it
+// don't break things.  But we need to wrap it in a try catch in case it is
+// wrapped in strict mode code which doesn't define any globals.  It's inside a
+// function because try/catches deoptimize in certain engines.
+
+var cachedSetTimeout;
+var cachedClearTimeout;
+
+function defaultSetTimout() {
+    throw new Error('setTimeout has not been defined');
+}
+function defaultClearTimeout () {
+    throw new Error('clearTimeout has not been defined');
+}
+(function () {
+    try {
+        if (typeof setTimeout === 'function') {
+            cachedSetTimeout = setTimeout;
+        } else {
+            cachedSetTimeout = defaultSetTimout;
+        }
+    } catch (e) {
+        cachedSetTimeout = defaultSetTimout;
+    }
+    try {
+        if (typeof clearTimeout === 'function') {
+            cachedClearTimeout = clearTimeout;
+        } else {
+            cachedClearTimeout = defaultClearTimeout;
+        }
+    } catch (e) {
+        cachedClearTimeout = defaultClearTimeout;
+    }
+} ())
+function runTimeout(fun) {
+    if (cachedSetTimeout === setTimeout) {
+        //normal enviroments in sane situations
+        return setTimeout(fun, 0);
+    }
+    // if setTimeout wasn't available but was latter defined
+    if ((cachedSetTimeout === defaultSetTimout || !cachedSetTimeout) && setTimeout) {
+        cachedSetTimeout = setTimeout;
+        return setTimeout(fun, 0);
+    }
+    try {
+        // when when somebody has screwed with setTimeout but no I.E. maddness
+        return cachedSetTimeout(fun, 0);
+    } catch(e){
+        try {
+            // When we are in I.E. but the script has been evaled so I.E. doesn't trust the global object when called normally
+            return cachedSetTimeout.call(null, fun, 0);
+        } catch(e){
+            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error
+            return cachedSetTimeout.call(this, fun, 0);
+        }
+    }
+
+
+}
+function runClearTimeout(marker) {
+    if (cachedClearTimeout === clearTimeout) {
+        //normal enviroments in sane situations
+        return clearTimeout(marker);
+    }
+    // if clearTimeout wasn't available but was latter defined
+    if ((cachedClearTimeout === defaultClearTimeout || !cachedClearTimeout) && clearTimeout) {
+        cachedClearTimeout = clearTimeout;
+        return clearTimeout(marker);
+    }
+    try {
+        // when when somebody has screwed with setTimeout but no I.E. maddness
+        return cachedClearTimeout(marker);
+    } catch (e){
+        try {
+            // When we are in I.E. but the script has been evaled so I.E. doesn't  trust the global object when called normally
+            return cachedClearTimeout.call(null, marker);
+        } catch (e){
+            // same as above but when it's a version of I.E. that must have the global object for 'this', hopfully our context correct otherwise it will throw a global error.
+            // Some versions of I.E. have different rules for clearTimeout vs setTimeout
+            return cachedClearTimeout.call(this, marker);
+        }
+    }
+
+
+
+}
+var queue = [];
+var draining = false;
+var currentQueue;
+var queueIndex = -1;
+
+function cleanUpNextTick() {
+    if (!draining || !currentQueue) {
+        return;
+    }
+    draining = false;
+    if (currentQueue.length) {
+        queue = currentQueue.concat(queue);
+    } else {
+        queueIndex = -1;
+    }
+    if (queue.length) {
+        drainQueue();
+    }
+}
+
+function drainQueue() {
+    if (draining) {
+        return;
+    }
+    var timeout = runTimeout(cleanUpNextTick);
+    draining = true;
+
+    var len = queue.length;
+    while(len) {
+        currentQueue = queue;
+        queue = [];
+        while (++queueIndex < len) {
+            if (currentQueue) {
+                currentQueue[queueIndex].run();
+            }
+        }
+        queueIndex = -1;
+        len = queue.length;
+    }
+    currentQueue = null;
+    draining = false;
+    runClearTimeout(timeout);
+}
+
+process.nextTick = function (fun) {
+    var args = new Array(arguments.length - 1);
+    if (arguments.length > 1) {
+        for (var i = 1; i < arguments.length; i++) {
+            args[i - 1] = arguments[i];
+        }
+    }
+    queue.push(new Item(fun, args));
+    if (queue.length === 1 && !draining) {
+        runTimeout(drainQueue);
+    }
+};
+
+// v8 likes predictible objects
+function Item(fun, array) {
+    this.fun = fun;
+    this.array = array;
+}
+Item.prototype.run = function () {
+    this.fun.apply(null, this.array);
+};
+process.title = 'browser';
+process.browser = true;
+process.env = {};
+process.argv = [];
+process.version = ''; // empty string to avoid regexp issues
+process.versions = {};
+
+function noop() {}
+
+process.on = noop;
+process.addListener = noop;
+process.once = noop;
+process.off = noop;
+process.removeListener = noop;
+process.removeAllListeners = noop;
+process.emit = noop;
+process.prependListener = noop;
+process.prependOnceListener = noop;
+
+process.listeners = function (name) { return [] }
+
+process.binding = function (name) {
+    throw new Error('process.binding is not supported');
+};
+
+process.cwd = function () { return '/' };
+process.chdir = function (dir) {
+    throw new Error('process.chdir is not supported');
+};
+process.umask = function() { return 0; };
+
+
+/***/ }),
+/* 26 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var tokens_public_1 = __webpack_require__(2);
+var lexer_public_1 = __webpack_require__(10);
+var utils_1 = __webpack_require__(0);
+var reg_exp_1 = __webpack_require__(27);
+var PATTERN = "PATTERN";
+exports.DEFAULT_MODE = "defaultMode";
+exports.MODES = "modes";
+exports.SUPPORT_STICKY = typeof new RegExp("(?:)").sticky === "boolean";
+function disableSticky() {
+    exports.SUPPORT_STICKY = false;
+}
+exports.disableSticky = disableSticky;
+function enableSticky() {
+    exports.SUPPORT_STICKY = true;
+}
+exports.enableSticky = enableSticky;
+function analyzeTokenTypes(tokenTypes, options) {
+    options = utils_1.defaults(options, {
+        useSticky: exports.SUPPORT_STICKY,
+        debug: false,
+        safeMode: false
+    });
+    var onlyRelevantTypes = utils_1.reject(tokenTypes, function (currType) {
+        return currType[PATTERN] === lexer_public_1.Lexer.NA;
+    });
+    var hasCustom = false;
+    var allTransformedPatterns = utils_1.map(onlyRelevantTypes, function (currType) {
+        var currPattern = currType[PATTERN];
+        /* istanbul ignore else */
+        if (utils_1.isRegExp(currPattern)) {
+            var regExpSource = currPattern.source;
+            if (regExpSource.length === 1 &&
+                // only these regExp meta characters which can appear in a length one regExp
+                regExpSource !== "^" &&
+                regExpSource !== "$" &&
+                regExpSource !== ".") {
+                return regExpSource;
+            }
+            else if (regExpSource.length === 2 &&
+                regExpSource[0] === "\\" &&
+                // not a meta character
+                !utils_1.contains([
+                    "d",
+                    "D",
+                    "s",
+                    "S",
+                    "t",
+                    "r",
+                    "n",
+                    "t",
+                    "0",
+                    "c",
+                    "b",
+                    "B",
+                    "f",
+                    "v",
+                    "w",
+                    "W"
+                ], regExpSource[1])) {
+                // escaped meta Characters: /\+/ /\[/
+                // or redundant escaping: /\a/
+                // without the escaping "\"
+                return regExpSource[1];
+            }
+            else {
+                return options.useSticky
+                    ? addStickyFlag(currPattern)
+                    : addStartOfInput(currPattern);
+            }
+        }
+        else if (utils_1.isFunction(currPattern)) {
+            hasCustom = true;
+            // CustomPatternMatcherFunc - custom patterns do not require any transformations, only wrapping in a RegExp Like object
+            return { exec: currPattern };
+        }
+        else if (utils_1.has(currPattern, "exec")) {
+            hasCustom = true;
+            // ICustomPattern
+            return currPattern;
+        }
+        else if (typeof currPattern === "string") {
+            // IGNORE ABOVE ELSE
+            if (currPattern.length === 1) {
+                return currPattern;
+            }
+            else {
+                var escapedRegExpString = currPattern.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+                var wrappedRegExp = new RegExp(escapedRegExpString);
+                return options.useSticky
+                    ? addStickyFlag(wrappedRegExp)
+                    : addStartOfInput(wrappedRegExp);
+            }
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+    });
+    var patternIdxToType = utils_1.map(onlyRelevantTypes, function (currType) { return currType.tokenTypeIdx; });
+    var patternIdxToGroup = utils_1.map(onlyRelevantTypes, function (clazz) {
+        var groupName = clazz.GROUP;
+        /* istanbul ignore next */
+        if (groupName === lexer_public_1.Lexer.SKIPPED) {
+            return undefined;
+        }
+        else if (utils_1.isString(groupName)) {
+            return groupName;
+        }
+        else if (utils_1.isUndefined(groupName)) {
+            return false;
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+    });
+    var patternIdxToLongerAltIdx = utils_1.map(onlyRelevantTypes, function (clazz) {
+        var longerAltType = clazz.LONGER_ALT;
+        if (longerAltType) {
+            var longerAltIdx = utils_1.indexOf(onlyRelevantTypes, longerAltType);
+            return longerAltIdx;
+        }
+    });
+    var patternIdxToPushMode = utils_1.map(onlyRelevantTypes, function (clazz) { return clazz.PUSH_MODE; });
+    var patternIdxToPopMode = utils_1.map(onlyRelevantTypes, function (clazz) {
+        return utils_1.has(clazz, "POP_MODE");
+    });
+    var patternIdxToCanLineTerminator = utils_1.map(onlyRelevantTypes, function (clazz) { return clazz.LINE_BREAKS === true; });
+    var patternIdxToIsCustom = utils_1.map(onlyRelevantTypes, isCustomPattern);
+    var patternIdxToShort = utils_1.map(allTransformedPatterns, isShortPattern);
+    var emptyGroups = utils_1.reduce(onlyRelevantTypes, function (acc, clazz) {
+        var groupName = clazz.GROUP;
+        if (utils_1.isString(groupName) && !(groupName === lexer_public_1.Lexer.SKIPPED)) {
+            acc[groupName] = [];
+        }
+        return acc;
+    }, {});
+    var patternIdxToConfig = utils_1.map(allTransformedPatterns, function (x, idx) {
+        return {
+            pattern: allTransformedPatterns[idx],
+            longerAlt: patternIdxToLongerAltIdx[idx],
+            canLineTerminator: patternIdxToCanLineTerminator[idx],
+            isCustom: patternIdxToIsCustom[idx],
+            short: patternIdxToShort[idx],
+            group: patternIdxToGroup[idx],
+            push: patternIdxToPushMode[idx],
+            pop: patternIdxToPopMode[idx],
+            tokenTypeIdx: patternIdxToType[idx],
+            tokenType: onlyRelevantTypes[idx]
+        };
+    });
+    function addToMapOfArrays(map, key, value) {
+        if (map[key] === undefined) {
+            map[key] = [];
+        }
+        map[key].push(value);
+    }
+    var canBeOptimized = true;
+    var charCodeToPatternIdxToConfig = [];
+    if (!options.safeMode) {
+        charCodeToPatternIdxToConfig = utils_1.reduce(onlyRelevantTypes, function (result, currTokType, idx) {
+            if (typeof currTokType.PATTERN === "string") {
+                var key = currTokType.PATTERN.charCodeAt(0);
+                addToMapOfArrays(result, key, patternIdxToConfig[idx]);
+            }
+            else if (utils_1.isArray(currTokType.START_CHARS_HINT)) {
+                utils_1.forEach(currTokType.START_CHARS_HINT, function (charOrInt) {
+                    var key = typeof charOrInt === "string"
+                        ? charOrInt.charCodeAt(0)
+                        : charOrInt;
+                    addToMapOfArrays(result, key, patternIdxToConfig[idx]);
+                });
+            }
+            else if (utils_1.isRegExp(currTokType.PATTERN)) {
+                if (currTokType.PATTERN.unicode) {
+                    canBeOptimized = false;
+                    if (options.ensureOptimizations) {
+                        utils_1.PRINT_ERROR("" + reg_exp_1.failedOptimizationPrefixMsg +
+                            ("\tUnable to analyze < " + currTokType.PATTERN.toString() + " > pattern.\n") +
+                            "\tThe regexp unicode flag is not currently supported by the regexp-to-ast library.\n" +
+                            "\tThis will disable the lexer's first char optimizations.\n" +
+                            "\tFor details See: https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#UNICODE_OPTIMIZE");
+                    }
+                }
+                else {
+                    var startCodes = reg_exp_1.getStartCodes(currTokType.PATTERN, options.ensureOptimizations);
+                    /* istanbul ignore if */
+                    // start code will only be empty given an empty regExp or failure of regexp-to-ast library
+                    // the first should be a different validation and the second cannot be tested.
+                    if (utils_1.isEmpty(startCodes)) {
+                        // we cannot understand what codes may start possible matches
+                        // The optimization correctness requires knowing start codes for ALL patterns.
+                        // Not actually sure this is an error, no debug message
+                        canBeOptimized = false;
+                    }
+                    utils_1.forEach(startCodes, function (code) {
+                        addToMapOfArrays(result, code, patternIdxToConfig[idx]);
+                    });
+                }
+            }
+            else {
+                if (options.ensureOptimizations) {
+                    utils_1.PRINT_ERROR("" + reg_exp_1.failedOptimizationPrefixMsg +
+                        ("\tTokenType: <" + tokens_public_1.tokenName(currTokType) + "> is using a custom token pattern without providing <start_chars_hint> parameter.\n") +
+                        "\tThis will disable the lexer's first char optimizations.\n" +
+                        "\tFor details See: https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#CUSTOM_OPTIMIZE");
+                }
+                canBeOptimized = false;
+            }
+            return result;
+        }, []);
+    }
+    if (canBeOptimized && charCodeToPatternIdxToConfig.length < 65536) {
+        charCodeToPatternIdxToConfig = utils_1.packArray(charCodeToPatternIdxToConfig);
+    }
+    return {
+        emptyGroups: emptyGroups,
+        patternIdxToConfig: patternIdxToConfig,
+        charCodeToPatternIdxToConfig: charCodeToPatternIdxToConfig,
+        hasCustom: hasCustom,
+        canBeOptimized: canBeOptimized
+    };
+}
+exports.analyzeTokenTypes = analyzeTokenTypes;
+function validatePatterns(tokenTypes, validModesNames) {
+    var errors = [];
+    var missingResult = findMissingPatterns(tokenTypes);
+    errors = errors.concat(missingResult.errors);
+    var invalidResult = findInvalidPatterns(missingResult.valid);
+    var validTokenTypes = invalidResult.valid;
+    errors = errors.concat(invalidResult.errors);
+    errors = errors.concat(validateRegExpPattern(validTokenTypes));
+    errors = errors.concat(findInvalidGroupType(validTokenTypes));
+    errors = errors.concat(findModesThatDoNotExist(validTokenTypes, validModesNames));
+    errors = errors.concat(findUnreachablePatterns(validTokenTypes));
+    return errors;
+}
+exports.validatePatterns = validatePatterns;
+function validateRegExpPattern(tokenTypes) {
+    var errors = [];
+    var withRegExpPatterns = utils_1.filter(tokenTypes, function (currTokType) {
+        return utils_1.isRegExp(currTokType[PATTERN]);
+    });
+    errors = errors.concat(findEndOfInputAnchor(withRegExpPatterns));
+    errors = errors.concat(findStartOfInputAnchor(withRegExpPatterns));
+    errors = errors.concat(findUnsupportedFlags(withRegExpPatterns));
+    errors = errors.concat(findDuplicatePatterns(withRegExpPatterns));
+    errors = errors.concat(findEmptyMatchRegExps(withRegExpPatterns));
+    return errors;
+}
+function findMissingPatterns(tokenTypes) {
+    var tokenTypesWithMissingPattern = utils_1.filter(tokenTypes, function (currType) {
+        return !utils_1.has(currType, PATTERN);
+    });
+    var errors = utils_1.map(tokenTypesWithMissingPattern, function (currType) {
+        return {
+            message: "Token Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- missing static 'PATTERN' property",
+            type: lexer_public_1.LexerDefinitionErrorType.MISSING_PATTERN,
+            tokenTypes: [currType]
+        };
+    });
+    var valid = utils_1.difference(tokenTypes, tokenTypesWithMissingPattern);
+    return { errors: errors, valid: valid };
+}
+exports.findMissingPatterns = findMissingPatterns;
+function findInvalidPatterns(tokenTypes) {
+    var tokenTypesWithInvalidPattern = utils_1.filter(tokenTypes, function (currType) {
+        var pattern = currType[PATTERN];
+        return (!utils_1.isRegExp(pattern) &&
+            !utils_1.isFunction(pattern) &&
+            !utils_1.has(pattern, "exec") &&
+            !utils_1.isString(pattern));
+    });
+    var errors = utils_1.map(tokenTypesWithInvalidPattern, function (currType) {
+        return {
+            message: "Token Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'PATTERN' can only be a RegExp, a" +
+                " Function matching the {CustomPatternMatcherFunc} type or an Object matching the {ICustomPattern} interface.",
+            type: lexer_public_1.LexerDefinitionErrorType.INVALID_PATTERN,
+            tokenTypes: [currType]
+        };
+    });
+    var valid = utils_1.difference(tokenTypes, tokenTypesWithInvalidPattern);
+    return { errors: errors, valid: valid };
+}
+exports.findInvalidPatterns = findInvalidPatterns;
+var end_of_input = /[^\\][\$]/;
+// TODO: this can be done much better if we use regexp-to-ast
+function findEndOfInputAnchor(tokenTypes) {
+    var invalidRegex = utils_1.filter(tokenTypes, function (currType) {
+        var pattern = currType[PATTERN];
+        return end_of_input.test(pattern.source);
+    });
+    var errors = utils_1.map(invalidRegex, function (currType) {
+        return {
+            message: "Unexpected RegExp Anchor Error:\n" +
+                "\tToken Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'PATTERN' cannot contain end of input anchor '$'\n" +
+                "\tSee sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#ANCHORS" +
+                "\tfor details.",
+            type: lexer_public_1.LexerDefinitionErrorType.EOI_ANCHOR_FOUND,
+            tokenTypes: [currType]
+        };
+    });
+    return errors;
+}
+exports.findEndOfInputAnchor = findEndOfInputAnchor;
+function findEmptyMatchRegExps(tokenTypes) {
+    var matchesEmptyString = utils_1.filter(tokenTypes, function (currType) {
+        var pattern = currType[PATTERN];
+        return pattern.test("");
+    });
+    var errors = utils_1.map(matchesEmptyString, function (currType) {
+        return {
+            message: "Token Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'PATTERN' must not match an empty string",
+            type: lexer_public_1.LexerDefinitionErrorType.EMPTY_MATCH_PATTERN,
+            tokenTypes: [currType]
+        };
+    });
+    return errors;
+}
+exports.findEmptyMatchRegExps = findEmptyMatchRegExps;
+var start_of_input = /[^\\[][\^]|^\^/;
+function findStartOfInputAnchor(tokenTypes) {
+    var invalidRegex = utils_1.filter(tokenTypes, function (currType) {
+        var pattern = currType[PATTERN];
+        return start_of_input.test(pattern.source);
+    });
+    var errors = utils_1.map(invalidRegex, function (currType) {
+        return {
+            message: "Unexpected RegExp Anchor Error:\n" +
+                "\tToken Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'PATTERN' cannot contain start of input anchor '^'\n" +
+                "\tSee https://github.com/SAP/chevrotain/blob/master/docs/resolving_lexer_errors.md#ANCHORS\n" +
+                "\tfor details.",
+            type: lexer_public_1.LexerDefinitionErrorType.SOI_ANCHOR_FOUND,
+            tokenTypes: [currType]
+        };
+    });
+    return errors;
+}
+exports.findStartOfInputAnchor = findStartOfInputAnchor;
+function findUnsupportedFlags(tokenTypes) {
+    var invalidFlags = utils_1.filter(tokenTypes, function (currType) {
+        var pattern = currType[PATTERN];
+        return (pattern instanceof RegExp && (pattern.multiline || pattern.global));
+    });
+    var errors = utils_1.map(invalidFlags, function (currType) {
+        return {
+            message: "Token Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'PATTERN' may NOT contain global('g') or multiline('m')",
+            type: lexer_public_1.LexerDefinitionErrorType.UNSUPPORTED_FLAGS_FOUND,
+            tokenTypes: [currType]
+        };
+    });
+    return errors;
+}
+exports.findUnsupportedFlags = findUnsupportedFlags;
+// This can only test for identical duplicate RegExps, not semantically equivalent ones.
+function findDuplicatePatterns(tokenTypes) {
+    var found = [];
+    var identicalPatterns = utils_1.map(tokenTypes, function (outerType) {
+        return utils_1.reduce(tokenTypes, function (result, innerType) {
+            if (outerType.PATTERN.source === innerType.PATTERN.source &&
+                !utils_1.contains(found, innerType) &&
+                innerType.PATTERN !== lexer_public_1.Lexer.NA) {
+                // this avoids duplicates in the result, each Token Type may only appear in one "set"
+                // in essence we are creating Equivalence classes on equality relation.
+                found.push(innerType);
+                result.push(innerType);
+                return result;
+            }
+            return result;
+        }, []);
+    });
+    identicalPatterns = utils_1.compact(identicalPatterns);
+    var duplicatePatterns = utils_1.filter(identicalPatterns, function (currIdenticalSet) {
+        return currIdenticalSet.length > 1;
+    });
+    var errors = utils_1.map(duplicatePatterns, function (setOfIdentical) {
+        var tokenTypeNames = utils_1.map(setOfIdentical, function (currType) {
+            return tokens_public_1.tokenName(currType);
+        });
+        var dupPatternSrc = utils_1.first(setOfIdentical).PATTERN;
+        return {
+            message: "The same RegExp pattern ->" + dupPatternSrc + "<-" +
+                ("has been used in all of the following Token Types: " + tokenTypeNames.join(", ") + " <-"),
+            type: lexer_public_1.LexerDefinitionErrorType.DUPLICATE_PATTERNS_FOUND,
+            tokenTypes: setOfIdentical
+        };
+    });
+    return errors;
+}
+exports.findDuplicatePatterns = findDuplicatePatterns;
+function findInvalidGroupType(tokenTypes) {
+    var invalidTypes = utils_1.filter(tokenTypes, function (clazz) {
+        if (!utils_1.has(clazz, "GROUP")) {
+            return false;
+        }
+        var group = clazz.GROUP;
+        return group !== lexer_public_1.Lexer.SKIPPED && group !== lexer_public_1.Lexer.NA && !utils_1.isString(group);
+    });
+    var errors = utils_1.map(invalidTypes, function (currType) {
+        return {
+            message: "Token Type: ->" +
+                tokens_public_1.tokenName(currType) +
+                "<- static 'GROUP' can only be Lexer.SKIPPED/Lexer.NA/A String",
+            type: lexer_public_1.LexerDefinitionErrorType.INVALID_GROUP_TYPE_FOUND,
+            tokenTypes: [currType]
+        };
+    });
+    return errors;
+}
+exports.findInvalidGroupType = findInvalidGroupType;
+function findModesThatDoNotExist(tokenTypes, validModes) {
+    var invalidModes = utils_1.filter(tokenTypes, function (clazz) {
+        return (clazz.PUSH_MODE !== undefined &&
+            !utils_1.contains(validModes, clazz.PUSH_MODE));
+    });
+    var errors = utils_1.map(invalidModes, function (clazz) {
+        var msg = "Token Type: ->" + tokens_public_1.tokenName(clazz) + "<- static 'PUSH_MODE' value cannot refer to a Lexer Mode ->" + clazz.PUSH_MODE + "<-" + "which does not exist";
+        return {
+            message: msg,
+            type: lexer_public_1.LexerDefinitionErrorType.PUSH_MODE_DOES_NOT_EXIST,
+            tokenTypes: [clazz]
+        };
+    });
+    return errors;
+}
+exports.findModesThatDoNotExist = findModesThatDoNotExist;
+function findUnreachablePatterns(tokenTypes) {
+    var errors = [];
+    var canBeTested = utils_1.reduce(tokenTypes, function (result, tokType, idx) {
+        var pattern = tokType.PATTERN;
+        if (pattern === lexer_public_1.Lexer.NA) {
+            return result;
+        }
+        // a more comprehensive validation for all forms of regExps would require
+        // deeper regExp analysis capabilities
+        if (utils_1.isString(pattern)) {
+            result.push({ str: pattern, idx: idx, tokenType: tokType });
+        }
+        else if (utils_1.isRegExp(pattern) && noMetaChar(pattern)) {
+            result.push({ str: pattern.source, idx: idx, tokenType: tokType });
+        }
+        return result;
+    }, []);
+    utils_1.forEach(tokenTypes, function (tokType, testIdx) {
+        utils_1.forEach(canBeTested, function (_a) {
+            var str = _a.str, idx = _a.idx, tokenType = _a.tokenType;
+            if (testIdx < idx && testTokenType(str, tokType.PATTERN)) {
+                var msg = "Token: ->" + tokens_public_1.tokenName(tokenType) + "<- can never be matched.\n" +
+                    ("Because it appears AFTER the Token Type ->" + tokens_public_1.tokenName(tokType) + "<-") +
+                    "in the lexer's definition.\n" +
+                    "See https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#UNREACHABLE";
+                errors.push({
+                    message: msg,
+                    type: lexer_public_1.LexerDefinitionErrorType.UNREACHABLE_PATTERN,
+                    tokenTypes: [tokType, tokenType]
+                });
+            }
+        });
+    });
+    return errors;
+}
+exports.findUnreachablePatterns = findUnreachablePatterns;
+function testTokenType(str, pattern) {
+    /* istanbul ignore else */
+    if (utils_1.isRegExp(pattern)) {
+        var regExpArray = pattern.exec(str);
+        return regExpArray !== null && regExpArray.index === 0;
+    }
+    else if (utils_1.isFunction(pattern)) {
+        // maintain the API of custom patterns
+        return pattern(str, 0, [], {});
+    }
+    else if (utils_1.has(pattern, "exec")) {
+        // maintain the API of custom patterns
+        return pattern.exec(str, 0, [], {});
+    }
+    else if (typeof pattern === "string") {
+        return pattern === str;
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+function noMetaChar(regExp) {
+    //https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp
+    var metaChars = [
+        ".",
+        "\\",
+        "[",
+        "]",
+        "|",
+        "^",
+        "$",
+        "(",
+        ")",
+        "?",
+        "*",
+        "+",
+        "{"
+    ];
+    return (utils_1.find(metaChars, function (char) { return regExp.source.indexOf(char) !== -1; }) ===
+        undefined);
+}
+function addStartOfInput(pattern) {
+    var flags = pattern.ignoreCase ? "i" : "";
+    // always wrapping in a none capturing group preceded by '^' to make sure matching can only work on start of input.
+    // duplicate/redundant start of input markers have no meaning (/^^^^A/ === /^A/)
+    return new RegExp("^(?:" + pattern.source + ")", flags);
+}
+exports.addStartOfInput = addStartOfInput;
+function addStickyFlag(pattern) {
+    var flags = pattern.ignoreCase ? "iy" : "y";
+    // always wrapping in a none capturing group preceded by '^' to make sure matching can only work on start of input.
+    // duplicate/redundant start of input markers have no meaning (/^^^^A/ === /^A/)
+    return new RegExp("" + pattern.source, flags);
+}
+exports.addStickyFlag = addStickyFlag;
+function performRuntimeChecks(lexerDefinition, trackLines) {
+    var errors = [];
+    // some run time checks to help the end users.
+    if (!utils_1.has(lexerDefinition, exports.DEFAULT_MODE)) {
+        errors.push({
+            message: "A MultiMode Lexer cannot be initialized without a <" +
+                exports.DEFAULT_MODE +
+                "> property in its definition\n",
+            type: lexer_public_1.LexerDefinitionErrorType.MULTI_MODE_LEXER_WITHOUT_DEFAULT_MODE
+        });
+    }
+    if (!utils_1.has(lexerDefinition, exports.MODES)) {
+        errors.push({
+            message: "A MultiMode Lexer cannot be initialized without a <" +
+                exports.MODES +
+                "> property in its definition\n",
+            type: lexer_public_1.LexerDefinitionErrorType.MULTI_MODE_LEXER_WITHOUT_MODES_PROPERTY
+        });
+    }
+    if (utils_1.has(lexerDefinition, exports.MODES) &&
+        utils_1.has(lexerDefinition, exports.DEFAULT_MODE) &&
+        !utils_1.has(lexerDefinition.modes, lexerDefinition.defaultMode)) {
+        errors.push({
+            message: "A MultiMode Lexer cannot be initialized with a " + exports.DEFAULT_MODE + ": <" + lexerDefinition.defaultMode + ">" + "which does not exist\n",
+            type: lexer_public_1.LexerDefinitionErrorType.MULTI_MODE_LEXER_DEFAULT_MODE_VALUE_DOES_NOT_EXIST
+        });
+    }
+    if (utils_1.has(lexerDefinition, exports.MODES)) {
+        utils_1.forEach(lexerDefinition.modes, function (currModeValue, currModeName) {
+            utils_1.forEach(currModeValue, function (currTokType, currIdx) {
+                if (utils_1.isUndefined(currTokType)) {
+                    errors.push({
+                        message: "A Lexer cannot be initialized using an undefined Token Type. Mode:" +
+                            ("<" + currModeName + "> at index: <" + currIdx + ">\n"),
+                        type: lexer_public_1.LexerDefinitionErrorType.LEXER_DEFINITION_CANNOT_CONTAIN_UNDEFINED
+                    });
+                }
+            });
+        });
+    }
+    var allTokenTypes = utils_1.flatten(utils_1.mapValues(lexerDefinition.modes, function (tokTypes) { return tokTypes; }));
+    if (trackLines &&
+        utils_1.find(allTokenTypes, function (currTokType) { return currTokType.LINE_BREAKS; }) === undefined) {
+        errors.push({
+            message: "No LINE_BREAKS Error:\n" +
+                "\tThis Lexer has been defined to track line and column information,\n" +
+                "\tyet none of the Token definitions contain a LINE_BREAK flag.\n" +
+                "\tSee https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#LINE_BREAKS \n" +
+                "\tfor details.",
+            type: lexer_public_1.LexerDefinitionErrorType.NO_LINE_BREAKS_FLAGS
+        });
+    }
+    return errors;
+}
+exports.performRuntimeChecks = performRuntimeChecks;
+function cloneEmptyGroups(emptyGroups) {
+    var clonedResult = {};
+    var groupKeys = utils_1.keys(emptyGroups);
+    utils_1.forEach(groupKeys, function (currKey) {
+        var currGroupValue = emptyGroups[currKey];
+        /* istanbul ignore else */
+        if (utils_1.isArray(currGroupValue)) {
+            clonedResult[currKey] = [];
+        }
+        else {
+            throw Error("non exhaustive match");
+        }
+    });
+    return clonedResult;
+}
+exports.cloneEmptyGroups = cloneEmptyGroups;
+// TODO: refactor to avoid duplication
+function isCustomPattern(tokenType) {
+    var pattern = tokenType.PATTERN;
+    /* istanbul ignore else */
+    if (utils_1.isRegExp(pattern)) {
+        return false;
+    }
+    else if (utils_1.isFunction(pattern)) {
+        // CustomPatternMatcherFunc - custom patterns do not require any transformations, only wrapping in a RegExp Like object
+        return true;
+    }
+    else if (utils_1.has(pattern, "exec")) {
+        // ICustomPattern
+        return true;
+    }
+    else if (utils_1.isString(pattern)) {
+        return false;
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+exports.isCustomPattern = isCustomPattern;
+function isShortPattern(pattern) {
+    if (utils_1.isString(pattern) && pattern.length === 1) {
+        return pattern.charCodeAt(0);
+    }
+    else {
+        return false;
+    }
+}
+exports.isShortPattern = isShortPattern;
+/**
+ * Faster than using a RegExp for default newline detection during lexing.
+ */
+exports.LineTerminatorOptimizedTester = {
+    // implements /\n|\r\n?/g.test
+    test: function (text) {
+        var len = text.length;
+        for (var i = this.lastIndex; i < len; i++) {
+            var c = text.charCodeAt(i);
+            if (c === 10) {
+                this.lastIndex = i + 1;
+                return true;
+            }
+            else if (c === 13) {
+                if (text.charCodeAt(i + 1) === 10) {
+                    this.lastIndex = i + 2;
+                }
+                else {
+                    this.lastIndex = i + 1;
+                }
+                return true;
+            }
+        }
+        return false;
+    },
+    lastIndex: 0
+};
+//# sourceMappingURL=lexer.js.map
+
+/***/ }),
+/* 27 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var regexp_to_ast_1 = __webpack_require__(28);
+var utils_1 = __webpack_require__(0);
+var parser = new regexp_to_ast_1.RegExpParser();
+var complementErrorMessage = "Complement Sets are not supported for first char optimization";
+exports.failedOptimizationPrefixMsg = 'Unable to use "first char" lexer optimizations:\n';
+function getStartCodes(regExp, ensureOptimizations) {
+    if (ensureOptimizations === void 0) { ensureOptimizations = false; }
+    try {
+        var ast = parser.pattern(regExp.toString());
+        return firstChar(ast.value);
+    }
+    catch (e) {
+        /* istanbul ignore next */
+        // Testing this relies on the regexp-to-ast library having a bug... */
+        // TODO: only the else branch needs to be ignored, try to fix with newer prettier / tsc
+        if (e.message === complementErrorMessage) {
+            if (ensureOptimizations) {
+                utils_1.PRINT_WARNNING("" + exports.failedOptimizationPrefixMsg +
+                    ("\tUnable to optimize: < " + regExp.toString() + " >\n") +
+                    "\tComplement Sets cannot be automatically optimized.\n" +
+                    "\tThis will disable the lexer's first char optimizations.\n" +
+                    "\tSee: https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#COMPLEMENT for details.");
+            }
+        }
+        else {
+            var msgSuffix = "";
+            if (ensureOptimizations) {
+                msgSuffix =
+                    "\n\tThis will disable the lexer's first char optimizations.\n" +
+                        "\tSee: https://sap.github.io/chevrotain/docs/guide/resolving_lexer_errors.html#REGEXP_PARSING for details.";
+            }
+            utils_1.PRINT_ERROR(exports.failedOptimizationPrefixMsg + "\n" +
+                ("\tFailed parsing: < " + regExp.toString() + " >\n") +
+                ("\tUsing the regexp-to-ast library version: " + regexp_to_ast_1.regexpToAstVersion + "\n") +
+                "\tPlease open an issue at: https://github.com/bd82/regexp-to-ast/issues" +
+                msgSuffix);
+        }
+    }
+    return [];
+}
+exports.getStartCodes = getStartCodes;
+function firstChar(ast) {
+    switch (ast.type) {
+        case "Disjunction":
+            return utils_1.flatten(utils_1.map(ast.value, firstChar));
+        case "Alternative":
+            var startChars_1 = [];
+            var terms = ast.value;
+            for (var i = 0; i < terms.length; i++) {
+                var term = terms[i];
+                if (utils_1.contains([
+                    // A group back reference cannot affect potential starting char.
+                    // because if a back reference is the first production than automatically
+                    // the group being referenced has had to come BEFORE so its codes have already been added
+                    "GroupBackReference",
+                    // assertions do not affect potential starting codes
+                    "Lookahead",
+                    "NegativeLookahead",
+                    "StartAnchor",
+                    "EndAnchor",
+                    "WordBoundary",
+                    "NonWordBoundary"
+                ], term.type)) {
+                    continue;
+                }
+                var atom = term;
+                switch (atom.type) {
+                    case "Character":
+                        startChars_1.push(atom.value);
+                        break;
+                    case "Set":
+                        if (atom.complement === true) {
+                            throw Error(complementErrorMessage);
+                        }
+                        utils_1.forEach(atom.value, function (code) { return startChars_1.push(code); });
+                        break;
+                    case "Group":
+                        var groupCodes = firstChar(atom.value);
+                        utils_1.forEach(groupCodes, function (code) { return startChars_1.push(code); });
+                        break;
+                    /* istanbul ignore next */
+                    default:
+                        throw Error("Non Exhaustive Match");
+                }
+                // reached a mandatory production, no more start codes can be found on this alternative
+                if (
+                //
+                atom.quantifier === undefined ||
+                    (atom.quantifier !== undefined &&
+                        atom.quantifier.atLeast > 0)) {
+                    break;
+                }
+            }
+            return startChars_1;
+        /* istanbul ignore next */
+        default:
+            throw Error("non exhaustive match!");
+    }
+}
+exports.firstChar = firstChar;
+//# sourceMappingURL=reg_exp.js.map
+
+/***/ }),
+/* 28 */
+/***/ (function(module, exports, __webpack_require__) {
+
+var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;;(function(root, factory) {
+    // istanbul ignore next
+    if (true) {
+        // istanbul ignore next
+        !(__WEBPACK_AMD_DEFINE_ARRAY__ = [], __WEBPACK_AMD_DEFINE_FACTORY__ = (factory),
+				__WEBPACK_AMD_DEFINE_RESULT__ = (typeof __WEBPACK_AMD_DEFINE_FACTORY__ === 'function' ?
+				(__WEBPACK_AMD_DEFINE_FACTORY__.apply(exports, __WEBPACK_AMD_DEFINE_ARRAY__)) : __WEBPACK_AMD_DEFINE_FACTORY__),
+				__WEBPACK_AMD_DEFINE_RESULT__ !== undefined && (module.exports = __WEBPACK_AMD_DEFINE_RESULT__))
+    } else if (typeof module === "object" && module.exports) {
+        module.exports = factory()
+    } else {
+        // istanbul ignore next
+        root.regexpToAst = factory()
+    }
+})(
+    typeof self !== "undefined"
+        ? // istanbul ignore next
+          self
+        : this,
+    function() {
+        // references
+        // https://hackernoon.com/the-madness-of-parsing-real-world-javascript-regexps-d9ee336df983
+        // https://www.ecma-international.org/ecma-262/8.0/index.html#prod-Pattern
+        function RegExpParser() {}
+
+        RegExpParser.prototype.pattern = function(input) {
+            this.idx = 0
+            this.input = input
+            this.groupIdx = 0
+
+            this.consumeChar("/")
+            var value = this.disjunction()
+            this.consumeChar("/")
+
+            var flags = {
+                global: false,
+                ignoreCase: false,
+                multiLine: false,
+                unicode: false,
+                sticky: false
+            }
+
+            while (this.isRegExpFlag()) {
+                switch (this.popChar()) {
+                    case "g":
+                        addFlag(flags, "global")
+                        break
+                    case "i":
+                        addFlag(flags, "ignoreCase")
+                        break
+                    case "m":
+                        addFlag(flags, "multiLine")
+                        break
+                    case "u":
+                        addFlag(flags, "unicode")
+                        break
+                    case "y":
+                        addFlag(flags, "sticky")
+                        break
+                }
+            }
+
+            if (this.idx !== this.input.length) {
+                throw Error(
+                    "Redundant input: " + this.input.substring(this.idx)
+                )
+            }
+            return { type: "Pattern", flags: flags, value: value }
+        }
+
+        RegExpParser.prototype.disjunction = function() {
+            var alts = []
+            alts.push(this.alternative())
+
+            while (this.peekChar() === "|") {
+                this.consumeChar("|")
+                alts.push(this.alternative())
+            }
+
+            return { type: "Disjunction", value: alts }
+        }
+
+        RegExpParser.prototype.alternative = function() {
+            var terms = []
+
+            while (this.isTerm()) {
+                terms.push(this.term())
+            }
+
+            return { type: "Alternative", value: terms }
+        }
+
+        RegExpParser.prototype.term = function() {
+            if (this.isAssertion()) {
+                return this.assertion()
+            } else {
+                return this.atom()
+            }
+        }
+
+        RegExpParser.prototype.assertion = function() {
+            switch (this.popChar()) {
+                case "^":
+                    return { type: "StartAnchor" }
+                case "$":
+                    return { type: "EndAnchor" }
+                // '\b' or '\B'
+                case "\\":
+                    switch (this.popChar()) {
+                        case "b":
+                            return { type: "WordBoundary" }
+                        case "B":
+                            return { type: "NonWordBoundary" }
+                    }
+                    // istanbul ignore next
+                    throw Error("Invalid Assertion Escape")
+                // '(?=' or '(?!'
+                case "(":
+                    this.consumeChar("?")
+
+                    var type
+                    switch (this.popChar()) {
+                        case "=":
+                            type = "Lookahead"
+                            break
+                        case "!":
+                            type = "NegativeLookahead"
+                            break
+                    }
+                    ASSERT_EXISTS(type)
+
+                    var disjunction = this.disjunction()
+
+                    this.consumeChar(")")
+
+                    return { type: type, value: disjunction }
+            }
+            // istanbul ignore next
+            ASSERT_NEVER_REACH_HERE()
+        }
+
+        RegExpParser.prototype.quantifier = function() {
+            var range
+            switch (this.popChar()) {
+                case "*":
+                    range = {
+                        atLeast: 0,
+                        atMost: Infinity
+                    }
+                    break
+                case "+":
+                    range = {
+                        atLeast: 1,
+                        atMost: Infinity
+                    }
+                    break
+                case "?":
+                    range = {
+                        atLeast: 0,
+                        atMost: 1
+                    }
+                    break
+                case "{":
+                    var atLeast = this.positiveInteger()
+                    switch (this.popChar()) {
+                        case "}":
+                            range = {
+                                atLeast: atLeast,
+                                atMost: atLeast
+                            }
+                            break
+                        case ",":
+                            var atMost
+                            if (this.isPositiveInteger()) {
+                                atMost = this.positiveInteger()
+                                range = {
+                                    atLeast: atLeast,
+                                    atMost: atMost
+                                }
+                            } else {
+                                range = {
+                                    atLeast: atLeast,
+                                    atMost: Infinity
+                                }
+                            }
+                            this.consumeChar("}")
+                            break
+                    }
+                    ASSERT_EXISTS(range)
+                    break
+            }
+
+            ASSERT_EXISTS(range)
+            if (this.peekChar(0) === "?") {
+                this.consumeChar("?")
+                range.greedy = false
+            } else {
+                range.greedy = true
+            }
+
+            range.type = "Quantifier"
+            return range
+        }
+
+        RegExpParser.prototype.atom = function() {
+            var atom
+            switch (this.peekChar()) {
+                case ".":
+                    atom = this.dotAll()
+                    break
+                case "\\":
+                    atom = this.atomEscape()
+                    break
+                case "[":
+                    atom = this.characterClass()
+                    break
+                case "(":
+                    atom = this.group()
+                    break
+            }
+
+            if (atom === undefined && this.isPatternCharacter()) {
+                atom = this.patternCharacter()
+            }
+
+            ASSERT_EXISTS(atom)
+
+            if (this.isQuantifier()) {
+                atom.quantifier = this.quantifier()
+            }
+
+            return atom
+        }
+
+        RegExpParser.prototype.dotAll = function() {
+            this.consumeChar(".")
+            return {
+                type: "Set",
+                complement: true,
+                value: [cc("\n"), cc("\r"), cc("\u2028"), cc("\u2029")]
+            }
+        }
+
+        RegExpParser.prototype.atomEscape = function() {
+            this.consumeChar("\\")
+
+            switch (this.peekChar()) {
+                case "1":
+                case "2":
+                case "3":
+                case "4":
+                case "5":
+                case "6":
+                case "7":
+                case "8":
+                case "9":
+                    return this.decimalEscapeAtom()
+                case "d":
+                case "D":
+                case "s":
+                case "S":
+                case "w":
+                case "W":
+                    return this.characterClassEscape()
+                case "f":
+                case "n":
+                case "r":
+                case "t":
+                case "v":
+                    return this.controlEscapeAtom()
+                case "c":
+                    return this.controlLetterEscapeAtom()
+                case "0":
+                    return this.nulCharacterAtom()
+                case "x":
+                    return this.hexEscapeSequenceAtom()
+                case "u":
+                    return this.regExpUnicodeEscapeSequenceAtom()
+                default:
+                    return this.identityEscapeAtom()
+            }
+        }
+
+        RegExpParser.prototype.decimalEscapeAtom = function() {
+            var value = this.positiveInteger()
+
+            return { type: "GroupBackReference", value: value }
+        }
+
+        RegExpParser.prototype.characterClassEscape = function() {
+            var set
+            var complement = false
+            switch (this.popChar()) {
+                case "d":
+                    set = digitsCharCodes
+                    break
+                case "D":
+                    set = digitsCharCodes
+                    complement = true
+                    break
+                case "s":
+                    set = whitespaceCodes
+                    break
+                case "S":
+                    set = whitespaceCodes
+                    complement = true
+                    break
+                case "w":
+                    set = wordCharCodes
+                    break
+                case "W":
+                    set = wordCharCodes
+                    complement = true
+                    break
+            }
+
+            ASSERT_EXISTS(set)
+
+            return { type: "Set", value: set, complement: complement }
+        }
+
+        RegExpParser.prototype.controlEscapeAtom = function() {
+            var escapeCode
+            switch (this.popChar()) {
+                case "f":
+                    escapeCode = cc("\f")
+                    break
+                case "n":
+                    escapeCode = cc("\n")
+                    break
+                case "r":
+                    escapeCode = cc("\r")
+                    break
+                case "t":
+                    escapeCode = cc("\t")
+                    break
+                case "v":
+                    escapeCode = cc("\v")
+                    break
+            }
+            ASSERT_EXISTS(escapeCode)
+
+            return { type: "Character", value: escapeCode }
+        }
+
+        RegExpParser.prototype.controlLetterEscapeAtom = function() {
+            this.consumeChar("c")
+            var letter = this.popChar()
+            if (/[a-zA-Z]/.test(letter) === false) {
+                throw Error("Invalid ")
+            }
+
+            var letterCode = letter.toUpperCase().charCodeAt(0) - 64
+            return { type: "Character", value: letterCode }
+        }
+
+        RegExpParser.prototype.nulCharacterAtom = function() {
+            // TODO implement '[lookahead ∉ DecimalDigit]'
+            // TODO: for the deprecated octal escape sequence
+            this.consumeChar("0")
+            return { type: "Character", value: cc("\0") }
+        }
+
+        RegExpParser.prototype.hexEscapeSequenceAtom = function() {
+            this.consumeChar("x")
+            return this.parseHexDigits(2)
+        }
+
+        RegExpParser.prototype.regExpUnicodeEscapeSequenceAtom = function() {
+            this.consumeChar("u")
+            return this.parseHexDigits(4)
+        }
+
+        RegExpParser.prototype.identityEscapeAtom = function() {
+            // TODO: implement "SourceCharacter but not UnicodeIDContinue"
+            // // http://unicode.org/reports/tr31/#Specific_Character_Adjustments
+            var escapedChar = this.popChar()
+            return { type: "Character", value: cc(escapedChar) }
+        }
+
+        RegExpParser.prototype.classPatternCharacterAtom = function() {
+            switch (this.peekChar()) {
+                // istanbul ignore next
+                case "\n":
+                // istanbul ignore next
+                case "\r":
+                // istanbul ignore next
+                case "\u2028":
+                // istanbul ignore next
+                case "\u2029":
+                // istanbul ignore next
+                case "\\":
+                // istanbul ignore next
+                case "]":
+                    throw Error("TBD")
+                default:
+                    var nextChar = this.popChar()
+                    return { type: "Character", value: cc(nextChar) }
+            }
+        }
+
+        RegExpParser.prototype.characterClass = function() {
+            var set = []
+            var complement = false
+            this.consumeChar("[")
+            if (this.peekChar(0) === "^") {
+                this.consumeChar("^")
+                complement = true
+            }
+
+            while (this.isClassAtom()) {
+                var from = this.classAtom()
+                var isFromSingleChar = from.type === "Character"
+                if (isFromSingleChar && this.isRangeDash()) {
+                    this.consumeChar("-")
+                    var to = this.classAtom()
+                    var isToSingleChar = to.type === "Character"
+
+                    // a range can only be used when both sides are single characters
+                    if (isToSingleChar) {
+                        if (to.value < from.value) {
+                            throw Error("Range out of order in character class")
+                        }
+                        for (
+                            var charCode = from.value;
+                            charCode <= to.value;
+                            charCode++
+                        ) {
+                            set.push(charCode)
+                        }
+                    } else {
+                        insertToSet(from.value, set)
+                        set.push(cc("-"))
+                        insertToSet(to.value, set)
+                    }
+                } else {
+                    insertToSet(from.value, set)
+                }
+            }
+
+            this.consumeChar("]")
+
+            return { type: "Set", complement: complement, value: uniq(set) }
+        }
+
+        RegExpParser.prototype.classAtom = function() {
+            switch (this.peekChar()) {
+                // istanbul ignore next
+                case "]":
+                // istanbul ignore next
+                case "\n":
+                // istanbul ignore next
+                case "\r":
+                // istanbul ignore next
+                case "\u2028":
+                // istanbul ignore next
+                case "\u2029":
+                    throw Error("TBD")
+                case "\\":
+                    return this.classEscape()
+                default:
+                    return this.classPatternCharacterAtom()
+            }
+        }
+
+        RegExpParser.prototype.classEscape = function() {
+            this.consumeChar("\\")
+            switch (this.peekChar()) {
+                // Matches a backspace.
+                // (Not to be confused with \b word boundary outside characterClass)
+                case "b":
+                    this.consumeChar("b")
+                    return { type: "Character", value: cc("\u0008") }
+                case "d":
+                case "D":
+                case "s":
+                case "S":
+                case "w":
+                case "W":
+                    return this.characterClassEscape()
+                case "f":
+                case "n":
+                case "r":
+                case "t":
+                case "v":
+                    return this.controlEscapeAtom()
+                case "c":
+                    return this.controlLetterEscapeAtom()
+                case "0":
+                    return this.nulCharacterAtom()
+                case "x":
+                    return this.hexEscapeSequenceAtom()
+                case "u":
+                    return this.regExpUnicodeEscapeSequenceAtom()
+                default:
+                    return this.identityEscapeAtom()
+            }
+        }
+
+        RegExpParser.prototype.group = function() {
+            var capturing = true
+            this.consumeChar("(")
+            switch (this.peekChar(0)) {
+                case "?":
+                    this.consumeChar("?")
+                    this.consumeChar(":")
+                    capturing = false
+                    break
+                default:
+                    this.groupIdx++
+                    break
+            }
+            var value = this.disjunction()
+            this.consumeChar(")")
+
+            var groupAst = {
+                type: "Group",
+                capturing: capturing,
+                value: value
+            }
+
+            if (capturing) {
+                groupAst.idx = this.groupIdx
+            }
+
+            return groupAst
+        }
+
+        RegExpParser.prototype.positiveInteger = function() {
+            var number = this.popChar()
+            if (decimalPatternNoZero.test(number) === false) {
+                throw Error("Expecting a positive integer")
+            }
+
+            while (decimalPattern.test(this.peekChar(0))) {
+                number += this.popChar()
+            }
+
+            return parseInt(number, 10)
+        }
+
+        RegExpParser.prototype.patternCharacter = function() {
+            var nextChar = this.popChar()
+            switch (nextChar) {
+                // istanbul ignore next
+                case "\n":
+                // istanbul ignore next
+                case "\r":
+                // istanbul ignore next
+                case "\u2028":
+                // istanbul ignore next
+                case "\u2029":
+                // istanbul ignore next
+                case "^":
+                // istanbul ignore next
+                case "$":
+                // istanbul ignore next
+                case "\\":
+                // istanbul ignore next
+                case ".":
+                // istanbul ignore next
+                case "*":
+                // istanbul ignore next
+                case "+":
+                // istanbul ignore next
+                case "?":
+                // istanbul ignore next
+                case "(":
+                // istanbul ignore next
+                case ")":
+                // istanbul ignore next
+                case "[":
+                // TODO: can be literal atom
+                // istanbul ignore next
+                case "{":
+                // TODO: can be literal atom
+                // istanbul ignore next
+                case "|":
+                    // istanbul ignore next
+                    throw Error("TBD")
+                default:
+                    return { type: "Character", value: cc(nextChar) }
+            }
+        }
+        RegExpParser.prototype.isRegExpFlag = function() {
+            switch (this.peekChar(0)) {
+                case "g":
+                case "i":
+                case "m":
+                case "u":
+                case "y":
+                    return true
+                default:
+                    return false
+            }
+        }
+
+        RegExpParser.prototype.isRangeDash = function() {
+            return this.peekChar() === "-" && this.isClassAtom(1)
+        }
+
+        RegExpParser.prototype.isPositiveInteger = function() {
+            return decimalPatternNoZero.test(this.peekChar(0))
+        }
+
+        RegExpParser.prototype.isClassAtom = function(howMuch) {
+            if (howMuch === undefined) {
+                howMuch = 0
+            }
+
+            switch (this.peekChar(howMuch)) {
+                case "]":
+                case "\n":
+                case "\r":
+                case "\u2028":
+                case "\u2029":
+                    return false
+                default:
+                    return true
+            }
+        }
+
+        RegExpParser.prototype.isTerm = function() {
+            return this.isAtom() || this.isAssertion()
+        }
+
+        RegExpParser.prototype.isAtom = function() {
+            if (this.isPatternCharacter()) {
+                return true
+            }
+
+            switch (this.peekChar(0)) {
+                case ".":
+                case "\\": // atomEscape
+                case "[": // characterClass
+                // TODO: isAtom must be called before isAssertion - disambiguate
+                case "(": // group
+                    return true
+                default:
+                    return false
+            }
+        }
+
+        RegExpParser.prototype.isAssertion = function() {
+            switch (this.peekChar(0)) {
+                case "^":
+                case "$":
+                    return true
+                // '\b' or '\B'
+                case "\\":
+                    switch (this.peekChar(1)) {
+                        case "b":
+                        case "B":
+                            return true
+                        default:
+                            return false
+                    }
+                // '(?=' or '(?!'
+                case "(":
+                    return (
+                        this.peekChar(1) === "?" &&
+                        (this.peekChar(2) === "=" || this.peekChar(2) === "!")
+                    )
+                default:
+                    return false
+            }
+        }
+
+        RegExpParser.prototype.isQuantifier = function() {
+            switch (this.peekChar()) {
+                case "*":
+                case "+":
+                case "?":
+                case "{":
+                    return true
+                default:
+                    return false
+            }
+        }
+
+        RegExpParser.prototype.isPatternCharacter = function() {
+            switch (this.peekChar()) {
+                case "^":
+                case "$":
+                case "\\":
+                case ".":
+                case "*":
+                case "+":
+                case "?":
+                case "(":
+                case ")":
+                case "[":
+                // TODO: can be interperted literally
+                case "{":
+                // TODO: can be interperted literally
+                case "|":
+                case "/":
+                case "\n":
+                case "\r":
+                case "\u2028":
+                case "\u2029":
+                    return false
+                default:
+                    return true
+            }
+        }
+
+        RegExpParser.prototype.parseHexDigits = function(howMany) {
+            var hexString = ""
+            for (var i = 0; i < howMany; i++) {
+                var hexChar = this.popChar()
+                if (hexDigitPattern.test(hexChar) === false) {
+                    throw Error("Expecting a HexDecimal digits")
+                }
+                hexString += hexChar
+            }
+            var charCode = parseInt(hexString, 16)
+            return { type: "Character", value: charCode }
+        }
+
+        RegExpParser.prototype.peekChar = function(howMuch) {
+            if (howMuch === undefined) {
+                howMuch = 0
+            }
+            return this.input[this.idx + howMuch]
+        }
+
+        RegExpParser.prototype.popChar = function() {
+            var nextChar = this.peekChar(0)
+            this.consumeChar()
+            return nextChar
+        }
+
+        RegExpParser.prototype.consumeChar = function(char) {
+            if (char !== undefined && this.input[this.idx] !== char) {
+                throw Error(
+                    "Expected: '" +
+                        char +
+                        "' but found: '" +
+                        this.input[this.idx] +
+                        "' at offset: " +
+                        this.idx
+                )
+            }
+
+            if (this.idx >= this.input.length) {
+                throw Error("Unexpected end of input")
+            }
+            this.idx++
+        }
+
+        // consts and utilities
+        var hexDigitPattern = /[0-9a-fA-F]/
+        var decimalPattern = /[0-9]/
+        var decimalPatternNoZero = /[1-9]/
+
+        function cc(char) {
+            return char.charCodeAt(0)
+        }
+
+        function uniq(arr) {
+            var setMap = {}
+            arr.forEach(function(item) {
+                setMap[item] = item
+            })
+
+            var set = []
+            for (var key in setMap) {
+                set.push(setMap[key])
+            }
+
+            return set
+        }
+
+        function insertToSet(item, set) {
+            if (item.length !== undefined) {
+                item.forEach(function(subItem) {
+                    set.push(subItem)
+                })
+            } else {
+                set.push(item)
+            }
+        }
+
+        function addFlag(flagObj, flagKey) {
+            if (flagObj[flagKey] === true) {
+                throw "duplicate flag " + flagKey
+            }
+
+            flagObj[flagKey] = true
+        }
+
+        function ASSERT_EXISTS(obj) {
+            // istanbul ignore next
+            if (obj === undefined) {
+                throw Error("Internal Error - Should never get here!")
+            }
+        }
+
+        // istanbul ignore next
+        function ASSERT_NEVER_REACH_HERE() {
+            throw Error("Internal Error - Should never get here!")
+        }
+
+        var i
+        var digitsCharCodes = []
+        for (i = cc("0"); i <= cc("9"); i++) {
+            digitsCharCodes.push(i)
+        }
+
+        var wordCharCodes = [cc("_")].concat(digitsCharCodes)
+        for (i = cc("a"); i <= cc("z"); i++) {
+            wordCharCodes.push(i)
+        }
+
+        for (i = cc("A"); i <= cc("Z"); i++) {
+            wordCharCodes.push(i)
+        }
+
+        // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp#character-classes
+        var whitespaceCodes = [
+            cc(" "),
+            cc("\f"),
+            cc("\n"),
+            cc("\r"),
+            cc("\t"),
+            cc("\v"),
+            cc("\t"),
+            cc("\u00a0"),
+            cc("\u1680"),
+            cc("\u2000"),
+            cc("\u2001"),
+            cc("\u2002"),
+            cc("\u2003"),
+            cc("\u2004"),
+            cc("\u2005"),
+            cc("\u2006"),
+            cc("\u2007"),
+            cc("\u2008"),
+            cc("\u2009"),
+            cc("\u200a"),
+            cc("\u2028"),
+            cc("\u2029"),
+            cc("\u202f"),
+            cc("\u205f"),
+            cc("\u3000"),
+            cc("\ufeff")
+        ]
+
+        return {
+            RegExpParser: RegExpParser,
+            VERSION: "0.2.2"
+        }
+    }
+)
+
+
+/***/ }),
+/* 29 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var rest_1 = __webpack_require__(12);
+var lang_extensions_1 = __webpack_require__(3);
+var first_1 = __webpack_require__(19);
+var utils_1 = __webpack_require__(0);
+var constants_1 = __webpack_require__(22);
+var tokens_public_1 = __webpack_require__(2);
+var gast_public_1 = __webpack_require__(1);
+// This ResyncFollowsWalker computes all of the follows required for RESYNC
+// (skipping reference production).
+var ResyncFollowsWalker = /** @class */ (function (_super) {
+    __extends(ResyncFollowsWalker, _super);
+    function ResyncFollowsWalker(topProd) {
+        var _this = _super.call(this) || this;
+        _this.topProd = topProd;
+        _this.follows = new lang_extensions_1.HashTable();
+        return _this;
+    }
+    ResyncFollowsWalker.prototype.startWalking = function () {
+        this.walk(this.topProd);
+        return this.follows;
+    };
+    ResyncFollowsWalker.prototype.walkTerminal = function (terminal, currRest, prevRest) {
+        // do nothing! just like in the public sector after 13:00
+    };
+    ResyncFollowsWalker.prototype.walkProdRef = function (refProd, currRest, prevRest) {
+        var followName = buildBetweenProdsFollowPrefix(refProd.referencedRule, refProd.idx) +
+            this.topProd.name;
+        var fullRest = currRest.concat(prevRest);
+        var restProd = new gast_public_1.Flat({ definition: fullRest });
+        var t_in_topProd_follows = first_1.first(restProd);
+        this.follows.put(followName, t_in_topProd_follows);
+    };
+    return ResyncFollowsWalker;
+}(rest_1.RestWalker));
+exports.ResyncFollowsWalker = ResyncFollowsWalker;
+function computeAllProdsFollows(topProductions) {
+    var reSyncFollows = new lang_extensions_1.HashTable();
+    utils_1.forEach(topProductions, function (topProd) {
+        var currRefsFollow = new ResyncFollowsWalker(topProd).startWalking();
+        reSyncFollows.putAll(currRefsFollow);
+    });
+    return reSyncFollows;
+}
+exports.computeAllProdsFollows = computeAllProdsFollows;
+function buildBetweenProdsFollowPrefix(inner, occurenceInParent) {
+    return inner.name + occurenceInParent + constants_1.IN;
+}
+exports.buildBetweenProdsFollowPrefix = buildBetweenProdsFollowPrefix;
+function buildInProdFollowPrefix(terminal) {
+    var terminalName = tokens_public_1.tokenName(terminal.terminalType);
+    return terminalName + terminal.idx + constants_1.IN;
+}
+exports.buildInProdFollowPrefix = buildInProdFollowPrefix;
+//# sourceMappingURL=follow.js.map
+
+/***/ }),
+/* 30 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var range_1 = __webpack_require__(31);
+var utils_1 = __webpack_require__(0);
+var gast_public_1 = __webpack_require__(1);
+var ProdType;
+(function (ProdType) {
+    ProdType[ProdType["OPTION"] = 0] = "OPTION";
+    ProdType[ProdType["OR"] = 1] = "OR";
+    ProdType[ProdType["MANY"] = 2] = "MANY";
+    ProdType[ProdType["MANY_SEP"] = 3] = "MANY_SEP";
+    ProdType[ProdType["AT_LEAST_ONE"] = 4] = "AT_LEAST_ONE";
+    ProdType[ProdType["AT_LEAST_ONE_SEP"] = 5] = "AT_LEAST_ONE_SEP";
+    ProdType[ProdType["REF"] = 6] = "REF";
+    ProdType[ProdType["TERMINAL"] = 7] = "TERMINAL";
+    ProdType[ProdType["FLAT"] = 8] = "FLAT";
+})(ProdType = exports.ProdType || (exports.ProdType = {}));
+var namePropRegExp = /(?:\s*{\s*NAME\s*:\s*["'`]([\w$]*)["'`])?/;
+var namePropRegExpNoCurlyFirstOfTwo = new RegExp(namePropRegExp.source
+    // remove opening curly brackets
+    .replace("{", "")
+    // add the comma between the NAME prop and the following prop
+    .replace(")?", "\\s*,)?"));
+var terminalRegEx = /\.\s*CONSUME(\d+)?\s*\(\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/;
+var terminalRegGlobal = new RegExp(terminalRegEx.source, "g");
+var refRegEx = /\.\s*SUBRULE(\d+)?\s*\(\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/;
+var refRegExGlobal = new RegExp(refRegEx.source, "g");
+var optionPrefixRegEx = /\.\s*OPTION(\d+)?\s*\(/;
+var optionRegEx = new RegExp(optionPrefixRegEx.source + namePropRegExp.source);
+var optionRegExGlobal = new RegExp(optionPrefixRegEx.source, "g");
+var manyPrefixRegEx = /\.\s*MANY(\d+)?\s*\(/;
+var manyRegEx = new RegExp(manyPrefixRegEx.source + namePropRegExp.source);
+var manyRegExGlobal = new RegExp(manyPrefixRegEx.source, "g");
+var sepPropRegEx = /\s*SEP\s*:\s*(?:[a-zA-Z_$]\w*\s*\.\s*)*([a-zA-Z_$]\w*)/;
+var manySepPrefixRegEx = /\.\s*MANY_SEP(\d+)?\s*\(\s*{/;
+var manyWithSeparatorRegEx = new RegExp(manySepPrefixRegEx.source +
+    namePropRegExpNoCurlyFirstOfTwo.source +
+    sepPropRegEx.source);
+var manyWithSeparatorRegExGlobal = new RegExp(manyWithSeparatorRegEx.source, "g");
+var atLeastOneSepPrefixRegEx = /\.\s*AT_LEAST_ONE_SEP(\d+)?\s*\(\s*{/;
+var atLeastOneWithSeparatorRegEx = new RegExp(atLeastOneSepPrefixRegEx.source +
+    namePropRegExpNoCurlyFirstOfTwo.source +
+    sepPropRegEx.source);
+var atLeastOneWithSeparatorRegExGlobal = new RegExp(atLeastOneWithSeparatorRegEx.source, "g");
+var atLeastOnePrefixRegEx = /\.\s*AT_LEAST_ONE(\d+)?\s*\(/;
+var atLeastOneRegEx = new RegExp(atLeastOnePrefixRegEx.source + namePropRegExp.source);
+var atLeastOneRegExGlobal = new RegExp(atLeastOnePrefixRegEx.source, "g");
+var orPrefixRegEx = /\.\s*OR(\d+)?\s*\(/;
+var orRegEx = new RegExp(orPrefixRegEx.source + namePropRegExp.source);
+var orRegExGlobal = new RegExp(orPrefixRegEx.source, "g");
+var orPartSuffixRegEx = /\s*(ALT)\s*:/;
+var orPartRegEx = new RegExp(namePropRegExpNoCurlyFirstOfTwo.source + orPartSuffixRegEx.source);
+var orPartRegExGlobal = new RegExp(orPartRegEx.source, "g");
+exports.terminalNameToConstructor = {};
+function buildTopProduction(impelText, name, terminals) {
+    // pseudo state. so little state does not yet mandate the complexity of wrapping in a class...
+    // TODO: this is confusing, might be time to create a class..
+    exports.terminalNameToConstructor = terminals;
+    // the top most range must strictly contain all the other ranges
+    // which is why we prefix the text with " " (curr Range impel is only for positive ranges)
+    var spacedImpelText = " " + impelText;
+    // TODO: why do we add whitespace twice?
+    var txtWithoutComments = removeComments(" " + spacedImpelText);
+    var textWithoutCommentsAndStrings = removeStringLiterals(txtWithoutComments);
+    var prodRanges = createRanges(textWithoutCommentsAndStrings);
+    var topRange = new range_1.Range(0, impelText.length + 2);
+    var topRule = buildTopLevel(name, topRange, prodRanges, impelText);
+    return topRule;
+}
+exports.buildTopProduction = buildTopProduction;
+function buildTopLevel(name, topRange, allRanges, orgText) {
+    var topLevelProd = new gast_public_1.Rule({
+        name: name,
+        definition: [],
+        orgText: orgText
+    });
+    return buildAbstractProd(topLevelProd, topRange, allRanges);
+}
+function buildProdGast(prodRange, allRanges) {
+    switch (prodRange.type) {
+        case ProdType.AT_LEAST_ONE:
+            return buildAtLeastOneProd(prodRange, allRanges);
+        case ProdType.AT_LEAST_ONE_SEP:
+            return buildAtLeastOneSepProd(prodRange, allRanges);
+        case ProdType.MANY_SEP:
+            return buildManySepProd(prodRange, allRanges);
+        case ProdType.MANY:
+            return buildManyProd(prodRange, allRanges);
+        case ProdType.OPTION:
+            return buildOptionProd(prodRange, allRanges);
+        case ProdType.OR:
+            return buildOrProd(prodRange, allRanges);
+        case ProdType.FLAT:
+            return buildFlatProd(prodRange, allRanges);
+        case ProdType.REF:
+            return buildRefProd(prodRange);
+        case ProdType.TERMINAL:
+            return buildTerminalProd(prodRange);
+        /* istanbul ignore next */
+        default:
+            throw Error("non exhaustive match");
+    }
+}
+exports.buildProdGast = buildProdGast;
+function buildRefProd(prodRange) {
+    var reResult = refRegEx.exec(prodRange.text);
+    var isImplicitOccurrenceIdx = reResult[1] === undefined;
+    var refOccurrence = isImplicitOccurrenceIdx ? 0 : parseInt(reResult[1], 10);
+    var refProdName = reResult[2];
+    var newRef = new gast_public_1.NonTerminal({
+        nonTerminalName: refProdName,
+        idx: refOccurrence
+    });
+    return newRef;
+}
+function buildTerminalProd(prodRange) {
+    var reResult = terminalRegEx.exec(prodRange.text);
+    var isImplicitOccurrenceIdx = reResult[1] === undefined;
+    var terminalOccurrence = isImplicitOccurrenceIdx
+        ? 0
+        : parseInt(reResult[1], 10);
+    var terminalName = reResult[2];
+    var terminalType = exports.terminalNameToConstructor[terminalName];
+    if (!terminalType) {
+        throw Error("Terminal Token name: " + terminalName + " not found");
+    }
+    var newTerminal = new gast_public_1.Terminal({
+        terminalType: terminalType,
+        idx: terminalOccurrence
+    });
+    return newTerminal;
+}
+function buildProdWithOccurrence(regEx, prodInstance, prodRange, allRanges) {
+    var reResult = regEx.exec(prodRange.text);
+    var isImplicitOccurrenceIdx = reResult[1] === undefined;
+    prodInstance.idx = isImplicitOccurrenceIdx ? 0 : parseInt(reResult[1], 10);
+    var nestedName = reResult[2];
+    if (!utils_1.isUndefined(nestedName)) {
+        ;
+        prodInstance.name = nestedName;
+    }
+    return buildAbstractProd(prodInstance, prodRange.range, allRanges);
+}
+function buildAtLeastOneProd(prodRange, allRanges) {
+    return buildProdWithOccurrence(atLeastOneRegEx, new gast_public_1.RepetitionMandatory({ definition: [] }), prodRange, allRanges);
+}
+function buildAtLeastOneSepProd(prodRange, allRanges) {
+    return buildRepetitionWithSep(prodRange, allRanges, gast_public_1.RepetitionMandatoryWithSeparator, atLeastOneWithSeparatorRegEx);
+}
+function buildManyProd(prodRange, allRanges) {
+    return buildProdWithOccurrence(manyRegEx, new gast_public_1.Repetition({ definition: [] }), prodRange, allRanges);
+}
+function buildManySepProd(prodRange, allRanges) {
+    return buildRepetitionWithSep(prodRange, allRanges, gast_public_1.RepetitionWithSeparator, manyWithSeparatorRegEx);
+}
+function buildRepetitionWithSep(prodRange, allRanges, repConstructor, regExp) {
+    var reResult = regExp.exec(prodRange.text);
+    var isImplicitOccurrenceIdx = reResult[1] === undefined;
+    var occurrenceIdx = isImplicitOccurrenceIdx ? 0 : parseInt(reResult[1], 10);
+    var sepName = reResult[3];
+    var separatorType = exports.terminalNameToConstructor[sepName];
+    if (!separatorType) {
+        throw Error("Separator Terminal Token name: " + sepName + " not found");
+    }
+    var repetitionInstance = new repConstructor({
+        definition: [],
+        separator: separatorType,
+        idx: occurrenceIdx
+    });
+    repetitionInstance.implicitOccurrenceIndex = isImplicitOccurrenceIdx;
+    var nestedName = reResult[2];
+    if (!utils_1.isUndefined(nestedName)) {
+        ;
+        repetitionInstance.name = nestedName;
+    }
+    return buildAbstractProd(repetitionInstance, prodRange.range, allRanges);
+}
+function buildOptionProd(prodRange, allRanges) {
+    return buildProdWithOccurrence(optionRegEx, new gast_public_1.Option({ definition: [] }), prodRange, allRanges);
+}
+function buildOrProd(prodRange, allRanges) {
+    return buildProdWithOccurrence(orRegEx, new gast_public_1.Alternation({ definition: [] }), prodRange, allRanges);
+}
+function buildFlatProd(prodRange, allRanges) {
+    var prodInstance = new gast_public_1.Flat({ definition: [] });
+    var reResult = orPartRegEx.exec(prodRange.text);
+    var nestedName = reResult[1];
+    if (!utils_1.isUndefined(nestedName)) {
+        ;
+        prodInstance.name = nestedName;
+    }
+    return buildAbstractProd(prodInstance, prodRange.range, allRanges);
+}
+function buildAbstractProd(prod, topLevelRange, allRanges) {
+    var secondLevelProds = getDirectlyContainedRanges(topLevelRange, allRanges);
+    var secondLevelInOrder = utils_1.sortBy(secondLevelProds, function (prodRng) {
+        return prodRng.range.start;
+    });
+    var definition = [];
+    utils_1.forEach(secondLevelInOrder, function (prodRng) {
+        definition.push(buildProdGast(prodRng, allRanges));
+    });
+    prod.definition = definition;
+    return prod;
+}
+function getDirectlyContainedRanges(y, prodRanges) {
+    return utils_1.filter(prodRanges, function (x) {
+        var isXDescendantOfY = y.strictlyContainsRange(x.range);
+        var xDoesNotHaveAnyAncestorWhichIsDecendantOfY = utils_1.every(prodRanges, function (maybeAnotherParent) {
+            var isParentOfX = maybeAnotherParent.range.strictlyContainsRange(x.range);
+            var isChildOfY = maybeAnotherParent.range.isStrictlyContainedInRange(y);
+            return !(isParentOfX && isChildOfY);
+        });
+        return isXDescendantOfY && xDoesNotHaveAnyAncestorWhichIsDecendantOfY;
+    });
+}
+exports.getDirectlyContainedRanges = getDirectlyContainedRanges;
+var singleLineCommentRegEx = /\/\/.*/g;
+var multiLineCommentRegEx = /\/\*([^*]|[\r\n]|(\*+([^*/]|[\r\n])))*\*+\//g;
+var doubleQuoteStringLiteralRegEx = /(NAME\s*:\s*)?"([^\\"]|\\([bfnrtv"\\/]|u[0-9a-fA-F]{4}))*"/g;
+var singleQuoteStringLiteralRegEx = /(NAME\s*:\s*)?'([^\\']|\\([bfnrtv'\\/]|u[0-9a-fA-F]{4}))*'/g;
+function removeComments(text) {
+    var noSingleLine = text.replace(singleLineCommentRegEx, "");
+    var noComments = noSingleLine.replace(multiLineCommentRegEx, "");
+    return noComments;
+}
+exports.removeComments = removeComments;
+function replaceWithEmptyStringExceptNestedRules(match, nestedRuleGroup) {
+    // do not replace with empty string if a nest rule (NAME:"bamba") was detected
+    if (nestedRuleGroup !== undefined) {
+        return match;
+    }
+    return "";
+}
+function removeStringLiterals(text) {
+    var noDoubleQuotes = text.replace(doubleQuoteStringLiteralRegEx, replaceWithEmptyStringExceptNestedRules);
+    var noSingleQuotes = noDoubleQuotes.replace(singleQuoteStringLiteralRegEx, replaceWithEmptyStringExceptNestedRules);
+    return noSingleQuotes;
+}
+exports.removeStringLiterals = removeStringLiterals;
+function createRanges(text) {
+    var terminalRanges = createTerminalRanges(text);
+    var refsRanges = createRefsRanges(text);
+    var atLeastOneRanges = createAtLeastOneRanges(text);
+    var atLeastOneSepRanges = createAtLeastOneSepRanges(text);
+    var manyRanges = createManyRanges(text);
+    var manySepRanges = createManySepRanges(text);
+    var optionRanges = createOptionRanges(text);
+    var orRanges = createOrRanges(text);
+    return [].concat(terminalRanges, refsRanges, atLeastOneRanges, atLeastOneSepRanges, manyRanges, manySepRanges, optionRanges, orRanges);
+}
+exports.createRanges = createRanges;
+function createTerminalRanges(text) {
+    return createRefOrTerminalProdRangeInternal(text, ProdType.TERMINAL, terminalRegGlobal);
+}
+exports.createTerminalRanges = createTerminalRanges;
+function createRefsRanges(text) {
+    return createRefOrTerminalProdRangeInternal(text, ProdType.REF, refRegExGlobal);
+}
+exports.createRefsRanges = createRefsRanges;
+function createAtLeastOneRanges(text) {
+    return createOperatorProdRangeParenthesis(text, ProdType.AT_LEAST_ONE, atLeastOneRegExGlobal);
+}
+exports.createAtLeastOneRanges = createAtLeastOneRanges;
+function createAtLeastOneSepRanges(text) {
+    return createOperatorProdRangeParenthesis(text, ProdType.AT_LEAST_ONE_SEP, atLeastOneWithSeparatorRegExGlobal);
+}
+exports.createAtLeastOneSepRanges = createAtLeastOneSepRanges;
+function createManyRanges(text) {
+    return createOperatorProdRangeParenthesis(text, ProdType.MANY, manyRegExGlobal);
+}
+exports.createManyRanges = createManyRanges;
+function createManySepRanges(text) {
+    return createOperatorProdRangeParenthesis(text, ProdType.MANY_SEP, manyWithSeparatorRegExGlobal);
+}
+exports.createManySepRanges = createManySepRanges;
+function createOptionRanges(text) {
+    return createOperatorProdRangeParenthesis(text, ProdType.OPTION, optionRegExGlobal);
+}
+exports.createOptionRanges = createOptionRanges;
+function createOrRanges(text) {
+    var orRanges = createOperatorProdRangeParenthesis(text, ProdType.OR, orRegExGlobal);
+    // have to split up the OR cases into separate FLAT productions
+    // (A |BB | CDE) ==> or.def[0] --> FLAT(A) , or.def[1] --> FLAT(BB) , or.def[2] --> FLAT(CCDE)
+    var orSubPartsRanges = createOrPartRanges(orRanges);
+    return orRanges.concat(orSubPartsRanges);
+}
+exports.createOrRanges = createOrRanges;
+var findClosingCurly = utils_1.partial(findClosingOffset, "{", "}");
+var findClosingParen = utils_1.partial(findClosingOffset, "(", ")");
+function createOrPartRanges(orRanges) {
+    var orPartRanges = [];
+    utils_1.forEach(orRanges, function (orRange) {
+        var currOrParts = createOperatorProdRangeInternal(orRange.text, ProdType.FLAT, orPartRegExGlobal, findClosingCurly);
+        var currOrRangeStart = orRange.range.start;
+        // fix offsets as we are working on a subset of the text
+        utils_1.forEach(currOrParts, function (orPart) {
+            orPart.range.start += currOrRangeStart;
+            orPart.range.end += currOrRangeStart;
+        });
+        orPartRanges = orPartRanges.concat(currOrParts);
+    });
+    var uniqueOrPartRanges = utils_1.uniq(orPartRanges, function (prodRange) {
+        // using "~" as a separator for the identify function as its not a valid char in javascript
+        return (prodRange.type +
+            "~" +
+            prodRange.range.start +
+            "~" +
+            prodRange.range.end +
+            "~" +
+            prodRange.text);
+    });
+    return uniqueOrPartRanges;
+}
+exports.createOrPartRanges = createOrPartRanges;
+function createRefOrTerminalProdRangeInternal(text, prodType, pattern) {
+    var prodRanges = [];
+    var matched;
+    while ((matched = pattern.exec(text))) {
+        var start = matched.index;
+        var stop_1 = pattern.lastIndex;
+        var currRange = new range_1.Range(start, stop_1);
+        var currText = matched[0];
+        prodRanges.push({
+            range: currRange,
+            text: currText,
+            type: prodType
+        });
+    }
+    return prodRanges;
+}
+function createOperatorProdRangeParenthesis(text, prodType, pattern) {
+    return createOperatorProdRangeInternal(text, prodType, pattern, findClosingParen);
+}
+function createOperatorProdRangeInternal(text, prodType, pattern, findTerminatorOffSet) {
+    var operatorRanges = [];
+    var matched;
+    while ((matched = pattern.exec(text))) {
+        var start = matched.index;
+        // note that (start + matched[0].length) is the first character AFTER the match
+        var stop_2 = findTerminatorOffSet(start + matched[0].length, text);
+        var currRange = new range_1.Range(start, stop_2);
+        var currText = text.substr(start, stop_2 - start + 1);
+        operatorRanges.push({
+            range: currRange,
+            text: currText,
+            type: prodType
+        });
+    }
+    return operatorRanges;
+}
+function findClosingOffset(opening, closing, start, text) {
+    var parenthesisStack = [1];
+    var i = -1;
+    while (!utils_1.isEmpty(parenthesisStack) && i + start < text.length) {
+        i++;
+        var nextChar = text.charAt(start + i);
+        if (nextChar === opening) {
+            parenthesisStack.push(1);
+        }
+        else if (nextChar === closing) {
+            parenthesisStack.pop();
+        }
+    }
+    // valid termination of the search loop
+    if (utils_1.isEmpty(parenthesisStack)) {
+        return i + start;
+    }
+    else {
+        throw new Error("INVALID INPUT TEXT, UNTERMINATED PARENTHESIS");
+    }
+}
+exports.findClosingOffset = findClosingOffset;
+//# sourceMappingURL=gast_builder.js.map
+
+/***/ }),
+/* 31 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var Range = /** @class */ (function () {
+    function Range(start, end) {
+        this.start = start;
+        this.end = end;
+        if (!isValidRange(start, end)) {
+            throw new Error("INVALID RANGE");
+        }
+    }
+    Range.prototype.contains = function (num) {
+        return this.start <= num && this.end >= num;
+    };
+    Range.prototype.containsRange = function (other) {
+        return this.start <= other.start && this.end >= other.end;
+    };
+    Range.prototype.isContainedInRange = function (other) {
+        return other.containsRange(this);
+    };
+    Range.prototype.strictlyContainsRange = function (other) {
+        return this.start < other.start && this.end > other.end;
+    };
+    Range.prototype.isStrictlyContainedInRange = function (other) {
+        return other.strictlyContainsRange(this);
+    };
+    return Range;
+}());
+exports.Range = Range;
+function isValidRange(start, end) {
+    return !(start < 0 || end < start);
+}
+exports.isValidRange = isValidRange;
+//# sourceMappingURL=range.js.map
+
+/***/ }),
+/* 32 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var lang_extensions_1 = __webpack_require__(3);
+var checks_1 = __webpack_require__(6);
+function defaultVisit(ctx, param) {
+    var childrenNames = utils_1.keys(ctx);
+    var childrenNamesLength = childrenNames.length;
+    for (var i = 0; i < childrenNamesLength; i++) {
+        var currChildName = childrenNames[i];
+        var currChildArray = ctx[currChildName];
+        var currChildArrayLength = currChildArray.length;
+        for (var j = 0; j < currChildArrayLength; j++) {
+            var currChild = currChildArray[j];
+            // distinction between Tokens Children and CstNode children
+            if (currChild.tokenTypeIdx === undefined) {
+                if (currChild.fullName !== undefined) {
+                    this[currChild.fullName](currChild.children, param);
+                }
+                else {
+                    this[currChild.name](currChild.children, param);
+                }
+            }
+        }
+    }
+    // defaultVisit does not support generic out param
+    return undefined;
+}
+exports.defaultVisit = defaultVisit;
+function createBaseSemanticVisitorConstructor(grammarName, ruleNames) {
+    var derivedConstructor = function () { };
+    // can be overwritten according to:
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/
+    // name?redirectlocale=en-US&redirectslug=JavaScript%2FReference%2FGlobal_Objects%2FFunction%2Fname
+    lang_extensions_1.defineNameProp(derivedConstructor, grammarName + "BaseSemantics");
+    var semanticProto = {
+        visit: function (cstNode, param) {
+            // enables writing more concise visitor methods when CstNode has only a single child
+            if (utils_1.isArray(cstNode)) {
+                // A CST Node's children dictionary can never have empty arrays as values
+                // If a key is defined there will be at least one element in the corresponding value array.
+                cstNode = cstNode[0];
+            }
+            // enables passing optional CstNodes concisely.
+            if (utils_1.isUndefined(cstNode)) {
+                return undefined;
+            }
+            if (cstNode.fullName !== undefined) {
+                return this[cstNode.fullName](cstNode.children, param);
+            }
+            else {
+                return this[cstNode.name](cstNode.children, param);
+            }
+        },
+        validateVisitor: function () {
+            var semanticDefinitionErrors = validateVisitor(this, ruleNames);
+            if (!utils_1.isEmpty(semanticDefinitionErrors)) {
+                var errorMessages = utils_1.map(semanticDefinitionErrors, function (currDefError) { return currDefError.msg; });
+                throw Error("Errors Detected in CST Visitor <" + lang_extensions_1.functionName(this.constructor) + ">:\n\t" +
+                    ("" + errorMessages.join("\n\n").replace(/\n/g, "\n\t")));
+            }
+        }
+    };
+    derivedConstructor.prototype = semanticProto;
+    derivedConstructor.prototype.constructor = derivedConstructor;
+    derivedConstructor._RULE_NAMES = ruleNames;
+    return derivedConstructor;
+}
+exports.createBaseSemanticVisitorConstructor = createBaseSemanticVisitorConstructor;
+function createBaseVisitorConstructorWithDefaults(grammarName, ruleNames, baseConstructor) {
+    var derivedConstructor = function () { };
+    // can be overwritten according to:
+    // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/
+    // name?redirectlocale=en-US&redirectslug=JavaScript%2FReference%2FGlobal_Objects%2FFunction%2Fname
+    lang_extensions_1.defineNameProp(derivedConstructor, grammarName + "BaseSemanticsWithDefaults");
+    var withDefaultsProto = Object.create(baseConstructor.prototype);
+    utils_1.forEach(ruleNames, function (ruleName) {
+        withDefaultsProto[ruleName] = defaultVisit;
+    });
+    derivedConstructor.prototype = withDefaultsProto;
+    derivedConstructor.prototype.constructor = derivedConstructor;
+    return derivedConstructor;
+}
+exports.createBaseVisitorConstructorWithDefaults = createBaseVisitorConstructorWithDefaults;
+var CstVisitorDefinitionError;
+(function (CstVisitorDefinitionError) {
+    CstVisitorDefinitionError[CstVisitorDefinitionError["REDUNDANT_METHOD"] = 0] = "REDUNDANT_METHOD";
+    CstVisitorDefinitionError[CstVisitorDefinitionError["MISSING_METHOD"] = 1] = "MISSING_METHOD";
+})(CstVisitorDefinitionError = exports.CstVisitorDefinitionError || (exports.CstVisitorDefinitionError = {}));
+function validateVisitor(visitorInstance, ruleNames) {
+    var missingErrors = validateMissingCstMethods(visitorInstance, ruleNames);
+    var redundantErrors = validateRedundantMethods(visitorInstance, ruleNames);
+    return missingErrors.concat(redundantErrors);
+}
+exports.validateVisitor = validateVisitor;
+function validateMissingCstMethods(visitorInstance, ruleNames) {
+    var errors = utils_1.map(ruleNames, function (currRuleName) {
+        if (!utils_1.isFunction(visitorInstance[currRuleName])) {
+            return {
+                msg: "Missing visitor method: <" + currRuleName + "> on " + lang_extensions_1.functionName(visitorInstance.constructor) + " CST Visitor.",
+                type: CstVisitorDefinitionError.MISSING_METHOD,
+                methodName: currRuleName
+            };
+        }
+    });
+    return utils_1.compact(errors);
+}
+exports.validateMissingCstMethods = validateMissingCstMethods;
+var VALID_PROP_NAMES = ["constructor", "visit", "validateVisitor"];
+function validateRedundantMethods(visitorInstance, ruleNames) {
+    var errors = [];
+    for (var prop in visitorInstance) {
+        if (checks_1.validTermsPattern.test(prop) &&
+            utils_1.isFunction(visitorInstance[prop]) &&
+            !utils_1.contains(VALID_PROP_NAMES, prop) &&
+            !utils_1.contains(ruleNames, prop)) {
+            errors.push({
+                msg: "Redundant visitor method: <" + prop + "> on " + lang_extensions_1.functionName(visitorInstance.constructor) + " CST Visitor\n" +
+                    "There is no Grammar Rule corresponding to this method's name.\n" +
+                    ("For utility methods on visitor classes use methods names that do not match /" + checks_1.validTermsPattern.source + "/."),
+                type: CstVisitorDefinitionError.REDUNDANT_METHOD,
+                methodName: prop
+            });
+        }
+    }
+    return errors;
+}
+exports.validateRedundantMethods = validateRedundantMethods;
+//# sourceMappingURL=cst_visitor.js.map
+
+/***/ }),
+/* 33 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+var __extends = (this && this.__extends) || (function () {
+    var extendStatics = Object.setPrototypeOf ||
+        ({ __proto__: [] } instanceof Array && function (d, b) { d.__proto__ = b; }) ||
+        function (d, b) { for (var p in b) if (b.hasOwnProperty(p)) d[p] = b[p]; };
+    return function (d, b) {
+        extendStatics(d, b);
+        function __() { this.constructor = d; }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+var parser_public_1 = __webpack_require__(8);
+var utils_1 = __webpack_require__(0);
+var gast_visitor_public_1 = __webpack_require__(4);
+function resolveGrammar(topLevels, errMsgProvider) {
+    var refResolver = new GastRefResolverVisitor(topLevels, errMsgProvider);
+    refResolver.resolveRefs();
+    return refResolver.errors;
+}
+exports.resolveGrammar = resolveGrammar;
+var GastRefResolverVisitor = /** @class */ (function (_super) {
+    __extends(GastRefResolverVisitor, _super);
+    function GastRefResolverVisitor(nameToTopRule, errMsgProvider) {
+        var _this = _super.call(this) || this;
+        _this.nameToTopRule = nameToTopRule;
+        _this.errMsgProvider = errMsgProvider;
+        _this.errors = [];
+        return _this;
+    }
+    GastRefResolverVisitor.prototype.resolveRefs = function () {
+        var _this = this;
+        utils_1.forEach(this.nameToTopRule.values(), function (prod) {
+            _this.currTopLevel = prod;
+            prod.accept(_this);
+        });
+    };
+    GastRefResolverVisitor.prototype.visitNonTerminal = function (node) {
+        var ref = this.nameToTopRule.get(node.nonTerminalName);
+        if (!ref) {
+            var msg = this.errMsgProvider.buildRuleNotFoundError(this.currTopLevel, node);
+            this.errors.push({
+                message: msg,
+                type: parser_public_1.ParserDefinitionErrorType.UNRESOLVED_SUBRULE_REF,
+                ruleName: this.currTopLevel.name,
+                unresolvedRefName: node.nonTerminalName
+            });
+        }
+        else {
+            node.referencedRule = ref;
+        }
+    };
+    return GastRefResolverVisitor;
+}(gast_visitor_public_1.GAstVisitor));
+exports.GastRefResolverVisitor = GastRefResolverVisitor;
+//# sourceMappingURL=resolver.js.map
+
+/***/ }),
+/* 34 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var cache_1 = __webpack_require__(9);
+/**
+ * Clears the chevrotain internal cache.
+ * This should not be used in regular work flows, This is intended for
+ * unique use cases for example: online playground where the a parser with the same name is initialized with
+ * different implementations multiple times.
+ */
+function clearCache() {
+    cache_1.clearCache();
+}
+exports.clearCache = clearCache;
+//# sourceMappingURL=cache_public.js.map
+
+/***/ }),
+/* 35 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var version_1 = __webpack_require__(14);
+function createSyntaxDiagramsCode(grammar, _a) {
+    var _b = _a === void 0 ? {} : _a, _c = _b.resourceBase, resourceBase = _c === void 0 ? "https://unpkg.com/chevrotain@" + version_1.VERSION + "/diagrams/" : _c, _d = _b.css, css = _d === void 0 ? "https://unpkg.com/chevrotain@" + version_1.VERSION + "/diagrams/diagrams.css" : _d;
+    var header = "\n<!-- This is a generated file -->\n<!DOCTYPE html>\n<meta charset=\"utf-8\">\n<style>\n  body {\n    background-color: hsl(30, 20%, 95%)\n  }\n</style>\n\n";
+    var cssHtml = "\n<link rel='stylesheet' href='" + css + "'>\n";
+    var scripts = "\n<script src='" + resourceBase + "vendor/railroad-diagrams.js'></script>\n<script src='" + resourceBase + "src/diagrams_builder.js'></script>\n<script src='" + resourceBase + "src/diagrams_behavior.js'></script>\n<script src='" + resourceBase + "src/main.js'></script>\n";
+    var diagramsDiv = "\n<div id=\"diagrams\" align=\"center\"></div>    \n";
+    var serializedGrammar = "\n<script>\n    window.serializedGrammar = " + JSON.stringify(grammar, null, "  ") + ";\n</script>\n";
+    var initLogic = "\n<script>\n    var diagramsDiv = document.getElementById(\"diagrams\");\n    main.drawDiagramsFromSerializedGrammar(serializedGrammar, diagramsDiv);\n</script>\n";
+    return (header + cssHtml + scripts + diagramsDiv + serializedGrammar + initLogic);
+}
+exports.createSyntaxDiagramsCode = createSyntaxDiagramsCode;
+//# sourceMappingURL=render_public.js.map
+
+/***/ }),
+/* 36 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var generate_1 = __webpack_require__(37);
+/**
+ * Will Create a factory function that once invoked with a IParserConfig will return
+ * a Parser Object.
+ *
+ * - Note that this happens using the Function constructor (a type of "eval") so it will not work in environments
+ *   where content security policy is enabled, such as certain websites, Chrome extensions ect...
+ *
+ *   This means this function is best used for development flows to reduce the feedback loops
+ *   or for productive flows targeting node.js only.
+ *
+ *   For productive flows targeting a browser runtime see @link {generation.generateParserModule}
+ */
+function generateParserFactory(options) {
+    var wrapperText = generate_1.genWrapperFunction({
+        name: options.name,
+        rules: options.rules
+    });
+    var constructorWrapper = new Function("tokenVocabulary", "config", "chevrotain", wrapperText);
+    return function (config) {
+        return constructorWrapper(options.tokenVocabulary, config, 
+        // TODO: check how the require is transpiled/webpacked
+        __webpack_require__(16));
+    };
+}
+exports.generateParserFactory = generateParserFactory;
+/**
+ * This would generate the string literal for a UMD module (@link {https://github.com/umdjs/umd})
+ * That exports a Parser Constructor.
+ *
+ * Note that the constructor exposed by the generated module must receive the TokenVocabulary as the first
+ * argument, the IParser config can be passed as the second argument.
+ */
+function generateParserModule(options) {
+    return generate_1.genUmdModule({ name: options.name, rules: options.rules });
+}
+exports.generateParserModule = generateParserModule;
+//# sourceMappingURL=generate_public.js.map
+
+/***/ }),
+/* 37 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", { value: true });
+var utils_1 = __webpack_require__(0);
+var tokens_public_1 = __webpack_require__(2);
+var gast_public_1 = __webpack_require__(1);
+/**
+ * Missing features
+ * 1. Rule arguments
+ * 2. Gates
+ * 3. embedded actions
+ */
+var NL = "\n";
+function genUmdModule(options) {
+    return "\n(function (root, factory) {\n    if (typeof define === 'function' && define.amd) {\n        // AMD. Register as an anonymous module.\n        define(['chevrotain'], factory);\n    } else if (typeof module === 'object' && module.exports) {\n        // Node. Does not work with strict CommonJS, but\n        // only CommonJS-like environments that support module.exports,\n        // like Node.\n        module.exports = factory(require('chevrotain'));\n    } else {\n        // Browser globals (root is window)\n        root.returnExports = factory(root.b);\n    }\n}(typeof self !== 'undefined' ? self : this, function (chevrotain) {\n\n" + genClass(options) + "\n    \nreturn {\n    " + options.name + ": " + options.name + " \n}\n}));\n";
+}
+exports.genUmdModule = genUmdModule;
+function genWrapperFunction(options) {
+    return "    \n" + genClass(options) + "\nreturn new " + options.name + "(tokenVocabulary, config)    \n";
+}
+exports.genWrapperFunction = genWrapperFunction;
+function genClass(options) {
+    // TODO: how to pass the token vocabulary? Constructor? other?
+    // TODO: should outputCst be enabled by default?
+    var result = "\nfunction " + options.name + "(tokenVocabulary, config) {\n    // invoke super constructor\n    chevrotain.Parser.call(this, [], tokenVocabulary, config)\n\n    const $ = this\n\n    " + genAllRules(options.rules) + "\n\n    // very important to call this after all the rules have been defined.\n    // otherwise the parser may not work correctly as it will lack information\n    // derived during the self analysis phase.\n    chevrotain.Parser.performSelfAnalysis(this)\n}\n\n// inheritance as implemented in javascript in the previous decade... :(\n" + options.name + ".prototype = Object.create(chevrotain.Parser.prototype)\n" + options.name + ".prototype.constructor = " + options.name + "    \n    ";
+    return result;
+}
+exports.genClass = genClass;
+function genAllRules(rules) {
+    var rulesText = utils_1.map(rules, function (currRule) {
+        return genRule(currRule, 1);
+    });
+    return rulesText.join("\n");
+}
+exports.genAllRules = genAllRules;
+function genRule(prod, n) {
+    var result = indent(n, "$.RULE(\"" + prod.name + "\", function() {") + NL;
+    result += genDefinition(prod.definition, n + 1);
+    result += indent(n + 1, "})") + NL;
+    return result;
+}
+exports.genRule = genRule;
+function genTerminal(prod, n) {
+    var name = tokens_public_1.tokenName(prod.terminalType);
+    // TODO: potential performance optimization, avoid tokenMap Dictionary access
+    return indent(n, "$.CONSUME" + prod.idx + "(this.tokensMap." + name + ")" + NL);
+}
+exports.genTerminal = genTerminal;
+function genNonTerminal(prod, n) {
+    return indent(n, "$.SUBRULE" + prod.idx + "($." + prod.nonTerminalName + ")" + NL);
+}
+exports.genNonTerminal = genNonTerminal;
+function genAlternation(prod, n) {
+    var result = indent(n, "$.OR" + prod.idx + "([") + NL;
+    var alts = utils_1.map(prod.definition, function (altDef) { return genSingleAlt(altDef, n + 1); });
+    result += alts.join("," + NL);
+    result += NL + indent(n, "])" + NL);
+    return result;
+}
+exports.genAlternation = genAlternation;
+function genSingleAlt(prod, n) {
+    var result = indent(n, "{") + NL;
+    if (prod.name) {
+        result += indent(n + 1, "NAME: \"" + prod.name + "\",") + NL;
+    }
+    result += indent(n + 1, "ALT: function() {") + NL;
+    result += genDefinition(prod.definition, n + 1);
+    result += indent(n + 1, "}") + NL;
+    result += indent(n, "}");
+    return result;
+}
+exports.genSingleAlt = genSingleAlt;
+function genProd(prod, n) {
+    /* istanbul ignore else */
+    if (prod instanceof gast_public_1.NonTerminal) {
+        return genNonTerminal(prod, n);
+    }
+    else if (prod instanceof gast_public_1.Option) {
+        return genDSLRule("OPTION", prod, n);
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatory) {
+        return genDSLRule("AT_LEAST_ONE", prod, n);
+    }
+    else if (prod instanceof gast_public_1.RepetitionMandatoryWithSeparator) {
+        return genDSLRule("AT_LEAST_ONE_SEP", prod, n);
+    }
+    else if (prod instanceof gast_public_1.RepetitionWithSeparator) {
+        return genDSLRule("MANY_SEP", prod, n);
+    }
+    else if (prod instanceof gast_public_1.Repetition) {
+        return genDSLRule("MANY", prod, n);
+    }
+    else if (prod instanceof gast_public_1.Alternation) {
+        return genAlternation(prod, n);
+    }
+    else if (prod instanceof gast_public_1.Terminal) {
+        return genTerminal(prod, n);
+    }
+    else if (prod instanceof gast_public_1.Flat) {
+        return genDefinition(prod.definition, n);
+    }
+    else {
+        throw Error("non exhaustive match");
+    }
+}
+function genDSLRule(dslName, prod, n) {
+    var result = indent(n, "$." + (dslName + prod.idx) + "(");
+    if (prod.name || prod.separator) {
+        result += "{" + NL;
+        if (prod.name) {
+            result += indent(n + 1, "NAME: \"" + prod.name + "\"") + "," + NL;
+        }
+        if (prod.separator) {
+            result +=
+                indent(n + 1, "SEP: this.tokensMap." + tokens_public_1.tokenName(prod.separator)) +
+                    "," +
+                    NL;
+        }
+        result += "DEF: " + genDefFunction(prod.definition, n + 2) + NL;
+        result += indent(n, "}") + NL;
+    }
+    else {
+        result += genDefFunction(prod.definition, n + 1);
+    }
+    result += indent(n, ")") + NL;
+    return result;
+}
+function genDefFunction(definition, n) {
+    var def = "function() {" + NL;
+    def += genDefinition(definition, n);
+    def += indent(n, "}") + NL;
+    return def;
+}
+function genDefinition(def, n) {
+    var result = "";
+    utils_1.forEach(def, function (prod) {
+        result += genProd(prod, n + 1);
+    });
+    return result;
+}
+function indent(howMuch, text) {
+    var spaces = Array(howMuch * 4 + 1).join(" ");
+    return spaces + text;
+}
+//# sourceMappingURL=generate.js.map
+
+/***/ }),
+/* 38 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+
+var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+var _slicedToArray = function () { function sliceIterator(arr, i) { var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"]) _i["return"](); } finally { if (_d) throw _e; } } return _arr; } return function (arr, i) { if (Array.isArray(arr)) { return arr; } else if (Symbol.iterator in Object(arr)) { return sliceIterator(arr, i); } else { throw new TypeError("Invalid attempt to destructure non-iterable instance"); } }; }();
+
+var _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; };
+
+var _parser = __webpack_require__(15);
+
+var _rules = __webpack_require__(39);
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+
+function mergeRules() {
+  var oldRules = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+  var newRules = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
+
+  return Object.keys(newRules).reduce(function (rules, name) {
+    return _extends({}, rules, _defineProperty({}, name, _extends({}, oldRules[name], newRules[name], {
+      childRules: mergeRules(oldRules[name] && oldRules[name].childRules, newRules[name] && newRules[name].childRules)
+    })));
+  }, oldRules);
+}
+
+function cloneRule(rule, outputs) {
+  return outputs.reduce(function (clonedRule, output) {
+    return _extends({}, clonedRule, _defineProperty({}, output, _extends({}, rule[output])));
+  }, _extends({}, rule));
+}
+
+function bindOutputMethods(rule, outputs) {
+  // NOTE: we have to deep clone or output fns won’t be bound correctly
+  rule = cloneRule(rule, outputs);
+  var _iteratorNormalCompletion = true;
+  var _didIteratorError = false;
+  var _iteratorError = undefined;
+
+  try {
+    for (var _iterator = outputs[Symbol.iterator](), _step; !(_iteratorNormalCompletion = (_step = _iterator.next()).done); _iteratorNormalCompletion = true) {
+      var key = _step.value;
+
+      var output = rule[key];
+      var _iteratorNormalCompletion2 = true;
+      var _didIteratorError2 = false;
+      var _iteratorError2 = undefined;
+
+      try {
+        for (var _iterator2 = Object.keys(output)[Symbol.iterator](), _step2; !(_iteratorNormalCompletion2 = (_step2 = _iterator2.next()).done); _iteratorNormalCompletion2 = true) {
+          var method = _step2.value;
+
+          if (typeof output[method] === "function") {
+            output[method] = output[method].bind(rule);
+          }
+        }
+      } catch (err) {
+        _didIteratorError2 = true;
+        _iteratorError2 = err;
+      } finally {
+        try {
+          if (!_iteratorNormalCompletion2 && _iterator2.return) {
+            _iterator2.return();
+          }
+        } finally {
+          if (_didIteratorError2) {
+            throw _iteratorError2;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    _didIteratorError = true;
+    _iteratorError = err;
+  } finally {
+    try {
+      if (!_iteratorNormalCompletion && _iterator.return) {
+        _iterator.return();
+      }
+    } finally {
+      if (_didIteratorError) {
+        throw _iteratorError;
+      }
+    }
+  }
+
+  return rule;
+}
+
+function prepareRules(rules, defaultRule, outputs) {
+  return Object.entries(rules).reduce(function (prepared, _ref) {
+    var _ref2 = _slicedToArray(_ref, 2),
+        name = _ref2[0],
+        rule = _ref2[1];
+
+    rule = _extends({}, defaultRule, rule, { defaultRule: defaultRule, isDefaultRule: false });
+    rule = outputs.reduce(function (merged, output) {
+      return _extends({}, merged, _defineProperty({}, output, _extends({}, defaultRule[output], rule[output])));
+    }, rule);
+    rule = bindOutputMethods(rule, outputs);
+    if (rule.childRules) {
+      rule = _extends({}, rule, {
+        childRules: prepareRules(rule.childRules, defaultRule, outputs)
+      });
+    }
+    return _extends({}, prepared, _defineProperty({}, name, rule));
+  }, {});
+}
+
+function addToLine(line, addend, rule, method) {
+  for (var _len = arguments.length, args = Array(_len > 4 ? _len - 4 : 0), _key = 4; _key < _len; _key++) {
+    args[_key - 4] = arguments[_key];
+  }
+
+  return _extends({}, line, {
+    data: Object.keys(line.data).reduce(function (data, key) {
+      var _rule$key;
+
+      return _extends({}, data, _defineProperty({}, key, rule[key].join(data[key], (_rule$key = rule[key])[method].apply(_rule$key, [addend].concat(args)))));
+    }, line.data)
+  });
+}
+
+function joinLines(lines, rule) {
+  if (rule.isBlock) {
+    lines = lines.map(function (line, i) {
+      return Object.keys(line.data).reduce(function (line, key) {
+        return _extends({}, line, {
+          data: _extends({}, line.data, _defineProperty({}, key, rule[key].line(line, i)))
+        });
+      }, line);
+    });
+  }
+  return lines.slice(1).reduce(function (data, line) {
+    return Object.keys(data).reduce(function (data, key) {
+      return _extends({}, data, _defineProperty({}, key, rule[key].join(data[key], line.data[key])));
+    }, data);
+  }, lines[0] ? lines[0].data : {});
+}
+
+var initial = {
+  text: "",
+  html: "",
+  errors: []
+};
+
+var Interpreter = function () {
+  function Interpreter() {
+    var _this = this;
+
+    var options = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : {};
+
+    _classCallCheck(this, Interpreter);
+
+    this._group = function (result, token, tokens, rule, state) {
+      if (result == null) {
+        return [[], token, tokens];
+      } else if (token.type === "tag") {
+        state = rule.childState(state, token);
+
+        var _rule$group = rule.group(token, tokens, _this, state);
+
+        var _rule$group2 = _slicedToArray(_rule$group, 2);
+
+        token = _rule$group2[0];
+        tokens = _rule$group2[1];
+
+        var groups = token.groups.map(function (group) {
+          return _extends({}, group, {
+            contents: _this.groupTokens(group.contents, rule, state)
+          });
+        });
+        token = _extends({}, token, { groups: groups });
+      }
+      result.push(token);
+      return [result, token, tokens];
+    };
+
+    this._interpret = function (lines, token, tokens, rule, state) {
+      if (lines == null) {
+        lines = [{ data: _extends({}, _this.initial), wrap: true }];
+      } else if (token.type === "text") {
+        if (token.newline && rule.isBlock) {
+          lines.push({ data: _extends({}, _this.initial), wrap: true });
+        } else {
+          lines.push(addToLine(lines.pop(), token, rule, "text", state));
+        }
+      } else if (token.type === "tag") {
+        state = rule.childState(state, token);
+        var groups = token.groups.map(function (group) {
+          return _extends({}, group, {
+            data: _this.interpretTokens(group.contents, rule, state)
+          });
+        });
+        token = _extends({}, token, { groups: groups });
+        if (rule.isBlock) {
+          lines.push({ data: _extends({}, _this.initial), wrap: false });
+        }
+        lines.push(addToLine(lines.pop(), token, rule, "tag", state));
+        if (rule.isBlock) {
+          lines.push({ data: _extends({}, _this.initial), wrap: true });
+        }
+      }
+      return [lines, token, tokens];
+    };
+
+    this.extend({
+      defaultRule: options.defaultRule || _rules.defaultRule,
+      rules: options.rules || _rules.rules,
+      initial: options.initial || initial
+    });
+  }
+
+  _createClass(Interpreter, [{
+    key: "extend",
+    value: function extend(_ref3) {
+      var defaultRule = _ref3.defaultRule,
+          rules = _ref3.rules,
+          initial = _ref3.initial;
+
+      this.initial = _extends({}, this.initial, initial);
+      this.defaultRule = _extends({}, this.defaultRule, defaultRule, {
+        isDefaultRule: true
+      });
+      this.preventBlockRule = _extends({}, this.defaultRule, {
+        isPreventBlockRule: true
+      });
+      this.rules = mergeRules(this.rules, rules);
+      var outputs = Object.keys(this.initial);
+      this._rules = prepareRules(this.rules, this.defaultRule, outputs);
+      this._defaultRule = bindOutputMethods(this.defaultRule, outputs);
+      this._preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
+    }
+  }, {
+    key: "getRule",
+    value: function getRule(name, state) {
+      var rules = this._rules;
+      var _iteratorNormalCompletion3 = true;
+      var _didIteratorError3 = false;
+      var _iteratorError3 = undefined;
+
+      try {
+        for (var _iterator3 = state.namepath[Symbol.iterator](), _step3; !(_iteratorNormalCompletion3 = (_step3 = _iterator3.next()).done); _iteratorNormalCompletion3 = true) {
+          var parent = _step3.value;
+
+          rules = _extends({}, rules, rules[parent].childRules);
+        }
+      } catch (err) {
+        _didIteratorError3 = true;
+        _iteratorError3 = err;
+      } finally {
+        try {
+          if (!_iteratorNormalCompletion3 && _iterator3.return) {
+            _iterator3.return();
+          }
+        } finally {
+          if (_didIteratorError3) {
+            throw _iteratorError3;
+          }
+        }
+      }
+
+      var rule = rules[name];
+      if (rule == null) {
+        return this._defaultRule;
+      } else if (rule.isBlock && state.preventBlock) {
+        return this._preventBlockRule;
+      }
+      return rule;
+    }
+  }, {
+    key: "_runTokens",
+    value: function _runTokens(tokens, rule, state, fn) {
+      state = state || { preventBlock: false, namepath: [] };
+      var result = void 0;
+      var token = void 0;
+
+      var _fn = fn(null, null, tokens, rule, state);
+
+      var _fn2 = _slicedToArray(_fn, 3);
+
+      result = _fn2[0];
+      token = _fn2[1];
+      tokens = _fn2[2];
+
+      while (tokens.length > 0) {
+        token = tokens[0];
+        tokens = tokens.slice(1);
+        var childRule = rule;
+        if (token.type === "text") {
+          state = rule.textState(state, token);
+        } else if (token.type === "tag") {
+          childRule = this.getRule(token.name, state);
+          state = childRule.nextState(state, token);
+        } else {
+          throw new Error("Unexpected token type: " + token.type);
+        }
+
+        var _fn3 = fn(result, token, tokens, childRule, state);
+
+        var _fn4 = _slicedToArray(_fn3, 3);
+
+        result = _fn4[0];
+        token = _fn4[1];
+        tokens = _fn4[2];
+      }
+      return result;
+    }
+  }, {
+    key: "groupTokens",
+    value: function groupTokens(tokens, rule, state) {
+      rule = rule || this.defaultRule;
+      return this._runTokens(tokens, rule, state, this._group);
+    }
+  }, {
+    key: "interpretTokens",
+    value: function interpretTokens(tokens, rule, state) {
+      rule = rule || _extends({}, this.defaultRule, { isBlock: true });
+      var lines = this._runTokens(tokens, rule, state, this._interpret);
+      return joinLines(lines, rule);
+    }
+  }, {
+    key: "parse",
+    value: function parse(text) {
+      var parseResult = (0, _parser.parse)(text);
+      var result = this.groupTokens(parseResult.tokens);
+      result = this.interpretTokens(result);
+      return _extends({}, result, {
+        errors: parseResult.errors.concat(result.errors || [])
+      });
+    }
+  }]);
+
+  return Interpreter;
+}();
+
+exports.default = Interpreter;
+
+/***/ }),
+/* 39 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+
+var _slicedToArray = function () { function sliceIterator(arr, i) { var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"]) _i["return"](); } finally { if (_d) throw _e; } } return _arr; } return function (arr, i) { if (Array.isArray(arr)) { return arr; } else if (Symbol.iterator in Object(arr)) { return sliceIterator(arr, i); } else { throw new TypeError("Invalid attempt to destructure non-iterable instance"); } }; }();
+
+var _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; };
+
+exports.splitTokensBeforeWhere = splitTokensBeforeWhere;
+exports.makeImplicitGroup = makeImplicitGroup;
+exports.makeImplicitTag = makeImplicitTag;
+function splitTokensBeforeWhere(tokens, fn) {
+  var before = [];
+  var beginCount = 0;
+  var found = -1;
+  for (var i = 0; i < tokens.length; i++) {
+    var token = tokens[i];
+    if (beginCount <= 0 && fn(token)) {
+      found = i;
+      break;
+    } else {
+      if (token.name === "begin") {
+        beginCount++;
+      } else if (token.name === "end") {
+        beginCount = Math.max(0, beginCount - 1);
+      }
+      before.push(token);
+    }
+  }
+  var after = found === -1 ? [] : tokens.slice(found);
+  return [before, after];
+}
+
+function makeImplicitGroup(contents) {
+  var start = contents[0].position && contents[0].position.start;
+  var end = contents[contents.length - 1].position && contents[contents.length - 1].position.end;
+  return {
+    type: "group",
+    implicit: true,
+    contents: contents,
+    position: { start: start, end: end }
+  };
+}
+
+function makeImplicitTag(tagName, groups) {
+  var position = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : {};
+
+  return {
+    type: "tag",
+    name: tagName,
+    implicit: true,
+    groups: groups,
+    position: position
+  };
+}
+
+var beginRule = {
+  isBlock: true,
+  childState: function childState(state) {
+    state = this.defaultRule.childState.apply(this, arguments);
+    return _extends({}, state, { preventBlock: false });
+  },
+  nextState: function nextState(state) {
+    state = this.defaultRule.nextState.apply(this, arguments);
+    return _extends({}, state, { preventBlock: false });
+  },
+  group: function group(token, tokens, interpreter, state) {
+    var _defaultRule$group$ap = this.defaultRule.group.apply(this, arguments);
+
+    var _defaultRule$group$ap2 = _slicedToArray(_defaultRule$group$ap, 2);
+
+    token = _defaultRule$group$ap2[0];
+    tokens = _defaultRule$group$ap2[1];
+
+    var tagName = token.groups[0] ? interpreter.interpretTokens(token.groups[0].contents).text.trim() : "";
+
+    var _splitTokensBeforeWhe = splitTokensBeforeWhere(tokens, function (t) {
+      return t.name === "end";
+    }),
+        _splitTokensBeforeWhe2 = _slicedToArray(_splitTokensBeforeWhe, 2),
+        contents = _splitTokensBeforeWhe2[0],
+        tokens1 = _splitTokensBeforeWhe2[1];
+
+    var childGroups = token.groups.slice(1);
+    if (contents.length) {
+      childGroups = childGroups.concat([makeImplicitGroup(contents)]);
+    }
+    var childRule = interpreter.getRule(tagName, state);
+    if (childRule.isBlock) {
+      var childTag = makeImplicitTag(tagName, childGroups, token.groups[0] ? token.groups[0].position : null);
+      var group = makeImplicitGroup([childTag]);
+      token = _extends({}, token, { groups: token.groups.slice(0, 1).concat([group]) });
+    } else {
+      token = _extends({}, token, {
+        groups: token.groups.slice(0, 1).concat(childGroups)
+      });
+    }
+    return [token, tokens1];
+  },
+
+  text: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length <= 1) {
+        return "";
+      }
+      return groups[groups.length - 1].data.text.trim();
+    }
+  },
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length <= 1) {
+        return "";
+      }
+      return groups[groups.length - 1].data.html.trim();
+    }
+  }
+};
+
+var endRule = {
+  isBlock: true,
+  text: {
+    tag: function tag() {
+      return "";
+    }
+  },
+  html: {
+    tag: function tag() {
+      return "";
+    }
+  }
+};
+
+var documentRule = {
+  isBlock: true
+};
+
+var h1Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line) {
+      if (!_line.wrap) {
+        return _line.data.html;
+      }
+      return "<h1>" + _line.data.html.trim() + "</h1>";
+    }
+  }
+};
+
+var h2Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line2) {
+      if (!_line2.wrap) {
+        return _line2.data.html;
+      }
+      return "<h2>" + _line2.data.html.trim() + "</h2>";
+    }
+  }
+};
+
+var h3Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line3) {
+      if (!_line3.wrap) {
+        return _line3.data.html;
+      }
+      return "<h3>" + _line3.data.html.trim() + "</h3>";
+    }
+  }
+};
+
+var h4Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line4) {
+      if (!_line4.wrap) {
+        return _line4.data.html;
+      }
+      return "<h4>" + _line4.data.html.trim() + "</h4>";
+    }
+  }
+};
+
+var h5Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line5) {
+      if (!_line5.wrap) {
+        return _line5.data.html;
+      }
+      return "<h5>" + _line5.data.html.trim() + "</h5>";
+    }
+  }
+};
+
+var h6Rule = {
+  isBlock: true,
+  html: {
+    line: function line(_line6) {
+      if (!_line6.wrap) {
+        return _line6.data.html;
+      }
+      return "<h6>" + _line6.data.html.trim() + "</h6>";
+    }
+  }
+};
+
+var hrRule = {
+  isBlock: true,
+  html: {
+    tag: function tag() {
+      return "<hr />";
+    }
+  }
+};
+
+var strongRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<strong>" + children + "</strong>";
+    }
+  }
+};
+
+var emphasisRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<em>" + children + "</em>";
+    }
+  }
+};
+
+var strikeRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<strike>" + children + "</strike>";
+    }
+  }
+};
+
+var linkRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var href = groups[0].data.html.trim();
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<a" + (href ? " href=\"" + href + "\"" : "") + ">" + children + "</a>";
+    }
+  }
+};
+
+var imageRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var src = groups[0].data.text.trim();
+      var alt = groups[1] ? groups[1].data.html.trim() : "";
+      return "<img" + (src ? " src=\"" + src + "\"" : "") + (alt ? " alt=\"" + alt + "\"" : "") + ">";
+    }
+  }
+};
+
+var itemRule = {
+  isBlock: true,
+  childState: function childState(state) {
+    state = this.defaultRule.childState.apply(this, arguments);
+    return _extends({}, state, { preventBlock: false });
+  },
+  nextState: function nextState(state) {
+    state = this.defaultRule.nextState.apply(this, arguments);
+    return _extends({}, state, { preventBlock: false });
+  },
+  group: function group(token, tokens) {
+    var _splitTokensBeforeWhe3 = splitTokensBeforeWhere(tokens, function (t) {
+      return t.name === token.name;
+    }),
+        _splitTokensBeforeWhe4 = _slicedToArray(_splitTokensBeforeWhe3, 2),
+        contents = _splitTokensBeforeWhe4[0],
+        tokens1 = _splitTokensBeforeWhe4[1];
+
+    if (contents.length) {
+      var group = makeImplicitGroup(contents);
+      token = _extends({}, token, { groups: token.groups.concat([group]) });
+      return [token, tokens1];
+    }
+    return [token, tokens];
+  },
+
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<li>" + children + "</li>";
+    }
+  }
+};
+
+var stepsRule = {
+  isBlock: true,
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<ol>" + children + "</ol>";
+    }
+  },
+  childRules: {
+    "-": itemRule
+  }
+};
+
+var pointsRule = {
+  isBlock: true,
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<ul>" + children + "</ul>";
+    }
+  },
+  childRules: {
+    "-": itemRule
+  }
+};
+
+var blockquoteRule = {
+  isBlock: true,
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<blockquote>" + children + "</blockquote>";
+    }
+  }
+};
+
+var codeRule = {
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<code>" + children + "</code>";
+    }
+  }
+};
+
+var codeblockRule = {
+  isBlock: true,
+  group: function group(token, tokens) {
+    return [token, tokens];
+  },
+
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var language = void 0;
+      if (groups.length > 1) {
+        language = groups[0].data.text.trim();
+      }
+      var children = groups[groups.length - 1].data.html;
+      return "<pre><code class=\"hljs" + (language ? " language-" + language : "") + "\">" + children + "</code></pre>";
+    },
+    text: function text(token) {
+      return token.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    },
+    line: function line(_line7) {
+      return _line7.data.html.replace(/^\n/, "");
+    }
+  }
+};
+
+var tableCellRule = {
+  group: function group(token, tokens) {
+    var _splitTokensBeforeWhe5 = splitTokensBeforeWhere(tokens, function (t) {
+      return t.newline || t.name === token.name;
+    }),
+        _splitTokensBeforeWhe6 = _slicedToArray(_splitTokensBeforeWhe5, 2),
+        contents = _splitTokensBeforeWhe6[0],
+        tokens1 = _splitTokensBeforeWhe6[1];
+
+    if (contents.length) {
+      var group = makeImplicitGroup(contents);
+      token = _extends({}, token, { groups: token.groups.concat([group]) });
+      return [token, tokens1];
+    }
+    return [token, tokens];
+  },
+
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "<td></td>";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<td>" + children + "</td>";
+    }
+  }
+};
+
+var tableHeaderCellRule = {
+  group: function group(token, tokens) {
+    var _splitTokensBeforeWhe7 = splitTokensBeforeWhere(tokens, function (t) {
+      return t.newline || t.name === token.name;
+    }),
+        _splitTokensBeforeWhe8 = _slicedToArray(_splitTokensBeforeWhe7, 2),
+        contents = _splitTokensBeforeWhe8[0],
+        tokens1 = _splitTokensBeforeWhe8[1];
+
+    if (contents.length) {
+      var group = makeImplicitGroup(contents);
+      token = _extends({}, token, { groups: token.groups.concat([group]) });
+      return [token, tokens1];
+    }
+    return [token, tokens];
+  },
+
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "<th></th>";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<th>" + children + "</th>";
+    }
+  }
+};
+
+var tableHeaderRule = {
+  isBlock: true,
+  html: {
+    line: function line(_line8) {
+      if (_line8.data.html.trim()) {
+        return "<tr>" + _line8.data.html.trim() + "</tr>";
+      }
+      return "";
+    }
+  },
+  childRules: {
+    "|": tableHeaderCellRule
+  }
+};
+
+var tableRule = {
+  isBlock: true,
+  group: function group(token, tokens) {
+    var groups = token.groups;
+    if (groups.length === 0) {
+      return [token, tokens];
+    }
+
+    var _splitTokensBeforeWhe9 = splitTokensBeforeWhere(groups[groups.length - 1].contents, function (t) {
+      return t.type === "tag" || t.text.trim();
+    }),
+        _splitTokensBeforeWhe10 = _slicedToArray(_splitTokensBeforeWhe9, 2),
+        before = _splitTokensBeforeWhe10[0],
+        after = _splitTokensBeforeWhe10[1];
+
+    var headerTag = makeImplicitTag("__header", [], null);
+    var contents = before.concat([headerTag]).concat(after);
+    token = _extends({}, token, {
+      groups: token.groups.concat([makeImplicitGroup(contents)])
+    });
+    return [token, tokens];
+  },
+
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      var children = groups[groups.length - 1].data.html.trim();
+      return "<table>" + children + "</table>";
+    },
+    line: function line(_line9) {
+      if (!_line9.wrap) {
+        return _line9.data.html;
+      } else if (_line9.data.html.trim()) {
+        return "<tr>" + _line9.data.html.trim() + "</tr>";
+      }
+      return "";
+    }
+  },
+  childRules: {
+    "|": tableCellRule,
+    __header: tableHeaderRule
+  }
+};
+
+var escapeRule = {
+  text: {
+    tag: function tag(token) {
+      return token.name;
+    }
+  },
+  html: {
+    tag: function tag(token) {
+      return token.name;
+    }
+  }
+};
+
+var nonBreakingSpaceRule = {
+  text: {
+    tag: function tag() {
+      return "\xA0";
+    }
+  },
+  html: {
+    tag: function tag() {
+      return "&nbsp;";
+    }
+  }
+};
+
+var lineBreakRule = {
+  text: {
+    tag: function tag() {
+      return "\n";
+    }
+  },
+  html: {
+    tag: function tag() {
+      return "<br />";
+    }
+  }
+};
+
+var escapeRules = exports.escapeRules = {
+  "\\": escapeRule,
+  "{": escapeRule,
+  "}": escapeRule,
+  "`": escapeRule,
+  " ": nonBreakingSpaceRule,
+  "\n": lineBreakRule
+};
+
+var rules = exports.rules = _extends({
+  begin: beginRule,
+  end: endRule,
+  document: documentRule,
+  h1: h1Rule,
+  h2: h2Rule,
+  h3: h3Rule,
+  h4: h4Rule,
+  h5: h5Rule,
+  h6: h6Rule,
+  hr: hrRule,
+  b: strongRule,
+  i: emphasisRule,
+  strike: strikeRule,
+  link: linkRule,
+  image: imageRule,
+  steps: stepsRule,
+  points: pointsRule,
+  blockquote: blockquoteRule,
+  code: codeRule,
+  codeblock: codeblockRule,
+  table: tableRule
+}, escapeRules);
+
+var defaultRule = exports.defaultRule = {
+  isBlock: false,
+  group: function group(token, tokens) {
+    if (this.isBlock) {
+      var _splitTokensBeforeWhe11 = splitTokensBeforeWhere(tokens, function (t) {
+        return t.newline;
+      }),
+          _splitTokensBeforeWhe12 = _slicedToArray(_splitTokensBeforeWhe11, 2),
+          contents = _splitTokensBeforeWhe12[0],
+          tokens1 = _splitTokensBeforeWhe12[1];
+
+      if (contents.length > 0) {
+        var groups = token.groups.concat([makeImplicitGroup(contents)]);
+        token = _extends({}, token, { groups: groups });
+      }
+      return [token, tokens1];
+    }
+    return [token, tokens];
+  },
+  childState: function childState(state, token) {
+    return _extends({}, state, {
+      namepath: state.namepath.concat(token.name),
+      lineStart: false,
+      preventBlock: true
+    });
+  },
+  textState: function textState(state, token) {
+    return _extends({}, state, {
+      lineStart: token.newline || !token.text.trim(),
+      preventBlock: (!!token.text.trim() || state.preventBlock) && !token.newline
+    });
+  },
+  nextState: function nextState(state) {
+    return _extends({}, state, {
+      lineStart: false,
+      preventBlock: true
+    });
+  },
+
+  text: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].data.text.trim();
+    },
+    text: function text(token) {
+      return token.text;
+    },
+    line: function line(_line10) {
+      if (_line10.data.text.trim()) {
+        return _line10.data.text.trim() + "\n";
+      }
+      return "";
+    },
+    join: function join(a, b) {
+      return a + b;
+    }
+  },
+  html: {
+    tag: function tag(token) {
+      var groups = token.groups;
+      if (groups.length === 0) {
+        return "";
+      }
+      return groups[groups.length - 1].data.html.trim();
+    },
+    text: function text(token) {
+      return token.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;");
+    },
+    line: function line(_line11) {
+      if (!_line11.wrap) {
+        return _line11.data.html;
+      } else if (_line11.data.html.trim()) {
+        return "<p>" + _line11.data.html.trim() + "</p>";
+      }
+      return "";
+    },
+    join: function join(a, b) {
+      return a + b;
+    }
+  },
+  errors: {
+    tag: function tag(token) {
+      var errors = [];
+      if (this.isPreventBlockRule) {
+        errors.push({
+          message: "\"" + token.name + "\" can only appear at the start of a line",
+          position: token.position
+        });
+      } else if (this.isDefaultRule) {
+        errors.push({
+          message: "Unknown tag \"" + token.name + "\"",
+          position: token.position
+        });
+      }
+      return token.groups.reduce(function (errors, group) {
+        return errors.concat(group.data.errors || []);
+      }, errors);
+    },
+    text: function text() {
+      return null;
+    },
+    line: function line(_line12) {
+      return _line12.data.errors;
+    },
+    join: function join(a, b) {
+      return b != null ? a.concat(b) : a;
+    }
+  }
+};
+
+/***/ })
+/******/ ]);
+});

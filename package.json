@@ -1,16 +1,16 @@
 {
   "name": "suplang",
   "version": "0.0.0-alpha",
-  "main": "src/index.js",
+  "main": "dist/index.js",
   "license": "UNLICENSED",
   "private": true,
   "devDependencies": {
     "babel-cli": "^6.26.0",
-    "babel-core": "6",
+    "babel-core": "^6.26.3",
     "babel-eslint": "^8.2.2",
     "babel-loader": "^7.1.4",
     "babel-polyfill": "^6.26.0",
-    "babel-preset-es2015": "^6.24.1",
+    "babel-preset-env": "^1.6.1",
     "babel-preset-react": "^6.24.1",
     "babel-preset-stage-2": "^6.24.1",
     "babel-register": "^6.26.0",
@@ -26,7 +26,8 @@
     "webpack": "^3.11.0"
   },
   "dependencies": {
-    "chevrotain": "^3.2.0"
+    "chevrotain": "^3.2.0",
+    "react": "^16.3.2"
   },
   "scripts": {
     "test": "mocha --require babel-polyfill --require babel-register",
@@ -34,6 +35,10 @@
     "lint": "eslint src test playground/*.js playground/src",
     "lint-watch": "nodemon --ignore 'dist/*.js' --exec yarn lint",
     "build": "webpack",
+    "build-minified": "NODE_ENV=\"production\" webpack",
     "build-watch": "nodemon --ignore 'dist/*.js' --exec yarn build"
+  },
+  "peerDependencies": {
+    "react": "^16.2.0"
   }
 }

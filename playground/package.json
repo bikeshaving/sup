@@ -2,7 +2,6 @@
   "name": "sup-playground",
   "private": true,
   "dependencies": {
-    "@zeit/next-css": "^0.1.5",
     "codemirror": "^5.36.0",
     "emotion": "^9.1.2",
     "emotion-server": "^9.1.2",
@@ -22,6 +21,9 @@
     "test": "echo \"lol tests\" && exit 1"
   },
   "devDependencies": {
-    "styled-jsx-plugin-postcss": "^0.1.3"
+    "@zeit/next-css": "^0.1.5",
+    "raw-loader": "^0.5.1",
+    "styled-jsx-plugin-postcss": "^0.1.3",
+    "webpack": "3.1.0"
   }
 }

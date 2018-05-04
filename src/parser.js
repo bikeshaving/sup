@@ -82,7 +82,7 @@ const tokens = [
 
 const SupLexer = new Lexer(tokens, {
   positionTracking: "full",
-  debug: process.env.NODE_ENV !== "production",
+  debug: !(process && process.env && process.env.NODE_ENV === "production"),
 });
 
 function tokenize(text) {
