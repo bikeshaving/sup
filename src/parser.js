@@ -13,7 +13,11 @@ const Newline = createToken({
 
 const Tag = createToken({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
 
-const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
+const LeftCurly = createToken({
+  name: "LeftCurly",
+  pattern: /{/,
+  start_chars_hint: ["{"],
+});
 
 const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
 
@@ -36,6 +40,7 @@ function matchFence(text, startOffset) {
 const Fence = createToken({
   name: "Fence",
   pattern: matchFence,
+  start_chars_hint: ["`"],
 });
 Fence.LABEL = "'`'";
 
@@ -200,24 +205,28 @@ class JSONSupVisitor extends BaseSupVisitor {
   }
 
   document(ctx) {
-    const texts = ctx.RegularText.map((t) => ({
-      type: "text",
-      text: t.image,
-      position: {
-        start: getStart(t),
-        end: getEnd(t),
-      },
-    }));
-    const newlines = ctx.Newline.map((t) => ({
-      type: "text",
-      text: t.image,
-      newline: true,
-      position: {
-        start: getStart(t),
-        end: getEnd(t),
-      },
-    }));
-    const tags = ctx.tag.map((t) => this.visit(t));
+    const texts = ctx.RegularText
+      ? ctx.RegularText.map((t) => ({
+          type: "text",
+          text: t.image,
+          position: {
+            start: getStart(t),
+            end: getEnd(t),
+          },
+        }))
+      : [];
+    const newlines = ctx.Newline
+      ? ctx.Newline.map((t) => ({
+          type: "text",
+          text: t.image,
+          newline: true,
+          position: {
+            start: getStart(t),
+            end: getEnd(t),
+          },
+        }))
+      : [];
+    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
     return texts
       .concat(newlines)
       .concat(tags)
@@ -229,8 +238,12 @@ class JSONSupVisitor extends BaseSupVisitor {
     const name = tagName.image.slice(1);
     const start = getStart(tagName);
     const end = getEnd(tagName);
-    const curlyGroups = ctx.curlyGroup.map((t) => this.visit(t));
-    const backtickGroups = ctx.backtickGroup.map((t) => this.visit(t));
+    const curlyGroups = ctx.curlyGroup
+      ? ctx.curlyGroup.map((t) => this.visit(t))
+      : [];
+    const backtickGroups = ctx.backtickGroup
+      ? ctx.backtickGroup.map((t) => this.visit(t))
+      : [];
     const groups = curlyGroups.concat(backtickGroups).sort(nodeCompare);
     return {
       type: "tag",
@@ -242,60 +255,56 @@ class JSONSupVisitor extends BaseSupVisitor {
 
   curlyGroup(ctx) {
     const leftCurly = ctx.LeftCurly[0];
-    const rightCurly = ctx.RightCurly[0];
     const contents = this.visit(ctx.curlyContents);
     const start = getStart(leftCurly);
     let end;
-    if (rightCurly != null) {
-      end = getEnd(rightCurly);
-    } else if (contents[contents.length - 1] != null) {
+    if (ctx.rightCurly) {
+      end = getEnd(ctx.RightCurly[0]);
+    } else if (contents[contents.length - 1]) {
       end = contents[contents.length - 1].position.end;
     } else {
       end = start;
     }
     return {
       type: "group",
-      contents: this.visit(ctx.curlyContents),
+      contents,
       position: { start, end },
     };
   }
 
   curlyContents(ctx) {
-    const texts = ctx.RegularText.map((t) => ({
-      type: "text",
-      text: t.image,
-      position: {
-        start: getStart(t),
-        end: getEnd(t),
-      },
-    }));
-    const tags = ctx.tag.map((t) => this.visit(t));
+    const texts = ctx.RegularText
+      ? ctx.RegularText.map((t) => ({
+          type: "text",
+          text: t.image,
+          position: {
+            start: getStart(t),
+            end: getEnd(t),
+          },
+        }))
+      : [];
+    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
     return texts.concat(tags).sort(nodeCompare);
   }
 
   backtickGroup(ctx) {
-    let leftFence = ctx.Fence[0];
-    let rightFence = ctx.Fence[1];
-    const fenceContents = ctx.FenceContents[0];
-    const contents =
-      fenceContents != null
-        ? [
-            {
-              type: "text",
-              text: fenceContents.image,
-              position: {
-                start: getStart(fenceContents),
-                end: getEnd(fenceContents),
-              },
-            },
-          ]
-        : [];
-    const start = getStart(leftFence);
+    const contents = [];
+    if (ctx.FenceContents) {
+      contents.push({
+        type: "text",
+        text: ctx.FenceContents[0].image,
+        position: {
+          start: getStart(ctx.FenceContents[0]),
+          end: getEnd(ctx.FenceContents[0]),
+        },
+      });
+    }
+    const start = getStart(ctx.Fence[0]);
     let end;
-    if (rightFence != null) {
-      end = getEnd(rightFence);
-    } else if (fenceContents != null) {
-      end = getEnd(fenceContents);
+    if (ctx.Fence[1]) {
+      end = getEnd(ctx.Fence[1]);
+    } else if (contents[contents.length - 1]) {
+      end = contents[contents.length - 1].position.end;
     } else {
       end = start;
     }
