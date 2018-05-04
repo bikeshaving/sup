@@ -2,29 +2,26 @@
   "name": "sup-playground",
   "private": true,
   "dependencies": {
+    "@zeit/next-css": "^0.1.5",
     "codemirror": "^5.36.0",
     "emotion": "^9.1.2",
     "emotion-server": "^9.1.2",
-    "gatsby": "^1.9.247",
-    "gatsby-link": "^1.6.40",
-    "gatsby-plugin-emotion": "^1.1.16",
-    "gatsby-plugin-react-helmet": "^2.0.10",
     "highlight.js": "^9.12.0",
     "lodash": "^4.17.5",
+    "next": "^6.0.0",
     "normalize.css": "^8.0.0",
     "precss": "^3.1.2",
-    "react": "^16.3.1",
-    "react-dom": "^16.3.1",
+    "prop-types": "^15.6.1",
+    "react": "^16.3.2",
     "react-codemirror2": "^5.0.1",
-    "react-emotion": "^9.1.2",
-    "react-helmet": "^5.2.0"
+    "react-dom": "^16.3.2",
+    "react-emotion": "^9.1.2"
   },
   "scripts": {
-    "build": "gatsby build",
-    "develop": "gatsby develop",
+    "develop": "next",
     "test": "echo \"lol tests\" && exit 1"
   },
   "devDependencies": {
-    "prettier": "^1.12.0"
+    "styled-jsx-plugin-postcss": "^0.1.3"
   }
 }

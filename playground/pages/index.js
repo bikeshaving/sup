@@ -8,7 +8,7 @@ if (typeof window !== "undefined" && typeof window.navigator !== "undefined") {
   // TODO: create a better closebracket plugin for sup
   require("codemirror/addon/edit/closebrackets");
   require("codemirror/addon/lint/lint");
-  require("../../../utils/codemirror-sup");
+  require("../../utils/codemirror-sup");
   require("codemirror/lib/codemirror.css");
   require("codemirror/addon/lint/lint.css");
 }
@@ -19,11 +19,11 @@ import "highlight.js/styles/ascetic.css";
 hljs.configure({
   tabReplace: "  ",
 });
-import hljsSup from "../../../utils/highlight.js-sup";
+import hljsSup from "../../utils/highlight.js-sup";
 hljs.registerLanguage("sup", hljsSup);
 
 import "./main.css";
-import { Interpreter } from "../../../src/index";
+import { Interpreter } from "../../src/index";
 
 const editorStyles = css`
   width: 100%;
@@ -102,7 +102,7 @@ import {
   rules,
   defaultRule,
   trim as trimReact,
-} from "../../../src/rules/react";
+} from "../../src/rules/react";
 interpreter.extend({ rules, defaultRule, initial: { react: [] } });
 
 class CodeBlock extends React.Component {

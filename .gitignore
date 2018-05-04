@@ -2,13 +2,14 @@
 
 # dependencies
 node_modules
+/yarn.lock
 
 # testing
 /coverage
 
 # production
-/build
-/.next
+/dist
+/playground/.next
 
 # misc
 .DS_Store
