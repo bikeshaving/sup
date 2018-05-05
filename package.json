@@ -37,7 +37,7 @@
     "build": "webpack",
     "build-minified": "NODE_ENV=\"production\" webpack",
     "build-watch": "nodemon --ignore 'dist/*.js' --exec yarn run build",
-    "prepublishOnly": "npm run build && npm run build-minified"
+    "prepublish": "npm run build && npm run build-minified"
   },
   "peerDependencies": {
     "react": "^16.2.0"
