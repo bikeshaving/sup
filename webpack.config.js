@@ -6,7 +6,7 @@ const isProduction = process.env.NODE_ENV === "production";
 module.exports = {
   entry: {
     index: "./src/index.js",
-    "rules/react": "./src/rules/react.js"
+    "rules/react": "./src/rules/react.js",
   },
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -33,15 +33,16 @@ module.exports = {
       },
     ],
   },
-  plugins:
-    isProduction ? [
-      new webpack.DefinePlugin({
-        "process.env.NODE_ENV": JSON.stringify("production"),
-      }),
-      new UglifiyJSPlugin({
-        sourceMap: true,
-        // http://sap.github.io/chevrotain/docs/FAQ.html#MINIFIED
-        mangle: false,
-      }),
-    ] : [],
+  plugins: isProduction
+    ? [
+        new webpack.DefinePlugin({
+          "process.env.NODE_ENV": JSON.stringify("production"),
+        }),
+        new UglifiyJSPlugin({
+          sourceMap: true,
+          // http://sap.github.io/chevrotain/docs/FAQ.html#MINIFIED
+          mangle: false,
+        }),
+      ]
+    : [],
 };
