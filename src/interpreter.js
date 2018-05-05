@@ -41,27 +41,6 @@ function bindOutputMethods(rule, outputs) {
   return rule;
 }
 
-function prepareRules(rules, defaultRule, outputs) {
-  return Object.entries(rules).reduce((prepared, [name, rule]) => {
-    rule = { ...defaultRule, ...rule, defaultRule, isDefaultRule: false };
-    rule = outputs.reduce(
-      (merged, output) => ({
-        ...merged,
-        [output]: { ...defaultRule[output], ...rule[output] },
-      }),
-      rule,
-    );
-    rule = bindOutputMethods(rule, outputs);
-    if (rule.childRules) {
-      rule = {
-        ...rule,
-        childRules: prepareRules(rule.childRules, defaultRule, outputs),
-      };
-    }
-    return { ...prepared, [name]: rule };
-  }, {});
-}
-
 function addToLine(line, addend, rule, method, ...args) {
   return {
     ...line,
@@ -127,23 +106,44 @@ export default class Interpreter {
       ...this.defaultRule,
       isPreventBlockRule: true,
     };
-    this.rules = mergeRules(this.rules, rules);
     const outputs = Object.keys(this.initial);
-    this._rules = prepareRules(this.rules, this.defaultRule, outputs);
-    this._defaultRule = bindOutputMethods(this.defaultRule, outputs);
-    this._preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
+    this.defaultRule = bindOutputMethods(this.defaultRule, outputs);
+    this.preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
+    rules = mergeRules(this.rules, rules);
+    this.rules = this._prepareRules(rules, this.defaultRule, outputs);
+  }
+
+  _prepareRules(rules, defaultRule, outputs) {
+    return Object.entries(rules).reduce((prepared, [name, rule]) => {
+      rule = { ...defaultRule, ...rule, defaultRule, isDefaultRule: false };
+      rule = outputs.reduce(
+        (merged, output) => ({
+          ...merged,
+          [output]: { ...defaultRule[output], ...rule[output] },
+        }),
+        rule,
+      );
+      rule = bindOutputMethods(rule, outputs);
+      if (rule.childRules) {
+        rule = {
+          ...rule,
+          childRules: this._prepareRules(rule.childRules, defaultRule, outputs),
+        };
+      }
+      return { ...prepared, [name]: rule };
+    }, {});
   }
 
   getRule(name, state) {
-    let rules = this._rules;
+    let rules = this.rules;
     for (let parent of state.namepath) {
       rules = { ...rules, ...rules[parent].childRules };
     }
     const rule = rules[name];
     if (rule == null) {
-      return this._defaultRule;
+      return this.defaultRule;
     } else if (rule.isBlock && state.preventBlock) {
-      return this._preventBlockRule;
+      return this.preventBlockRule;
     }
     return rule;
   }

@@ -8,6 +8,7 @@ export function splitTokensBeforeWhere(tokens, fn) {
       found = i;
       break;
     } else {
+      // TODO: stop hard-coding
       if (token.name === "begin") {
         beginCount++;
       } else if (token.name === "end") {
@@ -60,6 +61,7 @@ const beginRule = {
       : "";
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
+      // TODO: stop hard-coding
       (t) => t.name === "end",
     );
     let childGroups = token.groups.slice(1);
@@ -279,10 +281,10 @@ const itemRule = {
     state = this.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens) {
+  group(token, tokens, interpreter, state) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      (t) => t.name === token.name,
+      (t) => interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -397,10 +399,10 @@ const codeblockRule = {
 };
 
 const tableCellRule = {
-  group(token, tokens) {
+  group(token, tokens, interpreter, state) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      (t) => t.newline || t.name === token.name,
+      (t) => t.newline || interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
@@ -422,10 +424,10 @@ const tableCellRule = {
 };
 
 const tableHeaderCellRule = {
-  group(token, tokens) {
+  group(token, tokens, interpreter, state) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      (t) => t.newline || t.name === token.name,
+      (t) => t.newline || interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
       const group = makeImplicitGroup(contents);
