@@ -9982,9 +9982,9 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 
-var _slicedToArray = function () { function sliceIterator(arr, i) { var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"]) _i["return"](); } finally { if (_d) throw _e; } } return _arr; } return function (arr, i) { if (Array.isArray(arr)) { return arr; } else if (Symbol.iterator in Object(arr)) { return sliceIterator(arr, i); } else { throw new TypeError("Invalid attempt to destructure non-iterable instance"); } }; }();
-
 var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+var _slicedToArray = function () { function sliceIterator(arr, i) { var _arr = []; var _n = true; var _d = false; var _e = undefined; try { for (var _i = arr[Symbol.iterator](), _s; !(_n = (_s = _i.next()).done); _n = true) { _arr.push(_s.value); if (i && _arr.length === i) break; } } catch (err) { _d = true; _e = err; } finally { try { if (!_n && _i["return"]) _i["return"](); } finally { if (_d) throw _e; } } return _arr; } return function (arr, i) { if (Array.isArray(arr)) { return arr; } else if (Symbol.iterator in Object(arr)) { return sliceIterator(arr, i); } else { throw new TypeError("Invalid attempt to destructure non-iterable instance"); } }; }();
 
 var _extends = Object.assign || function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; };
 
@@ -10068,6 +10068,26 @@ function bindOutputMethods(rule, outputs) {
   }
 
   return rule;
+}
+
+function prepareRules(rules, defaultRule, outputs) {
+  return Object.entries(rules).reduce(function (prepared, _ref) {
+    var _ref2 = _slicedToArray(_ref, 2),
+        name = _ref2[0],
+        rule = _ref2[1];
+
+    rule = _extends({}, defaultRule, rule, { defaultRule: defaultRule, isDefaultRule: false });
+    rule = outputs.reduce(function (merged, output) {
+      return _extends({}, merged, _defineProperty({}, output, _extends({}, defaultRule[output], rule[output])));
+    }, rule);
+    rule = bindOutputMethods(rule, outputs);
+    if (rule.childRules) {
+      rule = _extends({}, rule, {
+        childRules: prepareRules(rule.childRules, defaultRule, outputs)
+      });
+    }
+    return _extends({}, prepared, _defineProperty({}, name, rule));
+  }, {});
 }
 
 function addToLine(line, addend, rule, method) {
@@ -10176,10 +10196,10 @@ var Interpreter = function () {
 
   _createClass(Interpreter, [{
     key: "extend",
-    value: function extend(_ref) {
-      var defaultRule = _ref.defaultRule,
-          rules = _ref.rules,
-          initial = _ref.initial;
+    value: function extend(_ref3) {
+      var defaultRule = _ref3.defaultRule,
+          rules = _ref3.rules,
+          initial = _ref3.initial;
 
       this.initial = _extends({}, this.initial, initial);
       this.defaultRule = _extends({}, this.defaultRule, defaultRule, {
@@ -10188,39 +10208,16 @@ var Interpreter = function () {
       this.preventBlockRule = _extends({}, this.defaultRule, {
         isPreventBlockRule: true
       });
+      this.rules = mergeRules(this.rules, rules);
       var outputs = Object.keys(this.initial);
-      this.defaultRule = bindOutputMethods(this.defaultRule, outputs);
-      this.preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
-      rules = mergeRules(this.rules, rules);
-      this.rules = this._prepareRules(rules, this.defaultRule, outputs);
-    }
-  }, {
-    key: "_prepareRules",
-    value: function _prepareRules(rules, defaultRule, outputs) {
-      var _this2 = this;
-
-      return Object.entries(rules).reduce(function (prepared, _ref2) {
-        var _ref3 = _slicedToArray(_ref2, 2),
-            name = _ref3[0],
-            rule = _ref3[1];
-
-        rule = _extends({}, defaultRule, rule, { defaultRule: defaultRule, isDefaultRule: false });
-        rule = outputs.reduce(function (merged, output) {
-          return _extends({}, merged, _defineProperty({}, output, _extends({}, defaultRule[output], rule[output])));
-        }, rule);
-        rule = bindOutputMethods(rule, outputs);
-        if (rule.childRules) {
-          rule = _extends({}, rule, {
-            childRules: _this2._prepareRules(rule.childRules, defaultRule, outputs)
-          });
-        }
-        return _extends({}, prepared, _defineProperty({}, name, rule));
-      }, {});
+      this._rules = prepareRules(this.rules, this.defaultRule, outputs);
+      this._defaultRule = bindOutputMethods(this.defaultRule, outputs);
+      this._preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
     }
   }, {
     key: "getRule",
     value: function getRule(name, state) {
-      var rules = this.rules;
+      var rules = this._rules;
       var _iteratorNormalCompletion3 = true;
       var _didIteratorError3 = false;
       var _iteratorError3 = undefined;
@@ -10248,9 +10245,9 @@ var Interpreter = function () {
 
       var rule = rules[name];
       if (rule == null) {
-        return this.defaultRule;
+        return this._defaultRule;
       } else if (rule.isBlock && state.preventBlock) {
-        return this.preventBlockRule;
+        return this._preventBlockRule;
       }
       return rule;
     }
