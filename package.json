@@ -31,12 +31,12 @@
   },
   "scripts": {
     "test": "mocha --require babel-polyfill --require babel-register",
-    "test-watch": "nodemon --ignore 'dist/*.js' --exec yarn run test",
+    "test-watch": "nodemon --ignore 'dist/**/*' --exec yarn run test",
     "lint": "eslint src test playground/*.js playground/src",
-    "lint-watch": "nodemon --ignore 'dist/*.js' --exec yarn run lint",
+    "lint-watch": "nodemon --ignore 'dist/**/*' --exec yarn run lint",
     "build": "webpack",
     "build-minified": "NODE_ENV=\"production\" webpack",
-    "build-watch": "nodemon --ignore 'dist/*.js' --exec yarn run build",
+    "build-watch": "nodemon --ignore 'dist/**/*' --exec yarn run build",
     "prepublish": "npm run build && npm run build-minified"
   },
   "peerDependencies": {
