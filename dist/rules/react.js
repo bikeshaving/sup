@@ -344,7 +344,7 @@ var imageRule = {
         return null;
       }
       var src = groups[0].data.text.trim();
-      var alt = groups[1] ? groups[1].data.text.trim() : "";
+      var alt = groups[1] ? groups[1].data.text.trim() || " " : " ";
       return _react2.default.createElement("img", { src: src, alt: alt, key: token.position.start.offset });
     }
   }

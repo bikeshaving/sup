@@ -184,7 +184,7 @@ const imageRule = {
         return null;
       }
       const src = groups[0].data.text.trim();
-      const alt = groups[1] ? groups[1].data.text.trim() : "";
+      const alt = groups[1] ? groups[1].data.text.trim() || " " : " ";
       return <img src={src} alt={alt} key={token.position.start.offset} />;
     },
   },

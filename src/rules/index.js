@@ -265,7 +265,7 @@ const imageRule = {
         return "";
       }
       const src = groups[0].data.text.trim();
-      const alt = groups[1] ? groups[1].data.html.trim() : "";
+      const alt = groups[1] ? groups[1].data.html.trim() || " " : " ";
       return `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`;
     },
   },

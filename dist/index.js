@@ -10609,7 +10609,7 @@ var imageRule = {
         return "";
       }
       var src = groups[0].data.text.trim();
-      var alt = groups[1] ? groups[1].data.html.trim() : "";
+      var alt = groups[1] ? groups[1].data.html.trim() || " " : " ";
       return "<img" + (src ? " src=\"" + src + "\"" : "") + (alt ? " alt=\"" + alt + "\"" : "") + ">";
     }
   }
