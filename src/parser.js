@@ -13,13 +13,9 @@ const Newline = createToken({
 
 const Tag = createToken({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
 
-const LeftCurly = createToken({
-  name: "LeftCurly",
-  pattern: /{/,
-  start_chars_hint: ["{"],
-});
+const LeftCurly = createToken({ name: "LeftCurly", pattern: /\{/ });
 
-const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
+const RightCurly = createToken({ name: "RightCurly", pattern: /\}/ });
 
 // NOTE: equivalent regex for backtick group: /(`+)([^`]*\1`*)?/
 let prevFence = null;
@@ -258,7 +254,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     const contents = this.visit(ctx.curlyContents);
     const start = getStart(leftCurly);
     let end;
-    if (ctx.rightCurly) {
+    if (ctx.RightCurly) {
       end = getEnd(ctx.RightCurly[0]);
     } else if (contents[contents.length - 1]) {
       end = contents[contents.length - 1].position.end;

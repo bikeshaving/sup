@@ -5956,13 +5956,9 @@ var Newline = (0, _chevrotain.createToken)({
 
 var Tag = (0, _chevrotain.createToken)({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
 
-var LeftCurly = (0, _chevrotain.createToken)({
-  name: "LeftCurly",
-  pattern: /{/,
-  start_chars_hint: ["{"]
-});
+var LeftCurly = (0, _chevrotain.createToken)({ name: "LeftCurly", pattern: /\{/ });
 
-var RightCurly = (0, _chevrotain.createToken)({ name: "RightCurly", pattern: /}/ });
+var RightCurly = (0, _chevrotain.createToken)({ name: "RightCurly", pattern: /\}/ });
 
 // NOTE: equivalent regex for backtick group: /(`+)([^`]*\1`*)?/
 var prevFence = null;
@@ -6199,7 +6195,7 @@ var JSONSupVisitor = function (_BaseSupVisitor) {
       var contents = this.visit(ctx.curlyContents);
       var start = getStart(leftCurly);
       var end = void 0;
-      if (ctx.rightCurly) {
+      if (ctx.RightCurly) {
         end = getEnd(ctx.RightCurly[0]);
       } else if (contents[contents.length - 1]) {
         end = contents[contents.length - 1].position.end;
