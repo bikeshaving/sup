@@ -6195,7 +6195,7 @@ var JSONSupVisitor = function (_BaseSupVisitor) {
       var contents = this.visit(ctx.curlyContents);
       var start = getStart(leftCurly);
       var end = void 0;
-      if (ctx.RightCurly) {
+      if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
         end = getEnd(ctx.RightCurly[0]);
       } else if (contents[contents.length - 1]) {
         end = contents[contents.length - 1].position.end;
@@ -6244,7 +6244,7 @@ var JSONSupVisitor = function (_BaseSupVisitor) {
       }
       var start = getStart(ctx.Fence[0]);
       var end = void 0;
-      if (ctx.Fence[1]) {
+      if (ctx.Fence[1] && !ctx.Fence[1].isInsertedInRecovery) {
         end = getEnd(ctx.Fence[1]);
       } else if (contents[contents.length - 1]) {
         end = contents[contents.length - 1].position.end;

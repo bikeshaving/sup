@@ -254,7 +254,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     const contents = this.visit(ctx.curlyContents);
     const start = getStart(leftCurly);
     let end;
-    if (ctx.RightCurly) {
+    if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
       end = getEnd(ctx.RightCurly[0]);
     } else if (contents[contents.length - 1]) {
       end = contents[contents.length - 1].position.end;
@@ -297,7 +297,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     }
     const start = getStart(ctx.Fence[0]);
     let end;
-    if (ctx.Fence[1]) {
+    if (ctx.Fence[1] && !ctx.Fence[1].isInsertedInRecovery) {
       end = getEnd(ctx.Fence[1]);
     } else if (contents[contents.length - 1]) {
       end = contents[contents.length - 1].position.end;
