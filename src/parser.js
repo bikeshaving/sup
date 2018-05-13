@@ -11,7 +11,11 @@ const Newline = createToken({
   line_breaks: true,
 });
 
-const Tag = createToken({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
+const Tag = createToken({
+  name: "Tag",
+  pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/,
+  line_breaks: true,
+});
 
 const LeftCurly = createToken({ name: "LeftCurly", pattern: /\{/ });
 

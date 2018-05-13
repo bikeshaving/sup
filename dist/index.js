@@ -5954,7 +5954,11 @@ var Newline = (0, _chevrotain.createToken)({
   line_breaks: true
 });
 
-var Tag = (0, _chevrotain.createToken)({ name: "Tag", pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/ });
+var Tag = (0, _chevrotain.createToken)({
+  name: "Tag",
+  pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/,
+  line_breaks: true
+});
 
 var LeftCurly = (0, _chevrotain.createToken)({ name: "LeftCurly", pattern: /\{/ });
 
