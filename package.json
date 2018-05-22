@@ -4,6 +4,22 @@
   "main": "dist/index.js",
   "license": "UNLICENSED",
   "private": true,
+  "scripts": {
+    "test": "mocha --require babel-polyfill --require babel-register",
+    "test-watch": "nodemon --ignore 'dist/**/*' --exec yarn run test",
+    "lint": "eslint src test playground/*.js playground/src",
+    "lint-watch": "nodemon --ignore 'dist/**/*' --exec yarn run lint",
+    "build": "webpack",
+    "build-minified": "NODE_ENV=\"production\" webpack",
+    "build-watch": "nodemon --ignore 'dist/**/*' --exec yarn run build",
+    "prepublish": "npm run build && npm run build-minified"
+  },
+  "dependencies": {
+    "chevrotain": "^3.2.0"
+  },
+  "peerDependencies": {
+    "react": "^16.2.0"
+  },
   "devDependencies": {
     "babel-cli": "^6.26.0",
     "babel-core": "^6.26.3",
@@ -24,22 +40,5 @@
     "nodemon": "^1.14.12",
     "prettier": "^1.11.1",
     "webpack": "^3.11.0"
-  },
-  "dependencies": {
-    "chevrotain": "^3.2.0",
-    "react": "^16.3.2"
-  },
-  "scripts": {
-    "test": "mocha --require babel-polyfill --require babel-register",
-    "test-watch": "nodemon --ignore 'dist/**/*' --exec yarn run test",
-    "lint": "eslint src test playground/*.js playground/src",
-    "lint-watch": "nodemon --ignore 'dist/**/*' --exec yarn run lint",
-    "build": "webpack",
-    "build-minified": "NODE_ENV=\"production\" webpack",
-    "build-watch": "nodemon --ignore 'dist/**/*' --exec yarn run build",
-    "prepublish": "npm run build && npm run build-minified"
-  },
-  "peerDependencies": {
-    "react": "^16.2.0"
   }
 }
