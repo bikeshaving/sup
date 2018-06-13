@@ -1,1 +1,1 @@
-module.exports = require("../dist/rules/react");
+module.exports = require("../lib/rules/react");

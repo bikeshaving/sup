@@ -7,8 +7,12 @@ node_modules
 # testing
 /coverage
 
+# build
+/lib
+/dist
+
 # production
-/playground/.next
+.next
 
 # misc
 .DS_Store

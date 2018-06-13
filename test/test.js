@@ -138,10 +138,10 @@ describe("parse", () => {
       "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>",
     );
 
-    const code = "aaa \\code`bbb` ccc";
+    const code = "aaa \\code|bbb| ccc";
     assert.equal(
-      interpreter.parse(code).html,
       "<p>aaa <code>bbb</code> ccc</p>",
+      interpreter.parse(code).html,
     );
 
     assert.equal(
@@ -154,7 +154,7 @@ describe("parse", () => {
 
     assert.equal(
       interpreter.parse(
-        "\\codeblock{javascript}`\n   console.log('hi')\n\n   `",
+        "\\codeblock{javascript}|\n   console.log('hi')\n\n   |",
       ).html,
       "<pre><code class=\"hljs language-javascript\">   console.log('hi')\n\n   </code></pre>",
     );

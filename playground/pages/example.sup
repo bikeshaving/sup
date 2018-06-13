@@ -30,15 +30,8 @@ Wow!
 \end
 
 \h3 Code
-Embed \code`inline`- and \code`block`-level code snippets!
+Embed \code|inline|- and \code|block|-level code snippets!
 
-\codeblock{javascript}```
+\codeblock{javascript}|||
 console.log("See?!");
-```
-
-\h3 Tables
-
-\begin table
-  \| a \| b \| c
-  \| 100 \| 200 \| 300
-\end
+|||

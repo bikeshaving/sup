@@ -2,7 +2,7 @@ import { createToken, Lexer, Parser } from "chevrotain";
 
 const RegularText = createToken({
   name: "RegularText",
-  pattern: /[^\\{}`\r\n]+/,
+  pattern: /[^\\{}|\r\n]+/,
 });
 
 const Newline = createToken({
@@ -13,69 +13,67 @@ const Newline = createToken({
 
 const Tag = createToken({
   name: "Tag",
-  pattern: /\\([\s\\{}`]|[^\s\\{}`]+)/,
+  pattern: /\\([\s\\{}|]|[^\s\\{}|]+)/,
   line_breaks: true,
 });
 
-const LeftCurly = createToken({ name: "LeftCurly", pattern: /\{/ });
+const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
 
-const RightCurly = createToken({ name: "RightCurly", pattern: /\}/ });
+const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
 
-// NOTE: equivalent regex for backtick group: /(`+)([^`]*\1`*)?/
+// equivalent regex for escape group: /(\|+)([^\|]*\1\|*)?/
 let prevFence = null;
-function matchFence(text, startOffset) {
-  let fence = "";
-  let offset = startOffset;
-  while (text[offset] === "`") {
-    fence += text[offset];
-    offset += 1;
-  }
-  if (fence === "") {
-    return null;
-  }
-  prevFence = prevFence == null ? fence : null;
-  return [fence];
-}
 
-const Fence = createToken({
-  name: "Fence",
-  pattern: matchFence,
-  start_chars_hint: ["`"],
+const EscapeFence = createToken({
+  name: "EscapeFence",
+  pattern(text, startOffset) {
+    let fence = "";
+    let offset = startOffset;
+    while (text[offset] === "|") {
+      fence += text[offset];
+      offset += 1;
+    }
+    if (fence === "") {
+      return null;
+    }
+    prevFence = prevFence == null ? fence : null;
+    return [fence];
+  },
+  start_chars_hint: ["|"],
 });
-Fence.LABEL = "'`'";
 
-function matchFencedContents(text, startOffset) {
-  let nextFence = "";
-  let offset = startOffset;
-  let contents = "";
-  while (
-    prevFence != null &&
-    text[offset] != null &&
-    (nextFence.length < prevFence.length || text[offset] === "`")
-  ) {
-    nextFence = text[offset] === "`" ? nextFence + text[offset] : "";
-    contents += text[offset];
-    offset += 1;
-  }
-  contents = contents.replace(new RegExp(nextFence + "$"), "");
-  if (contents === "") {
-    return null;
-  }
-  return [contents];
-}
-
-const FenceContents = createToken({
-  name: "FenceContents",
-  pattern: matchFencedContents,
+const EscapeContents = createToken({
+  name: "EscapeContents",
+  pattern(text, startOffset) {
+    let nextFence = "";
+    let offset = startOffset;
+    let contents = "";
+    while (
+      prevFence != null &&
+      text[offset] != null &&
+      (nextFence.length < prevFence.length || text[offset] === "|")
+    ) {
+      nextFence = text[offset] === "|" ? nextFence + text[offset] : "";
+      contents += text[offset];
+      offset += 1;
+    }
+    if (nextFence.length) {
+      contents = contents.slice(0, -nextFence.length);
+    }
+    if (contents === "") {
+      return null;
+    }
+    return [contents];
+  },
   line_breaks: true,
 });
 
 const tokens = [
-  FenceContents,
+  EscapeContents,
   Tag,
   LeftCurly,
   RightCurly,
-  Fence,
+  EscapeFence,
   RegularText,
   Newline,
 ];
@@ -96,8 +94,6 @@ class SupParser extends Parser {
   constructor(input) {
     super(input, tokens, {
       recoveryEnabled: true,
-      // This will automatically create a Concrete Syntax Tree
-      // You can inspect this structure in the output window.
       outputCst: true,
     });
 
@@ -129,19 +125,19 @@ class SupParser extends Parser {
         this.OR([
           {
             ALT: () => {
-              this.SUBRULE(this.curlyGroup);
+              this.SUBRULE(this.group);
             },
           },
           {
             ALT: () => {
-              this.SUBRULE(this.backtickGroup);
+              this.SUBRULE(this.escapeGroup);
             },
           },
         ]);
       });
     });
 
-    this.RULE("curlyContents", () => {
+    this.RULE("groupContents", () => {
       this.MANY(() => {
         this.OR([
           {
@@ -158,23 +154,23 @@ class SupParser extends Parser {
       });
     });
 
-    this.RULE("curlyGroup", () => {
+    this.RULE("group", () => {
       this.CONSUME(LeftCurly);
-      this.SUBRULE(this.curlyContents);
+      this.SUBRULE(this.groupContents);
       this.CONSUME(RightCurly);
     });
 
-    this.RULE("backtickGroup", () => {
-      this.CONSUME(Fence);
-      this.CONSUME(FenceContents);
-      this.CONSUME2(Fence);
+    this.RULE("escapeGroup", () => {
+      this.CONSUME(EscapeFence);
+      this.CONSUME(EscapeContents);
+      this.CONSUME2(EscapeFence);
     });
 
-    Parser.performSelfAnalysis(this);
+    this.performSelfAnalysis();
   }
 }
 
-const parser = new SupParser([], { outputCst: true });
+const parser = new SupParser(tokens);
 
 function getStart(token) {
   return {
@@ -238,24 +234,21 @@ class JSONSupVisitor extends BaseSupVisitor {
     const name = tagName.image.slice(1);
     const start = getStart(tagName);
     const end = getEnd(tagName);
-    const curlyGroups = ctx.curlyGroup
-      ? ctx.curlyGroup.map((t) => this.visit(t))
+    const groups = ctx.group ? ctx.group.map((t) => this.visit(t)) : [];
+    const escapeGroups = ctx.escapeGroup
+      ? ctx.escapeGroup.map((t) => this.visit(t))
       : [];
-    const backtickGroups = ctx.backtickGroup
-      ? ctx.backtickGroup.map((t) => this.visit(t))
-      : [];
-    const groups = curlyGroups.concat(backtickGroups).sort(nodeCompare);
     return {
       type: "tag",
       name,
-      groups,
+      groups: groups.concat(escapeGroups).sort(nodeCompare),
       position: { start, end },
     };
   }
 
-  curlyGroup(ctx) {
+  group(ctx) {
     const leftCurly = ctx.LeftCurly[0];
-    const contents = this.visit(ctx.curlyContents);
+    const contents = this.visit(ctx.groupContents);
     const start = getStart(leftCurly);
     let end;
     if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
@@ -272,7 +265,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     };
   }
 
-  curlyContents(ctx) {
+  groupContents(ctx) {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -287,22 +280,22 @@ class JSONSupVisitor extends BaseSupVisitor {
     return texts.concat(tags).sort(nodeCompare);
   }
 
-  backtickGroup(ctx) {
+  escapeGroup(ctx) {
     const contents = [];
-    if (ctx.FenceContents) {
+    if (ctx.EscapeContents) {
       contents.push({
         type: "text",
-        text: ctx.FenceContents[0].image,
+        text: ctx.EscapeContents[0].image,
         position: {
-          start: getStart(ctx.FenceContents[0]),
-          end: getEnd(ctx.FenceContents[0]),
+          start: getStart(ctx.EscapeContents[0]),
+          end: getEnd(ctx.EscapeContents[0]),
         },
       });
     }
-    const start = getStart(ctx.Fence[0]);
+    const start = getStart(ctx.EscapeFence[0]);
     let end;
-    if (ctx.Fence[1] && !ctx.Fence[1].isInsertedInRecovery) {
-      end = getEnd(ctx.Fence[1]);
+    if (ctx.EscapeFence[1] && !ctx.EscapeFence[1].isInsertedInRecovery) {
+      end = getEnd(ctx.EscapeFence[1]);
     } else if (contents[contents.length - 1]) {
       end = contents[contents.length - 1].position.end;
     } else {
