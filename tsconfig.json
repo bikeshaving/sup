@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "outDir": "lib",
+    "lib": ["ES2017"],
+    "declaration": true,
+    "strictNullChecks": true,
+    "emitDeclarationOnly": true,
+    "moduleResolution": "node"
+  },
+  "include": ["src/**/*", "test/**/*"]
+}

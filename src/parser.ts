@@ -17,53 +17,63 @@ const Tag = createToken({
   line_breaks: true,
 });
 
-const LeftCurly = createToken({ name: "LeftCurly", pattern: /{/ });
+const LeftCurly = createToken({
+  name: "LeftCurly",
+  pattern: /{/,
+});
 
-const RightCurly = createToken({ name: "RightCurly", pattern: /}/ });
+const RightCurly = createToken({
+  name: "RightCurly",
+  pattern: /}/,
+});
 
 // equivalent regex for escape group: /(\|+)([^\|]*\1\|*)?/
-let prevFence = null;
+let prevFence: string | null = null;
 
 const EscapeFence = createToken({
   name: "EscapeFence",
-  pattern(text, startOffset) {
-    let fence = "";
-    let offset = startOffset;
-    while (text[offset] === "|") {
-      fence += text[offset];
-      offset += 1;
-    }
-    if (fence === "") {
-      return null;
-    }
-    prevFence = prevFence == null ? fence : null;
-    return [fence];
+  pattern: {
+    exec(text, startOffset) {
+      let fence = "";
+      let offset = startOffset;
+      while (text[offset] === "|") {
+        fence += text[offset];
+        offset += 1;
+      }
+      if (fence === "") {
+        return null as any;
+      }
+      prevFence = prevFence == null ? fence : null;
+      return [fence] as any;
+    },
   },
   start_chars_hint: ["|"],
 });
 
 const EscapeContents = createToken({
   name: "EscapeContents",
-  pattern(text, startOffset) {
-    let nextFence = "";
-    let offset = startOffset;
-    let contents = "";
-    while (
-      prevFence != null &&
-      text[offset] != null &&
-      (nextFence.length < prevFence.length || text[offset] === "|")
-    ) {
-      nextFence = text[offset] === "|" ? nextFence + text[offset] : "";
-      contents += text[offset];
-      offset += 1;
-    }
-    if (nextFence.length) {
-      contents = contents.slice(0, -nextFence.length);
-    }
-    if (contents === "") {
-      return null;
-    }
-    return [contents];
+  pattern: {
+    exec(text, startOffset) {
+      let nextFence = "";
+      let offset = startOffset;
+      let contents = "";
+      while (
+        prevFence != null &&
+        text[offset] != null &&
+        (nextFence.length < prevFence.length || text[offset] === "|")
+      ) {
+        nextFence = text[offset] === "|" ? nextFence + text[offset] : "";
+        contents += text[offset];
+        offset += 1;
+      }
+      if (nextFence.length) {
+        contents = contents.slice(0, -nextFence.length);
+      }
+      if (contents === "") {
+        return null as any;
+      }
+      return [contents] as any;
+    },
   },
   line_breaks: true,
 });
@@ -78,10 +88,7 @@ const tokens = [
   Newline,
 ];
 
-const SupLexer = new Lexer(tokens, {
-  positionTracking: "full",
-  debug: !(process && process.env && process.env.NODE_ENV === "production"),
-});
+const SupLexer = new Lexer(tokens, { positionTracking: "full" });
 
 function tokenize(text) {
   // NOTE: we need to make sure to reset token function closure between lexes
@@ -91,88 +98,94 @@ function tokenize(text) {
 }
 
 class SupParser extends Parser {
+  public document = this.RULE("document", () => {
+    this.MANY(() => {
+      this.OR([
+        {
+          ALT: () => {
+            this.CONSUME(RegularText);
+          },
+        },
+        {
+          ALT: () => {
+            this.CONSUME(Newline);
+          },
+        },
+        {
+          ALT: () => {
+            this.SUBRULE(this.tag);
+          },
+        },
+      ]);
+    });
+  });
+
+  protected tag = this.RULE("tag", () => {
+    this.CONSUME(Tag);
+    this.MANY(() => {
+      this.OR([
+        {
+          ALT: () => {
+            this.SUBRULE(this.group);
+          },
+        },
+        {
+          ALT: () => {
+            this.SUBRULE(this.escapeGroup);
+          },
+        },
+      ]);
+    });
+  });
+
+  protected groupContents = this.RULE("groupContents", () => {
+    this.MANY(() => {
+      this.OR([
+        {
+          ALT: () => {
+            this.CONSUME(RegularText);
+          },
+        },
+        {
+          ALT: () => {
+            this.SUBRULE(this.tag);
+          },
+        },
+      ]);
+    });
+  });
+
+  protected group = this.RULE("group", () => {
+    this.CONSUME(LeftCurly);
+    this.SUBRULE(this.groupContents);
+    this.CONSUME(RightCurly);
+  });
+
+  protected escapeGroup = this.RULE("escapeGroup", () => {
+    this.CONSUME(EscapeFence);
+    this.CONSUME(EscapeContents);
+    this.CONSUME2(EscapeFence);
+  });
+
   constructor(input) {
     super(input, tokens, {
       recoveryEnabled: true,
       outputCst: true,
     });
 
-    this.RULE("document", () => {
-      this.MANY(() => {
-        this.OR([
-          {
-            ALT: () => {
-              this.CONSUME(RegularText);
-            },
-          },
-          {
-            ALT: () => {
-              this.CONSUME(Newline);
-            },
-          },
-          {
-            ALT: () => {
-              this.SUBRULE(this.tag);
-            },
-          },
-        ]);
-      });
-    });
-
-    this.RULE("tag", () => {
-      this.CONSUME(Tag);
-      this.MANY(() => {
-        this.OR([
-          {
-            ALT: () => {
-              this.SUBRULE(this.group);
-            },
-          },
-          {
-            ALT: () => {
-              this.SUBRULE(this.escapeGroup);
-            },
-          },
-        ]);
-      });
-    });
-
-    this.RULE("groupContents", () => {
-      this.MANY(() => {
-        this.OR([
-          {
-            ALT: () => {
-              this.CONSUME(RegularText);
-            },
-          },
-          {
-            ALT: () => {
-              this.SUBRULE(this.tag);
-            },
-          },
-        ]);
-      });
-    });
-
-    this.RULE("group", () => {
-      this.CONSUME(LeftCurly);
-      this.SUBRULE(this.groupContents);
-      this.CONSUME(RightCurly);
-    });
-
-    this.RULE("escapeGroup", () => {
-      this.CONSUME(EscapeFence);
-      this.CONSUME(EscapeContents);
-      this.CONSUME2(EscapeFence);
-    });
-
     this.performSelfAnalysis();
   }
 }
 
-const parser = new SupParser(tokens);
+const parser = new SupParser([]);
 
-function getStart(token) {
+interface Location {
+  offset: number;
+  line: number;
+  col: number;
+}
+
+function getStart(token): Location {
   return {
     offset: token.startOffset,
     line: token.startLine - 1,
@@ -180,7 +193,7 @@ function getStart(token) {
   };
 }
 
-function getEnd(token) {
+function getEnd(token): Location {
   return {
     offset: token.endOffset,
     line: token.endLine - 1,
@@ -194,13 +207,41 @@ function nodeCompare(a, b) {
   return a.position.start.offset - b.position.start.offset;
 }
 
+export interface Position {
+  start: Location;
+  end: Location;
+}
+
+export interface AbstractToken {
+  type: string;
+  position: Position;
+}
+
+export interface TextToken extends AbstractToken {
+  type: "text";
+  text: string;
+}
+
+export interface GroupToken extends AbstractToken {
+  type: "group";
+  contents: Token[];
+}
+
+export interface TagToken extends AbstractToken {
+  type: "tag";
+  name: string;
+  groups: GroupToken[];
+}
+
+export type Token = TextToken | GroupToken | TagToken;
+
 class JSONSupVisitor extends BaseSupVisitor {
   constructor() {
     super();
     this.validateVisitor();
   }
 
-  document(ctx) {
+  public document(ctx): Token[] {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -229,7 +270,7 @@ class JSONSupVisitor extends BaseSupVisitor {
       .sort(nodeCompare);
   }
 
-  tag(ctx) {
+  public tag(ctx): TagToken {
     const tagName = ctx.Tag[0];
     const name = tagName.image.slice(1);
     const start = getStart(tagName);
@@ -246,7 +287,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     };
   }
 
-  group(ctx) {
+  public group(ctx): GroupToken {
     const leftCurly = ctx.LeftCurly[0];
     const contents = this.visit(ctx.groupContents);
     const start = getStart(leftCurly);
@@ -265,7 +306,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     };
   }
 
-  groupContents(ctx) {
+  public groupContents(ctx): Token[] {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -280,8 +321,8 @@ class JSONSupVisitor extends BaseSupVisitor {
     return texts.concat(tags).sort(nodeCompare);
   }
 
-  escapeGroup(ctx) {
-    const contents = [];
+  public escapeGroup(ctx): GroupToken {
+    const contents: Token[] = [];
     if (ctx.EscapeContents) {
       contents.push({
         type: "text",

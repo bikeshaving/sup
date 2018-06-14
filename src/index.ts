@@ -1,4 +1,4 @@
-import { parse } from "./parser";
 import Interpreter from "./interpreter";
+import { parse } from "./parser";
 
 export { parse, Interpreter };

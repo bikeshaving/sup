@@ -681,7 +681,7 @@ export const defaultRule = {
         });
       }
       return token.groups.reduce(
-        (errors, group) => errors.concat(group.data.errors || []),
+        (newErrors, group) => newErrors.concat(group.data.errors || []),
         errors,
       );
     },
@@ -695,4 +695,10 @@ export const defaultRule = {
       return b != null ? a.concat(b) : a;
     },
   },
+};
+
+export const initial = {
+  errors: [],
+  html: "",
+  text: "",
 };

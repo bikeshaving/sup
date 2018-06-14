@@ -1,13 +1,13 @@
 import React from "react";
 
-export function trim(arr) {
+export function trim(arr: string | any[]) {
   if (typeof arr === "string") {
     return arr.trim();
   } else if (arr == null || arr.length === 0 || React.isValidElement(arr)) {
     return arr;
   }
   if (arr.length === 1) {
-    let elem = arr[0];
+    const elem = arr[0];
     if (typeof elem === "string") {
       arr = [elem.trim()];
     }

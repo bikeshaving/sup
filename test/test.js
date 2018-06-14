@@ -3,8 +3,8 @@ import { use, assert } from "chai";
 import chaiExclude from "chai-exclude";
 use(chaiExclude);
 
-import { parse } from "../src/parser";
-import { Interpreter } from "../src/index";
+import { parse } from "../lib/parser";
+import { Interpreter } from "../lib/index";
 import fs from "fs";
 import path from "path";
 
@@ -14,9 +14,9 @@ describe("parse", () => {
       path.join(__dirname, "./fixtures/hello-world.sup"),
       "utf8",
     );
-    const json = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.json"),
-    );
+    const json = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.json"))
+      .toString();
     assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup).tokens, [
       "position",
     ]);
@@ -28,9 +28,9 @@ describe("parse", () => {
       path.join(__dirname, "./fixtures/hello-world.sup"),
       "utf8",
     );
-    const json = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world-grouped.json"),
-    );
+    const json = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world-grouped.json"))
+      .toString();
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
       interpreter.groupTokens(parse(sup).tokens),
@@ -44,10 +44,12 @@ describe("parse", () => {
       path.join(__dirname, "./fixtures/lists.sup"),
       "utf8",
     );
-    const json = fs.readFileSync(
-      path.join(__dirname, "./fixtures/lists-grouped.json"),
-      "utf8",
-    );
+    const json = fs
+      .readFileSync(
+        path.join(__dirname, "./fixtures/lists-grouped.json"),
+        "utf8",
+      )
+      .toString();
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
       interpreter.groupTokens(parse(sup).tokens),
@@ -64,14 +66,12 @@ describe("parse", () => {
 
   it("should produce text", () => {
     const interpreter = new Interpreter();
-    const text = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.txt"),
-      "utf8",
-    );
-    const sup = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8",
-    );
+    const text = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.txt"), "utf8")
+      .toString();
+    const sup = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
+      .toString();
     assert.equal(text, interpreter.parse(sup).text);
   });
 
@@ -82,14 +82,12 @@ describe("parse", () => {
       "<p>poop</p><p>poop</p>",
     );
 
-    const helloWorldSup = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.sup"),
-      "utf8",
-    );
-    const helloWorldHtml = fs.readFileSync(
-      path.join(__dirname, "./fixtures/hello-world.html"),
-      "utf8",
-    );
+    const helloWorldSup = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
+      .toString();
+    const helloWorldHtml = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.html"), "utf8")
+      .toString();
     assert.equal(
       interpreter.parse(helloWorldSup).html,
       helloWorldHtml.replace(/\n$/, ""),
@@ -106,19 +104,17 @@ describe("parse", () => {
       "<p>a <strong>b</strong> <em>c</em> d</p>",
     );
 
-    const links = fs.readFileSync(
-      path.join(__dirname, "./fixtures/links.sup"),
-      "utf8",
-    );
+    const links = fs
+      .readFileSync(path.join(__dirname, "./fixtures/links.sup"), "utf8")
+      .toString();
     assert.equal(
       interpreter.parse(links).html,
       '<p>Visit <a href="http://google.com">Google</a> to start surfing the world wide web.</p><p>Or not (<a href="http://google.com">http://google.com</a>).</p>',
     );
 
-    const blockquote = fs.readFileSync(
-      path.join(__dirname, "./fixtures/blockquote.sup"),
-      "utf8",
-    );
+    const blockquote = fs
+      .readFileSync(path.join(__dirname, "./fixtures/blockquote.sup"), "utf8")
+      .toString();
     assert.equal(
       interpreter.parse(blockquote).html,
       "<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>",
@@ -129,10 +125,9 @@ describe("parse", () => {
       "<p>bad edge case! bad</p>",
     );
 
-    const lists = fs.readFileSync(
-      path.join(__dirname, "./fixtures/lists.sup"),
-      "utf8",
-    );
+    const lists = fs
+      .readFileSync(path.join(__dirname, "./fixtures/lists.sup"), "utf8")
+      .toString();
     assert.equal(
       interpreter.parse(lists).html,
       "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>",
