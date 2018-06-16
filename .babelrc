@@ -6,6 +6,7 @@
   ],
   "plugins": [
     "@babel/plugin-proposal-numeric-separator",
-    "@babel/plugin-proposal-class-properties"
+    "@babel/plugin-proposal-class-properties",
+    "babel-plugin-chevrotain-serialize"
   ]
 }

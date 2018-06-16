@@ -1,5 +1,5 @@
 import { createToken, Lexer, Parser } from "chevrotain";
-
+ 
 const RegularText = createToken({
   name: "RegularText",
   pattern: /[^\\{}|\r\n]+/,
@@ -11,9 +11,10 @@ const Newline = createToken({
   line_breaks: true,
 });
 
+export const tagRegex = /\\([\s\\{}|]|[^\s\\{}|]+)/;
 const Tag = createToken({
   name: "Tag",
-  pattern: /\\([\s\\{}|]|[^\s\\{}|]+)/,
+  pattern: tagRegex,
   line_breaks: true,
 });
 
@@ -27,9 +28,10 @@ const RightCurly = createToken({
   pattern: /}/,
 });
 
-// equivalent regex for escape group: /(\|+)([^\|]*\1\|*)?/
-let prevFence: string | null = null;
+// equivalent regex for escape group
+export const escapeGroupRegex = /(\|+)([^|]+)?(\1\|*)?/;
 
+let prevFence: string | null = null;
 const EscapeFence = createToken({
   name: "EscapeFence",
   pattern: {
@@ -217,6 +219,11 @@ export interface AbstractToken {
   position: Position;
 }
 
+export interface RootToken extends AbstractToken {
+  type: "root";
+  text: "";
+}
+
 export interface TextToken extends AbstractToken {
   type: "text";
   text: string;
@@ -225,6 +232,7 @@ export interface TextToken extends AbstractToken {
 export interface GroupToken extends AbstractToken {
   type: "group";
   contents: Token[];
+  raw?: string;
 }
 
 export interface TagToken extends AbstractToken {
@@ -294,7 +302,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     let end;
     if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
       end = getEnd(ctx.RightCurly[0]);
-    } else if (contents[contents.length - 1]) {
+    } else if (contents.length) {
       end = contents[contents.length - 1].position.end;
     } else {
       end = start;
@@ -337,7 +345,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     let end;
     if (ctx.EscapeFence[1] && !ctx.EscapeFence[1].isInsertedInRecovery) {
       end = getEnd(ctx.EscapeFence[1]);
-    } else if (contents[contents.length - 1]) {
+    } else if (contents.length) {
       end = contents[contents.length - 1].position.end;
     } else {
       end = start;

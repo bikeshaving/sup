@@ -1,4 +1,8 @@
 import Interpreter from "./interpreter";
-import { parse } from "./parser";
+import { escapeGroupRegex, parse, tagRegex } from "./parser";
 
-export { parse, Interpreter };
+export {
+  tagRegex,
+  escapeGroupRegex,
+  Interpreter,
+};

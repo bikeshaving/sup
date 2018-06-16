@@ -1,6 +1,6 @@
 import React from "react";
 
-export function trim(arr: string | any[]) {
+export function trim(arr: string | React.ReactElement[]) {
   if (typeof arr === "string") {
     return arr.trim();
   } else if (arr == null || arr.length === 0 || React.isValidElement(arr)) {

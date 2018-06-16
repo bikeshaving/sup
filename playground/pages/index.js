@@ -23,7 +23,7 @@ import hljsSup from "./highlight.js-sup";
 hljs.registerLanguage("sup", hljsSup);
 
 import "./main.css";
-import { Interpreter } from "suplang";
+import { Interpreter } from "../../lib/index";
 
 const editorStyles = css`
   width: 100%;
