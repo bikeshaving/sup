@@ -100,7 +100,7 @@ function tokenize(text) {
 }
 
 class SupParser extends Parser {
-  public document = this.RULE("document", () => {
+  public root = this.RULE("root", () => {
     this.MANY(() => {
       this.OR([
         {
@@ -170,10 +170,7 @@ class SupParser extends Parser {
   });
 
   constructor(input) {
-    super(input, tokens, {
-      recoveryEnabled: true,
-      outputCst: true,
-    });
+    super(input, tokens, { recoveryEnabled: true, outputCst: true });
 
     this.performSelfAnalysis();
   }
@@ -203,8 +200,6 @@ function getEnd(token): Location {
   };
 }
 
-const BaseSupVisitor = parser.getBaseCstVisitorConstructor();
-
 function nodeCompare(a, b) {
   return a.position.start.offset - b.position.start.offset;
 }
@@ -221,7 +216,7 @@ export interface AbstractToken {
 
 export interface RootToken extends AbstractToken {
   type: "root";
-  text: "";
+  contents: Token[];
 }
 
 export interface TextToken extends AbstractToken {
@@ -230,9 +225,9 @@ export interface TextToken extends AbstractToken {
 }
 
 export interface GroupToken extends AbstractToken {
-  type: "group";
+  type: "group" | "escapeGroup";
   contents: Token[];
-  raw?: string;
+  raw: string;
 }
 
 export interface TagToken extends AbstractToken {
@@ -241,15 +236,36 @@ export interface TagToken extends AbstractToken {
   groups: GroupToken[];
 }
 
-export type Token = TextToken | GroupToken | TagToken;
+export type Token = RootToken | TextToken | GroupToken | TagToken;
 
-class JSONSupVisitor extends BaseSupVisitor {
+function getTokenRaw(token: Token): string {
+  switch (token.type) {
+    case "root":
+      return getContentsRaw(token.contents);
+    case "text":
+      return token.text;
+    case "tag":
+      return "\\" + token.name;
+    case "group":
+    case "escapeGroup":
+      return getContentsRaw(token.contents);
+    default:
+      const _never: never = token;
+      throw new Error("non-exhaustive match");
+  }
+}
+
+function getContentsRaw(contents: Token[]): string {
+  return contents.map((t) => getTokenRaw(t)).join("");
+}
+
+class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   constructor() {
     super();
     this.validateVisitor();
   }
 
-  public document(ctx): Token[] {
+  public root(ctx): Token[] {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -309,6 +325,7 @@ class JSONSupVisitor extends BaseSupVisitor {
     }
     return {
       type: "group",
+      raw: getContentsRaw(contents),
       contents,
       position: { start, end },
     };
@@ -330,35 +347,34 @@ class JSONSupVisitor extends BaseSupVisitor {
   }
 
   public escapeGroup(ctx): GroupToken {
-    const contents: Token[] = [];
+    let contents;
     if (ctx.EscapeContents) {
-      contents.push({
+      contents = {
         type: "text",
         text: ctx.EscapeContents[0].image,
         position: {
           start: getStart(ctx.EscapeContents[0]),
           end: getEnd(ctx.EscapeContents[0]),
         },
-      });
+      };
     }
     const start = getStart(ctx.EscapeFence[0]);
     let end;
     if (ctx.EscapeFence[1] && !ctx.EscapeFence[1].isInsertedInRecovery) {
       end = getEnd(ctx.EscapeFence[1]);
-    } else if (contents.length) {
-      end = contents[contents.length - 1].position.end;
+    } else if (contents) {
+      end = contents.position.end;
     } else {
       end = start;
     }
     return {
-      type: "group",
-      contents,
+      type: "escapeGroup",
+      raw: contents.text,
+      contents: contents ? [contents] : [],
       position: { start, end },
     };
   }
 }
-
-const visitor = new JSONSupVisitor();
 
 function formatLexerError(error) {
   const start = {
@@ -389,16 +405,15 @@ function formatParserError(error) {
   };
 }
 
+const visitor = new JSONSupVisitor();
+
 export function parse(text) {
   const lexResult = tokenize(text);
   parser.input = lexResult.tokens;
-  const result = parser.document();
+  const result = parser.root();
   const errors = [
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return {
-    errors,
-    tokens: visitor.visit(result),
-  };
+  return { errors, tokens: visitor.visit(result) };
 }
