@@ -116,14 +116,14 @@ export default class Interpreter {
   public defaultRule;
   public preventBlockRule;
 
-  protected _rules;
-  protected _defaultRule;
-  protected _preventBlockRule;
+  protected unboundRules = {};
+  protected unboundDefaultRule = {};
+  protected unboundPreventBlockRule = {};
 
   constructor(options: {
     defaultRule?: object,
     rules?: object,
-    initial?: any[]
+    initial?: any,
   } = {}) {
     this.extend({
       defaultRule: options.defaultRule || defaults.defaultRule,
@@ -132,35 +132,34 @@ export default class Interpreter {
     });
   }
 
-  public extend({ defaultRule, rules, initial }): Interpreter {
+  public extend({ defaultRule, rules, initial }): void {
     this.initial = { ...this.initial, ...initial };
-    this.defaultRule = {
-      ...this.defaultRule,
+    this.unboundDefaultRule = {
+      ...this.unboundDefaultRule,
       ...defaultRule,
       isDefaultRule: true,
     };
-    this.preventBlockRule = {
-      ...this.defaultRule,
+    this.unboundPreventBlockRule = {
+      ...this.unboundDefaultRule,
       isPreventBlockRule: true,
     };
-    this.rules = mergeRules(this.rules, rules);
+    this.unboundRules = mergeRules(this.unboundRules, rules);
     const outputs = Object.keys(this.initial);
-    this._rules = prepareRules(this.rules, this.defaultRule, outputs);
-    this._defaultRule = bindOutputMethods(this.defaultRule, outputs);
-    this._preventBlockRule = bindOutputMethods(this.preventBlockRule, outputs);
-    return this;
+    this.rules = prepareRules(this.unboundRules, this.unboundDefaultRule, outputs);
+    this.defaultRule = bindOutputMethods(this.unboundDefaultRule, outputs);
+    this.preventBlockRule = bindOutputMethods(this.unboundPreventBlockRule, outputs);
   }
 
   public getRule(name, state) {
-    let rules = this._rules;
+    let rules = this.rules;
     for (const parent of state.namepath) {
       rules = { ...rules, ...rules[parent].childRules };
     }
     const rule = rules[name];
     if (rule == null) {
-      return this._defaultRule;
+      return this.defaultRule;
     } else if (rule.isBlock && state.preventBlock) {
-      return this._preventBlockRule;
+      return this.preventBlockRule;
     }
     return rule;
   }
@@ -204,7 +203,7 @@ export default class Interpreter {
   };
 
   public groupTokens(tokens, rule?, state?) {
-    rule = rule || this.defaultRule;
+    rule = rule || this.unboundDefaultRule;
     return this._runTokens(tokens, rule, state, this._group);
   }
 
@@ -236,7 +235,7 @@ export default class Interpreter {
   };
 
   public interpretTokens(tokens, rule?, state?) {
-    rule = rule || { ...this.defaultRule, isBlock: true };
+    rule = rule || { ...this.unboundDefaultRule, isBlock: true };
     const lines = this._runTokens(tokens, rule, state, this._interpret);
     return joinLines(lines, rule);
   }

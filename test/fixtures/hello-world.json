@@ -2,6 +2,7 @@
   {
     "type": "tag",
     "name": "begin",
+    "text": "\\begin",
     "groups": []
   },
   {
@@ -16,7 +17,8 @@
   {
     "groups": [],
     "name": "h1",
-    "type": "tag"
+    "type": "tag",
+    "text": "\\h1"
   },
   {
     "text": " Document title",
@@ -34,15 +36,18 @@
   {
     "type": "tag",
     "name": "b",
+    "text": "\\b",
     "groups": [
       {
         "type": "group",
+        "rawContents": "sample",
         "contents": [
           {
             "type": "text",
             "text": "sample"
           }
-        ]
+        ],
+        "text": "{sample}"
       }
     ]
   },
@@ -58,6 +63,7 @@
   {
     "groups": [],
     "name": "h2",
+    "text": "\\h2",
     "type": "tag"
   },
   {
@@ -72,6 +78,7 @@
   {
     "type": "tag",
     "name": "end",
+    "text": "\\end",
     "groups": []
   },
   {

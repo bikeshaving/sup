@@ -1,3 +1,4 @@
+import { createImplicitGroup, createImplicitTag } from "../parser";
 export function splitTokensBeforeWhere(tokens, fn) {
   const before = [];
   let beginCount = 0;
@@ -21,29 +22,6 @@ export function splitTokensBeforeWhere(tokens, fn) {
   return [before, after];
 }
 
-export function makeImplicitGroup(contents) {
-  const start = contents[0].position && contents[0].position.start;
-  const end =
-    contents[contents.length - 1].position &&
-    contents[contents.length - 1].position.end;
-  return {
-    type: "group",
-    implicit: true,
-    contents,
-    position: { start, end },
-  };
-}
-
-export function makeImplicitTag(tagName, groups, position = {}) {
-  return {
-    type: "tag",
-    name: tagName,
-    implicit: true,
-    groups,
-    position,
-  };
-}
-
 const beginRule = {
   isBlock: true,
   childState(state) {
@@ -56,9 +34,12 @@ const beginRule = {
   },
   group(token, tokens, interpreter, state) {
     [token, tokens] = this.defaultRule.group.apply(this, arguments);
-    const tagName = token.groups[0]
-      ? interpreter.interpretTokens(token.groups[0].contents).text.trim()
-      : "";
+    const childTagRef = token.groups[0];
+    if (!childTagRef) {
+      return [token, tokens];
+    }
+    const childTagName = childTagRef.rawContents.trim();
+    const childRule = interpreter.getRule(childTagName, state);
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
       // TODO: stop hard-coding
@@ -66,16 +47,15 @@ const beginRule = {
     );
     let childGroups = token.groups.slice(1);
     if (contents.length) {
-      childGroups = childGroups.concat([makeImplicitGroup(contents)]);
+      childGroups = childGroups.concat([createImplicitGroup(contents)]);
     }
-    const childRule = interpreter.getRule(tagName, state);
     if (childRule.isBlock) {
-      const childTag = makeImplicitTag(
-        tagName,
+      const childTag = createImplicitTag(
+        childTagName,
         childGroups,
-        token.groups[0] ? token.groups[0].position : null,
+        childTagRef,
       );
-      const group = makeImplicitGroup([childTag]);
+      const group = createImplicitGroup([childTag]);
       token = { ...token, groups: token.groups.slice(0, 1).concat([group]) };
     } else {
       token = {
@@ -287,7 +267,7 @@ const itemRule = {
       (t) => interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
-      const group = makeImplicitGroup(contents);
+      const group = createImplicitGroup(contents);
       token = { ...token, groups: token.groups.concat([group]) };
       return [token, tokens1];
     }
@@ -398,114 +378,6 @@ const codeblockRule = {
   },
 };
 
-const tableCellRule = {
-  group(token, tokens, interpreter, state) {
-    const [contents, tokens1] = splitTokensBeforeWhere(
-      tokens,
-      (t) => t.newline || interpreter.getRule(t.name, state) === this,
-    );
-    if (contents.length) {
-      const group = makeImplicitGroup(contents);
-      token = { ...token, groups: token.groups.concat([group]) };
-      return [token, tokens1];
-    }
-    return [token, tokens];
-  },
-  html: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return "<td></td>";
-      }
-      const children = groups[groups.length - 1].data.html.trim();
-      return `<td>${children}</td>`;
-    },
-  },
-};
-
-const tableHeaderCellRule = {
-  group(token, tokens, interpreter, state) {
-    const [contents, tokens1] = splitTokensBeforeWhere(
-      tokens,
-      (t) => t.newline || interpreter.getRule(t.name, state) === this,
-    );
-    if (contents.length) {
-      const group = makeImplicitGroup(contents);
-      token = { ...token, groups: token.groups.concat([group]) };
-      return [token, tokens1];
-    }
-    return [token, tokens];
-  },
-  html: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return "<th></th>";
-      }
-      const children = groups[groups.length - 1].data.html.trim();
-      return `<th>${children}</th>`;
-    },
-  },
-};
-
-const tableHeaderRule = {
-  isBlock: true,
-  html: {
-    line(line) {
-      if (line.data.html.trim()) {
-        return `<tr>${line.data.html.trim()}</tr>`;
-      }
-      return "";
-    },
-  },
-  childRules: {
-    "|": tableHeaderCellRule,
-  },
-};
-
-const tableRule = {
-  isBlock: true,
-  group(token, tokens) {
-    const groups = token.groups;
-    if (groups.length === 0) {
-      return [token, tokens];
-    }
-    const [before, after] = splitTokensBeforeWhere(
-      groups[groups.length - 1].contents,
-      (t) => t.type === "tag" || t.text.trim(),
-    );
-    const headerTag = makeImplicitTag("__header", [], null);
-    const contents = before.concat([headerTag]).concat(after);
-    token = {
-      ...token,
-      groups: token.groups.concat([makeImplicitGroup(contents)]),
-    };
-    return [token, tokens];
-  },
-  html: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return "";
-      }
-      const children = groups[groups.length - 1].data.html.trim();
-      return `<table>${children}</table>`;
-    },
-    line(line) {
-      if (!line.wrap) {
-        return line.data.html;
-      } else if (line.data.html.trim()) {
-        return `<tr>${line.data.html.trim()}</tr>`;
-      }
-      return "";
-    },
-  },
-  childRules: {
-    "|": tableCellRule,
-    __header: tableHeaderRule,
-  },
-};
-
 const escapeRule = {
   text: {
     tag(token) {
@@ -575,7 +447,6 @@ export const rules = {
   blockquote: blockquoteRule,
   code: codeRule,
   codeblock: codeblockRule,
-  table: tableRule,
   ...escapeRules,
 };
 
@@ -588,7 +459,7 @@ export const defaultRule = {
         (t) => t.newline,
       );
       if (contents.length > 0) {
-        const groups = token.groups.concat([makeImplicitGroup(contents)]);
+        const groups = token.groups.concat([createImplicitGroup(contents)]);
         token = { ...token, groups };
       }
       return [token, tokens1];

@@ -90,13 +90,12 @@ const tokens = [
   Newline,
 ];
 
-const SupLexer = new Lexer(tokens, { positionTracking: "full" });
-
+const lexer = new Lexer(tokens, { positionTracking: "full" });
 function tokenize(text) {
   // NOTE: we need to make sure to reset token function closure between lexes
-  // Do not call SupLexer.tokenize directly.
+  // Do not call lexer.tokenize directly.
   prevFence = null;
-  return SupLexer.tokenize(text);
+  return lexer.tokenize(text);
 }
 
 class SupParser extends Parser {
@@ -212,6 +211,8 @@ export interface Position {
 export interface AbstractToken {
   type: string;
   position: Position;
+  text: string;
+  implicit?: boolean;
 }
 
 export interface RootToken extends AbstractToken {
@@ -221,13 +222,7 @@ export interface RootToken extends AbstractToken {
 
 export interface TextToken extends AbstractToken {
   type: "text";
-  text: string;
-}
-
-export interface GroupToken extends AbstractToken {
-  type: "group" | "escapeGroup";
-  contents: Token[];
-  raw: string;
+  newline?: boolean;
 }
 
 export interface TagToken extends AbstractToken {
@@ -236,27 +231,58 @@ export interface TagToken extends AbstractToken {
   groups: GroupToken[];
 }
 
-export type Token = RootToken | TextToken | GroupToken | TagToken;
-
-function getTokenRaw(token: Token): string {
-  switch (token.type) {
-    case "root":
-      return getContentsRaw(token.contents);
-    case "text":
-      return token.text;
-    case "tag":
-      return "\\" + token.name;
-    case "group":
-    case "escapeGroup":
-      return getContentsRaw(token.contents);
-    default:
-      const _never: never = token;
-      throw new Error("non-exhaustive match");
-  }
+export interface GroupToken extends AbstractToken {
+  type: "group" | "escapeGroup";
+  contents: ContentToken[];
+  rawContents: string;
 }
 
-function getContentsRaw(contents: Token[]): string {
-  return contents.map((t) => getTokenRaw(t)).join("");
+export type ContentToken = TextToken | TagToken;
+
+export type Token = RootToken | ContentToken | GroupToken;
+
+export function createImplicitTag(
+  tagName: string,
+  groups: GroupToken[],
+  refToken: Token,
+): TagToken {
+  return {
+    type: "tag",
+    name: tagName,
+    text: refToken.text,
+    implicit: true,
+    groups,
+    position: refToken.position
+  };
+}
+
+function getRawContents(contents: ContentToken[]): string {
+  return contents.map((token) => {
+    if (token.type === "text") {
+      return token.text;
+    } else if (token.type === "tag") {
+      return token.text + token.groups.map((group) => group.text).join("");
+    }
+    const _never: never = token;
+    throw new Error("non-exhaustive match");
+  }).join("");
+}
+
+export function createImplicitGroup(contents: ContentToken[]): GroupToken {
+  if (!contents.length) {
+    throw new Error("passed empty array into createImplicitGroup");
+  }
+  const start = contents[0].position.start;
+  const end = contents[contents.length - 1].position.end;
+  const text = getRawContents(contents);
+  return {
+    type: "group",
+    text,
+    position: { start, end },
+    contents,
+    rawContents: text,
+    implicit: true,
+  };
 }
 
 class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
@@ -265,7 +291,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     this.validateVisitor();
   }
 
-  public root(ctx): Token[] {
+  public root(ctx, params): Token[] {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -287,33 +313,34 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
+    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
     return texts
       .concat(newlines)
       .concat(tags)
       .sort(nodeCompare);
   }
 
-  public tag(ctx): TagToken {
-    const tagName = ctx.Tag[0];
-    const name = tagName.image.slice(1);
-    const start = getStart(tagName);
-    const end = getEnd(tagName);
-    const groups = ctx.group ? ctx.group.map((t) => this.visit(t)) : [];
+  public tag(ctx, params): TagToken {
+    const tag = ctx.Tag[0];
+    const name = tag.image.slice(1);
+    const start = getStart(tag);
+    const end = getEnd(tag);
+    const groups = ctx.group ? ctx.group.map((t) => this.visit(t, params)) : [];
     const escapeGroups = ctx.escapeGroup
-      ? ctx.escapeGroup.map((t) => this.visit(t))
+      ? ctx.escapeGroup.map((t) => this.visit(t, params))
       : [];
     return {
       type: "tag",
-      name,
+      name: tag.image.slice(1),
+      text: tag.image,
       groups: groups.concat(escapeGroups).sort(nodeCompare),
       position: { start, end },
     };
   }
 
-  public group(ctx): GroupToken {
+  public group(ctx, params): GroupToken {
     const leftCurly = ctx.LeftCurly[0];
-    const contents = this.visit(ctx.groupContents);
+    const contents = this.visit(ctx.groupContents, params);
     const start = getStart(leftCurly);
     let end;
     if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
@@ -321,17 +348,23 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     } else if (contents.length) {
       end = contents[contents.length - 1].position.end;
     } else {
-      end = start;
+      end = getEnd(leftCurly);
     }
     return {
       type: "group",
-      raw: getContentsRaw(contents),
+      text: params.input.slice(start.offset, end.offset + 1),
       contents,
+      rawContents: contents.length
+        ? params.input.slice(
+          contents[0].position.start.offset,
+          contents[contents.length - 1].position.end.offset + 1
+        )
+        : "",
       position: { start, end },
     };
   }
 
-  public groupContents(ctx): Token[] {
+  public groupContents(ctx, params): Token[] {
     const texts = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -342,11 +375,11 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
+    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
     return texts.concat(tags).sort(nodeCompare);
   }
 
-  public escapeGroup(ctx): GroupToken {
+  public escapeGroup(ctx, params): GroupToken {
     let contents;
     if (ctx.EscapeContents) {
       contents = {
@@ -365,18 +398,24 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     } else if (contents) {
       end = contents.position.end;
     } else {
-      end = start;
+      end = getEnd(ctx.EscapeFence[0]);
     }
     return {
       type: "escapeGroup",
-      raw: contents.text,
+      text: params.input.slice(start.offset, end.offset + 1),
       contents: contents ? [contents] : [],
+      rawContents: contents ? contents.text : "",
       position: { start, end },
     };
   }
 }
 
-function formatLexerError(error) {
+export interface ParseError {
+  message: string;
+  position: Position;
+}
+
+function formatLexerError(error): ParseError {
   const start = {
     offset: error.offset,
     line: error.line - 1,
@@ -394,7 +433,7 @@ function formatLexerError(error) {
   };
 }
 
-function formatParserError(error) {
+function formatParserError(error): ParseError {
   const start = getStart(error.token);
   const end = error.resyncedTokens.length
     ? getEnd(error.resyncedTokens[error.resyncedTokens.length - 1])
@@ -407,13 +446,18 @@ function formatParserError(error) {
 
 const visitor = new JSONSupVisitor();
 
-export function parse(text) {
-  const lexResult = tokenize(text);
+export interface ParseResult {
+  errors: ParseError[];
+  tokens: Token[];
+}
+
+export function parse(input: string): ParseResult {
+  const lexResult = tokenize(input);
   parser.input = lexResult.tokens;
   const result = parser.root();
   const errors = [
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return { errors, tokens: visitor.visit(result) };
+  return { errors, tokens: visitor.visit(result, { input }) };
 }

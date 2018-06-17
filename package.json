@@ -6,8 +6,8 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc",
-    "build": "babel src --out-dir lib --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
-    "pretest": "yarn run build",
+    "build": "babel src --out-dir lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
+    "pretest": "yarn run typecheck && yarn run build",
     "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json src/**/*.{js,ts,tsx} test/**/*.{js,ts,tsx}"
   },

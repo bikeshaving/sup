@@ -2,10 +2,13 @@
   {
     "type": "tag",
     "name": "begin",
+    "text": "\\begin",
     "groups": [
       {
         "type": "group",
         "implicit": true,
+        "text": " steps",
+        "rawContents": " steps",
         "contents": [
           {
             "type": "text",
@@ -16,15 +19,20 @@
       {
         "type": "group",
         "implicit": true,
+        "rawContents": " steps\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
+        "text": " steps\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
         "contents": [
           {
             "type": "tag",
             "name": "steps",
+            "text": " steps",
             "implicit": true,
             "groups": [
               {
                 "type": "group",
                 "implicit": true,
+                "rawContents": "\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
+                "text": "\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
                 "contents": [
                   {
                     "type": "text",
@@ -38,10 +46,13 @@
                   {
                     "type": "tag",
                     "name": "-",
+                    "text": "\\-",
                     "groups": [
                       {
                         "type": "group",
                         "implicit": true,
+                        "rawContents": " Item 1\n  ",
+                        "text": " Item 1\n  ",
                         "contents": [
                           {
                             "type": "text",
@@ -63,10 +74,13 @@
                   {
                     "type": "tag",
                     "name": "-",
+                    "text": "\\-",
                     "groups": [
                       {
                         "type": "group",
                         "implicit": true,
+                        "rawContents": " Item 2\n  ",
+                        "text": " Item 2\n  ",
                         "contents": [
                           {
                             "type": "text",
@@ -88,10 +102,13 @@
                   {
                     "type": "tag",
                     "name": "-",
+                    "text": "\\-",
                     "groups": [
                       {
                         "type": "group",
                         "implicit": true,
+                        "rawContents": " Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  ",
+                        "text": " Item 3\n  \\begin points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  ",
                         "contents": [
                           {
                             "type": "text",
@@ -109,10 +126,13 @@
                           {
                             "type": "tag",
                             "name": "begin",
+                            "text": "\\begin",
                             "groups": [
                               {
                                 "type": "group",
                                 "implicit": true,
+                                "rawContents": " points",
+                                "text": " points",
                                 "contents": [
                                   {
                                     "type": "text",
@@ -123,15 +143,20 @@
                               {
                                 "type": "group",
                                 "implicit": true,
+                                "rawContents": " points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
+                                "text": " points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
                                 "contents": [
                                   {
                                     "type": "tag",
                                     "name": "points",
+                                    "text": " points",
                                     "implicit": true,
                                     "groups": [
                                       {
                                         "type": "group",
                                         "implicit": true,
+                                        "rawContents": "\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
+                                        "text": "\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
                                         "contents": [
                                           {
                                             "type": "text",
@@ -145,10 +170,13 @@
                                           {
                                             "type": "tag",
                                             "name": "-",
+                                            "text": "\\-",
                                             "groups": [
                                               {
                                                 "type": "group",
                                                 "implicit": true,
+                                                "rawContents": " Sub-item 1\n    ",
+                                                "text": " Sub-item 1\n    ",
                                                 "contents": [
                                                   {
                                                     "type": "text",
@@ -170,10 +198,13 @@
                                           {
                                             "type": "tag",
                                             "name": "-",
+                                            "text": "\\-",
                                             "groups": [
                                               {
                                                 "type": "group",
                                                 "implicit": true,
+                                                "rawContents": " Sub-item 2\n  ",
+                                                "text": " Sub-item 2\n  ",
                                                 "contents": [
                                                   {
                                                     "type": "text",
@@ -203,6 +234,7 @@
                           {
                             "type": "tag",
                             "name": "end",
+                            "text": "\\end",
                             "groups": []
                           },
                           {
@@ -221,10 +253,13 @@
                   {
                     "type": "tag",
                     "name": "-",
+                    "text": "\\-",
                     "groups": [
                       {
                         "type": "group",
                         "implicit": true,
+                        "rawContents": " Item 4\n  Item 4 continues\n",
+                        "text": " Item 4\n  Item 4 continues\n",
                         "contents": [
                           {
                             "type": "text",
@@ -259,6 +294,7 @@
   {
     "type": "tag",
     "name": "end",
+    "text": "\\end",
     "groups": []
   },
   {
