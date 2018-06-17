@@ -1,16 +1,27 @@
 {
   "extends": [
-    "tslint:recommended",
+    "tslint:latest",
     "tslint-config-prettier"
   ],
   "rules": {
-    "variable-name": false,
+    "prettier": {
+      "options": {
+        "trailingComma": "all",
+        "arrowParens": "always"
+      }
+    },
     "object-literal-sort-keys": false,
     "interface-name": false,
     "max-classes-per-file": false
   },
+  "rulesDirectory": ["tslint-plugin-prettier"],
   "jsRules": {
-    "variable-name": false,
+    "prettier": {
+      "options": {
+        "trailingComma": "all",
+        "arrowParens": "always"
+      }
+    },
     "object-literal-sort-keys": false,
     "interface-name": false,
     "max-classes-per-file": false

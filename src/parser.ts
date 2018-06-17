@@ -1,5 +1,5 @@
 import { createToken, Lexer, Parser } from "chevrotain";
- 
+
 const RegularText = createToken({
   name: "RegularText",
   pattern: /[^\\{}|\r\n]+/,
@@ -252,20 +252,22 @@ export function createImplicitTag(
     text: refToken.text,
     implicit: true,
     groups,
-    position: refToken.position
+    position: refToken.position,
   };
 }
 
 function getRawContents(contents: ContentToken[]): string {
-  return contents.map((token) => {
-    if (token.type === "text") {
-      return token.text;
-    } else if (token.type === "tag") {
-      return token.text + token.groups.map((group) => group.text).join("");
-    }
-    const _never: never = token;
-    throw new Error("non-exhaustive match");
-  }).join("");
+  return contents
+    .map((token) => {
+      if (token.type === "text") {
+        return token.text;
+      } else if (token.type === "tag") {
+        return token.text + token.groups.map((group) => group.text).join("");
+      }
+      const neverToken: never = token;
+      throw new Error("non-exhaustive match");
+    })
+    .join("");
 }
 
 export function createImplicitGroup(contents: ContentToken[]): GroupToken {
@@ -356,9 +358,9 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       contents,
       rawContents: contents.length
         ? params.input.slice(
-          contents[0].position.start.offset,
-          contents[contents.length - 1].position.end.offset + 1
-        )
+            contents[0].position.start.offset,
+            contents[contents.length - 1].position.end.offset + 1,
+          )
         : "",
       position: { start, end },
     };

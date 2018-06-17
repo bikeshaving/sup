@@ -9,7 +9,7 @@
     "build": "babel src --out-dir lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
     "pretest": "yarn run typecheck && yarn run build",
     "test": "mocha --require @babel/register",
-    "lint": "tslint -c tslint.json src/**/*.{js,ts,tsx} test/**/*.{js,ts,tsx}"
+    "lint": "tslint -c tslint.json src/**/*.{ts,tsx,js} test/**/*.{ts,tsx,js}"
   },
   "dependencies": {
     "chevrotain": "^3.5.0",
@@ -34,6 +34,7 @@
     "prettier": "^1.13.5",
     "tslint": "^5.10.0",
     "tslint-config-prettier": "^1.13.0",
+    "tslint-plugin-prettier": "^1.3.0",
     "typescript": "^2.9.2"
   }
 }

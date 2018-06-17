@@ -48,7 +48,7 @@ function prepareRules(rules, defaultRule, outputs) {
       ...defaultRule,
       ...nextRule,
       defaultRule,
-      isDefaultRule: false
+      isDefaultRule: false,
     };
     rule = outputs.reduce(
       (merged, output) => ({
@@ -61,11 +61,7 @@ function prepareRules(rules, defaultRule, outputs) {
     if (rule.childRules) {
       rule = {
         ...rule,
-        childRules: prepareRules(
-          rule.childRules,
-          defaultRule,
-          outputs,
-        ),
+        childRules: prepareRules(rule.childRules, defaultRule, outputs),
       };
     }
     return { ...prepared, [name]: rule };
@@ -120,11 +116,13 @@ export default class Interpreter {
   protected unboundDefaultRule = {};
   protected unboundPreventBlockRule = {};
 
-  constructor(options: {
-    defaultRule?: object,
-    rules?: object,
-    initial?: any,
-  } = {}) {
+  constructor(
+    options: {
+      defaultRule?: object;
+      rules?: object;
+      initial?: any;
+    } = {},
+  ) {
     this.extend({
       defaultRule: options.defaultRule || defaults.defaultRule,
       rules: options.rules || defaults.rules,
@@ -145,9 +143,16 @@ export default class Interpreter {
     };
     this.unboundRules = mergeRules(this.unboundRules, rules);
     const outputs = Object.keys(this.initial);
-    this.rules = prepareRules(this.unboundRules, this.unboundDefaultRule, outputs);
+    this.rules = prepareRules(
+      this.unboundRules,
+      this.unboundDefaultRule,
+      outputs,
+    );
     this.defaultRule = bindOutputMethods(this.unboundDefaultRule, outputs);
-    this.preventBlockRule = bindOutputMethods(this.unboundPreventBlockRule, outputs);
+    this.preventBlockRule = bindOutputMethods(
+      this.unboundPreventBlockRule,
+      outputs,
+    );
   }
 
   public getRule(name, state) {
@@ -164,11 +169,28 @@ export default class Interpreter {
     return rule;
   }
 
-  public _runTokens(tokens, rule, state, fn) {
+  public parse(text) {
+    const parseResult = parse(text);
+    let result = this.groupTokens(parseResult.tokens);
+    result = this.interpretTokens(result);
+    return {
+      ...result,
+      errors: parseResult.errors.concat(result.errors || []),
+    };
+  }
+
+  protected runTokens(tokens, rule, state, method) {
     state = state || { preventBlock: false, namepath: [] };
     let result;
     let token;
-    [result, token, tokens] = fn(null, null, tokens, rule, state);
+    [result, token, tokens] = method.call(
+      this,
+      null,
+      null,
+      tokens,
+      rule,
+      state,
+    );
     while (tokens.length > 0) {
       token = tokens[0];
       tokens = tokens.slice(1);
@@ -181,12 +203,19 @@ export default class Interpreter {
       } else {
         throw new Error(`Unexpected token type: ${token.type}`);
       }
-      [result, token, tokens] = fn(result, token, tokens, childRule, state);
+      [result, token, tokens] = method.call(
+        this,
+        result,
+        token,
+        tokens,
+        childRule,
+        state,
+      );
     }
     return result;
   }
 
-  public _group = (result, token, tokens, rule, state) => {
+  protected groupInternal(result, token, tokens, rule, state) {
     if (result == null) {
       return [[], token, tokens];
     } else if (token.type === "tag") {
@@ -200,14 +229,14 @@ export default class Interpreter {
     }
     result.push(token);
     return [result, token, tokens];
-  };
-
-  public groupTokens(tokens, rule?, state?) {
-    rule = rule || this.unboundDefaultRule;
-    return this._runTokens(tokens, rule, state, this._group);
   }
 
-  public _interpret = (lines, token, tokens, rule, state) => {
+  protected groupTokens(tokens, rule?, state?) {
+    rule = rule || this.unboundDefaultRule;
+    return this.runTokens(tokens, rule, state, this.groupInternal);
+  }
+
+  protected interpretInternal(lines, token, tokens, rule, state) {
     if (lines == null) {
       lines = [{ data: { ...this.initial }, wrap: true }];
     } else if (token.type === "text") {
@@ -232,21 +261,11 @@ export default class Interpreter {
       }
     }
     return [lines, token, tokens];
-  };
-
-  public interpretTokens(tokens, rule?, state?) {
-    rule = rule || { ...this.unboundDefaultRule, isBlock: true };
-    const lines = this._runTokens(tokens, rule, state, this._interpret);
-    return joinLines(lines, rule);
   }
 
-  public parse(text) {
-    const parseResult = parse(text);
-    let result = this.groupTokens(parseResult.tokens);
-    result = this.interpretTokens(result);
-    return {
-      ...result,
-      errors: parseResult.errors.concat(result.errors || []),
-    };
+  protected interpretTokens(tokens, rule?, state?) {
+    rule = rule || { ...this.unboundDefaultRule, isBlock: true };
+    const lines = this.runTokens(tokens, rule, state, this.interpretInternal);
+    return joinLines(lines, rule);
   }
 }
