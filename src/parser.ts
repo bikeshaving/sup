@@ -170,7 +170,6 @@ class SupParser extends Parser {
 
   constructor(input) {
     super(input, tokens, { recoveryEnabled: true, outputCst: true });
-
     this.performSelfAnalysis();
   }
 }
@@ -212,12 +211,6 @@ export interface AbstractToken {
   type: string;
   position: Position;
   text: string;
-  implicit?: boolean;
-}
-
-export interface RootToken extends AbstractToken {
-  type: "root";
-  contents: Token[];
 }
 
 export interface TextToken extends AbstractToken {
@@ -229,17 +222,19 @@ export interface TagToken extends AbstractToken {
   type: "tag";
   name: string;
   groups: GroupToken[];
+  implicit?: boolean;
 }
 
 export interface GroupToken extends AbstractToken {
   type: "group" | "escapeGroup";
   contents: ContentToken[];
   rawContents: string;
+  implicit?: boolean;
 }
 
 export type ContentToken = TextToken | TagToken;
 
-export type Token = RootToken | ContentToken | GroupToken;
+export type Token = ContentToken | GroupToken;
 
 export function createImplicitTag(
   tagName: string,
@@ -293,8 +288,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     this.validateVisitor();
   }
 
-  public root(ctx, params): Token[] {
-    const texts = ctx.RegularText
+  protected root(ctx, params): ContentToken[] {
+    const texts: TextToken[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
           text: t.image,
@@ -304,7 +299,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const newlines = ctx.Newline
+    const newlines: TextToken[] = ctx.Newline
       ? ctx.Newline.map((t) => ({
           type: "text",
           text: t.image,
@@ -315,32 +310,33 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
-    return texts
-      .concat(newlines)
-      .concat(tags)
-      .sort(nodeCompare);
+    const tags: TagToken[] = ctx.tag
+      ? ctx.tag.map((t) => this.visit(t, params))
+      : [];
+    return [...texts, ...newlines, ...tags].sort(nodeCompare);
   }
 
-  public tag(ctx, params): TagToken {
+  protected tag(ctx, params): TagToken {
     const tag = ctx.Tag[0];
     const name = tag.image.slice(1);
     const start = getStart(tag);
     const end = getEnd(tag);
-    const groups = ctx.group ? ctx.group.map((t) => this.visit(t, params)) : [];
-    const escapeGroups = ctx.escapeGroup
+    const groups: GroupToken[] = ctx.group
+      ? ctx.group.map((t) => this.visit(t, params))
+      : [];
+    const escapeGroups: GroupToken[] = ctx.escapeGroup
       ? ctx.escapeGroup.map((t) => this.visit(t, params))
       : [];
     return {
       type: "tag",
       name: tag.image.slice(1),
       text: tag.image,
-      groups: groups.concat(escapeGroups).sort(nodeCompare),
+      groups: [...groups, ...escapeGroups].sort(nodeCompare),
       position: { start, end },
     };
   }
 
-  public group(ctx, params): GroupToken {
+  protected group(ctx, params): GroupToken {
     const leftCurly = ctx.LeftCurly[0];
     const contents = this.visit(ctx.groupContents, params);
     const start = getStart(leftCurly);
@@ -366,8 +362,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     };
   }
 
-  public groupContents(ctx, params): Token[] {
-    const texts = ctx.RegularText
+  protected groupContents(ctx, params): ContentToken[] {
+    const texts: TextToken[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
           text: t.image,
@@ -377,11 +373,11 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
-    return texts.concat(tags).sort(nodeCompare);
+    const tags: TagToken[] = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
+    return [ ...texts, ...tags ].sort(nodeCompare);
   }
 
-  public escapeGroup(ctx, params): GroupToken {
+  protected escapeGroup(ctx, params): GroupToken {
     let contents;
     if (ctx.EscapeContents) {
       contents = {
