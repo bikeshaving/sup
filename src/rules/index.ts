@@ -1,6 +1,15 @@
-import { createImplicitGroup, createImplicitTag } from "../parser";
-export function splitTokensBeforeWhere(tokens, fn) {
-  const before = [];
+import {
+  ContentToken,
+  createImplicitGroup,
+  createImplicitTag,
+  ParseError,
+} from "../parser";
+
+export function splitTokensBeforeWhere(
+  tokens: ContentToken[],
+  fn: (ContentToken) => boolean,
+) {
+  const before: ContentToken[] = [];
   let beginCount = 0;
   let found = -1;
   for (let i = 0; i < tokens.length; i++) {
@@ -9,11 +18,13 @@ export function splitTokensBeforeWhere(tokens, fn) {
       found = i;
       break;
     } else {
-      // TODO: stop hard-coding
-      if (token.name === "begin") {
-        beginCount++;
-      } else if (token.name === "end") {
-        beginCount = Math.max(0, beginCount - 1);
+      if (token.type === "tag") {
+        // TODO: stop hard-coding "begin" and "end"
+        if (token.name === "begin") {
+          beginCount++;
+        } else if (token.name === "end") {
+          beginCount = Math.max(0, beginCount - 1);
+        }
       }
       before.push(token);
     }
@@ -24,15 +35,15 @@ export function splitTokensBeforeWhere(tokens, fn) {
 
 const beginRule = {
   isBlock: true,
-  childState(state) {
+  childState(state: any) {
     state = this.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  nextState(state) {
+  nextState(state: any) {
     state = this.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, state) {
+  group(token, tokens, state: any) {
     [token, tokens] = this.defaultRule.group.apply(this, arguments);
     const childTagRef = token.groups[0];
     if (!childTagRef) {
@@ -42,7 +53,7 @@ const beginRule = {
     const childRule = this.interpreter.getRule(childTagName, state);
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      // TODO: stop hard-coding
+      // TODO: stop hard-coding "end"
       (t) => t.name === "end",
     );
     let childGroups = token.groups.slice(1);
@@ -60,7 +71,7 @@ const beginRule = {
     } else {
       token = {
         ...token,
-        groups: token.groups.slice(0, 1).concat(childGroups),
+        groups: [...token.groups.slice(0, 1), ...childGroups],
       };
     }
     return [token, tokens1];
@@ -539,13 +550,13 @@ export const defaultRule = {
   },
   errors: {
     tag(token) {
-      const errors = [];
-      if (this.isPreventBlockRule) {
+      const errors: ParseError[] = [];
+      if (this === this.interpreter.preventBlockRule) {
         errors.push({
-          message: `"${token.name}" can only appear at the start of a line`,
+          message: `"${token.name}" is a block rule and cannot appear here`,
           position: token.position,
         });
-      } else if (this.isDefaultRule) {
+      } else if (this === this.interpreter.defaultRule) {
         errors.push({
           message: `Unknown tag "${token.name}"`,
           position: token.position,

@@ -373,8 +373,10 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags: TagToken[] = ctx.tag ? ctx.tag.map((t) => this.visit(t, params)) : [];
-    return [ ...texts, ...tags ].sort(nodeCompare);
+    const tags: TagToken[] = ctx.tag
+      ? ctx.tag.map((t) => this.visit(t, params))
+      : [];
+    return [...texts, ...tags].sort(nodeCompare);
   }
 
   protected escapeGroup(ctx, params): GroupToken {

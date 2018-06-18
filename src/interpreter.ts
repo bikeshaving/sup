@@ -1,5 +1,27 @@
-import { parse } from "./parser";
+import { ContentToken, parse, TagToken, TextToken } from "./parser";
 import * as defaults from "./rules/index";
+
+export interface OutputBuilder<T> {
+  tag(token: TagToken, state: any): T;
+  text(token: TextToken, state: any): T;
+  line(output: T, i: number): T;
+  join(output1: T, output2: T): T;
+}
+
+export interface Rule {
+  defaultRule?: Rule;
+  preventBlockRule?: Rule;
+  isBlock?: boolean;
+  outputs: { [outputName: string]: OutputBuilder<any> };
+  group(
+    token: TagToken,
+    tokens: ContentToken[],
+    state: any,
+  ): [TagToken, ContentToken[]];
+  childState(state: any): any;
+  textState(state: any): any;
+  nextState(state: any): any;
+}
 
 function mergeRules(oldRules = {}, newRules = {}) {
   return Object.keys(newRules).reduce(
@@ -48,7 +70,6 @@ function prepareRules(rules, defaultRule, outputs) {
       ...defaultRule,
       ...nextRule,
       defaultRule,
-      isDefaultRule: false,
     };
     rule = outputs.reduce(
       (merged, output) => ({
@@ -137,11 +158,9 @@ export default class Interpreter {
       ...this.unboundDefaultRule,
       ...defaultRule,
       interpreter: this,
-      isDefaultRule: true,
     };
     this.unboundPreventBlockRule = {
       ...this.unboundDefaultRule,
-      isPreventBlockRule: true,
     };
     this.unboundRules = mergeRules(this.unboundRules, rules);
     const outputs = Object.keys(this.initial);
@@ -171,17 +190,28 @@ export default class Interpreter {
     return rule;
   }
 
-  public parse(text) {
+  public parse(text: string) {
     const parseResult = parse(text);
-    let result = this.groupTokens(parseResult.tokens);
-    result = this.interpretTokens(result);
+    const tokens = this.groupTokens(parseResult.tokens);
+    const result = this.interpretTokens(tokens);
     return {
       ...result,
       errors: [...parseResult.errors, ...result.errors],
     };
   }
 
-  protected runTokens(tokens, rule, state, method) {
+  protected runTokens<R>(
+    tokens,
+    rule,
+    state,
+    method: (
+      result: R,
+      token: ContentToken,
+      tokens: ContentToken[],
+      rule,
+      state,
+    ) => [R, ContentToken, ContentToken[]],
+  ): R {
     state = state || { preventBlock: false, namepath: [] };
     let result;
     let token;
@@ -217,12 +247,19 @@ export default class Interpreter {
     return result;
   }
 
-  protected groupInternal(result, token, tokens, rule, state) {
+  protected groupInternal(
+    result: ContentToken[],
+    token: ContentToken,
+    tokens: ContentToken[],
+    rule: any,
+    state: any,
+  ): [ContentToken[], ContentToken, ContentToken[]] {
     if (result == null) {
       return [[], token, tokens];
     } else if (token.type === "tag") {
       state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, state);
+      token = token as TagToken;
       const groups = token.groups.map((group) => ({
         ...group,
         contents: this.groupTokens(group.contents, rule, state),
@@ -233,12 +270,18 @@ export default class Interpreter {
     return [result, token, tokens];
   }
 
-  protected groupTokens(tokens, rule?, state?) {
+  protected groupTokens(tokens, rule?, state?): ContentToken[] {
     rule = rule || this.unboundDefaultRule;
     return this.runTokens(tokens, rule, state, this.groupInternal);
   }
 
-  protected interpretInternal(lines, token, tokens, rule, state) {
+  protected interpretInternal(
+    lines,
+    token: ContentToken,
+    tokens: ContentToken[],
+    rule,
+    state,
+  ): [any, ContentToken, ContentToken[]] {
     if (lines == null) {
       lines = [{ data: { ...this.initial }, wrap: true }];
     } else if (token.type === "text") {
@@ -265,7 +308,7 @@ export default class Interpreter {
     return [lines, token, tokens];
   }
 
-  protected interpretTokens(tokens, rule?, state?) {
+  protected interpretTokens(tokens: ContentToken[], rule?, state?) {
     rule = rule || { ...this.unboundDefaultRule, isBlock: true };
     const lines = this.runTokens(tokens, rule, state, this.interpretInternal);
     return joinLines(lines, rule);
