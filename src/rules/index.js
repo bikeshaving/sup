@@ -32,14 +32,14 @@ const beginRule = {
     state = this.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, interpreter, state) {
+  group(token, tokens, state) {
     [token, tokens] = this.defaultRule.group.apply(this, arguments);
     const childTagRef = token.groups[0];
     if (!childTagRef) {
       return [token, tokens];
     }
     const childTagName = childTagRef.rawContents.trim();
-    const childRule = interpreter.getRule(childTagName, state);
+    const childRule = this.interpreter.getRule(childTagName, state);
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
       // TODO: stop hard-coding
@@ -261,10 +261,10 @@ const itemRule = {
     state = this.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, interpreter, state) {
+  group(token, tokens, state) {
     const [contents, tokens1] = splitTokensBeforeWhere(
       tokens,
-      (t) => interpreter.getRule(t.name, state) === this,
+      (t) => this.interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
       const group = createImplicitGroup(contents);

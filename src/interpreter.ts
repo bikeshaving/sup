@@ -44,7 +44,7 @@ function bindOutputMethods(rule, outputs) {
 
 function prepareRules(rules, defaultRule, outputs) {
   return Object.entries(rules).reduce((prepared, [name, nextRule]) => {
-    let rule: any = {
+    let rule = {
       ...defaultRule,
       ...nextRule,
       defaultRule,
@@ -108,6 +108,7 @@ function joinLines(lines, rule) {
 
 export default class Interpreter {
   public initial;
+
   public rules;
   public defaultRule;
   public preventBlockRule;
@@ -135,6 +136,7 @@ export default class Interpreter {
     this.unboundDefaultRule = {
       ...this.unboundDefaultRule,
       ...defaultRule,
+      interpreter: this,
       isDefaultRule: true,
     };
     this.unboundPreventBlockRule = {
@@ -175,7 +177,7 @@ export default class Interpreter {
     result = this.interpretTokens(result);
     return {
       ...result,
-      errors: parseResult.errors.concat(result.errors || []),
+      errors: [...parseResult.errors, ...result.errors],
     };
   }
 
@@ -220,7 +222,7 @@ export default class Interpreter {
       return [[], token, tokens];
     } else if (token.type === "tag") {
       state = rule.childState(state, token);
-      [token, tokens] = rule.group(token, tokens, this, state);
+      [token, tokens] = rule.group(token, tokens, state);
       const groups = token.groups.map((group) => ({
         ...group,
         contents: this.groupTokens(group.contents, rule, state),
