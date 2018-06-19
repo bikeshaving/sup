@@ -4,32 +4,81 @@ import * as defaults from "./rules/index";
 export interface OutputBuilder<T> {
   tag(token: TagToken, state: any): T;
   text(token: TextToken, state: any): T;
-  line(output: T, i: number): T;
+  // TODO: restrict line output
+  line(output: any, i: number): T;
   join(output1: T, output2: T): T;
 }
 
-export interface Rule {
-  defaultRule?: Rule;
-  preventBlockRule?: Rule;
+export interface PartialRule {
+  interpreter?: Interpreter;
   isBlock?: boolean;
+
+  outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
+  childRules?: PartialRuleMap;
+
+  group?(
+    token: TagToken,
+    tokens: ContentToken[],
+    state: any,
+  ): [TagToken, ContentToken[]];
+  childState?(state: any, token: TagToken): any;
+  textState?(state: any, token: TextToken): any;
+  nextState?(state: any, token: TagToken): any;
+}
+
+export interface Rule {
+  interpreter: Interpreter;
+  isBlock: boolean;
+
   outputs: { [outputName: string]: OutputBuilder<any> };
+  childRules: RuleMap;
+
   group(
     token: TagToken,
     tokens: ContentToken[],
     state: any,
   ): [TagToken, ContentToken[]];
-  childState(state: any): any;
-  textState(state: any): any;
-  nextState(state: any): any;
+  childState(state: any, token: TagToken): any;
+  textState(state: any, token: TextToken): any;
+  nextState(state: any, token: TagToken): any;
 }
 
-function mergeRules(oldRules = {}, newRules = {}) {
+const noop = () => undefined;
+const noopOutputBuilder: OutputBuilder<any> = {
+  tag: noop,
+  text: noop,
+  line: noop,
+  join: noop,
+};
+
+export interface PartialRuleMap {
+  [name: string]: PartialRule;
+}
+
+export interface RuleMap {
+  [name: string]: Rule;
+}
+
+export interface RuleExtension {
+  initial: any;
+  defaultRule: PartialRule;
+  rules: PartialRuleMap;
+}
+
+function mergeRules(
+  oldRules: PartialRuleMap = {},
+  newRules: PartialRuleMap = {},
+) {
   return Object.keys(newRules).reduce(
     (rules, name) => ({
       ...rules,
       [name]: {
         ...oldRules[name],
         ...newRules[name],
+        outputs: {
+          ...(oldRules[name] && oldRules[name].outputs),
+          ...(newRules[name] && newRules[name].outputs),
+        },
         childRules: mergeRules(
           oldRules[name] && oldRules[name].childRules,
           newRules[name] && newRules[name].childRules,
@@ -40,75 +89,98 @@ function mergeRules(oldRules = {}, newRules = {}) {
   );
 }
 
-function cloneRule(rule, outputs) {
-  return outputs.reduce(
-    (clonedRule, output) => ({
-      ...clonedRule,
-      [output]: { ...rule[output] },
-    }),
-    { ...rule },
-  );
+function cloneRule(rule: Rule) {
+  return {
+    ...rule,
+    outputs: { ...rule.outputs },
+    childRules: { ...rule.childRules },
+  };
 }
 
-function bindOutputMethods(rule, outputs) {
-  // NOTE: we have to deep clone or output fns won’t be bound correctly
-  rule = cloneRule(rule, outputs);
-  for (const key of outputs) {
-    const output = rule[key];
-    for (const method of Object.keys(output)) {
-      if (typeof output[method] === "function") {
-        output[method] = output[method].bind(rule);
+function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
+  const rule = cloneRule(baseRule);
+  for (const key of Object.keys(partialRule)) {
+    if (
+      key !== "outputs" &&
+      key !== "childRules" &&
+      partialRule[key] !== undefined
+    ) {
+      rule[key] = partialRule[key];
+    }
+  }
+  if (partialRule.outputs) {
+    for (const [output, partialOutputBuilder] of Object.entries(
+      partialRule.outputs,
+    )) {
+      const outputBuilder = rule.outputs[output]
+        ? { ...rule.outputs[output] }
+        : { ...noopOutputBuilder };
+      for (const [name, method] of Object.entries(partialOutputBuilder)) {
+        if (method !== undefined) {
+          outputBuilder[name] = method;
+        }
       }
+      rule.outputs[output] = outputBuilder;
+    }
+  }
+  if (partialRule.childRules) {
+    for (const [name, childRule] of Object.entries(partialRule.childRules)) {
+      rule.childRules[name] = completeRule(
+        childRule,
+        rule.childRules[name] || baseRule,
+      );
     }
   }
   return rule;
 }
 
-function prepareRules(rules, defaultRule, outputs) {
-  return Object.entries(rules).reduce((prepared, [name, nextRule]) => {
-    let rule = {
-      ...defaultRule,
-      ...nextRule,
-      defaultRule,
-    };
-    rule = outputs.reduce(
-      (merged, output) => ({
-        ...merged,
-        [output]: { ...defaultRule[output], ...rule[output] },
-      }),
-      rule,
-    );
-    rule = bindOutputMethods(rule, outputs);
-    if (rule.childRules) {
-      rule = {
-        ...rule,
-        childRules: prepareRules(rule.childRules, defaultRule, outputs),
-      };
+function bindOutputs(rule: Rule) {
+  // NOTE: we have to deep clone or output fns won’t be bound correctly
+  rule = cloneRule(rule);
+  for (const outputBuilder of Object.values(rule.outputs)) {
+    for (const [name, method] of Object.entries(outputBuilder)) {
+      outputBuilder[name] = method.bind(rule);
     }
-    return { ...prepared, [name]: rule };
+  }
+  if (rule.childRules) {
+    for (const [name, childRule] of Object.entries(rule.childRules)) {
+      rule.childRules[name] = bindOutputs(childRule);
+    }
+  }
+  return rule;
+}
+
+function prepareRules(rules: PartialRuleMap, defaultRule: Rule): RuleMap {
+  return Object.entries(rules).reduce((preparedRules, [name, rule]) => {
+    let completedRule = completeRule(rule, defaultRule);
+    completedRule = bindOutputs(completedRule);
+    return { ...preparedRules, [name]: completedRule };
   }, {});
 }
 
-function addToLine(line, addend, rule, method, ...args) {
+function addToLine(line, addend, rule: Rule, method: string, ...args) {
   return {
     ...line,
     data: Object.keys(line.data).reduce(
       (data, key) => ({
         ...data,
-        [key]: rule[key].join(data[key], rule[key][method](addend, ...args)),
+        [key]: rule.outputs[key].join(
+          data[key],
+          rule.outputs[key][method](addend, ...args),
+        ),
       }),
       line.data,
     ),
   };
 }
 
-function joinLines(lines, rule) {
+function joinLines(lines, rule: Rule) {
   if (rule.isBlock) {
     lines = lines.map((line, i) =>
       Object.keys(line.data).reduce(
         (newLine, key) => ({
           ...newLine,
-          data: { ...newLine.data, [key]: rule[key].line(newLine, i) },
+          data: { ...newLine.data, [key]: rule.outputs[key].line(newLine, i) },
         }),
         line,
       ),
@@ -119,7 +191,7 @@ function joinLines(lines, rule) {
       Object.keys(data).reduce(
         (newData, key) => ({
           ...newData,
-          [key]: rule[key].join(newData[key], line.data[key]),
+          [key]: rule.outputs[key].join(newData[key], line.data[key]),
         }),
         data,
       ),
@@ -130,49 +202,48 @@ function joinLines(lines, rule) {
 export default class Interpreter {
   public initial;
 
-  public rules;
-  public defaultRule;
-  public preventBlockRule;
+  public rules: RuleMap;
+  public defaultRule: Rule = {
+    interpreter: this,
+    isBlock: false,
+    group(tag, tokens) {
+      return [tag, tokens];
+    },
+    childState(s) {
+      return s;
+    },
+    textState(s) {
+      return s;
+    },
+    nextState(s) {
+      return s;
+    },
+    childRules: {},
+    outputs: {},
+  };
+  public preventBlockRule: Rule;
+  public topLevelRule: Rule;
 
-  protected unboundRules = {};
-  protected unboundDefaultRule = {};
-  protected unboundPreventBlockRule = {};
+  protected unboundRules: PartialRuleMap;
+  protected unboundDefaultRule: Rule;
 
-  constructor(
-    options: {
-      defaultRule?: object;
-      rules?: object;
-      initial?: any;
-    } = {},
-  ) {
+  constructor(options: Partial<RuleExtension> = {}) {
     this.extend({
+      initial: options.initial || defaults.initial,
       defaultRule: options.defaultRule || defaults.defaultRule,
       rules: options.rules || defaults.rules,
-      initial: options.initial || defaults.initial,
     });
   }
 
-  public extend({ defaultRule, rules, initial }): void {
+  public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
     this.initial = { ...this.initial, ...initial };
-    this.unboundDefaultRule = {
-      ...this.unboundDefaultRule,
-      ...defaultRule,
-      interpreter: this,
-    };
-    this.unboundPreventBlockRule = {
-      ...this.unboundDefaultRule,
-    };
+    this.unboundDefaultRule = completeRule(defaultRule || {}, this.defaultRule);
     this.unboundRules = mergeRules(this.unboundRules, rules);
-    const outputs = Object.keys(this.initial);
-    this.rules = prepareRules(
-      this.unboundRules,
-      this.unboundDefaultRule,
-      outputs,
-    );
-    this.defaultRule = bindOutputMethods(this.unboundDefaultRule, outputs);
-    this.preventBlockRule = bindOutputMethods(
-      this.unboundPreventBlockRule,
-      outputs,
+    this.rules = prepareRules(this.unboundRules, this.unboundDefaultRule);
+    this.defaultRule = bindOutputs(this.unboundDefaultRule);
+    this.preventBlockRule = bindOutputs(cloneRule(this.unboundDefaultRule));
+    this.topLevelRule = bindOutputs(
+      cloneRule({ ...this.unboundDefaultRule, isBlock: true }),
     );
   }
 
@@ -308,8 +379,8 @@ export default class Interpreter {
     return [lines, token, tokens];
   }
 
-  protected interpretTokens(tokens: ContentToken[], rule?, state?) {
-    rule = rule || { ...this.unboundDefaultRule, isBlock: true };
+  protected interpretTokens(tokens: ContentToken[], rule?: Rule, state?) {
+    rule = rule || this.topLevelRule;
     const lines = this.runTokens(tokens, rule, state, this.interpretInternal);
     return joinLines(lines, rule);
   }
