@@ -26,192 +26,236 @@ export function trim(arr: string | React.ReactElement[]) {
 }
 
 const beginRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length <= 1) {
-        return null;
-      }
-      return trim(groups[groups.length - 1].data.react);
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length <= 1) {
+          return null;
+        }
+        return trim(groups[groups.length - 1].data.react);
+      },
     },
   },
 };
 
 const endRule = {
-  react: {
-    tag() {
-      return null;
+  outputs: {
+    react: {
+      tag() {
+        return null;
+      },
     },
   },
 };
 
 const h1Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h1 key={"l" + i}>{trim(line.data.react)}</h1>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h1 key={"l" + i}>{trim(line.data.react)}</h1>;
+      },
     },
   },
 };
 
 const h2Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h2 key={"l" + i}>{trim(line.data.react)}</h2>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h2 key={"l" + i}>{trim(line.data.react)}</h2>;
+      },
     },
   },
 };
 
 const h3Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h3 key={"l" + i}>{trim(line.data.react)}</h3>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h3 key={"l" + i}>{trim(line.data.react)}</h3>;
+      },
     },
   },
 };
 
 const h4Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h4 key={"l" + i}>{trim(line.data.react)}</h4>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h4 key={"l" + i}>{trim(line.data.react)}</h4>;
+      },
     },
   },
 };
 
 const h5Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h5 key={"l" + i}>{trim(line.data.react)}</h5>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h5 key={"l" + i}>{trim(line.data.react)}</h5>;
+      },
     },
   },
 };
 
 const h6Rule = {
-  react: {
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      }
-      return <h6 key={"l" + i}>{trim(line.data.react)}</h6>;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        }
+        return <h6 key={"l" + i}>{trim(line.data.react)}</h6>;
+      },
     },
   },
 };
 
 const hrRule = {
-  react: {
-    tag(token) {
-      return <hr key={token.position.start.offset} />;
+  outputs: {
+    react: {
+      tag(token) {
+        return <hr key={token.position.start.offset} />;
+      },
     },
   },
 };
 
 const strongRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <strong key={token.position.start.offset}>{children}</strong>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <strong key={token.position.start.offset}>{children}</strong>;
+      },
     },
   },
 };
 
 const emphasisRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <em key={token.position.start.offset}>{children}</em>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <em key={token.position.start.offset}>{children}</em>;
+      },
     },
   },
 };
 
 const strikeRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <strike key={token.position.start.offset}>{children}</strike>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <strike key={token.position.start.offset}>{children}</strike>;
+      },
     },
   },
 };
 
 const linkRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const href = groups[0].data.text.trim();
-      const children = trim(groups[groups.length - 1].data.react);
-      return (
-        <a href={href} key={token.position.start.offset}>
-          {children}
-        </a>
-      );
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const href = groups[0].data.text.trim();
+        const children = trim(groups[groups.length - 1].data.react);
+        return (
+          <a href={href} key={token.position.start.offset}>
+            {children}
+          </a>
+        );
+      },
     },
   },
 };
 
 const imageRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const src = groups[0].data.text.trim();
-      const alt = groups[1] ? groups[1].data.text.trim() || " " : " ";
-      return <img src={src} alt={alt} key={token.position.start.offset} />;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const src = groups[0].data.text.trim();
+        const alt = groups[1] ? groups[1].data.text.trim() || " " : " ";
+        return <img src={src} alt={alt} key={token.position.start.offset} />;
+      },
     },
   },
 };
 
 const itemRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <li key={token.position.start.offset}>{children}</li>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <li key={token.position.start.offset}>{children}</li>;
+      },
     },
   },
 };
 
 const stepsRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <ol key={token.position.start.offset}>{children}</ol>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <ol key={token.position.start.offset}>{children}</ol>;
+      },
     },
   },
   childRules: {
@@ -220,14 +264,16 @@ const stepsRule = {
 };
 
 const pointsRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <ul key={token.position.start.offset}>{children}</ul>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <ul key={token.position.start.offset}>{children}</ul>;
+      },
     },
   },
   childRules: {
@@ -236,96 +282,110 @@ const pointsRule = {
 };
 
 const blockquoteRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return (
-        <blockquote key={token.position.start.offset}>{children}</blockquote>
-      );
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return (
+          <blockquote key={token.position.start.offset}>{children}</blockquote>
+        );
+      },
     },
   },
 };
 
 const codeRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <code key={token.position.start.offset}>{children}</code>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <code key={token.position.start.offset}>{children}</code>;
+      },
     },
   },
 };
 
 const codeblockRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return null;
-      }
-      let language;
-      if (groups.length > 1) {
-        language = groups[0].data.text.trim();
-      }
-      const children = groups[groups.length - 1].data.react;
-      return (
-        <pre key={token.position.start.offset}>
-          <code className={"hljs" + (language ? ` language-${language}` : "")}>
-            {children}
-          </code>
-        </pre>
-      );
-    },
-    line(line, i) {
-      let children = line.data.react;
-      if (children[0] && typeof children[0] === "string") {
-        children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
-      }
-      return <React.Fragment key={"l" + i}>{children}</React.Fragment>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        let language;
+        if (groups.length > 1) {
+          language = groups[0].data.text.trim();
+        }
+        const children = groups[groups.length - 1].data.react;
+        return (
+          <pre key={token.position.start.offset}>
+            <code
+              className={"hljs" + (language ? ` language-${language}` : "")}
+            >
+              {children}
+            </code>
+          </pre>
+        );
+      },
+      line(line, i) {
+        let children = line.data.react;
+        if (children[0] && typeof children[0] === "string") {
+          children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
+        }
+        return <React.Fragment key={"l" + i}>{children}</React.Fragment>;
+      },
     },
   },
 };
 
 const tableCellRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return <td key={token.position.start.offset} />;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <td key={token.position.start.offset}>{children}</td>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return <td key={token.position.start.offset} />;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <td key={token.position.start.offset}>{children}</td>;
+      },
     },
   },
 };
 
 const tableHeaderCellRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
-        return <th key={token.position.start.offset} />;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <th key={token.position.start.offset}>{children}</th>;
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return <th key={token.position.start.offset} />;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <th key={token.position.start.offset}>{children}</th>;
+      },
     },
   },
 };
 
 const tableHeaderRule = {
-  react: {
-    line(line, i) {
-      if (trim(line.data.react).length) {
-        return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
-      }
-      return null;
+  outputs: {
+    react: {
+      line(line, i) {
+        if (trim(line.data.react).length) {
+          return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
+        }
+        return null;
+      },
     },
   },
   childRules: {
@@ -335,22 +395,26 @@ const tableHeaderRule = {
 
 // TODO: fix table warnings Y THO
 const tableRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        const children = trim(groups[groups.length - 1].data.react);
+        return <table key={token.position.start.offset}>{children}</table>;
+      },
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        } else if (trim(line.data.react).length) {
+          return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
+        }
         return null;
-      }
-      const children = trim(groups[groups.length - 1].data.react);
-      return <table key={token.position.start.offset}>{children}</table>;
-    },
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      } else if (trim(line.data.react).length) {
-        return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
-      }
-      return null;
+      },
     },
   },
   childRules: {
@@ -360,25 +424,31 @@ const tableRule = {
 };
 
 const escapeRule = {
-  react: {
-    tag(token) {
-      return token.name;
+  outputs: {
+    react: {
+      tag(token) {
+        return token.name;
+      },
     },
   },
 };
 
 const nonBreakingSpaceRule = {
-  react: {
-    tag() {
-      return "\u00a0";
+  outputs: {
+    react: {
+      tag() {
+        return "\u00a0";
+      },
     },
   },
 };
 
 const lineBreakRule = {
-  react: {
-    tag(token) {
-      return <br key={token.position.start.offset} />;
+  outputs: {
+    react: {
+      tag(token) {
+        return <br key={token.position.start.offset} />;
+      },
     },
   },
 };
@@ -387,7 +457,7 @@ export const escapeRules = {
   "\\": escapeRule,
   "{": escapeRule,
   "}": escapeRule,
-  "`": escapeRule,
+  "|": escapeRule,
   " ": nonBreakingSpaceRule,
   "\n": lineBreakRule,
 };
@@ -417,29 +487,33 @@ export const rules = {
 };
 
 export const defaultRule = {
-  react: {
-    tag(token) {
-      const groups = token.groups;
-      if (groups.length === 0) {
+  outputs: {
+    react: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        return trim(groups[groups.length - 1].data.react);
+      },
+      text(token) {
+        return token.text;
+      },
+      line(line, i) {
+        if (!line.wrap) {
+          return (
+            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
+          );
+        } else if (trim(line.data.react).length) {
+          return <p key={"l" + i}>{trim(line.data.react)}</p>;
+        }
         return null;
-      }
-      return trim(groups[groups.length - 1].data.react);
-    },
-    text(token) {
-      return token.text;
-    },
-    line(line, i) {
-      if (!line.wrap) {
-        return <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>;
-      } else if (trim(line.data.react).length) {
-        return <p key={"l" + i}>{trim(line.data.react)}</p>;
-      }
-      return null;
-    },
-    join(a, b) {
-      a = a == null ? [] : a;
-      a = React.isValidElement(a) ? [a] : a;
-      return b != null ? a.concat(b) : a;
+      },
+      join(a, b) {
+        a = a == null ? [] : a;
+        a = React.isValidElement(a) ? [a] : a;
+        return b != null ? a.concat(b) : a;
+      },
     },
   },
 };
