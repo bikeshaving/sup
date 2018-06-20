@@ -1,5 +1,46 @@
 import { createToken, Lexer, Parser } from "chevrotain";
 
+interface Location {
+  offset: number;
+  line: number;
+  col: number;
+}
+
+export interface Position {
+  start: Location;
+  end: Location;
+}
+
+export interface AbstractToken {
+  type: string;
+  position: Position;
+  text: string;
+}
+
+export interface TextToken extends AbstractToken {
+  type: "text";
+  newline?: boolean;
+}
+
+export interface TagToken extends AbstractToken {
+  type: "tag";
+  name: string;
+  groups: GroupToken[];
+  implicit?: boolean;
+}
+
+export interface GroupToken extends AbstractToken {
+  type: "group" | "escapeGroup";
+  contents: ContentToken[];
+  rawContents: string;
+  implicit?: boolean;
+  data?: any;
+}
+
+export type ContentToken = TextToken | TagToken;
+
+export type Token = ContentToken | GroupToken;
+
 const RegularText = createToken({
   name: "RegularText",
   pattern: /[^\\{}|\r\n]+/,
@@ -12,6 +53,7 @@ const Newline = createToken({
 });
 
 export const tagRegex = /\\([\s\\{}|]|[^\s\\{}|]+)/;
+
 const Tag = createToken({
   name: "Tag",
   pattern: tagRegex,
@@ -176,12 +218,6 @@ class SupParser extends Parser {
 
 const parser = new SupParser([]);
 
-interface Location {
-  offset: number;
-  line: number;
-  col: number;
-}
-
 function getStart(token): Location {
   return {
     offset: token.startOffset,
@@ -198,43 +234,9 @@ function getEnd(token): Location {
   };
 }
 
-function nodeCompare(a, b) {
+function nodeCompare(a: Token, b: Token): number {
   return a.position.start.offset - b.position.start.offset;
 }
-
-export interface Position {
-  start: Location;
-  end: Location;
-}
-
-export interface AbstractToken {
-  type: string;
-  position: Position;
-  text: string;
-}
-
-export interface TextToken extends AbstractToken {
-  type: "text";
-  newline?: boolean;
-}
-
-export interface TagToken extends AbstractToken {
-  type: "tag";
-  name: string;
-  groups: GroupToken[];
-  implicit?: boolean;
-}
-
-export interface GroupToken extends AbstractToken {
-  type: "group" | "escapeGroup";
-  contents: ContentToken[];
-  rawContents: string;
-  implicit?: boolean;
-}
-
-export type ContentToken = TextToken | TagToken;
-
-export type Token = ContentToken | GroupToken;
 
 export function createImplicitTag(
   tagName: string,

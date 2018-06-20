@@ -1,4 +1,4 @@
-import { ContentToken, parse, TagToken, TextToken } from "./parser";
+import { ContentToken, GroupToken, parse, TagToken, TextToken } from "./parser";
 import * as defaults from "./rules/index";
 
 // NOTE: can’t use Partial<Rule> b/c outputs and childRules needs to be partial too
@@ -92,8 +92,8 @@ function mergeRules(
 
 function cloneRule(rule: Rule) {
   const outputs = {};
-  for (const [key, outputBuilder] of Object.entries(rule.outputs)) {
-    outputs[key] = { ...outputBuilder };
+  for (const [outputName, outputBuilder] of Object.entries(rule.outputs)) {
+    outputs[outputName] = { ...outputBuilder };
   }
   return {
     ...rule,
@@ -114,18 +114,18 @@ function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
     }
   }
   if (partialRule.outputs) {
-    for (const [key, partialOutputBuilder] of Object.entries(
+    for (const [outputName, partialOutputBuilder] of Object.entries(
       partialRule.outputs,
     )) {
-      const outputBuilder = rule.outputs[key]
-        ? { ...rule.outputs[key] }
+      const outputBuilder = rule.outputs[outputName]
+        ? { ...rule.outputs[outputName] }
         : { ...noopOutputBuilder };
       for (const [methodName, method] of Object.entries(partialOutputBuilder)) {
         if (method !== undefined) {
           outputBuilder[methodName] = method;
         }
       }
-      rule.outputs[key] = outputBuilder;
+      rule.outputs[outputName] = outputBuilder;
     }
   }
   if (partialRule.childRules) {
@@ -301,10 +301,12 @@ export default class Interpreter {
       state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, state);
       token = token as TagToken;
-      const groups = token.groups.map((group) => ({
-        ...group,
-        contents: this.groupTokens(group.contents, rule, state),
-      }));
+      const groups = token.groups.map(
+        (group): GroupToken => ({
+          ...group,
+          contents: this.groupTokens(group.contents, rule, state),
+        }),
+      );
       token = { ...token, groups };
     }
     result.push(token);
@@ -333,11 +335,11 @@ export default class Interpreter {
         line = {
           ...line,
           data: Object.entries(line.data).reduce(
-            (data, [key, output]) => ({
+            (data, [outputName, output]) => ({
               ...data,
-              [key]: rule.outputs[key].join(
+              [outputName]: rule.outputs[outputName].join(
                 output,
-                rule.outputs[key].text(token, state),
+                rule.outputs[outputName].text(token, state),
               ),
             }),
             line.data,
@@ -347,10 +349,12 @@ export default class Interpreter {
       }
     } else if (token.type === "tag") {
       state = rule.childState(state, token);
-      const groups = token.groups.map((group) => ({
-        ...group,
-        data: this.interpretTokens(group.contents, rule, state),
-      }));
+      const groups = token.groups.map(
+        (group): GroupToken => ({
+          ...group,
+          data: this.interpretTokens(group.contents, rule, state),
+        }),
+      );
       token = { ...token, groups };
       if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: false });
@@ -359,11 +363,11 @@ export default class Interpreter {
       line = {
         ...line,
         data: Object.entries(line.data).reduce(
-          (data, [key, output]) => ({
+          (data, [outputName, output]) => ({
             ...data,
-            [key]: rule.outputs[key].join(
+            [outputName]: rule.outputs[outputName].join(
               output,
-              rule.outputs[key].tag(token, state),
+              rule.outputs[outputName].tag(token, state),
             ),
           }),
           line.data,
@@ -386,13 +390,13 @@ export default class Interpreter {
     if (rule.isBlock) {
       lines = lines.map((line, i) =>
         Object.keys(line.data).reduce(
-          (newLine, key) => ({
+          (newLine, outputName) => ({
             ...newLine,
             data: {
               ...newLine.data,
-              [key]: newLine.wrap
-                ? rule.outputs[key].line(newLine.data[key], i)
-                : newLine.data[key],
+              [outputName]: newLine.wrap
+                ? rule.outputs[outputName].line(newLine.data[outputName], i)
+                : newLine.data[outputName],
             },
           }),
           line,
@@ -402,9 +406,12 @@ export default class Interpreter {
     return lines.slice(1).reduce(
       (data, line) =>
         Object.keys(data).reduce(
-          (newData, key) => ({
+          (newData, outputName) => ({
             ...newData,
-            [key]: rule.outputs[key].join(newData[key], line.data[key]),
+            [outputName]: rule.outputs[outputName].join(
+              newData[outputName],
+              line.data[outputName],
+            ),
           }),
           data,
         ),
