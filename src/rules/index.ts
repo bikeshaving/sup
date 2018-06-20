@@ -532,16 +532,14 @@ const codeblockRule = {
           language = groups[0].data.text.trim();
         }
         const children = groups[groups.length - 1].data.html;
-        return `<pre><code class="hljs${
-          language ? ` language-${language}` : ""
-        }">${children}</code></pre>`;
+        const className = `hljs${language ? ` language-${language}` : ""}`;
+        return `<pre><code class="${className}">${children}</code></pre>`;
       },
       text(token) {
-        const text = token.text
+        return token.text
           .replace("&", "&amp;")
           .replace("<", "&lt;")
           .replace(">", "&gt;");
-        return text + "\n";
       },
       line(html) {
         return html.replace(/^\n/, "");

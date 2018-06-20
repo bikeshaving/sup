@@ -52,13 +52,8 @@ const endRule = {
 const h1Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h1 key={"l" + i}>{trim(line.data.react)}</h1>;
+      line(react, i) {
+        return <h1 key={"l" + i}>{trim(react)}</h1>;
       },
     },
   },
@@ -67,13 +62,8 @@ const h1Rule = {
 const h2Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h2 key={"l" + i}>{trim(line.data.react)}</h2>;
+      line(react, i) {
+        return <h2 key={"l" + i}>{trim(react)}</h2>;
       },
     },
   },
@@ -82,13 +72,8 @@ const h2Rule = {
 const h3Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h3 key={"l" + i}>{trim(line.data.react)}</h3>;
+      line(react, i) {
+        return <h3 key={"l" + i}>{trim(react)}</h3>;
       },
     },
   },
@@ -97,13 +82,8 @@ const h3Rule = {
 const h4Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h4 key={"l" + i}>{trim(line.data.react)}</h4>;
+      line(react, i) {
+        return <h4 key={"l" + i}>{trim(react)}</h4>;
       },
     },
   },
@@ -112,13 +92,8 @@ const h4Rule = {
 const h5Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h5 key={"l" + i}>{trim(line.data.react)}</h5>;
+      line(react, i) {
+        return <h5 key={"l" + i}>{trim(react)}</h5>;
       },
     },
   },
@@ -127,13 +102,8 @@ const h5Rule = {
 const h6Rule = {
   outputs: {
     react: {
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        }
-        return <h6 key={"l" + i}>{trim(line.data.react)}</h6>;
+      line(react, i) {
+        return <h6 key={"l" + i}>{trim(react)}</h6>;
       },
     },
   },
@@ -336,90 +306,13 @@ const codeblockRule = {
           </pre>
         );
       },
-      line(line, i) {
-        let children = line.data.react;
-        if (children[0] && typeof children[0] === "string") {
-          children = [children[0].replace(/^\n/, ""), ...children.slice(1)];
+      line(react, i) {
+        if (react[0] && typeof react[0] === "string") {
+          react = [react[0].replace(/^\n/, ""), ...react.slice(1)];
         }
-        return <React.Fragment key={"l" + i}>{children}</React.Fragment>;
+        return <React.Fragment key={"l" + i}>{react}</React.Fragment>;
       },
     },
-  },
-};
-
-const tableCellRule = {
-  outputs: {
-    react: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return <td key={token.position.start.offset} />;
-        }
-        const children = trim(groups[groups.length - 1].data.react);
-        return <td key={token.position.start.offset}>{children}</td>;
-      },
-    },
-  },
-};
-
-const tableHeaderCellRule = {
-  outputs: {
-    react: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return <th key={token.position.start.offset} />;
-        }
-        const children = trim(groups[groups.length - 1].data.react);
-        return <th key={token.position.start.offset}>{children}</th>;
-      },
-    },
-  },
-};
-
-const tableHeaderRule = {
-  outputs: {
-    react: {
-      line(line, i) {
-        if (trim(line.data.react).length) {
-          return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
-        }
-        return null;
-      },
-    },
-  },
-  childRules: {
-    "|": tableHeaderCellRule,
-  },
-};
-
-// TODO: fix table warnings Y THO
-const tableRule = {
-  outputs: {
-    react: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.react);
-        return <table key={token.position.start.offset}>{children}</table>;
-      },
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        } else if (trim(line.data.react).length) {
-          return <tr key={"l" + i}>{trim(line.data.react)}</tr>;
-        }
-        return null;
-      },
-    },
-  },
-  childRules: {
-    "|": tableCellRule,
-    __header: tableHeaderRule,
   },
 };
 
@@ -482,7 +375,6 @@ export const rules = {
   blockquote: blockquoteRule,
   code: codeRule,
   codeblock: codeblockRule,
-  table: tableRule,
   ...escapeRules,
 };
 
@@ -499,13 +391,9 @@ export const defaultRule = {
       text(token) {
         return token.text;
       },
-      line(line, i) {
-        if (!line.wrap) {
-          return (
-            <React.Fragment key={"l" + i}>{line.data.react}</React.Fragment>
-          );
-        } else if (trim(line.data.react).length) {
-          return <p key={"l" + i}>{trim(line.data.react)}</p>;
+      line(react, i) {
+        if (trim(react).length) {
+          return <p key={"l" + i}>{trim(react)}</p>;
         }
         return null;
       },
