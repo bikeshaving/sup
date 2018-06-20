@@ -86,14 +86,18 @@ export const defaultRule = {
         if (groups.length === 0) {
           return "";
         }
-        return groups[groups.length - 1].data.text.trim();
+        const children = groups[groups.length - 1].data.text.trim();
+        if (this.isBlock) {
+          return children + "\n";
+        }
+        return children;
       },
       text(token) {
         return token.text;
       },
-      line(line) {
-        if (line.data.text.trim()) {
-          return line.data.text.trim() + "\n";
+      line(text) {
+        if (text.trim()) {
+          return text.trim() + "\n";
         }
         return "";
       },
@@ -116,11 +120,9 @@ export const defaultRule = {
           .replace(">", "&gt;")
           .replace('"', "&quot;");
       },
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        } else if (line.data.html.trim()) {
-          return `<p>${line.data.html.trim()}</p>`;
+      line(html) {
+        if (html.trim()) {
+          return `<p>${html.trim()}</p>`;
         }
         return "";
       },
@@ -150,8 +152,8 @@ export const defaultRule = {
       text() {
         return null;
       },
-      line(line) {
-        return line.data.errors;
+      line(errors) {
+        return errors;
       },
       join(a, b) {
         return b != null ? a.concat(b) : a;
@@ -211,9 +213,9 @@ const beginRule = {
       tag(token) {
         const groups = token.groups;
         if (groups.length <= 1) {
-          return "";
+          return "\n";
         }
-        return groups[groups.length - 1].data.text.trim();
+        return groups[groups.length - 1].data.text.trim() + "\n";
       },
     },
     html: {
@@ -252,11 +254,8 @@ const h1Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h1>${line.data.html.trim()}</h1>`;
+      line(html) {
+        return `<h1>${html.trim()}</h1>`;
       },
     },
   },
@@ -266,11 +265,8 @@ const h2Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h2>${line.data.html.trim()}</h2>`;
+      line(html) {
+        return `<h2>${html.trim()}</h2>`;
       },
     },
   },
@@ -280,11 +276,8 @@ const h3Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h3>${line.data.html.trim()}</h3>`;
+      line(html) {
+        return `<h3>${html.trim()}</h3>`;
       },
     },
   },
@@ -294,11 +287,8 @@ const h4Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h4>${line.data.html.trim()}</h4>`;
+      line(html) {
+        return `<h4>${html.trim()}</h4>`;
       },
     },
   },
@@ -308,11 +298,8 @@ const h5Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h5>${line.data.html.trim()}</h5>`;
+      line(html) {
+        return `<h5>${html.trim()}</h5>`;
       },
     },
   },
@@ -322,11 +309,8 @@ const h6Rule = {
   isBlock: true,
   outputs: {
     html: {
-      line(line) {
-        if (!line.wrap) {
-          return line.data.html;
-        }
-        return `<h6>${line.data.html.trim()}</h6>`;
+      line(html) {
+        return `<h6>${html.trim()}</h6>`;
       },
     },
   },
@@ -553,13 +537,14 @@ const codeblockRule = {
         }">${children}</code></pre>`;
       },
       text(token) {
-        return token.text
+        const text = token.text
           .replace("&", "&amp;")
           .replace("<", "&lt;")
           .replace(">", "&gt;");
+        return text + "\n";
       },
-      line(line) {
-        return line.data.html.replace(/^\n/, "");
+      line(html) {
+        return html.replace(/^\n/, "");
       },
     },
   },

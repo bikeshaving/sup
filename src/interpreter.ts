@@ -1,14 +1,7 @@
 import { ContentToken, parse, TagToken, TextToken } from "./parser";
 import * as defaults from "./rules/index";
 
-export interface OutputBuilder<T> {
-  tag(token: TagToken, state: any): T;
-  text(token: TextToken, state: any): T;
-  // TODO: restrict line output
-  line(output: any, i: number): T;
-  join(output1: T, output2: T): T;
-}
-
+// NOTE: can’t use Partial<Rule> b/c outputs and childRules needs to be partial too
 export interface PartialRule {
   interpreter?: Interpreter;
   isBlock?: boolean;
@@ -43,14 +36,6 @@ export interface Rule {
   nextState(state: any, token: TagToken): any;
 }
 
-const noop = () => undefined;
-const noopOutputBuilder: OutputBuilder<any> = {
-  tag: noop,
-  text: noop,
-  line: noop,
-  join: noop,
-};
-
 export interface PartialRuleMap {
   [name: string]: PartialRule;
 }
@@ -64,6 +49,22 @@ export interface RuleExtension {
   defaultRule: PartialRule;
   rules: PartialRuleMap;
 }
+
+export interface OutputBuilder<T> {
+  tag(token: TagToken, state: any): T;
+  text(token: TextToken, state: any): T;
+  // TODO: restrict line output
+  line(output: T, i: number): T;
+  join(output1: T, output2: T): T;
+}
+
+const noop = () => undefined;
+const noopOutputBuilder: OutputBuilder<any> = {
+  tag: noop,
+  text: noop,
+  line: noop,
+  join: noop,
+};
 
 function mergeRules(
   oldRules: PartialRuleMap = {},
@@ -90,9 +91,13 @@ function mergeRules(
 }
 
 function cloneRule(rule: Rule) {
+  const outputs = {};
+  for (const [key, outputBuilder] of Object.entries(rule.outputs)) {
+    outputs[key] = { ...outputBuilder };
+  }
   return {
     ...rule,
-    outputs: { ...rule.outputs },
+    outputs,
     childRules: { ...rule.childRules },
   };
 }
@@ -109,18 +114,18 @@ function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
     }
   }
   if (partialRule.outputs) {
-    for (const [output, partialOutputBuilder] of Object.entries(
+    for (const [key, partialOutputBuilder] of Object.entries(
       partialRule.outputs,
     )) {
-      const outputBuilder = rule.outputs[output]
-        ? { ...rule.outputs[output] }
+      const outputBuilder = rule.outputs[key]
+        ? { ...rule.outputs[key] }
         : { ...noopOutputBuilder };
-      for (const [name, method] of Object.entries(partialOutputBuilder)) {
+      for (const [methodName, method] of Object.entries(partialOutputBuilder)) {
         if (method !== undefined) {
-          outputBuilder[name] = method;
+          outputBuilder[methodName] = method;
         }
       }
-      rule.outputs[output] = outputBuilder;
+      rule.outputs[key] = outputBuilder;
     }
   }
   if (partialRule.childRules) {
@@ -134,8 +139,8 @@ function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
   return rule;
 }
 
-function bindOutputs(rule: Rule) {
-  // NOTE: we have to deep clone or output fns won’t be bound correctly
+function bindOutputBuilders(rule: Rule) {
+  // NOTE: we have to clone or output fns won’t be bound correctly
   rule = cloneRule(rule);
   for (const outputBuilder of Object.values(rule.outputs)) {
     for (const [name, method] of Object.entries(outputBuilder)) {
@@ -144,7 +149,7 @@ function bindOutputs(rule: Rule) {
   }
   if (rule.childRules) {
     for (const [name, childRule] of Object.entries(rule.childRules)) {
-      rule.childRules[name] = bindOutputs(childRule);
+      rule.childRules[name] = bindOutputBuilders(childRule);
     }
   }
   return rule;
@@ -153,50 +158,9 @@ function bindOutputs(rule: Rule) {
 function prepareRules(rules: PartialRuleMap, defaultRule: Rule): RuleMap {
   return Object.entries(rules).reduce((preparedRules, [name, rule]) => {
     let completedRule = completeRule(rule, defaultRule);
-    completedRule = bindOutputs(completedRule);
+    completedRule = bindOutputBuilders(completedRule);
     return { ...preparedRules, [name]: completedRule };
   }, {});
-}
-
-function addToLine(line, addend, rule: Rule, method: string, ...args) {
-  return {
-    ...line,
-    data: Object.keys(line.data).reduce(
-      (data, key) => ({
-        ...data,
-        [key]: rule.outputs[key].join(
-          data[key],
-          rule.outputs[key][method](addend, ...args),
-        ),
-      }),
-      line.data,
-    ),
-  };
-}
-
-function joinLines(lines, rule: Rule) {
-  if (rule.isBlock) {
-    lines = lines.map((line, i) =>
-      Object.keys(line.data).reduce(
-        (newLine, key) => ({
-          ...newLine,
-          data: { ...newLine.data, [key]: rule.outputs[key].line(newLine, i) },
-        }),
-        line,
-      ),
-    );
-  }
-  return lines.slice(1).reduce(
-    (data, line) =>
-      Object.keys(data).reduce(
-        (newData, key) => ({
-          ...newData,
-          [key]: rule.outputs[key].join(newData[key], line.data[key]),
-        }),
-        data,
-      ),
-    lines[0] ? lines[0].data : {},
-  );
 }
 
 export default class Interpreter {
@@ -240,10 +204,15 @@ export default class Interpreter {
     this.unboundDefaultRule = completeRule(defaultRule || {}, this.defaultRule);
     this.unboundRules = mergeRules(this.unboundRules, rules);
     this.rules = prepareRules(this.unboundRules, this.unboundDefaultRule);
-    this.defaultRule = bindOutputs(this.unboundDefaultRule);
-    this.preventBlockRule = bindOutputs(cloneRule(this.unboundDefaultRule));
-    this.topLevelRule = bindOutputs(
-      cloneRule({ ...this.unboundDefaultRule, isBlock: true }),
+    this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
+    this.preventBlockRule = bindOutputBuilders(
+      cloneRule(this.unboundDefaultRule),
+    );
+    this.topLevelRule = bindOutputBuilders(
+      cloneRule({
+        ...this.unboundDefaultRule,
+        isBlock: true,
+      }),
     );
   }
 
@@ -272,7 +241,7 @@ export default class Interpreter {
   }
 
   protected runTokens<R>(
-    tokens,
+    tokens: ContentToken[],
     rule,
     state,
     method: (
@@ -284,8 +253,8 @@ export default class Interpreter {
     ) => [R, ContentToken, ContentToken[]],
   ): R {
     state = state || { preventBlock: false, namepath: [] };
-    let result;
-    let token;
+    let result: R;
+    let token: ContentToken;
     [result, token, tokens] = method.call(
       this,
       null,
@@ -304,7 +273,8 @@ export default class Interpreter {
         childRule = this.getRule(token.name, state);
         state = childRule.nextState(state, token);
       } else {
-        throw new Error(`Unexpected token type: ${token.type}`);
+        const neverToken: never = token;
+        throw new Error("Unexpected token type");
       }
       [result, token, tokens] = method.call(
         this,
@@ -359,7 +329,21 @@ export default class Interpreter {
       if (token.newline && rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       } else {
-        lines.push(addToLine(lines.pop(), token, rule, "text", state));
+        let line = lines.pop();
+        line = {
+          ...line,
+          data: Object.entries(line.data).reduce(
+            (data, [key, output]) => ({
+              ...data,
+              [key]: rule.outputs[key].join(
+                output,
+                rule.outputs[key].text(token, state),
+              ),
+            }),
+            line.data,
+          ),
+        };
+        lines.push(line);
       }
     } else if (token.type === "tag") {
       state = rule.childState(state, token);
@@ -371,7 +355,21 @@ export default class Interpreter {
       if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: false });
       }
-      lines.push(addToLine(lines.pop(), token, rule, "tag", state));
+      let line = lines.pop();
+      line = {
+        ...line,
+        data: Object.entries(line.data).reduce(
+          (data, [key, output]) => ({
+            ...data,
+            [key]: rule.outputs[key].join(
+              output,
+              rule.outputs[key].tag(token, state),
+            ),
+          }),
+          line.data,
+        ),
+      };
+      lines.push(line);
       if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       }
@@ -379,9 +377,38 @@ export default class Interpreter {
     return [lines, token, tokens];
   }
 
-  protected interpretTokens(tokens: ContentToken[], rule?: Rule, state?) {
-    rule = rule || this.topLevelRule;
-    const lines = this.runTokens(tokens, rule, state, this.interpretInternal);
-    return joinLines(lines, rule);
+  protected interpretTokens(
+    tokens: ContentToken[],
+    rule: Rule = this.topLevelRule,
+    state?,
+  ) {
+    let lines = this.runTokens(tokens, rule, state, this.interpretInternal);
+    if (rule.isBlock) {
+      lines = lines.map((line, i) =>
+        Object.keys(line.data).reduce(
+          (newLine, key) => ({
+            ...newLine,
+            data: {
+              ...newLine.data,
+              [key]: newLine.wrap
+                ? rule.outputs[key].line(newLine.data[key], i)
+                : newLine.data[key],
+            },
+          }),
+          line,
+        ),
+      );
+    }
+    return lines.slice(1).reduce(
+      (data, line) =>
+        Object.keys(data).reduce(
+          (newData, key) => ({
+            ...newData,
+            [key]: rule.outputs[key].join(newData[key], line.data[key]),
+          }),
+          data,
+        ),
+      lines[0] ? lines[0].data : {},
+    );
   }
 }
