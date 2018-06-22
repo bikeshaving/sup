@@ -1,62 +1,17 @@
-import { ContentToken, GroupToken, parse, TagToken, TextToken } from "./parser";
+import { parse } from "./parser";
 import * as defaults from "./rules/index";
-
-// NOTE: can’t use Partial<Rule> b/c outputs and childRules needs to be partial too
-export interface PartialRule {
-  interpreter?: Interpreter;
-  isBlock?: boolean;
-
-  outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
-  childRules?: PartialRuleMap;
-
-  group?(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: any,
-  ): [TagToken, ContentToken[]];
-  childState?(state: any, token: TagToken): any;
-  textState?(state: any, token: TextToken): any;
-  nextState?(state: any, token: TagToken): any;
-}
-
-export interface Rule {
-  interpreter: Interpreter;
-  isBlock: boolean;
-
-  outputs: { [outputName: string]: OutputBuilder<any> };
-  childRules: RuleMap;
-
-  group(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: any,
-  ): [TagToken, ContentToken[]];
-  childState(state: any, token: TagToken): any;
-  textState(state: any, token: TextToken): any;
-  nextState(state: any, token: TagToken): any;
-}
-
-export interface PartialRuleMap {
-  [name: string]: PartialRule;
-}
-
-export interface RuleMap {
-  [name: string]: Rule;
-}
-
-export interface RuleExtension {
-  initial: any;
-  defaultRule: PartialRule;
-  rules: PartialRuleMap;
-}
-
-export interface OutputBuilder<T> {
-  tag(token: TagToken, state: any): T;
-  text(token: TextToken, state: any): T;
-  // TODO: restrict line output
-  line(output: T, i: number): T;
-  join(output1: T, output2: T): T;
-}
+import {
+  ContentToken,
+  GroupToken,
+  OutputBuilder,
+  PartialRule,
+  PartialRuleMap,
+  Rule,
+  RuleExtension,
+  RuleMap,
+  TagToken,
+  TextToken,
+} from "./types";
 
 const noop = () => undefined;
 const noopOutputBuilder: OutputBuilder<any> = {
@@ -70,8 +25,9 @@ function mergeRules(
   oldRules: PartialRuleMap = {},
   newRules: PartialRuleMap = {},
 ) {
-  return Object.keys(newRules).reduce(
-    (rules, name) => ({
+  let rules = {};
+  for (const name of Object.keys(newRules)) {
+    rules = {
       ...rules,
       [name]: {
         ...oldRules[name],
@@ -85,9 +41,9 @@ function mergeRules(
           newRules[name] && newRules[name].childRules,
         ),
       },
-    }),
-    oldRules,
-  );
+    };
+  }
+  return rules;
 }
 
 function cloneRule(rule: Rule) {
@@ -155,12 +111,15 @@ function bindOutputBuilders(rule: Rule) {
   return rule;
 }
 
-function prepareRules(rules: PartialRuleMap, defaultRule: Rule): RuleMap {
-  return Object.entries(rules).reduce((preparedRules, [name, rule]) => {
-    let completedRule = completeRule(rule, defaultRule);
-    completedRule = bindOutputBuilders(completedRule);
-    return { ...preparedRules, [name]: completedRule };
-  }, {});
+function prepareRules(rules: PartialRuleMap, baseRule: Rule): RuleMap {
+  let preparedRules = {};
+  for (const [name, rule] of Object.entries(rules)) {
+    preparedRules = {
+      ...preparedRules,
+      [name]: bindOutputBuilders(completeRule(rule, baseRule)),
+    };
+  }
+  return preparedRules;
 }
 
 export default class Interpreter {
@@ -186,10 +145,15 @@ export default class Interpreter {
     outputs: {},
   };
   public preventBlockRule: Rule;
-  public topLevelRule: Rule;
+  public rootRule: Rule;
 
   protected unboundRules: PartialRuleMap;
   protected unboundDefaultRule: Rule;
+
+  protected initialState = {
+    preventBlock: false,
+    namepath: [],
+  };
 
   constructor(options: Partial<RuleExtension> = {}) {
     this.extend({
@@ -208,7 +172,7 @@ export default class Interpreter {
     this.preventBlockRule = bindOutputBuilders(
       cloneRule(this.unboundDefaultRule),
     );
-    this.topLevelRule = bindOutputBuilders(
+    this.rootRule = bindOutputBuilders(
       cloneRule({
         ...this.unboundDefaultRule,
         isBlock: true,
@@ -230,29 +194,26 @@ export default class Interpreter {
     return rule;
   }
 
-  public parse(text: string) {
+  public parse(text: string, state: object = {}) {
+    state = { ...state, ...this.initialState };
     const parseResult = parse(text);
-    const tokens = this.groupTokens(parseResult.tokens);
-    const result = this.interpretTokens(tokens);
-    return {
-      ...result,
-      errors: [...parseResult.errors, ...result.errors],
-    };
+    const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
+    const result = this.interpretTokens(tokens, this.rootRule, state);
+    return { ...result, errors: [...parseResult.errors, ...result.errors] };
   }
 
   protected runTokens<R>(
     tokens: ContentToken[],
-    rule,
-    state,
+    rule: Rule,
+    state: any,
     method: (
       result: R,
       token: ContentToken,
       tokens: ContentToken[],
-      rule,
-      state,
+      rule: Rule,
+      state: any,
     ) => [R, ContentToken, ContentToken[]],
   ): R {
-    state = state || { preventBlock: false, namepath: [] };
     let result: R;
     let token: ContentToken;
     [result, token, tokens] = method.call(
@@ -313,8 +274,11 @@ export default class Interpreter {
     return [result, token, tokens];
   }
 
-  protected groupTokens(tokens, rule?, state?): ContentToken[] {
-    rule = rule || this.unboundDefaultRule;
+  protected groupTokens(
+    tokens: ContentToken[],
+    rule: Rule,
+    state: any,
+  ): ContentToken[] {
     return this.runTokens(tokens, rule, state, this.groupInternal);
   }
 
@@ -322,8 +286,8 @@ export default class Interpreter {
     lines,
     token: ContentToken,
     tokens: ContentToken[],
-    rule,
-    state,
+    rule: Rule,
+    state: any,
   ): [any, ContentToken, ContentToken[]] {
     if (lines == null) {
       lines = [{ data: { ...this.initial }, wrap: true }];
@@ -339,7 +303,7 @@ export default class Interpreter {
               ...data,
               [outputName]: rule.outputs[outputName].join(
                 output,
-                rule.outputs[outputName].text(token, state),
+                rule.outputs[outputName].text(token as TextToken, state),
               ),
             }),
             line.data,
@@ -367,7 +331,7 @@ export default class Interpreter {
             ...data,
             [outputName]: rule.outputs[outputName].join(
               output,
-              rule.outputs[outputName].tag(token, state),
+              rule.outputs[outputName].tag(token as TagToken, state),
             ),
           }),
           line.data,
@@ -377,16 +341,22 @@ export default class Interpreter {
       if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       }
+    } else {
+      const neverToken: never = token;
+      throw new Error("Unexpected token type");
     }
     return [lines, token, tokens];
   }
 
   protected interpretTokens(
     tokens: ContentToken[],
-    rule: Rule = this.topLevelRule,
-    state?,
-  ) {
+    rule: Rule,
+    state: any,
+  ): any {
     let lines = this.runTokens(tokens, rule, state, this.interpretInternal);
+    if (!lines.length) {
+      return {};
+    }
     if (rule.isBlock) {
       lines = lines.map((line, i) =>
         Object.keys(line.data).reduce(
@@ -415,7 +385,7 @@ export default class Interpreter {
           }),
           data,
         ),
-      lines[0] ? lines[0].data : {},
+      lines[0].data,
     );
   }
 }

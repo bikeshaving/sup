@@ -1,45 +1,15 @@
 import { createToken, Lexer, Parser } from "chevrotain";
-
-interface Location {
-  offset: number;
-  line: number;
-  col: number;
-}
-
-export interface Position {
-  start: Location;
-  end: Location;
-}
-
-export interface AbstractToken {
-  type: string;
-  position: Position;
-  text: string;
-}
-
-export interface TextToken extends AbstractToken {
-  type: "text";
-  newline?: boolean;
-}
-
-export interface TagToken extends AbstractToken {
-  type: "tag";
-  name: string;
-  groups: GroupToken[];
-  implicit?: boolean;
-}
-
-export interface GroupToken extends AbstractToken {
-  type: "group" | "escapeGroup";
-  contents: ContentToken[];
-  rawContents: string;
-  implicit?: boolean;
-  data?: any;
-}
-
-export type ContentToken = TextToken | TagToken;
-
-export type Token = ContentToken | GroupToken;
+import {
+  ContentToken,
+  GroupToken,
+  Location,
+  ParseError,
+  ParseResult,
+  Position,
+  TagToken,
+  TextToken,
+  Token,
+} from "./types";
 
 const RegularText = createToken({
   name: "RegularText",
@@ -91,6 +61,7 @@ const EscapeFence = createToken({
       return [fence] as any;
     },
   },
+  line_breaks: false,
   start_chars_hint: ["|"],
 });
 
@@ -412,11 +383,6 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   }
 }
 
-export interface ParseError {
-  message: string;
-  position: Position;
-}
-
 function formatLexerError(error): ParseError {
   const start = {
     offset: error.offset,
@@ -447,11 +413,6 @@ function formatParserError(error): ParseError {
 }
 
 const visitor = new JSONSupVisitor();
-
-export interface ParseResult {
-  errors: ParseError[];
-  tokens: Token[];
-}
 
 export function parse(input: string): ParseResult {
   const lexResult = tokenize(input);

@@ -1,10 +1,5 @@
-import {
-  ContentToken,
-  createImplicitGroup,
-  createImplicitTag,
-  ParseError,
-  TagToken,
-} from "../parser";
+import { createImplicitGroup, createImplicitTag } from "../parser";
+import { ContentToken, ParseError, TagToken } from "../types";
 
 export const initial = {
   errors: [],

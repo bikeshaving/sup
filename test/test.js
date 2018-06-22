@@ -33,7 +33,11 @@ describe("parse", () => {
       .toString();
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
-      interpreter.groupTokens(parse(sup).tokens),
+      interpreter.groupTokens(
+        parse(sup).tokens,
+        interpreter.rootRule,
+        interpreter.initialState,
+      ),
       ["position"],
     );
   });
@@ -52,7 +56,11 @@ describe("parse", () => {
       .toString();
     assert.deepEqualExcludingEvery(
       JSON.parse(json),
-      interpreter.groupTokens(parse(sup).tokens),
+      interpreter.groupTokens(
+        parse(sup).tokens,
+        interpreter.rootRule,
+        interpreter.initialState,
+      ),
       ["position"],
     );
   });
