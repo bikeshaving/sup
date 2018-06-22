@@ -11,35 +11,33 @@ export interface Position {
   end: Location;
 }
 
-export interface AbstractToken {
-  type: string;
+export interface Token {
+  type: "text" | "tag" | "group" | "escapeGroup";
   position: Position;
   text: string;
 }
 
-export interface TextToken extends AbstractToken {
+export interface TextToken extends Token {
   type: "text";
   newline?: boolean;
 }
 
-export interface TagToken extends AbstractToken {
+export interface TagToken extends Token {
   type: "tag";
   name: string;
   groups: GroupToken[];
   implicit?: boolean;
 }
 
-export interface GroupToken extends AbstractToken {
+export type ContentToken = TextToken | TagToken;
+
+export interface GroupToken extends Token {
   type: "group" | "escapeGroup";
   contents: ContentToken[];
   rawContents: string;
   implicit?: boolean;
   data?: any;
 }
-
-export type ContentToken = TextToken | TagToken;
-
-export type Token = ContentToken | GroupToken;
 
 export interface ParseError {
   message: string;
@@ -51,7 +49,7 @@ export interface ParseResult {
   tokens: ContentToken[];
 }
 
-// NOTE: can’t use Partial<Rule> b/c outputs and childRules needs to be partial too
+// TODO: maybe use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
   isBlock?: boolean;

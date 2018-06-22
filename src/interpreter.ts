@@ -96,7 +96,6 @@ function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
 }
 
 function bindOutputBuilders(rule: Rule) {
-  // NOTE: we have to clone or output fns won’t be bound correctly
   rule = cloneRule(rule);
   for (const outputBuilder of Object.values(rule.outputs)) {
     for (const [name, method] of Object.entries(outputBuilder)) {
@@ -194,7 +193,7 @@ export default class Interpreter {
     return rule;
   }
 
-  public parse(text: string, state: object = {}) {
+  public parse(text: string, state: any = {}) {
     state = { ...state, ...this.initialState };
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);

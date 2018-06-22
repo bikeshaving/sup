@@ -1,5 +1,11 @@
 import { createImplicitGroup, createImplicitTag } from "../parser";
-import { ContentToken, ParseError, TagToken } from "../types";
+import {
+  ContentToken,
+  ParseError,
+  PartialRule,
+  PartialRuleMap,
+  TagToken,
+} from "../types";
 
 export const initial = {
   errors: [],
@@ -35,7 +41,7 @@ export function splitTokensBeforeWhere(
   return [before, after];
 }
 
-export const defaultRule = {
+export const defaultRule: PartialRule = {
   isBlock: false,
   group(token: TagToken, tokens: ContentToken[]): [TagToken, ContentToken[]] {
     if (this.isBlock) {
@@ -588,7 +594,7 @@ const lineBreakRule = {
   },
 };
 
-export const escapeRules = {
+export const escapeRules: PartialRuleMap = {
   "\\": escapeRule,
   "{": escapeRule,
   "}": escapeRule,
@@ -597,7 +603,7 @@ export const escapeRules = {
   "\n": lineBreakRule,
 };
 
-export const rules = {
+export const rules: PartialRuleMap = {
   begin: beginRule,
   end: endRule,
   document: documentRule,
