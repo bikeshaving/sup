@@ -162,6 +162,7 @@ export const defaultRule: PartialRule = {
     },
   },
 };
+
 const beginRule = {
   isBlock: true,
   childState(state: any) {

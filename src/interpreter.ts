@@ -25,7 +25,7 @@ function mergeRules(
   oldRules: PartialRuleMap = {},
   newRules: PartialRuleMap = {},
 ) {
-  let rules = {};
+  let rules = oldRules;
   for (const name of Object.keys(newRules)) {
     rules = {
       ...rules,
