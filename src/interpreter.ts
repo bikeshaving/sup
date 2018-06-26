@@ -193,7 +193,7 @@ export default class Interpreter {
     return rule;
   }
 
-  public parse(text: string, state: any = {}) {
+  public interpret(text: string, state: any) {
     state = { ...state, ...this.initialState };
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
@@ -275,8 +275,8 @@ export default class Interpreter {
 
   protected groupTokens(
     tokens: ContentToken[],
-    rule: Rule,
-    state: any,
+    rule: Rule = this.rootRule,
+    state: any = this.initialState,
   ): ContentToken[] {
     return this.runTokens(tokens, rule, state, this.groupInternal);
   }
@@ -285,8 +285,8 @@ export default class Interpreter {
     lines,
     token: ContentToken,
     tokens: ContentToken[],
-    rule: Rule,
-    state: any,
+    rule: Rule = this.rootRule,
+    state: any = this.initialState,
   ): [any, ContentToken, ContentToken[]] {
     if (lines == null) {
       lines = [{ data: { ...this.initial }, wrap: true }];
