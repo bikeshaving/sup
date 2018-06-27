@@ -3,6 +3,7 @@ import * as defaults from "./rules/index";
 import {
   ContentToken,
   GroupToken,
+  Line,
   OutputBuilder,
   PartialRule,
   PartialRuleMap,
@@ -278,17 +279,17 @@ export default class Interpreter {
   }
 
   protected interpretInternal(
-    lines,
+    lines: Line[],
     tokens: ContentToken[],
     rule: Rule,
     state: any,
-  ): [any, ContentToken[]] {
+  ): [Line[], ContentToken[]] {
     let token = tokens[0];
     if (token.type === "text") {
       if (token.newline && rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       } else {
-        let line = lines.pop();
+        let line = lines.pop() as Line;
         for (const [outputName, output] of Object.entries(line.data)) {
           line = {
             ...line,
@@ -313,7 +314,7 @@ export default class Interpreter {
       token = { ...token, groups };
       let line = rule.isBlock
         ? { data: { ...this.initial }, wrap: false }
-        : lines.pop();
+        : (lines.pop() as Line);
       for (const [outputName, output] of Object.entries(line.data)) {
         line = {
           ...line,

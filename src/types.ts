@@ -11,6 +11,11 @@ export interface Position {
   end: Location;
 }
 
+export interface Line {
+  data: any;
+  wrap: boolean;
+}
+
 export interface Token {
   type: "text" | "tag" | "group" | "escapeGroup";
   position: Position;
