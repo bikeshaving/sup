@@ -208,17 +208,15 @@ export default class Interpreter {
     state: any,
     method: (
       result: R,
-      token: ContentToken,
       tokens: ContentToken[],
       rule: Rule,
       state: any,
-    ) => [R, ContentToken, ContentToken[]],
+    ) => [R, ContentToken[]],
   ): R {
     let result = initial;
     let token: ContentToken;
     while (tokens.length > 0) {
       token = tokens[0];
-      tokens = tokens.slice(1);
       let childRule = rule;
       if (token.type === "text") {
         state = rule.textState(state, token);
@@ -229,29 +227,33 @@ export default class Interpreter {
         const neverToken: never = token;
         throw new Error("Unexpected token type");
       }
-      [result, token, tokens] = method.call(
+      const [result1, tokens1] = method.call(
         this,
         result,
-        token,
         tokens,
         childRule,
         state,
       );
+      if (tokens1.length >= tokens.length) {
+        throw new Error("method must consume at least one token");
+      }
+      result = result1;
+      tokens = tokens1;
     }
     return result;
   }
 
   protected groupInternal(
     result: ContentToken[],
-    token: ContentToken,
     tokens: ContentToken[],
-    rule: any,
+    rule: Rule,
     state: any,
-  ): [ContentToken[], ContentToken, ContentToken[]] {
+  ): [ContentToken[], ContentToken[]] {
+    let token = tokens[0];
+    tokens = tokens.slice(1);
     if (token.type === "tag") {
       state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, state);
-      token = token as TagToken;
       const groups = token.groups.map(
         (group): GroupToken => ({
           ...group,
@@ -261,7 +263,7 @@ export default class Interpreter {
       token = { ...token, groups };
     }
     result.push(token);
-    return [result, token, tokens];
+    return [result, tokens];
   }
 
   protected groupTokens(
@@ -274,11 +276,11 @@ export default class Interpreter {
 
   protected interpretInternal(
     lines,
-    token: ContentToken,
     tokens: ContentToken[],
-    rule: Rule = this.rootRule,
-    state: any = this.initialState,
-  ): [any, ContentToken, ContentToken[]] {
+    rule: Rule,
+    state: any,
+  ): [any, ContentToken[]] {
+    let token = tokens[0];
     if (token.type === "text") {
       if (token.newline && rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
@@ -331,13 +333,13 @@ export default class Interpreter {
       const neverToken: never = token;
       throw new Error("Unexpected token type");
     }
-    return [lines, token, tokens];
+    return [lines, tokens.slice(1)];
   }
 
   protected interpretTokens(
     tokens: ContentToken[],
-    rule: Rule,
-    state: any,
+    rule: Rule = this.rootRule,
+    state: any = this.initialState,
   ): any {
     const initial = [{ data: { ...this.initial }, wrap: true }];
     let lines = this.runTokens(
