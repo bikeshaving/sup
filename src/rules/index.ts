@@ -1,4 +1,4 @@
-import { createImplicitGroup, createImplicitTag } from "../parser";
+import { createImplicitGroup, createImplicitTag } from "../builder";
 import {
   ContentToken,
   ParseError,
