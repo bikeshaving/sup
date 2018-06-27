@@ -203,6 +203,7 @@ export default class Interpreter {
 
   protected runTokens<R>(
     tokens: ContentToken[],
+    initial: R,
     rule: Rule,
     state: any,
     method: (
@@ -213,16 +214,8 @@ export default class Interpreter {
       state: any,
     ) => [R, ContentToken, ContentToken[]],
   ): R {
-    let result: R;
+    let result = initial;
     let token: ContentToken;
-    [result, token, tokens] = method.call(
-      this,
-      null,
-      null,
-      tokens,
-      rule,
-      state,
-    );
     while (tokens.length > 0) {
       token = tokens[0];
       tokens = tokens.slice(1);
@@ -255,9 +248,7 @@ export default class Interpreter {
     rule: any,
     state: any,
   ): [ContentToken[], ContentToken, ContentToken[]] {
-    if (result == null) {
-      return [[], token, tokens];
-    } else if (token.type === "tag") {
+    if (token.type === "tag") {
       state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, state);
       token = token as TagToken;
@@ -278,7 +269,7 @@ export default class Interpreter {
     rule: Rule = this.rootRule,
     state: any = this.initialState,
   ): ContentToken[] {
-    return this.runTokens(tokens, rule, state, this.groupInternal);
+    return this.runTokens(tokens, [], rule, state, this.groupInternal);
   }
 
   protected interpretInternal(
@@ -288,26 +279,23 @@ export default class Interpreter {
     rule: Rule = this.rootRule,
     state: any = this.initialState,
   ): [any, ContentToken, ContentToken[]] {
-    if (lines == null) {
-      lines = [{ data: { ...this.initial }, wrap: true }];
-    } else if (token.type === "text") {
+    if (token.type === "text") {
       if (token.newline && rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
       } else {
         let line = lines.pop();
-        line = {
-          ...line,
-          data: Object.entries(line.data).reduce(
-            (data, [outputName, output]) => ({
-              ...data,
+        for (const [outputName, output] of Object.entries(line.data)) {
+          line = {
+            ...line,
+            data: {
+              ...line.data,
               [outputName]: rule.outputs[outputName].join(
                 output,
-                rule.outputs[outputName].text(token as TextToken, state),
+                rule.outputs[outputName].text(token, state),
               ),
-            }),
-            line.data,
-          ),
-        };
+            },
+          };
+        }
         lines.push(line);
       }
     } else if (token.type === "tag") {
@@ -323,19 +311,18 @@ export default class Interpreter {
         lines.push({ data: { ...this.initial }, wrap: false });
       }
       let line = lines.pop();
-      line = {
-        ...line,
-        data: Object.entries(line.data).reduce(
-          (data, [outputName, output]) => ({
-            ...data,
+      for (const [outputName, output] of Object.entries(line.data)) {
+        line = {
+          ...line,
+          data: {
+            ...line.data,
             [outputName]: rule.outputs[outputName].join(
               output,
-              rule.outputs[outputName].tag(token as TagToken, state),
+              rule.outputs[outputName].tag(token, state),
             ),
-          }),
-          line.data,
-        ),
-      };
+          },
+        };
+      }
       lines.push(line);
       if (rule.isBlock) {
         lines.push({ data: { ...this.initial }, wrap: true });
@@ -352,10 +339,19 @@ export default class Interpreter {
     rule: Rule,
     state: any,
   ): any {
-    let lines = this.runTokens(tokens, rule, state, this.interpretInternal);
+    const initial = [{ data: { ...this.initial }, wrap: true }];
+    let lines = this.runTokens(
+      tokens,
+      initial,
+      rule,
+      state,
+      this.interpretInternal,
+    );
+
     if (!lines.length) {
       return {};
     }
+
     if (rule.isBlock) {
       lines = lines.map((line, i) =>
         Object.keys(line.data).reduce(
@@ -372,6 +368,7 @@ export default class Interpreter {
         ),
       );
     }
+
     return lines.slice(1).reduce(
       (data, line) =>
         Object.keys(data).reduce(
