@@ -217,7 +217,7 @@ export default class Interpreter {
     let token: ContentToken;
     while (tokens.length > 0) {
       token = tokens[0];
-      let childRule = rule;
+      let childRule;
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
@@ -227,12 +227,14 @@ export default class Interpreter {
         const neverToken: never = token;
         throw new Error("Unexpected token type");
       }
+      const childState =
+        childRule != null ? childRule.childState(state, token) : state;
       const [result1, tokens1] = method.call(
         this,
         result,
         tokens,
-        childRule,
-        state,
+        childRule || rule,
+        childState,
       );
       if (tokens1.length >= tokens.length) {
         throw new Error("method must consume at least one token");
@@ -252,7 +254,6 @@ export default class Interpreter {
     let token = tokens[0];
     tokens = tokens.slice(1);
     if (token.type === "tag") {
-      state = rule.childState(state, token);
       [token, tokens] = rule.group(token, tokens, state);
       const groups = token.groups.map(
         (group): GroupToken => ({
@@ -301,7 +302,6 @@ export default class Interpreter {
         lines.push(line);
       }
     } else if (token.type === "tag") {
-      state = rule.childState(state, token);
       const groups = token.groups.map(
         (group): GroupToken => ({
           ...group,
@@ -309,10 +309,9 @@ export default class Interpreter {
         }),
       );
       token = { ...token, groups };
-      if (rule.isBlock) {
-        lines.push({ data: { ...this.initial }, wrap: false });
-      }
-      let line = lines.pop();
+      let line = rule.isBlock
+        ? { data: { ...this.initial }, wrap: false }
+        : lines.pop();
       for (const [outputName, output] of Object.entries(line.data)) {
         line = {
           ...line,
