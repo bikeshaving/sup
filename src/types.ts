@@ -57,7 +57,7 @@ export interface ParseResult {
 // TODO: maybe use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
-  isBlock?: boolean;
+  block?: boolean;
 
   outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
   childRules?: PartialRuleMap;
@@ -74,7 +74,7 @@ export interface PartialRule {
 
 export interface Rule {
   interpreter: Interpreter;
-  isBlock: boolean;
+  block: boolean;
 
   outputs: { [outputName: string]: OutputBuilder<any> };
   childRules: RuleMap;

@@ -1,4 +1,5 @@
 import React from "react";
+import { PartialRule, PartialRuleMap } from "../types";
 
 export function trim(arr: string | React.ReactElement[]) {
   if (typeof arr === "string") {
@@ -355,7 +356,7 @@ export const escapeRules = {
   "\n": lineBreakRule,
 };
 
-export const rules = {
+export const rules: PartialRuleMap = {
   begin: beginRule,
   end: endRule,
   h1: h1Rule,
@@ -378,7 +379,7 @@ export const rules = {
   ...escapeRules,
 };
 
-export const defaultRule = {
+export const defaultRule: PartialRule = {
   outputs: {
     react: {
       tag(token) {
