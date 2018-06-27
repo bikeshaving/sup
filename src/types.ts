@@ -57,11 +57,9 @@ export interface ParseResult {
 // TODO: maybe use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
-  block?: boolean;
-
+  type?: "inline" | "block" | "multiline" | "revision" | "main";
   outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
   childRules?: PartialRuleMap;
-
   group?(
     token: TagToken,
     tokens: ContentToken[],
@@ -74,11 +72,9 @@ export interface PartialRule {
 
 export interface Rule {
   interpreter: Interpreter;
-  block: boolean;
-
+  type: "inline" | "block" | "multiline" | "revision" | "main";
   outputs: { [outputName: string]: OutputBuilder<any> };
   childRules: RuleMap;
-
   group(
     token: TagToken,
     tokens: ContentToken[],

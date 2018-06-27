@@ -128,7 +128,7 @@ export default class Interpreter {
   public rules: RuleMap;
   public defaultRule: Rule = {
     interpreter: this,
-    block: false,
+    type: "inline",
     group(tag, tokens) {
       return [tag, tokens];
     },
@@ -175,7 +175,7 @@ export default class Interpreter {
     this.rootRule = bindOutputBuilders(
       cloneRule({
         ...this.unboundDefaultRule,
-        block: true,
+        type: "multiline",
       }),
     );
   }
@@ -188,7 +188,7 @@ export default class Interpreter {
     const rule = rules[name];
     if (rule == null) {
       return this.defaultRule;
-    } else if (rule.block && state.preventBlock) {
+    } else if (rule.type !== "inline" && state.preventBlock) {
       return this.preventBlockRule;
     }
     return rule;
@@ -286,7 +286,7 @@ export default class Interpreter {
   ): [Line[], ContentToken[]] {
     let token = tokens[0];
     if (token.type === "text") {
-      if (token.newline && rule.block) {
+      if (token.newline && rule.type !== "inline") {
         lines.push({ data: { ...this.initial }, wrap: true });
       } else {
         let line = lines.pop() as Line;
@@ -312,9 +312,10 @@ export default class Interpreter {
         }),
       );
       token = { ...token, groups };
-      let line = rule.block
-        ? { data: { ...this.initial }, wrap: false }
-        : (lines.pop() as Line);
+      let line =
+        rule.type !== "inline"
+          ? { data: { ...this.initial }, wrap: false }
+          : (lines.pop() as Line);
       for (const [outputName, output] of Object.entries(line.data)) {
         line = {
           ...line,
@@ -328,7 +329,7 @@ export default class Interpreter {
         };
       }
       lines.push(line);
-      if (rule.block) {
+      if (rule.type !== "inline") {
         lines.push({ data: { ...this.initial }, wrap: true });
       }
     } else {
@@ -356,7 +357,7 @@ export default class Interpreter {
       return {};
     }
 
-    if (rule.block) {
+    if (rule.type !== "inline") {
       lines = lines.map((line, i) =>
         Object.keys(line.data).reduce(
           (newLine, outputName) => ({

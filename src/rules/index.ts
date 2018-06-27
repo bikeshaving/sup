@@ -42,9 +42,8 @@ export function splitTokensBeforeWhere(
 }
 
 export const defaultRule: PartialRule = {
-  block: false,
   group(token: TagToken, tokens: ContentToken[]): [TagToken, ContentToken[]] {
-    if (this.block) {
+    if (this.type !== "inline") {
       const [contents, tokens1] = splitTokensBeforeWhere(
         tokens,
         (t) => t.newline,
@@ -88,7 +87,7 @@ export const defaultRule: PartialRule = {
           return "";
         }
         const children = groups[groups.length - 1].data.text.trim();
-        if (this.block) {
+        if (this.type !== "inline") {
           return children + "\n";
         }
         return children;
@@ -163,8 +162,8 @@ export const defaultRule: PartialRule = {
   },
 };
 
-const beginRule = {
-  block: true,
+const beginRule: PartialRule = {
+  type: "block",
   childState(state: any) {
     state = this.interpreter.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
@@ -194,7 +193,7 @@ const beginRule = {
     if (contents.length) {
       childGroups = childGroups.concat([createImplicitGroup(contents)]);
     }
-    if (childRule.block) {
+    if (childRule.type !== "inline") {
       const childTag = createImplicitTag(
         childTagName,
         childGroups,
@@ -232,8 +231,8 @@ const beginRule = {
   },
 };
 
-const endRule = {
-  block: true,
+const endRule: PartialRule = {
+  type: "block",
   outputs: {
     text: {
       tag() {
@@ -248,12 +247,12 @@ const endRule = {
   },
 };
 
-const documentRule = {
-  block: true,
+const documentRule: PartialRule = {
+  type: "main",
 };
 
-const h1Rule = {
-  block: true,
+const h1Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -263,8 +262,8 @@ const h1Rule = {
   },
 };
 
-const h2Rule = {
-  block: true,
+const h2Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -274,8 +273,8 @@ const h2Rule = {
   },
 };
 
-const h3Rule = {
-  block: true,
+const h3Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -285,8 +284,8 @@ const h3Rule = {
   },
 };
 
-const h4Rule = {
-  block: true,
+const h4Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -296,8 +295,8 @@ const h4Rule = {
   },
 };
 
-const h5Rule = {
-  block: true,
+const h5Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -307,8 +306,8 @@ const h5Rule = {
   },
 };
 
-const h6Rule = {
-  block: true,
+const h6Rule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       line(html) {
@@ -318,8 +317,8 @@ const h6Rule = {
   },
 };
 
-const hrRule = {
-  block: true,
+const hrRule: PartialRule = {
+  type: "block",
   outputs: {
     html: {
       tag() {
@@ -329,7 +328,7 @@ const hrRule = {
   },
 };
 
-const strongRule = {
+const strongRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -344,7 +343,7 @@ const strongRule = {
   },
 };
 
-const emphasisRule = {
+const emphasisRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -359,7 +358,7 @@ const emphasisRule = {
   },
 };
 
-const strikeRule = {
+const strikeRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -374,7 +373,7 @@ const strikeRule = {
   },
 };
 
-const linkRule = {
+const linkRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -390,7 +389,7 @@ const linkRule = {
   },
 };
 
-const imageRule = {
+const imageRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -408,8 +407,8 @@ const imageRule = {
   },
 };
 
-const itemRule = {
-  block: true,
+const itemRule: PartialRule = {
+  type: "block",
   childState(state) {
     state = this.interpreter.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
@@ -448,8 +447,8 @@ const itemRule = {
   },
 };
 
-const stepsRule = {
-  block: true,
+const stepsRule: PartialRule = {
+  type: "multiline",
   outputs: {
     html: {
       tag(token) {
@@ -467,8 +466,8 @@ const stepsRule = {
   },
 };
 
-const pointsRule = {
-  block: true,
+const pointsRule: PartialRule = {
+  type: "multiline",
   outputs: {
     html: {
       tag(token) {
@@ -486,8 +485,8 @@ const pointsRule = {
   },
 };
 
-const blockquoteRule = {
-  block: true,
+const blockquoteRule: PartialRule = {
+  type: "multiline",
   outputs: {
     html: {
       tag(token) {
@@ -502,7 +501,7 @@ const blockquoteRule = {
   },
 };
 
-const codeRule = {
+const codeRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -517,8 +516,8 @@ const codeRule = {
   },
 };
 
-const codeblockRule = {
-  block: true,
+const codeblockRule: PartialRule = {
+  type: "block",
   group(token: TagToken, tokens: ContentToken[]): [TagToken, ContentToken[]] {
     return [token, tokens];
   },
@@ -547,7 +546,7 @@ const codeblockRule = {
   },
 };
 
-const escapeRule = {
+const escapeRule: PartialRule = {
   outputs: {
     text: {
       tag(token) {
@@ -562,7 +561,7 @@ const escapeRule = {
   },
 };
 
-const nonBreakingSpaceRule = {
+const nonBreakingSpaceRule: PartialRule = {
   outputs: {
     text: {
       tag() {
@@ -577,7 +576,7 @@ const nonBreakingSpaceRule = {
   },
 };
 
-const lineBreakRule = {
+const lineBreakRule: PartialRule = {
   outputs: {
     text: {
       tag() {
