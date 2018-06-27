@@ -179,7 +179,7 @@ export default class Interpreter {
     );
   }
 
-  public getRule(name, state) {
+  public getRule(name, state): Rule {
     let rules = this.rules;
     for (const parent of state.namepath) {
       rules = { ...rules, ...rules[parent].childRules };
@@ -193,7 +193,7 @@ export default class Interpreter {
     return rule;
   }
 
-  public interpret(text: string, state: any) {
+  public interpret(text: string, state?: any) {
     state = { ...state, ...this.initialState };
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
@@ -217,30 +217,32 @@ export default class Interpreter {
     let token: ContentToken;
     while (tokens.length > 0) {
       token = tokens[0];
-      let childRule;
+      let childRule: Rule | undefined;
+      let childState: any;
+      let nextState: any;
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
         childRule = this.getRule(token.name, state);
-        state = childRule.nextState(state, token);
+        childState = childRule.childState(state, token);
+        nextState = childRule.nextState(state, token);
       } else {
         const neverToken: never = token;
         throw new Error("Unexpected token type");
       }
-      const childState =
-        childRule != null ? childRule.childState(state, token) : state;
       const [result1, tokens1] = method.call(
         this,
         result,
         tokens,
         childRule || rule,
-        childState,
+        childState || state,
       );
       if (tokens1.length >= tokens.length) {
         throw new Error("method must consume at least one token");
       }
       result = result1;
       tokens = tokens1;
+      state = nextState || state;
     }
     return result;
   }
