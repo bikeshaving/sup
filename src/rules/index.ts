@@ -398,7 +398,7 @@ const imageRule = {
         if (groups.length === 0) {
           return "";
         }
-        const src = groups[0].data.text.trim();
+        const src = groups[0].data.html.trim();
         const alt = groups[1] ? groups[1].data.html.trim() || " " : " ";
         return `<img${src ? ` src="${src}"` : ""}${
           alt ? ` alt="${alt}"` : ""
@@ -529,11 +529,8 @@ const codeblockRule = {
         if (groups.length === 0) {
           return "";
         }
-        let language;
-        if (groups.length > 1) {
-          language = groups[0].data.text.trim();
-        }
-        const children = groups[groups.length - 1].data.html;
+        const language = groups.length > 1 ? groups[0].rawContents.trim() : "";
+        const children = groups[groups.length - 1].rawContents.trim() + "\n";
         const className = `hljs${language ? ` language-${language}` : ""}`;
         return `<pre><code class="${className}">${children}</code></pre>`;
       },

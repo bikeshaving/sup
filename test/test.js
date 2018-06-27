@@ -151,7 +151,7 @@ describe("parse", () => {
       interpreter.interpret(
         "\\codeblock{javascript}|\n   console.log('hi')\n\n   |",
       ).html,
-      "<pre><code class=\"hljs language-javascript\">   console.log('hi')\n\n   </code></pre>",
+      "<pre><code class=\"hljs language-javascript\">console.log('hi')\n</code></pre>",
     );
   });
 });
