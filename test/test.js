@@ -1,5 +1,5 @@
 /* eslint-env mocha */
-import { use, assert } from "chai";
+import { use, expect } from "chai";
 import chaiExclude from "chai-exclude";
 use(chaiExclude);
 
@@ -17,9 +17,47 @@ describe("parse", () => {
     const json = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.json"))
       .toString();
-    assert.deepEqualExcludingEvery(JSON.parse(json), parse(sup).tokens, [
-      "position",
-    ]);
+    expect(parse(sup).tokens)
+      .excludingEvery("position")
+      .to.deep.equal(JSON.parse(json));
+  });
+
+  it("should group an h1 tag", () => {
+    const interpreter = new Interpreter();
+    const sup = "\\h1 Hello\nWorld";
+    const actual = [
+      {
+        groups: [
+          {
+            contents: [
+              {
+                text: " Hello",
+                type: "text",
+              },
+            ],
+            implicit: true,
+            rawContents: " Hello",
+            text: " Hello",
+            type: "group",
+          },
+        ],
+        name: "h1",
+        text: "\\h1",
+        type: "tag",
+      },
+      {
+        newline: true,
+        text: "\n",
+        type: "text",
+      },
+      {
+        text: "World",
+        type: "text",
+      },
+    ];
+    expect(interpreter.groupTokens(parse(sup).tokens))
+      .excludingEvery("position")
+      .to.deep.equal(actual);
   });
 
   it("should group tags", () => {
@@ -31,11 +69,9 @@ describe("parse", () => {
     const json = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world-grouped.json"))
       .toString();
-    assert.deepEqualExcludingEvery(
-      JSON.parse(json),
-      interpreter.groupTokens(parse(sup).tokens),
-      ["position"],
-    );
+    expect(interpreter.groupTokens(parse(sup).tokens))
+      .excludingEvery("position")
+      .to.deep.equal(JSON.parse(json));
   });
 
   it("should group nested lists", () => {
@@ -50,18 +86,14 @@ describe("parse", () => {
         "utf8",
       )
       .toString();
-    assert.deepEqualExcludingEvery(
-      JSON.parse(json),
-      interpreter.groupTokens(parse(sup).tokens),
-      ["position"],
-    );
+    expect(interpreter.groupTokens(parse(sup).tokens))
+      .excludingEvery("position")
+      .to.deep.equal(JSON.parse(json));
   });
 
   it("should parse the README without throwing", () => {
     const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
-    assert.doesNotThrow(() => {
-      parse(sup);
-    });
+    expect(() => parse(sup)).to.not.throw();
   });
 
   it("should produce text", () => {
@@ -72,13 +104,12 @@ describe("parse", () => {
     const sup = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
       .toString();
-    assert.equal(text, interpreter.interpret(sup).text);
+    expect(interpreter.interpret(sup).text).to.deep.equal(text);
   });
 
   it("should produce html", () => {
     const interpreter = new Interpreter();
-    assert.equal(
-      interpreter.interpret("poop\npoop").html,
+    expect(interpreter.interpret("poop\npoop").html).to.equal(
       "<p>poop</p><p>poop</p>",
     );
 
@@ -88,69 +119,61 @@ describe("parse", () => {
     const helloWorldHtml = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.html"), "utf8")
       .toString();
-    assert.equal(
-      interpreter.interpret(helloWorldSup).html,
+    expect(interpreter.interpret(helloWorldSup).html).to.equal(
       helloWorldHtml.replace(/\n$/, ""),
     );
 
     const bold = "this is \\b{some} text\nthis is some other text";
-    assert.equal(
-      interpreter.interpret(bold).html,
+    expect(interpreter.interpret(bold).html).to.equal(
       "<p>this is <strong>some</strong> text</p><p>this is some other text</p>",
     );
 
-    assert.equal(
-      interpreter.interpret("a \\b{b} \\i{c} d").html,
+    expect(interpreter.interpret("a \\b{b} \\i{c} d").html).to.equal(
       "<p>a <strong>b</strong> <em>c</em> d</p>",
     );
 
     const links = fs
       .readFileSync(path.join(__dirname, "./fixtures/links.sup"), "utf8")
       .toString();
-    assert.equal(
-      interpreter.interpret(links).html,
+    expect(interpreter.interpret(links).html).to.equal(
       '<p>Visit <a href="http://google.com">Google</a> to start surfing the world wide web.</p><p>Or not (<a href="http://google.com">http://google.com</a>).</p>',
     );
 
     const blockquote = fs
       .readFileSync(path.join(__dirname, "./fixtures/blockquote.sup"), "utf8")
       .toString();
-    assert.equal(
-      interpreter.interpret(blockquote).html,
+    expect(interpreter.interpret(blockquote).html).to.equal(
       "<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>",
     );
 
-    assert.equal(
-      interpreter.interpret("bad \\h1{edge case!} bad").html,
+    expect(interpreter.interpret("bad \\h1{edge case!} bad").html).to.equal(
       "<p>bad edge case! bad</p>",
     );
 
     const lists = fs
       .readFileSync(path.join(__dirname, "./fixtures/lists.sup"), "utf8")
       .toString();
-    assert.equal(
-      interpreter.interpret(lists).html,
+    expect(interpreter.interpret(lists).html).to.equal(
       "<ol><li><p>Item 1</p></li><li><p>Item 2</p></li><li><p>Item 3</p><ul><li><p>Sub-item 1</p></li><li><p>Sub-item 2</p></li></ul></li><li><p>Item 4</p><p>Item 4 continues</p></li></ol>",
     );
 
     const code = "aaa \\code|bbb| ccc";
-    assert.equal(
+    expect(interpreter.interpret(code).html).to.equal(
       "<p>aaa <code>bbb</code> ccc</p>",
-      interpreter.interpret(code).html,
     );
 
-    assert.equal(
-      interpreter.interpret("\\h1\\h2 A header").html,
+    expect(interpreter.interpret("\\h1\\h2 A header").html).to.equal(
       "<h1>A header</h1>",
     );
 
     // TODO: collapse whitespace?
-    assert.equal(interpreter.interpret("a \\h1 b").html, "<p>a  b</p>");
+    expect(interpreter.interpret("a \\h1 b").html).to.equal("<p>a  b</p>");
 
-    assert.equal(
+    expect(
       interpreter.interpret(
         "\\codeblock{javascript}|\n   console.log('hi')\n\n   |",
       ).html,
+    ).to.equal(
       "<pre><code class=\"hljs language-javascript\">console.log('hi')\n</code></pre>",
     );
   });
