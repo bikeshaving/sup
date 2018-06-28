@@ -1,7 +1,7 @@
 import { cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./builder";
 import { parse } from "./parser";
-import * as defaults from "./rules/index";
+import * as defaults from "./rules/base";
 import {
   ContentToken,
   Line,
@@ -325,14 +325,14 @@ export default class Interpreter {
     }
     if (token.type === "text") {
       if (token.newline && rule.type !== "inline") {
-        lines.push({ data: { ...this.initial }, wrap: true });
+        lines.push({ outputs: { ...this.initial }, wrap: true });
       } else {
         let line = lines.pop() as Line;
-        for (const [outputName, output] of Object.entries(line.data)) {
+        for (const [outputName, output] of Object.entries(line.outputs)) {
           line = {
             ...line,
-            data: {
-              ...line.data,
+            outputs: {
+              ...line.outputs,
               [outputName]: rule.outputs[outputName].join(
                 output,
                 rule.outputs[outputName].text(token, state),
@@ -350,13 +350,13 @@ export default class Interpreter {
       token = { ...token, groups };
       let line =
         rule.type !== "inline"
-          ? { data: { ...this.initial }, wrap: false }
+          ? { outputs: { ...this.initial }, wrap: false }
           : (lines.pop() as Line);
-      for (const [outputName, output] of Object.entries(line.data)) {
+      for (const [outputName, output] of Object.entries(line.outputs)) {
         line = {
           ...line,
-          data: {
-            ...line.data,
+          outputs: {
+            ...line.outputs,
             [outputName]: rule.outputs[outputName].join(
               output,
               rule.outputs[outputName].tag(token, state),
@@ -366,7 +366,7 @@ export default class Interpreter {
       }
       lines.push(line);
       if (rule.type !== "inline") {
-        lines.push({ data: { ...this.initial }, wrap: true });
+        lines.push({ outputs: { ...this.initial }, wrap: true });
       }
     } else {
       const neverToken: never = token;
@@ -380,7 +380,7 @@ export default class Interpreter {
     rule: Rule = this.rootRule,
     state: RuleState = this.initialState,
   ): any {
-    const initial = [{ data: { ...this.initial }, wrap: true }];
+    const initial = [{ outputs: { ...this.initial }, wrap: true }];
     let lines = this.runTokens(
       tokens,
       initial,
@@ -395,14 +395,14 @@ export default class Interpreter {
 
     if (rule.type !== "inline") {
       lines = lines.map((line, i) =>
-        Object.keys(line.data).reduce(
+        Object.keys(line.outputs).reduce(
           (newLine, outputName) => ({
             ...newLine,
-            data: {
-              ...newLine.data,
+            outputs: {
+              ...newLine.outputs,
               [outputName]: newLine.wrap
-                ? rule.outputs[outputName].line(newLine.data[outputName], i)
-                : newLine.data[outputName],
+                ? rule.outputs[outputName].line(newLine.outputs[outputName], i)
+                : newLine.outputs[outputName],
             },
           }),
           line,
@@ -411,18 +411,18 @@ export default class Interpreter {
     }
 
     return lines.slice(1).reduce(
-      (data, line) =>
-        Object.keys(data).reduce(
-          (newData, outputName) => ({
-            ...newData,
+      (outputs, line) =>
+        Object.keys(outputs).reduce(
+          (newOutputs, outputName) => ({
+            ...newOutputs,
             [outputName]: rule.outputs[outputName].join(
-              newData[outputName],
-              line.data[outputName],
+              newOutputs[outputName],
+              line.outputs[outputName],
             ),
           }),
-          data,
+          outputs,
         ),
-      lines[0].data,
+      lines[0].outputs,
     );
   }
 }

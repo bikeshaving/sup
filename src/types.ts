@@ -12,7 +12,7 @@ export interface Position {
 }
 
 export interface Line {
-  data: any;
+  outputs: { [name: string]: any };
   wrap: boolean;
 }
 
@@ -73,7 +73,7 @@ type ruleType =
 export interface PartialRule {
   interpreter?: Interpreter;
   type?: ruleType;
-  outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
+  outputs?: { [name: string]: Partial<OutputBuilder<any>> };
   childRules?: PartialRuleMap;
   consume?(token: ContentToken, state: RuleState): boolean;
   rearrange?(token: TagToken, state: RuleState): TagToken;
@@ -85,7 +85,7 @@ export interface PartialRule {
 export interface Rule {
   interpreter: Interpreter;
   type: ruleType;
-  outputs: { [outputName: string]: OutputBuilder<any> };
+  outputs: { [name: string]: OutputBuilder<any> };
   childRules: RuleMap;
   consume(token: ContentToken, state: RuleState): boolean;
   rearrange(token: TagToken, state: RuleState): TagToken;
@@ -103,7 +103,7 @@ export interface RuleMap {
 }
 
 export interface RuleExtension {
-  initial: any;
+  initial: { [name: string]: any };
   defaultRule: PartialRule;
   rules: PartialRuleMap;
 }
