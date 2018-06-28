@@ -1,15 +1,15 @@
 {
   "name": "@brainkim/sup",
-  "version": "0.0.0-alpha",
+  "version": "0.1.0-alpha.1",
   "main": "lib/index.js",
   "license": "UNLICENSED",
-  "private": true,
   "scripts": {
     "typecheck": "tsc",
     "build": "babel src --out-dir lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
-    "pretest": "yarn run typecheck && yarn run build",
+    "pretest": "npm run typecheck && npm run build",
     "test": "mocha --require @babel/register",
-    "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'"
+    "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
+    "prepublishOnly": "npm run lint && npm run test"
   },
   "dependencies": {
     "chevrotain": "^3.6.1",
