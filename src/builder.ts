@@ -7,11 +7,11 @@ export function createImplicitTag(
 ): TagToken {
   return {
     type: "tag",
-    name: tagName,
     text: refToken.text,
-    implicit: true,
-    groups,
     position: refToken.position,
+    name: tagName,
+    groups,
+    implicit: true,
   };
 }
 

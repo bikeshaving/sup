@@ -8,21 +8,8 @@ export const initial = {
 };
 
 export const defaultRule: PartialRule = {
-  group(token, tokens, state) {
-    if (this.type !== "inline") {
-      const [contents, tokens1] = this.interpreter.splitTokens(
-        tokens,
-        this,
-        state,
-        (t) => t.newline,
-      );
-      if (contents.length > 0) {
-        const groups = token.groups.concat([createImplicitGroup(contents)]);
-        token = { ...token, groups };
-      }
-      return [token, tokens1];
-    }
-    return [token, tokens];
+  consume(token) {
+    return this.type !== "inline" && (token.type !== "text" || !token.newline);
   },
   childState(state, token) {
     return {
@@ -140,24 +127,40 @@ const beginRule: PartialRule = {
     state = this.interpreter.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, state) {
-    [token, tokens] = this.interpreter.defaultRule.group.apply(this, arguments);
-    const childTagRef = token.groups[0];
+  consume(token, state) {
+    return (
+      this.interpreter.endRule != null &&
+      (token.type !== "tag" ||
+        this.interpreter.getRule(token.name, state) !==
+          this.interpreter.endRule)
+    );
+  },
+  rearrange(token, state) {
+    let implicitGroup = token.groups.find((group) => !!group.implicit);
+    if (!implicitGroup) {
+      return token;
+    }
+    const groups = token.groups.filter((group) => !group.implicit);
+    let childTagRef = groups[0];
     if (!childTagRef) {
-      return [token, tokens];
+      const [
+        childTagRefContents,
+        implicitGroupContents,
+      ] = this.interpreter.splitTokensWhere(
+        implicitGroup.contents,
+        this,
+        state,
+        (t) => t.type === "text" && t.newline,
+      );
+      if (!childTagRefContents.length || !implicitGroupContents.length) {
+        return token;
+      }
+      childTagRef = createImplicitGroup(childTagRefContents);
+      implicitGroup = createImplicitGroup(implicitGroupContents);
     }
     const childTagName = childTagRef.rawContents.trim();
     const childRule = this.interpreter.getRule(childTagName, state);
-    const [contents, tokens1] = this.interpreter.splitTokens(
-      tokens,
-      this,
-      state,
-      (t) => t.name === "end",
-    );
-    let childGroups = token.groups.slice(1);
-    if (contents.length) {
-      childGroups = childGroups.concat([createImplicitGroup(contents)]);
-    }
+    const childGroups = groups.slice(1).concat(implicitGroup);
     if (childRule.type !== "inline") {
       const childTag = createImplicitTag(
         childTagName,
@@ -165,14 +168,17 @@ const beginRule: PartialRule = {
         childTagRef,
       );
       const group = createImplicitGroup([childTag]);
-      token = { ...token, groups: token.groups.slice(0, 1).concat([group]) };
+      token = {
+        ...token,
+        groups: [childTagRef, group],
+      };
     } else {
       token = {
         ...token,
-        groups: [...token.groups.slice(0, 1), ...childGroups],
+        groups: [childTagRef, ...childGroups],
       };
     }
-    return [token, tokens1];
+    return token;
   },
   outputs: {
     text: {
@@ -382,19 +388,11 @@ const itemRule: PartialRule = {
     state = this.interpreter.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(token, tokens, state) {
-    const [contents, tokens1] = this.interpreter.splitTokens(
-      tokens,
-      this,
-      state,
-      (t) => this.interpreter.getRule(t.name, state) === this,
+  consume(token, state) {
+    return (
+      token.type !== "tag" ||
+      this.interpreter.getRule(token.name, state) !== this
     );
-    if (contents.length) {
-      const group = createImplicitGroup(contents);
-      token = { ...token, groups: token.groups.concat([group]) };
-      return [token, tokens1];
-    }
-    return [token, tokens];
   },
   outputs: {
     html: {
@@ -481,8 +479,8 @@ const codeRule: PartialRule = {
 
 const codeblockRule: PartialRule = {
   type: "block",
-  group(token, tokens) {
-    return [token, tokens];
+  consume() {
+    return false;
   },
   outputs: {
     html: {

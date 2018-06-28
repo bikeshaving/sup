@@ -75,11 +75,8 @@ export interface PartialRule {
   type?: ruleType;
   outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
   childRules?: PartialRuleMap;
-  group?(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: RuleState,
-  ): [TagToken, ContentToken[]];
+  consume?(token: ContentToken, state: RuleState): boolean;
+  rearrange?(token: TagToken, state: RuleState): TagToken;
   childState?(state: RuleState, token: TagToken): RuleState;
   textState?(state: RuleState, token: TextToken): RuleState;
   nextState?(state: RuleState, token: TagToken): RuleState;
@@ -90,11 +87,8 @@ export interface Rule {
   type: ruleType;
   outputs: { [outputName: string]: OutputBuilder<any> };
   childRules: RuleMap;
-  group(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: RuleState,
-  ): [TagToken, ContentToken[]];
+  consume(token: ContentToken, state: RuleState): boolean;
+  rearrange(token: TagToken, state: RuleState): TagToken;
   childState(state: RuleState, token: TagToken): RuleState;
   textState(state: RuleState, token: TextToken): RuleState;
   nextState(state: RuleState, token: TagToken): RuleState;

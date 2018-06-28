@@ -1,9 +1,9 @@
 import { cloneDeepWith, merge } from "lodash";
+import { createImplicitGroup } from "./builder";
 import { parse } from "./parser";
 import * as defaults from "./rules/index";
 import {
   ContentToken,
-  GroupToken,
   Line,
   OutputBuilder,
   PartialRule,
@@ -12,8 +12,6 @@ import {
   RuleExtension,
   RuleMap,
   RuleState,
-  TagToken,
-  TextToken,
 } from "./types";
 
 const noop = () => undefined;
@@ -61,17 +59,20 @@ export default class Interpreter {
   protected unboundDefaultRule: Rule = {
     interpreter: this,
     type: "inline",
-    group(tag, tokens) {
-      return [tag, tokens];
+    consume() {
+      return false;
     },
-    childState(s) {
-      return s;
+    rearrange(token) {
+      return token;
     },
-    textState(s) {
-      return s;
+    childState(state) {
+      return state;
     },
-    nextState(s) {
-      return s;
+    textState(state) {
+      return state;
+    },
+    nextState(state) {
+      return state;
     },
     childRules: {},
     outputs: {},
@@ -127,11 +128,11 @@ export default class Interpreter {
   }
 
   // TODO: maybe use runTokens here...
-  public splitTokens(
+  public splitTokensWhere(
     tokens: ContentToken[],
     rule: Rule,
     state: RuleState,
-    testFn: (ContentToken) => boolean,
+    testFn: (ContentToken) => any,
   ) {
     const before: ContentToken[] = [];
     let beginCount = 0;
@@ -146,9 +147,9 @@ export default class Interpreter {
           state = rule.textState(state, token);
         } else if (token.type === "tag") {
           const rule1 = this.getRule(token.name, state);
-          if (this.beginRule && this.beginRule === rule1) {
+          if (this.beginRule != null && this.beginRule === rule1) {
             beginCount++;
-          } else if (this.endRule && this.endRule === rule1) {
+          } else if (this.endRule != null && this.endRule === rule1) {
             beginCount = Math.max(0, beginCount - 1);
           }
           state = rule.nextState(state, token);
@@ -278,15 +279,26 @@ export default class Interpreter {
     let token = tokens[0];
     tokens = tokens.slice(1);
     if (token.type === "tag") {
-      [token, tokens] = rule.group(token, tokens, state);
+      let consumed: ContentToken[];
+      [consumed, tokens] = this.splitTokensWhere(
+        tokens,
+        rule,
+        state,
+        (t) => !rule.consume(t, state),
+      );
+      if (consumed.length) {
+        token = {
+          ...token,
+          groups: [...token.groups, createImplicitGroup(consumed)],
+        };
+      }
+      token = rule.rearrange(token, state);
       token = {
         ...token,
-        groups: token.groups.map(
-          (group): GroupToken => ({
-            ...group,
-            contents: this.groupTokens(group.contents, rule, state),
-          }),
-        ),
+        groups: token.groups.map((group) => ({
+          ...group,
+          contents: this.groupTokens(group.contents, rule, state),
+        })),
       };
     }
     result.push(token);
@@ -331,12 +343,10 @@ export default class Interpreter {
         lines.push(line);
       }
     } else if (token.type === "tag") {
-      const groups = token.groups.map(
-        (group): GroupToken => ({
-          ...group,
-          data: this.interpretTokens(group.contents, rule, state),
-        }),
-      );
+      const groups = token.groups.map((group) => ({
+        ...group,
+        data: this.interpretTokens(group.contents, rule, state),
+      }));
       token = { ...token, groups };
       let line =
         rule.type !== "inline"
