@@ -1,11 +1,5 @@
 import { createImplicitGroup, createImplicitTag } from "../builder";
-import {
-  ContentToken,
-  ParseError,
-  PartialRule,
-  PartialRuleMap,
-  TagToken,
-} from "../types";
+import { ParseError, PartialRule, PartialRuleMap } from "../types";
 
 export const initial = {
   errors: [],
@@ -13,39 +7,13 @@ export const initial = {
   text: "",
 };
 
-export function splitTokensBeforeWhere(
-  tokens: ContentToken[],
-  fn: (ContentToken) => boolean,
-) {
-  const before: ContentToken[] = [];
-  let beginCount = 0;
-  let found = -1;
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i];
-    if (beginCount <= 0 && fn(token)) {
-      found = i;
-      break;
-    } else {
-      if (token.type === "tag") {
-        // TODO: stop hard-coding "begin" and "end"
-        if (token.name === "begin") {
-          beginCount++;
-        } else if (token.name === "end") {
-          beginCount = Math.max(0, beginCount - 1);
-        }
-      }
-      before.push(token);
-    }
-  }
-  const after = found === -1 ? [] : tokens.slice(found);
-  return [before, after];
-}
-
 export const defaultRule: PartialRule = {
-  group(token: TagToken, tokens: ContentToken[]): [TagToken, ContentToken[]] {
+  group(token, tokens, state) {
     if (this.type !== "inline") {
-      const [contents, tokens1] = splitTokensBeforeWhere(
+      const [contents, tokens1] = this.interpreter.splitTokens(
         tokens,
+        this,
+        state,
         (t) => t.newline,
       );
       if (contents.length > 0) {
@@ -59,7 +27,7 @@ export const defaultRule: PartialRule = {
   childState(state, token) {
     return {
       ...state,
-      namepath: state.namepath.concat(token.name),
+      path: state.path.concat(token.name),
       lineStart: false,
       preventBlock: true,
     };
@@ -163,7 +131,7 @@ export const defaultRule: PartialRule = {
 };
 
 const beginRule: PartialRule = {
-  type: "block",
+  type: "begin",
   childState(state: any) {
     state = this.interpreter.defaultRule.childState.apply(this, arguments);
     return { ...state, preventBlock: false };
@@ -172,11 +140,7 @@ const beginRule: PartialRule = {
     state = this.interpreter.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: any,
-  ): [TagToken, ContentToken[]] {
+  group(token, tokens, state) {
     [token, tokens] = this.interpreter.defaultRule.group.apply(this, arguments);
     const childTagRef = token.groups[0];
     if (!childTagRef) {
@@ -184,9 +148,10 @@ const beginRule: PartialRule = {
     }
     const childTagName = childTagRef.rawContents.trim();
     const childRule = this.interpreter.getRule(childTagName, state);
-    const [contents, tokens1] = splitTokensBeforeWhere(
+    const [contents, tokens1] = this.interpreter.splitTokens(
       tokens,
-      // TODO: stop hard-coding "end"
+      this,
+      state,
       (t) => t.name === "end",
     );
     let childGroups = token.groups.slice(1);
@@ -232,7 +197,7 @@ const beginRule: PartialRule = {
 };
 
 const endRule: PartialRule = {
-  type: "block",
+  type: "end",
   outputs: {
     text: {
       tag() {
@@ -417,13 +382,11 @@ const itemRule: PartialRule = {
     state = this.interpreter.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
-  group(
-    token: TagToken,
-    tokens: ContentToken[],
-    state: any,
-  ): [TagToken, ContentToken[]] {
-    const [contents, tokens1] = splitTokensBeforeWhere(
+  group(token, tokens, state) {
+    const [contents, tokens1] = this.interpreter.splitTokens(
       tokens,
+      this,
+      state,
       (t) => this.interpreter.getRule(t.name, state) === this,
     );
     if (contents.length) {
@@ -518,7 +481,7 @@ const codeRule: PartialRule = {
 
 const codeblockRule: PartialRule = {
   type: "block",
-  group(token: TagToken, tokens: ContentToken[]): [TagToken, ContentToken[]] {
+  group(token, tokens) {
     return [token, tokens];
   },
   outputs: {

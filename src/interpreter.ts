@@ -1,3 +1,4 @@
+import { cloneDeepWith, merge } from "lodash";
 import { parse } from "./parser";
 import * as defaults from "./rules/index";
 import {
@@ -10,6 +11,7 @@ import {
   Rule,
   RuleExtension,
   RuleMap,
+  RuleState,
   TagToken,
   TextToken,
 } from "./types";
@@ -22,78 +24,12 @@ const noopOutputBuilder: OutputBuilder<any> = {
   join: noop,
 };
 
-function mergeRules(
-  oldRules: PartialRuleMap = {},
-  newRules: PartialRuleMap = {},
-) {
-  let rules = oldRules;
-  for (const name of Object.keys(newRules)) {
-    rules = {
-      ...rules,
-      [name]: {
-        ...oldRules[name],
-        ...newRules[name],
-        outputs: {
-          ...(oldRules[name] && oldRules[name].outputs),
-          ...(newRules[name] && newRules[name].outputs),
-        },
-        childRules: mergeRules(
-          oldRules[name] && oldRules[name].childRules,
-          newRules[name] && newRules[name].childRules,
-        ),
-      },
-    };
-  }
-  return rules;
-}
-
 function cloneRule(rule: Rule) {
-  const outputs = {};
-  for (const [outputName, outputBuilder] of Object.entries(rule.outputs)) {
-    outputs[outputName] = { ...outputBuilder };
-  }
-  return {
-    ...rule,
-    outputs,
-    childRules: { ...rule.childRules },
-  };
-}
-
-function completeRule(partialRule: PartialRule, baseRule: Rule): Rule {
-  const rule = cloneRule(baseRule);
-  for (const key of Object.keys(partialRule)) {
-    if (
-      key !== "outputs" &&
-      key !== "childRules" &&
-      partialRule[key] !== undefined
-    ) {
-      rule[key] = partialRule[key];
+  return cloneDeepWith(rule, (value) => {
+    if (value instanceof Interpreter) {
+      return value;
     }
-  }
-  if (partialRule.outputs) {
-    for (const [outputName, partialOutputBuilder] of Object.entries(
-      partialRule.outputs,
-    )) {
-      const outputBuilder = rule.outputs[outputName]
-        ? { ...rule.outputs[outputName] }
-        : { ...noopOutputBuilder };
-      for (const [methodName, method] of Object.entries(partialOutputBuilder)) {
-        if (method !== undefined) {
-          outputBuilder[methodName] = method;
-        }
-      }
-      rule.outputs[outputName] = outputBuilder;
-    }
-  }
-  if (partialRule.childRules) {
-    for (const [name, childRule] of Object.entries(partialRule.childRules)) {
-      rule.childRules[name] = completeRule(
-        childRule,
-        rule.childRules[name] || baseRule,
-      );
-    }
-  }
-  return rule;
+  });
 }
 
 function bindOutputBuilders(rule: Rule) {
@@ -111,22 +47,18 @@ function bindOutputBuilders(rule: Rule) {
   return rule;
 }
 
-function prepareRules(rules: PartialRuleMap, baseRule: Rule): RuleMap {
-  let preparedRules = {};
-  for (const [name, rule] of Object.entries(rules)) {
-    preparedRules = {
-      ...preparedRules,
-      [name]: bindOutputBuilders(completeRule(rule, baseRule)),
-    };
-  }
-  return preparedRules;
-}
-
 export default class Interpreter {
   public initial;
 
   public rules: RuleMap;
-  public defaultRule: Rule = {
+  public defaultRule: Rule;
+  public preventBlockRule: Rule;
+  public rootRule: Rule;
+  public beginRule?: Rule;
+  public endRule?: Rule;
+
+  protected unboundRules: PartialRuleMap;
+  protected unboundDefaultRule: Rule = {
     interpreter: this,
     type: "inline",
     group(tag, tokens) {
@@ -144,15 +76,10 @@ export default class Interpreter {
     childRules: {},
     outputs: {},
   };
-  public preventBlockRule: Rule;
-  public rootRule: Rule;
 
-  protected unboundRules: PartialRuleMap;
-  protected unboundDefaultRule: Rule;
-
-  protected initialState = {
+  protected initialState: RuleState = {
     preventBlock: false,
-    namepath: [],
+    path: [],
   };
 
   constructor(options: Partial<RuleExtension> = {}) {
@@ -165,24 +92,21 @@ export default class Interpreter {
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
     this.initial = { ...this.initial, ...initial };
-    this.unboundDefaultRule = completeRule(defaultRule || {}, this.defaultRule);
-    this.unboundRules = mergeRules(this.unboundRules, rules);
-    this.rules = prepareRules(this.unboundRules, this.unboundDefaultRule);
+    this.unboundDefaultRule = this.completeRule(defaultRule);
+    this.unboundRules = merge(this.unboundRules, rules);
     this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
     this.preventBlockRule = bindOutputBuilders(
       cloneRule(this.unboundDefaultRule),
     );
     this.rootRule = bindOutputBuilders(
-      cloneRule({
-        ...this.unboundDefaultRule,
-        type: "multiline",
-      }),
+      cloneRule({ ...this.unboundDefaultRule, type: "multiline" }),
     );
+    this.rules = this.prepareRules(this.unboundRules);
   }
 
   public getRule(name, state): Rule {
     let rules = this.rules;
-    for (const parent of state.namepath) {
+    for (const parent of state.path) {
       rules = { ...rules, ...rules[parent].childRules };
     }
     const rule = rules[name];
@@ -194,7 +118,7 @@ export default class Interpreter {
     return rule;
   }
 
-  public interpret(text: string, state?: any) {
+  public interpret(text: string, state?: RuleState) {
     state = { ...state, ...this.initialState };
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
@@ -202,16 +126,113 @@ export default class Interpreter {
     return { ...result, errors: [...parseResult.errors, ...result.errors] };
   }
 
+  // TODO: maybe use runTokens here...
+  public splitTokens(
+    tokens: ContentToken[],
+    rule: Rule,
+    state: RuleState,
+    testFn: (ContentToken) => boolean,
+  ) {
+    const before: ContentToken[] = [];
+    let beginCount = 0;
+    let found = -1;
+    for (let i = 0; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (beginCount <= 0 && testFn(token)) {
+        found = i;
+        break;
+      } else {
+        if (token.type === "text") {
+          state = rule.textState(state, token);
+        } else if (token.type === "tag") {
+          const rule1 = this.getRule(token.name, state);
+          if (this.beginRule && this.beginRule === rule1) {
+            beginCount++;
+          } else if (this.endRule && this.endRule === rule1) {
+            beginCount = Math.max(0, beginCount - 1);
+          }
+          state = rule.nextState(state, token);
+        }
+        before.push(token);
+      }
+    }
+    const after = found === -1 ? [] : tokens.slice(found);
+    return [before, after];
+  }
+
+  // TODO: find a way to use lodash.merge instead
+  protected completeRule(
+    partialRule: PartialRule = {},
+    baseRule: Rule = this.unboundDefaultRule,
+  ): Rule {
+    const rule = cloneRule(baseRule);
+    for (const key of Object.keys(partialRule)) {
+      if (
+        key !== "outputs" &&
+        key !== "childRules" &&
+        partialRule[key] !== undefined
+      ) {
+        rule[key] = partialRule[key];
+      }
+    }
+    if (partialRule.outputs) {
+      for (const [outputName, partialOutputBuilder] of Object.entries(
+        partialRule.outputs,
+      )) {
+        const outputBuilder = rule.outputs[outputName]
+          ? { ...rule.outputs[outputName] }
+          : { ...noopOutputBuilder };
+        for (const [methodName, method] of Object.entries(
+          partialOutputBuilder,
+        )) {
+          if (method !== undefined) {
+            outputBuilder[methodName] = method;
+          }
+        }
+        rule.outputs[outputName] = outputBuilder;
+      }
+    }
+    if (partialRule.childRules) {
+      for (const [name, childRule] of Object.entries(partialRule.childRules)) {
+        rule.childRules[name] = this.completeRule(
+          childRule,
+          rule.childRules[name],
+        );
+      }
+    }
+    return rule;
+  }
+
+  protected prepareRules(rules: PartialRuleMap): RuleMap {
+    let preparedRules = {};
+    for (const [name, rule] of Object.entries(rules)) {
+      const preparedRule = bindOutputBuilders(this.completeRule(rule));
+      switch (preparedRule.type) {
+        case "begin":
+          this.beginRule = preparedRule;
+          break;
+        case "end":
+          this.endRule = preparedRule;
+          break;
+      }
+      preparedRules = {
+        ...preparedRules,
+        [name]: preparedRule,
+      };
+    }
+    return preparedRules;
+  }
+
   protected runTokens<R>(
     tokens: ContentToken[],
     initial: R,
     rule: Rule,
-    state: any,
+    state: RuleState,
     method: (
       result: R,
       tokens: ContentToken[],
       rule: Rule,
-      state: any,
+      state: RuleState,
     ) => [R, ContentToken[]],
   ): R {
     let result = initial;
@@ -219,8 +240,8 @@ export default class Interpreter {
     while (tokens.length > 0) {
       token = tokens[0];
       let childRule: Rule | undefined;
-      let childState: any;
-      let nextState: any;
+      let childState: RuleState | undefined;
+      let nextState: RuleState | undefined;
       if (token.type === "text") {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
@@ -239,7 +260,7 @@ export default class Interpreter {
         childState || state,
       );
       if (tokens1.length >= tokens.length) {
-        throw new Error("method must consume at least one token");
+        throw new Error("Method must consume at least one token");
       }
       result = result1;
       tokens = tokens1;
@@ -252,19 +273,21 @@ export default class Interpreter {
     result: ContentToken[],
     tokens: ContentToken[],
     rule: Rule,
-    state: any,
+    state: RuleState,
   ): [ContentToken[], ContentToken[]] {
     let token = tokens[0];
     tokens = tokens.slice(1);
     if (token.type === "tag") {
       [token, tokens] = rule.group(token, tokens, state);
-      const groups = token.groups.map(
-        (group): GroupToken => ({
-          ...group,
-          contents: this.groupTokens(group.contents, rule, state),
-        }),
-      );
-      token = { ...token, groups };
+      token = {
+        ...token,
+        groups: token.groups.map(
+          (group): GroupToken => ({
+            ...group,
+            contents: this.groupTokens(group.contents, rule, state),
+          }),
+        ),
+      };
     }
     result.push(token);
     return [result, tokens];
@@ -273,7 +296,7 @@ export default class Interpreter {
   protected groupTokens(
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
-    state: any = this.initialState,
+    state: RuleState = this.initialState,
   ): ContentToken[] {
     return this.runTokens(tokens, [], rule, state, this.groupInternal);
   }
@@ -282,9 +305,12 @@ export default class Interpreter {
     lines: Line[],
     tokens: ContentToken[],
     rule: Rule,
-    state: any,
+    state: RuleState,
   ): [Line[], ContentToken[]] {
     let token = tokens[0];
+    if (!lines.length) {
+      throw new Error("Empty lines array passed to interpretInternal");
+    }
     if (token.type === "text") {
       if (token.newline && rule.type !== "inline") {
         lines.push({ data: { ...this.initial }, wrap: true });
@@ -342,7 +368,7 @@ export default class Interpreter {
   protected interpretTokens(
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
-    state: any = this.initialState,
+    state: RuleState = this.initialState,
   ): any {
     const initial = [{ data: { ...this.initial }, wrap: true }];
     let lines = this.runTokens(

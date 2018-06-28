@@ -54,35 +54,50 @@ export interface ParseResult {
   tokens: ContentToken[];
 }
 
+export interface RuleState {
+  preventBlock: boolean;
+  path: string[];
+  [key: string]: any;
+}
+
+type ruleType =
+  | "inline"
+  | "block"
+  | "multiline"
+  | "revision"
+  | "begin"
+  | "end"
+  | "main";
+
 // TODO: maybe use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
-  type?: "inline" | "block" | "multiline" | "revision" | "main";
+  type?: ruleType;
   outputs?: { [outputName: string]: Partial<OutputBuilder<any>> };
   childRules?: PartialRuleMap;
   group?(
     token: TagToken,
     tokens: ContentToken[],
-    state: any,
+    state: RuleState,
   ): [TagToken, ContentToken[]];
-  childState?(state: any, token: TagToken): any;
-  textState?(state: any, token: TextToken): any;
-  nextState?(state: any, token: TagToken): any;
+  childState?(state: RuleState, token: TagToken): RuleState;
+  textState?(state: RuleState, token: TextToken): RuleState;
+  nextState?(state: RuleState, token: TagToken): RuleState;
 }
 
 export interface Rule {
   interpreter: Interpreter;
-  type: "inline" | "block" | "multiline" | "revision" | "main";
+  type: ruleType;
   outputs: { [outputName: string]: OutputBuilder<any> };
   childRules: RuleMap;
   group(
     token: TagToken,
     tokens: ContentToken[],
-    state: any,
+    state: RuleState,
   ): [TagToken, ContentToken[]];
-  childState(state: any, token: TagToken): any;
-  textState(state: any, token: TextToken): any;
-  nextState(state: any, token: TagToken): any;
+  childState(state: RuleState, token: TagToken): RuleState;
+  textState(state: RuleState, token: TextToken): RuleState;
+  nextState(state: RuleState, token: TagToken): RuleState;
 }
 
 export interface PartialRuleMap {
@@ -100,8 +115,8 @@ export interface RuleExtension {
 }
 
 export interface OutputBuilder<T> {
-  tag(token: TagToken, state: any): T;
-  text(token: TextToken, state: any): T;
+  tag(token: TagToken, state: RuleState): T;
+  text(token: TextToken, state: RuleState): T;
   // TODO: restrict line output
   line(output: T, i: number): T;
   join(output1: T, output2: T): T;
