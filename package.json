@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "typecheck": "tsc",
+    "prebuild": "rm -r ./lib",
     "build": "babel src --out-dir lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
     "pretest": "npm run typecheck && npm run build",
     "test": "mocha --require @babel/register",
