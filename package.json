@@ -4,17 +4,19 @@
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
+    "clean": "shx rm -rf ./lib",
     "typecheck": "tsc",
-    "prebuild": "shx rm -rf ./lib",
     "build": "babel src --out-dir ./lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
-    "pretest": "npm run typecheck && npm run build",
+    "pretest": "npm run clean && npm run typecheck && npm run build",
     "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
     "prepublishOnly": "npm run lint && npm run test && shx cp package.json yarn.lock ./lib && cd ./lib"
   },
   "dependencies": {
     "chevrotain": "^3.6.1",
-    "lodash": "^4.17.10",
+    "lodash": "^4.17.10"
+  },
+  "optionalDependencies": {
     "react": "^16.4.0"
   },
   "devDependencies": {
