@@ -102,13 +102,13 @@ describe("parse", () => {
   });
 
   it("should produce text", () => {
-    const text = fs
+    const actual = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.txt"), "utf8")
       .toString();
     const sup = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
       .toString();
-    expect(interpreter.interpret(sup).text).to.deep.equal(text);
+    expect(interpreter.interpret(sup).text).to.deep.equal(actual);
   });
 
   it("should produce html", () => {

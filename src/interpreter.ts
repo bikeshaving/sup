@@ -87,7 +87,7 @@ export default class Interpreter {
   }
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
-    this.initial = { ...cloneDeep(this.initial), ...cloneDeep(initial) };
+    this.initial = { ...this.initial, ...initial };
     this.unboundDefaultRule = this.completeRule(defaultRule);
     this.unboundRules = merge(this.unboundRules, rules);
     this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
