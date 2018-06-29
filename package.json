@@ -1,6 +1,6 @@
 {
   "name": "@brainkim/sup",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
@@ -14,9 +14,7 @@
   },
   "dependencies": {
     "chevrotain": "^3.6.1",
-    "lodash": "^4.17.10"
-  },
-  "optionalDependencies": {
+    "lodash": "^4.17.10",
     "react": "^16.4.0"
   },
   "devDependencies": {
