@@ -36,7 +36,7 @@ const beginRule = {
         if (groups.length <= 1) {
           return null;
         }
-        return trim(groups[groups.length - 1].data.react);
+        return trim(groups[groups.length - 1].outputs.react);
       },
     },
   },
@@ -130,7 +130,7 @@ const strongRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <strong key={token.position.start.offset}>{children}</strong>;
       },
     },
@@ -145,7 +145,7 @@ const emphasisRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <em key={token.position.start.offset}>{children}</em>;
       },
     },
@@ -160,7 +160,7 @@ const strikeRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <strike key={token.position.start.offset}>{children}</strike>;
       },
     },
@@ -175,8 +175,8 @@ const linkRule = {
         if (groups.length === 0) {
           return null;
         }
-        const href = groups[0].data.text.trim();
-        const children = trim(groups[groups.length - 1].data.react);
+        const href = groups[0].outputs.text.trim();
+        const children = trim(groups[groups.length - 1].outputs.react);
         return (
           <a href={href} key={token.position.start.offset}>
             {children}
@@ -195,8 +195,8 @@ const imageRule = {
         if (groups.length === 0) {
           return null;
         }
-        const src = groups[0].data.text.trim();
-        const alt = groups[1] ? groups[1].data.text.trim() || " " : " ";
+        const src = groups[0].outputs.text.trim();
+        const alt = groups[1] ? groups[1].outputs.text.trim() || " " : " ";
         return <img src={src} alt={alt} key={token.position.start.offset} />;
       },
     },
@@ -211,7 +211,7 @@ const itemRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <li key={token.position.start.offset}>{children}</li>;
       },
     },
@@ -226,7 +226,7 @@ const stepsRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <ol key={token.position.start.offset}>{children}</ol>;
       },
     },
@@ -244,7 +244,7 @@ const pointsRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <ul key={token.position.start.offset}>{children}</ul>;
       },
     },
@@ -262,7 +262,7 @@ const blockquoteRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return (
           <blockquote key={token.position.start.offset}>{children}</blockquote>
         );
@@ -279,7 +279,7 @@ const codeRule = {
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].data.react);
+        const children = trim(groups[groups.length - 1].outputs.react);
         return <code key={token.position.start.offset}>{children}</code>;
       },
     },
@@ -296,9 +296,9 @@ const codeblockRule = {
         }
         let language;
         if (groups.length > 1) {
-          language = groups[0].data.text.trim();
+          language = groups[0].outputs.text.trim();
         }
-        const children = groups[groups.length - 1].data.react;
+        const children = groups[groups.length - 1].outputs.react;
         return (
           <pre key={token.position.start.offset}>
             <code
@@ -389,7 +389,7 @@ export const defaultRule: PartialRule = {
         if (groups.length === 0) {
           return null;
         }
-        return trim(groups[groups.length - 1].data.react);
+        return trim(groups[groups.length - 1].outputs.react);
       },
       text(token) {
         return token.text;

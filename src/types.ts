@@ -41,7 +41,7 @@ export interface GroupToken extends Token {
   contents: ContentToken[];
   rawContents: string;
   implicit?: boolean;
-  data?: any;
+  outputs?: any;
 }
 
 export interface ParseError {

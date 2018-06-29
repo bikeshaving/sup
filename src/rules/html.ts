@@ -10,7 +10,7 @@ export const defaultRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        return groups[groups.length - 1].data.html.trim();
+        return groups[groups.length - 1].outputs.html.trim();
       },
       text(token) {
         return token.text
@@ -40,7 +40,7 @@ const beginRule: PartialRule = {
         if (groups.length <= 1) {
           return "";
         }
-        return groups[groups.length - 1].data.html.trim();
+        return groups[groups.length - 1].outputs.html.trim();
       },
     },
   },
@@ -134,7 +134,7 @@ const strongRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<strong>${children}</strong>`;
       },
     },
@@ -149,7 +149,7 @@ const emphasisRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<em>${children}</em>`;
       },
     },
@@ -164,7 +164,7 @@ const strikeRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<strike>${children}</strike>`;
       },
     },
@@ -179,8 +179,8 @@ const linkRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const href = groups[0].data.html.trim();
-        const children = groups[groups.length - 1].data.html.trim();
+        const href = groups[0].outputs.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<a${href ? ` href="${href}"` : ""}>${children}</a>`;
       },
     },
@@ -195,8 +195,8 @@ const imageRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const src = groups[0].data.html.trim();
-        const alt = groups[1] ? groups[1].data.html.trim() || " " : " ";
+        const src = groups[0].outputs.html.trim();
+        const alt = groups[1] ? groups[1].outputs.html.trim() || " " : " ";
         return `<img${src ? ` src="${src}"` : ""}${
           alt ? ` alt="${alt}"` : ""
         }>`;
@@ -213,7 +213,7 @@ const itemRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<li>${children}</li>`;
       },
     },
@@ -228,7 +228,7 @@ const stepsRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<ol>${children}</ol>`;
       },
     },
@@ -246,7 +246,7 @@ const pointsRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<ul>${children}</ul>`;
       },
     },
@@ -264,7 +264,7 @@ const blockquoteRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<blockquote>${children}</blockquote>`;
       },
     },
@@ -279,7 +279,7 @@ const codeRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
+        const children = groups[groups.length - 1].outputs.html.trim();
         return `<code>${children}</code>`;
       },
     },

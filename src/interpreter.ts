@@ -343,7 +343,7 @@ export default class Interpreter {
     } else if (token.type === "tag") {
       const groups = token.groups.map((group) => ({
         ...group,
-        data: this.interpretTokens(group.contents, rule, state),
+        outputs: this.interpretTokens(group.contents, rule, state),
       }));
       token = { ...token, groups };
       let line =

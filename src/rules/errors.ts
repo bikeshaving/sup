@@ -19,7 +19,7 @@ export const defaultRule: PartialRule = {
           });
         }
         return token.groups.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+          (newErrors, group) => newErrors.concat(group.outputs.errors || []),
           errors,
         );
       },

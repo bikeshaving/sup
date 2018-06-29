@@ -10,7 +10,7 @@ export const defaultRule: PartialRule = {
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].data.text.trim();
+        const children = groups[groups.length - 1].outputs.text.trim();
         if (this.type !== "inline") {
           return children + "\n";
         }
@@ -40,7 +40,7 @@ const beginRule: PartialRule = {
         if (groups.length <= 1) {
           return "\n";
         }
-        return groups[groups.length - 1].data.text.trim() + "\n";
+        return groups[groups.length - 1].outputs.text.trim() + "\n";
       },
     },
   },
