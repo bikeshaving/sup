@@ -1,12 +1,6 @@
 import { createImplicitGroup, createImplicitTag } from "../builder";
 import { ParseError, PartialRule, PartialRuleMap } from "../types";
 
-export const initial = {
-  errors: [],
-  html: "",
-  text: "",
-};
-
 export const defaultRule: PartialRule = {
   consume(token) {
     return this.type !== "inline" && (token.type !== "text" || !token.newline);
@@ -33,87 +27,6 @@ export const defaultRule: PartialRule = {
       lineStart: false,
       preventBlock: true,
     };
-  },
-  outputs: {
-    text: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.text.trim();
-        if (this.type !== "inline") {
-          return children + "\n";
-        }
-        return children;
-      },
-      text(token) {
-        return token.text;
-      },
-      line(text) {
-        if (text.trim()) {
-          return text.trim() + "\n";
-        }
-        return "";
-      },
-      join(a, b) {
-        return a + b;
-      },
-    },
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        return groups[groups.length - 1].data.html.trim();
-      },
-      text(token) {
-        return token.text
-          .replace("&", "&amp;")
-          .replace("<", "&lt;")
-          .replace(">", "&gt;")
-          .replace('"', "&quot;");
-      },
-      line(html) {
-        if (html.trim()) {
-          return `<p>${html.trim()}</p>`;
-        }
-        return "";
-      },
-      join(a, b) {
-        return a + b;
-      },
-    },
-    errors: {
-      tag(token) {
-        const errors: ParseError[] = [];
-        if (this === this.interpreter.preventBlockRule) {
-          errors.push({
-            message: `"${token.name}" is a block rule and cannot appear here`,
-            position: token.position,
-          });
-        } else if (this === this.interpreter.defaultRule) {
-          errors.push({
-            message: `Unknown tag "${token.name}"`,
-            position: token.position,
-          });
-        }
-        return token.groups.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
-          errors,
-        );
-      },
-      text() {
-        return null;
-      },
-      line(errors) {
-        return errors;
-      },
-      join(a, b) {
-        return b != null ? a.concat(b) : a;
-      },
-    },
   },
 };
 
@@ -180,42 +93,10 @@ const beginRule: PartialRule = {
     }
     return token;
   },
-  outputs: {
-    text: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length <= 1) {
-          return "\n";
-        }
-        return groups[groups.length - 1].data.text.trim() + "\n";
-      },
-    },
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length <= 1) {
-          return "";
-        }
-        return groups[groups.length - 1].data.html.trim();
-      },
-    },
-  },
 };
 
 const endRule: PartialRule = {
   type: "end",
-  outputs: {
-    text: {
-      tag() {
-        return "";
-      },
-    },
-    html: {
-      tag() {
-        return "";
-      },
-    },
-  },
 };
 
 const documentRule: PartialRule = {
@@ -224,158 +105,50 @@ const documentRule: PartialRule = {
 
 const h1Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h1>${html.trim()}</h1>`;
-      },
-    },
-  },
 };
 
 const h2Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h2>${html.trim()}</h2>`;
-      },
-    },
-  },
 };
 
 const h3Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h3>${html.trim()}</h3>`;
-      },
-    },
-  },
 };
 
 const h4Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h4>${html.trim()}</h4>`;
-      },
-    },
-  },
 };
 
 const h5Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h5>${html.trim()}</h5>`;
-      },
-    },
-  },
 };
 
 const h6Rule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      line(html) {
-        return `<h6>${html.trim()}</h6>`;
-      },
-    },
-  },
 };
 
 const hrRule: PartialRule = {
   type: "block",
-  outputs: {
-    html: {
-      tag() {
-        return "<hr />";
-      },
-    },
-  },
 };
 
 const strongRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<strong>${children}</strong>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const emphasisRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<em>${children}</em>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const strikeRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<strike>${children}</strike>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const linkRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const href = groups[0].data.html.trim();
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<a${href ? ` href="${href}"` : ""}>${children}</a>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const imageRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const src = groups[0].data.html.trim();
-        const alt = groups[1] ? groups[1].data.html.trim() || " " : " ";
-        return `<img${src ? ` src="${src}"` : ""}${
-          alt ? ` alt="${alt}"` : ""
-        }>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const itemRule: PartialRule = {
@@ -394,34 +167,10 @@ const itemRule: PartialRule = {
       this.interpreter.getRule(token.name, state) !== this
     );
   },
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<li>${children}</li>`;
-      },
-    },
-  },
 };
 
 const stepsRule: PartialRule = {
   type: "multiline",
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<ol>${children}</ol>`;
-      },
-    },
-  },
   childRules: {
     "-": itemRule,
   },
@@ -429,18 +178,6 @@ const stepsRule: PartialRule = {
 
 const pointsRule: PartialRule = {
   type: "multiline",
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<ul>${children}</ul>`;
-      },
-    },
-  },
   childRules: {
     "-": itemRule,
   },
@@ -448,33 +185,10 @@ const pointsRule: PartialRule = {
 
 const blockquoteRule: PartialRule = {
   type: "multiline",
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<blockquote>${children}</blockquote>`;
-      },
-    },
-  },
 };
 
 const codeRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<code>${children}</code>`;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const codeblockRule: PartialRule = {
@@ -482,74 +196,18 @@ const codeblockRule: PartialRule = {
   consume() {
     return false;
   },
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const language = groups.length > 1 ? groups[0].rawContents.trim() : "";
-        const children = groups[groups.length - 1].rawContents.trim() + "\n";
-        const className = `hljs${language ? ` language-${language}` : ""}`;
-        return `<pre><code class="${className}">${children}</code></pre>`;
-      },
-      text(token) {
-        return token.text
-          .replace("&", "&amp;")
-          .replace("<", "&lt;")
-          .replace(">", "&gt;");
-      },
-      line(html) {
-        return html.replace(/^\n/, "");
-      },
-    },
-  },
 };
 
 const escapeRule: PartialRule = {
-  outputs: {
-    text: {
-      tag(token) {
-        return token.name;
-      },
-    },
-    html: {
-      tag(token) {
-        return token.name;
-      },
-    },
-  },
+  type: "inline",
 };
 
 const nonBreakingSpaceRule: PartialRule = {
-  outputs: {
-    text: {
-      tag() {
-        return "\u00a0";
-      },
-    },
-    html: {
-      tag() {
-        return "&nbsp;";
-      },
-    },
-  },
+  type: "inline",
 };
 
 const lineBreakRule: PartialRule = {
-  outputs: {
-    text: {
-      tag() {
-        return "\n";
-      },
-    },
-    html: {
-      tag() {
-        return "<br />";
-      },
-    },
-  },
+  type: "inline",
 };
 
 export const escapeRules: PartialRuleMap = {

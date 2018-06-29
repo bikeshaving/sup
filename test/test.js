@@ -5,10 +5,18 @@ use(chaiExclude);
 
 import { parse } from "../lib/parser";
 import { Interpreter } from "../lib/index";
+import * as base from "../lib/rules/base";
+import * as text from "../lib/rules/text";
+import * as html from "../lib/rules/html";
 import fs from "fs";
 import path from "path";
 
 describe("parse", () => {
+  let interpreter;
+  beforeEach(() => {
+    interpreter = new Interpreter([base, text, html]);
+  });
+
   it("should tokenize a document", () => {
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
@@ -23,7 +31,6 @@ describe("parse", () => {
   });
 
   it("should group an h1 tag", () => {
-    const interpreter = new Interpreter();
     const sup = "\\h1 Hello\nWorld";
     const actual = [
       {
@@ -61,7 +68,6 @@ describe("parse", () => {
   });
 
   it("should group tags", () => {
-    const interpreter = new Interpreter();
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/hello-world.sup"),
       "utf8",
@@ -75,7 +81,6 @@ describe("parse", () => {
   });
 
   it("should group nested lists", () => {
-    const interpreter = new Interpreter();
     const sup = fs.readFileSync(
       path.join(__dirname, "./fixtures/lists.sup"),
       "utf8",
@@ -97,7 +102,6 @@ describe("parse", () => {
   });
 
   it("should produce text", () => {
-    const interpreter = new Interpreter();
     const text = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.txt"), "utf8")
       .toString();
@@ -108,7 +112,6 @@ describe("parse", () => {
   });
 
   it("should produce html", () => {
-    const interpreter = new Interpreter();
     expect(interpreter.interpret("poop\npoop").html).to.equal(
       "<p>poop</p><p>poop</p>",
     );

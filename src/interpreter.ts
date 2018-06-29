@@ -1,7 +1,6 @@
 import { cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./builder";
 import { parse } from "./parser";
-import * as defaults from "./rules/base";
 import {
   ContentToken,
   Line,
@@ -83,16 +82,12 @@ export default class Interpreter {
     path: [],
   };
 
-  constructor(options: Partial<RuleExtension> = {}) {
-    this.extend({
-      initial: options.initial || defaults.initial,
-      defaultRule: options.defaultRule || defaults.defaultRule,
-      rules: options.rules || defaults.rules,
-    });
+  constructor(ruleExtensions: Array<Partial<RuleExtension>> = []) {
+    ruleExtensions.forEach((re) => this.extend(re));
   }
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
-    this.initial = { ...this.initial, ...initial };
+    this.initial = { ...cloneDeep(this.initial), ...cloneDeep(initial) };
     this.unboundDefaultRule = this.completeRule(defaultRule);
     this.unboundRules = merge(this.unboundRules, rules);
     this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
@@ -124,7 +119,10 @@ export default class Interpreter {
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
     const result = this.interpretTokens(tokens, this.rootRule, state);
-    return { ...result, errors: [...parseResult.errors, ...result.errors] };
+    return {
+      ...result,
+      errors: [...parseResult.errors, ...(result.errors || [])],
+    };
   }
 
   // TODO: maybe use runTokens here...
