@@ -1,6 +1,8 @@
 import React from "react";
 import { PartialRule, PartialRuleMap } from "../types";
 
+export const initial = { react: [] };
+
 export function trim(arr: string | React.ReactElement[]) {
   if (typeof arr === "string") {
     return arr.trim();

@@ -1,6 +1,6 @@
 {
   "name": "@brainkim/sup",
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.7",
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
@@ -10,7 +10,7 @@
     "pretest": "npm run clean && npm run typecheck && npm run build",
     "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
-    "prepare": "npm run lint && npm run test && shx cp package.json yarn.lock ./lib && cd ./lib"
+    "publishLib": "npm run lint && npm run test && shx cp package.json yarn.lock ./lib && cd ./lib && npm publish"
   },
   "dependencies": {
     "chevrotain": "^3.6.1",
