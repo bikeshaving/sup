@@ -282,7 +282,7 @@ const codeblockRule: PartialRule = {
         }
         const language = groups.length > 1 ? groups[0].rawContents.trim() : "";
         const children = groups[groups.length - 1].rawContents.trim() + "\n";
-        const className = `hljs${language ? ` language-${language}` : ""}`;
+        const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
       text(token) {

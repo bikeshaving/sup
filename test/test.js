@@ -14,7 +14,7 @@ import path from "path";
 describe("parse", () => {
   let interpreter;
   beforeEach(() => {
-    interpreter = new Interpreter([base, text, html]);
+    interpreter = new Interpreter([base]);
   });
 
   it("should tokenize a document", () => {
@@ -102,6 +102,7 @@ describe("parse", () => {
   });
 
   it("should produce text", () => {
+    interpreter.extend(text);
     const actual = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.txt"), "utf8")
       .toString();
@@ -112,6 +113,7 @@ describe("parse", () => {
   });
 
   it("should produce html", () => {
+    interpreter.extend(html);
     expect(interpreter.interpret("poop\npoop").html).to.equal(
       "<p>poop</p><p>poop</p>",
     );
@@ -177,7 +179,7 @@ describe("parse", () => {
         "\\codeblock{javascript}|\n   console.log('hi')\n\n   |",
       ).html,
     ).to.equal(
-      "<pre><code class=\"hljs language-javascript\">console.log('hi')\n</code></pre>",
+      "<pre><code class=\"language-javascript\">console.log('hi')\n</code></pre>",
     );
   });
 });
