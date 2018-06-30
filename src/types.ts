@@ -73,7 +73,7 @@ type ruleType =
 export interface PartialRule {
   interpreter?: Interpreter;
   type?: ruleType;
-  outputs?: { [name: string]: Partial<OutputBuilder<any>> };
+  outputs?: { [name: string]: Partial<OutputBuilder<any, any>> };
   childRules?: PartialRuleMap;
   consume?(token: ContentToken, state: RuleState): boolean;
   rearrange?(token: TagToken, state: RuleState): TagToken;
@@ -85,7 +85,7 @@ export interface PartialRule {
 export interface Rule {
   interpreter: Interpreter;
   type: ruleType;
-  outputs: { [name: string]: OutputBuilder<any> };
+  outputs: { [name: string]: OutputBuilder<any, any> };
   childRules: RuleMap;
   consume(token: ContentToken, state: RuleState): boolean;
   rearrange(token: TagToken, state: RuleState): TagToken;
@@ -108,10 +108,10 @@ export interface RuleExtension {
   rules: PartialRuleMap;
 }
 
-export interface OutputBuilder<T> {
-  tag(token: TagToken, state: RuleState): T;
-  text(token: TextToken, state: RuleState): T;
+export interface OutputBuilder<T, U> {
+  tag(token: TagToken, state: RuleState): U;
+  text(token: TextToken, state: RuleState): U;
   // TODO: restrict line output
-  line(output: T, i: number): T;
-  join(output1: T, output2: T): T;
+  line(output: T, i: number): U;
+  join(output1: T, output2: U): T;
 }

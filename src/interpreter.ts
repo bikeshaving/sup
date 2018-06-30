@@ -14,7 +14,7 @@ import {
 } from "./types";
 
 const noop = () => undefined;
-const noopOutputBuilder: OutputBuilder<any> = {
+const noopOutputBuilder: OutputBuilder<undefined, undefined> = {
   tag: noop,
   text: noop,
   line: noop,

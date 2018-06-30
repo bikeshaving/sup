@@ -28,20 +28,6 @@ export function trim(arr: string | React.ReactElement[]) {
   return arr.filter((el) => el);
 }
 
-const beginRule = {
-  outputs: {
-    react: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length <= 1) {
-          return null;
-        }
-        return trim(groups[groups.length - 1].outputs.react);
-      },
-    },
-  },
-};
-
 const endRule = {
   outputs: {
     react: {
@@ -359,7 +345,6 @@ export const escapeRules = {
 };
 
 export const rules: PartialRuleMap = {
-  begin: beginRule,
   end: endRule,
   h1: h1Rule,
   h2: h2Rule,

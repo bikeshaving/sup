@@ -1,0 +1,392 @@
+import { OutputBuilder, PartialRule, PartialRuleMap } from "../types";
+
+export type Data = DataElement[];
+
+export interface DataObject {
+  type: string;
+  props?: { [name: string]: any };
+  children?: Data;
+}
+
+type DataElement = DataObject | string;
+
+export interface DataRule extends PartialRule {
+  outputs?: {
+    data: Partial<OutputBuilder<Data, Data>>;
+    [name: string]: Partial<OutputBuilder<any, any>>;
+  };
+}
+
+export function trim(arr: Data): Data {
+  if (!arr.length) {
+    return arr;
+  }
+  let arrStart = arr[0];
+  if (typeof arrStart === "string") {
+    arrStart = arrStart.trimLeft();
+  }
+  arr = [arrStart, ...arr.slice(1)];
+  let arrEnd = arr[arr.length - 1];
+  if (typeof arrEnd === "string") {
+    arrEnd = arrEnd.trimRight();
+  }
+  arr = [...arr.slice(0, -1), arrEnd];
+  return arr.filter((el) => el);
+}
+
+export const initial = { data: [] };
+
+export const defaultRule: DataRule = {
+  outputs: {
+    data: {
+      tag(token): Data {
+        const { groups } = token;
+        if (!groups.length) {
+          return [];
+        }
+        return trim(groups[groups.length - 1].outputs.data);
+      },
+      text(token) {
+        return [token.text];
+      },
+      line(data) {
+        data = trim(data);
+        if (data.length) {
+          return [
+            {
+              type: "__line__",
+              props: {},
+              children: data,
+            },
+          ];
+        }
+        return [];
+      },
+      join(a, b) {
+        return a.concat(b);
+      },
+    },
+  },
+};
+
+const endRule: DataRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        return [];
+      },
+    },
+  },
+};
+
+const h1Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h1", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const h2Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h2", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const h3Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h3", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const h4Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h4", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const h5Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h5", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const h6Rule: DataRule = {
+  outputs: {
+    data: {
+      line(data) {
+        return [{ type: "h6", children: trim(data) }];
+      },
+    },
+  },
+};
+
+const hrRule: DataRule = {
+  outputs: {
+    data: {
+      tag() {
+        return [{ type: "hr" }];
+      },
+    },
+  },
+};
+
+const strongRule: DataRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ type: "strong", children }];
+      },
+    },
+  },
+};
+
+const emRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ type: "em", children }];
+      },
+    },
+  },
+};
+
+const strikeRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ type: "strike", children }];
+      },
+    },
+  },
+};
+
+const linkRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const href = groups[0].rawContents;
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ type: "link", props: { href }, children }];
+      },
+    },
+  },
+};
+
+const imageRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const src = groups[0].rawContents;
+        const alt = groups[groups.length - 1].rawContents;
+        return [
+          {
+            type: "image",
+            props: { src, alt },
+          },
+        ];
+      },
+    },
+  },
+};
+
+const itemRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return { type: "item", children };
+      },
+    },
+  },
+};
+
+const stepsRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [
+          {
+            type: "steps",
+            children,
+          },
+        ];
+      },
+    },
+  },
+  childRules: {
+    "-": itemRule,
+  },
+};
+
+const pointsRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [
+          {
+            type: "points",
+            children,
+          },
+        ];
+      },
+    },
+  },
+  childRules: {
+    "-": itemRule,
+  },
+};
+
+const blockquoteRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ type: "blockquote", children }];
+      },
+    },
+  },
+};
+
+const codeRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        const children = trim(groups[groups.length - 1].outputs.data);
+        return [{ tag: "code", children }];
+      },
+    },
+  },
+};
+
+const codeblockRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const { groups } = token;
+        if (groups.length === 0) {
+          return [];
+        }
+        let language;
+        if (groups.length > 1) {
+          language = groups[0].rawContents;
+        }
+        const children = groups[groups.length - 1].outputs.data;
+        return [
+          {
+            type: "codeblock",
+            props: { language },
+            children,
+          },
+        ];
+      },
+      line(data) {
+        return [trim(data), "\n"];
+      },
+    },
+  },
+};
+
+const escapeRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        return [{ type: token.name }];
+      },
+    },
+  },
+};
+
+export const escapeRules = {
+  "\\": escapeRule,
+  "{": escapeRule,
+  "}": escapeRule,
+  "|": escapeRule,
+  " ": escapeRule,
+  "\n": escapeRule,
+};
+
+export const rules: PartialRuleMap = {
+  end: endRule,
+  h1: h1Rule,
+  h2: h2Rule,
+  h3: h3Rule,
+  h4: h4Rule,
+  h5: h5Rule,
+  h6: h6Rule,
+  hr: hrRule,
+  b: strongRule,
+  i: emRule,
+  strike: strikeRule,
+  link: linkRule,
+  image: imageRule,
+  steps: stepsRule,
+  points: pointsRule,
+  blockquote: blockquoteRule,
+  code: codeRule,
+  codeblock: codeblockRule,
+  ...escapeRules,
+};

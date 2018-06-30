@@ -32,20 +32,6 @@ export const defaultRule: PartialRule = {
   },
 };
 
-const beginRule: PartialRule = {
-  outputs: {
-    text: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length <= 1) {
-          return "\n";
-        }
-        return groups[groups.length - 1].outputs.text.trim() + "\n";
-      },
-    },
-  },
-};
-
 const endRule: PartialRule = {
   outputs: {
     text: {
@@ -96,7 +82,6 @@ export const escapeRules: PartialRuleMap = {
 };
 
 export const rules: PartialRuleMap = {
-  begin: beginRule,
   end: endRule,
   ...escapeRules,
 };
