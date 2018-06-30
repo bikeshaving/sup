@@ -12,7 +12,7 @@ export interface Position {
 }
 
 export interface Line {
-  outputs: { [name: string]: any };
+  outputs: Record<string, any>;
   wrap: boolean;
 }
 
@@ -54,10 +54,9 @@ export interface ParseResult {
   tokens: ContentToken[];
 }
 
-export interface RuleState {
+export interface RuleState extends Record<string, any> {
   preventBlock: boolean;
   path: string[];
-  [key: string]: any;
 }
 
 type ruleType =
@@ -69,11 +68,11 @@ type ruleType =
   | "end"
   | "main";
 
-// TODO: maybe use DeepPartial or something
+// TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
   type?: ruleType;
-  outputs?: { [name: string]: Partial<OutputBuilder<any, any>> };
+  outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRuleMap;
   consume?(token: ContentToken, state: RuleState): boolean;
   rearrange?(token: TagToken, state: RuleState): TagToken;
@@ -85,7 +84,7 @@ export interface PartialRule {
 export interface Rule {
   interpreter: Interpreter;
   type: ruleType;
-  outputs: { [name: string]: OutputBuilder<any, any> };
+  outputs: Record<string, OutputBuilder<any, any>>;
   childRules: RuleMap;
   consume(token: ContentToken, state: RuleState): boolean;
   rearrange(token: TagToken, state: RuleState): TagToken;
@@ -94,16 +93,12 @@ export interface Rule {
   nextState(state: RuleState, token: TagToken): RuleState;
 }
 
-export interface PartialRuleMap {
-  [name: string]: PartialRule;
-}
+export type PartialRuleMap = Record<string, PartialRule>;
 
-export interface RuleMap {
-  [name: string]: Rule;
-}
+export type RuleMap = Record<string, Rule>;
 
-export interface RuleExtension {
-  initial: { [name: string]: any };
+export interface RuleExtension extends Record<string, any> {
+  initial: Record<string, any>;
   defaultRule: PartialRule;
   rules: PartialRuleMap;
 }

@@ -1,5 +1,5 @@
 import { createImplicitGroup, createImplicitTag } from "../builder";
-import { ParseError, PartialRule, PartialRuleMap } from "../types";
+import { PartialRule, PartialRuleMap } from "../types";
 
 export const defaultRule: PartialRule = {
   consume(token) {
