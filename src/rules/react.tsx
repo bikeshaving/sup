@@ -161,7 +161,7 @@ const linkRule = {
         if (groups.length === 0) {
           return null;
         }
-        const href = groups[0].outputs.text.trim();
+        const href = groups[0].rawContents.trim();
         const children = trim(groups[groups.length - 1].outputs.react);
         return (
           <a href={href} key={token.position.start.offset}>
@@ -181,8 +181,8 @@ const imageRule = {
         if (groups.length === 0) {
           return null;
         }
-        const src = groups[0].outputs.text.trim();
-        const alt = groups[1] ? groups[1].outputs.text.trim() || " " : " ";
+        const src = groups[0].rawContents.trim();
+        const alt = groups[1] ? groups[1].rawContents.trim() || " " : " ";
         return <img src={src} alt={alt} key={token.position.start.offset} />;
       },
     },
@@ -282,7 +282,7 @@ const codeblockRule = {
         }
         let language;
         if (groups.length > 1) {
-          language = groups[0].outputs.text.trim();
+          language = groups[0].rawContents.trim();
         }
         const children = groups[groups.length - 1].outputs.react;
         return (
