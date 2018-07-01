@@ -390,7 +390,7 @@ export default class Interpreter {
     );
 
     if (!lines.length) {
-      return {};
+      throw new Error("Empty lines array found in interpretTokens");
     }
 
     if (rule.type !== "inline") {
@@ -410,7 +410,7 @@ export default class Interpreter {
       );
     }
 
-    return lines.slice(1).reduce(
+    const outputs = lines.slice(1).reduce(
       (outputs, line) =>
         Object.keys(outputs).reduce(
           (newOutputs, outputName) => ({
@@ -424,5 +424,6 @@ export default class Interpreter {
         ),
       lines[0].outputs,
     );
+    return outputs;
   }
 }
