@@ -56,20 +56,17 @@ const beginRule: PartialRule = {
     const groups = token.groups.filter((group) => !group.implicit);
     let childTagRef = groups[0];
     if (!childTagRef) {
-      const [
-        childTagRefContents,
-        implicitGroupContents,
-      ] = this.interpreter.splitTokensWhere(
+      const [refContents, groupContents] = this.interpreter.splitTokensWhere(
         implicitGroup.contents,
         this,
         state,
         (t) => t.type === "text" && t.newline,
       );
-      if (!childTagRefContents.length || !implicitGroupContents.length) {
+      if (!refContents.length || !groupContents.length) {
         return token;
       }
-      childTagRef = createImplicitGroup(childTagRefContents);
-      implicitGroup = createImplicitGroup(implicitGroupContents);
+      childTagRef = createImplicitGroup(refContents);
+      implicitGroup = createImplicitGroup(groupContents);
     }
     const childTagName = childTagRef.rawContents.trim();
     const childRule = this.interpreter.getRule(childTagName, state);
@@ -81,15 +78,9 @@ const beginRule: PartialRule = {
         childTagRef,
       );
       const group = createImplicitGroup([childTag]);
-      token = {
-        ...token,
-        groups: [childTagRef, group],
-      };
+      token = { ...token, groups: [childTagRef, group] };
     } else {
-      token = {
-        ...token,
-        groups: [childTagRef, ...childGroups],
-      };
+      token = { ...token, groups: [childTagRef, ...childGroups] };
     }
     return token;
   },

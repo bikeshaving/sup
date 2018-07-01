@@ -104,9 +104,9 @@ export interface RuleExtension extends Record<string, any> {
 }
 
 export interface OutputBuilder<T, U> {
+  truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(token: TagToken, state: RuleState): U;
   text(token: TextToken, state: RuleState): U;
   line(output: T, i: number): U;
   join(output1: T, output2: U): T;
-  truncate?: "beforeMain" | "afterMain" | "aroundMain";
 }

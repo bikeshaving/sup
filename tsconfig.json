@@ -5,6 +5,7 @@
     "lib": ["ES2017"],
     "declaration": true,
     "strictNullChecks": true,
+    "downlevelIteration": true,
     "emitDeclarationOnly": true,
     "moduleResolution": "node"
   },

@@ -380,50 +380,25 @@ export default class Interpreter {
     rule: Rule = this.rootRule,
     state: RuleState = this.initialState,
   ): any {
-    const initial = [{ outputs: { ...this.initial }, wrap: true }];
-    let lines = this.runTokens(
-      tokens,
-      initial,
-      rule,
-      state,
-      this.interpretInternal,
-    );
+    let lines: Line[] = [{ outputs: { ...this.initial }, wrap: true }];
+    lines = this.runTokens(tokens, lines, rule, state, this.interpretInternal);
 
     if (!lines.length) {
       throw new Error("Empty lines array found in interpretTokens");
     }
 
-    if (rule.type !== "inline") {
-      lines = lines.map((line, i) =>
-        Object.keys(line.outputs).reduce(
-          (newLine, outputName) => ({
-            ...newLine,
-            outputs: {
-              ...newLine.outputs,
-              [outputName]: newLine.wrap
-                ? rule.outputs[outputName].line(newLine.outputs[outputName], i)
-                : newLine.outputs[outputName],
-            },
-          }),
-          line,
-        ),
-      );
+    const outputs = cloneDeep(this.initial);
+    for (const [i, line] of lines.entries()) {
+      for (const [outputName, lineOutput] of Object.entries(line.outputs)) {
+        outputs[outputName] = rule.outputs[outputName].join(
+          outputs[outputName],
+          rule.type !== "inline" && line.wrap
+            ? rule.outputs[outputName].line(lineOutput, i)
+            : lineOutput,
+        );
+      }
     }
 
-    const outputs = lines.slice(1).reduce(
-      (outputs, line) =>
-        Object.keys(outputs).reduce(
-          (newOutputs, outputName) => ({
-            ...newOutputs,
-            [outputName]: rule.outputs[outputName].join(
-              newOutputs[outputName],
-              line.outputs[outputName],
-            ),
-          }),
-          outputs,
-        ),
-      lines[0].outputs,
-    );
     return outputs;
   }
 }
