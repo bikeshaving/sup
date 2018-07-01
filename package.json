@@ -8,7 +8,7 @@
     "typecheck": "tsc",
     "build": "babel src --out-dir ./lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
     "pretest": "npm run clean && npm run typecheck && npm run build",
-    "test": "mocha --require @babel/register",
+    "test": "nyc mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
     "publishLib": "npm run lint && npm run test && shx cp package.json yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
@@ -33,6 +33,7 @@
     "chai": "^4.1.2",
     "chai-exclude": "^1.0.7",
     "mocha": "^5.2.0",
+    "nyc": "^12.0.2",
     "prettier": "^1.13.5",
     "shx": "^0.3.1",
     "tslint": "^5.10.0",
