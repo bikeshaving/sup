@@ -5,6 +5,7 @@ export const initial = { text: "" };
 export const defaultRule: PartialRule = {
   outputs: {
     text: {
+      truncate: "aroundMain",
       tag(token) {
         const groups = token.groups;
         if (groups.length === 0) {

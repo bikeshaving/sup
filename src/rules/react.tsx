@@ -3,6 +3,35 @@ import { PartialRule, PartialRuleMap } from "../types";
 
 export const initial = { react: [] };
 
+export const defaultRule: PartialRule = {
+  outputs: {
+    react: {
+      truncate: "aroundMain",
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return null;
+        }
+        return trim(groups[groups.length - 1].outputs.react);
+      },
+      text(token) {
+        return token.text;
+      },
+      line(react, i) {
+        if (trim(react).length) {
+          return <p key={"l" + i}>{trim(react)}</p>;
+        }
+        return null;
+      },
+      join(a, b) {
+        a = a == null ? [] : a;
+        a = React.isValidElement(a) ? [a] : a;
+        return b != null ? a.concat(b) : a;
+      },
+    },
+  },
+};
+
 export function trim(arr: string | React.ReactElement[]) {
   if (typeof arr === "string") {
     return arr.trim();
@@ -364,32 +393,4 @@ export const rules: PartialRuleMap = {
   code: codeRule,
   codeblock: codeblockRule,
   ...escapeRules,
-};
-
-export const defaultRule: PartialRule = {
-  outputs: {
-    react: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return null;
-        }
-        return trim(groups[groups.length - 1].outputs.react);
-      },
-      text(token) {
-        return token.text;
-      },
-      line(react, i) {
-        if (trim(react).length) {
-          return <p key={"l" + i}>{trim(react)}</p>;
-        }
-        return null;
-      },
-      join(a, b) {
-        a = a == null ? [] : a;
-        a = React.isValidElement(a) ? [a] : a;
-        return b != null ? a.concat(b) : a;
-      },
-    },
-  },
 };

@@ -106,7 +106,7 @@ export interface RuleExtension extends Record<string, any> {
 export interface OutputBuilder<T, U> {
   tag(token: TagToken, state: RuleState): U;
   text(token: TextToken, state: RuleState): U;
-  // TODO: restrict line output
   line(output: T, i: number): U;
   join(output1: T, output2: U): T;
+  truncate?: "beforeMain" | "afterMain" | "aroundMain";
 }

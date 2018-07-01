@@ -5,6 +5,7 @@ export const initial: { errors: ParseError[] } = { errors: [] };
 export const defaultRule: PartialRule = {
   outputs: {
     errors: {
+      truncate: "aroundMain",
       tag(token) {
         const errors: ParseError[] = [];
         if (this === this.interpreter.preventBlockRule) {

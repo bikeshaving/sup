@@ -1,4 +1,4 @@
-import { cloneDeepWith, merge } from "lodash";
+import { cloneDeep, cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./builder";
 import { parse } from "./parser";
 import {
@@ -33,7 +33,9 @@ function bindOutputBuilders(rule: Rule) {
   rule = cloneRule(rule);
   for (const outputBuilder of Object.values(rule.outputs)) {
     for (const [name, method] of Object.entries(outputBuilder)) {
-      outputBuilder[name] = method.bind(rule);
+      if (typeof method === "function") {
+        outputBuilder[name] = method.bind(rule);
+      }
     }
   }
   if (rule.childRules) {
@@ -87,7 +89,7 @@ export default class Interpreter {
   }
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
-    this.initial = { ...this.initial, ...initial };
+    this.initial = { ...cloneDeep(this.initial), ...cloneDeep(initial) };
     this.unboundDefaultRule = this.completeRule(defaultRule);
     this.unboundRules = merge(this.unboundRules, rules);
     this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
@@ -323,7 +325,7 @@ export default class Interpreter {
     }
     if (token.type === "text") {
       if (token.newline && rule.type !== "inline") {
-        lines.push({ outputs: { ...this.initial }, wrap: true });
+        lines.push({ outputs: cloneDeep(this.initial), wrap: true });
       } else {
         let line = lines.pop() as Line;
         for (const [outputName, output] of Object.entries(line.outputs)) {
@@ -348,7 +350,7 @@ export default class Interpreter {
       token = { ...token, groups };
       let line =
         rule.type !== "inline"
-          ? { outputs: { ...this.initial }, wrap: false }
+          ? { outputs: cloneDeep(this.initial), wrap: false }
           : (lines.pop() as Line);
       for (const [outputName, output] of Object.entries(line.outputs)) {
         line = {

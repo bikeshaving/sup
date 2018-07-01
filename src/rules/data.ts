@@ -39,6 +39,7 @@ export const initial = { data: [] };
 export const defaultRule: DataRule = {
   outputs: {
     data: {
+      truncate: "aroundMain",
       tag(token): Data {
         const { groups } = token;
         if (!groups.length) {
