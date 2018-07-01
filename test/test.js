@@ -101,7 +101,7 @@ describe("parse", () => {
     expect(() => parse(sup)).to.not.throw();
   });
 
-  it("should produce text", () => {
+  it("should produce text from hello-world", () => {
     interpreter.extend(text);
     const actual = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.txt"), "utf8")
@@ -112,20 +112,22 @@ describe("parse", () => {
     expect(interpreter.interpret(sup).text).to.deep.equal(actual);
   });
 
+  it("should produce html from hello-world", () => {
+    interpreter.extend(html);
+    const actual = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.html"), "utf8")
+      .toString()
+      .replace(/\n$/, "");
+    const sup = fs
+      .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
+      .toString();
+    expect(interpreter.interpret(sup).html).to.deep.equal(actual);
+  });
+
   it("should produce html", () => {
     interpreter.extend(html);
     expect(interpreter.interpret("poop\npoop").html).to.equal(
       "<p>poop</p><p>poop</p>",
-    );
-
-    const helloWorldSup = fs
-      .readFileSync(path.join(__dirname, "./fixtures/hello-world.sup"), "utf8")
-      .toString();
-    const helloWorldHtml = fs
-      .readFileSync(path.join(__dirname, "./fixtures/hello-world.html"), "utf8")
-      .toString();
-    expect(interpreter.interpret(helloWorldSup).html).to.equal(
-      helloWorldHtml.replace(/\n$/, ""),
     );
 
     const bold = "this is \\b{some} text\nthis is some other text";
