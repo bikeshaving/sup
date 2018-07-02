@@ -345,7 +345,7 @@ function formatLexerError(error): ParseError {
   };
   const end = {
     offset: error.offset + error.length,
-    // TODO: figure out if lexer errors can span multiple lines
+    // NOTE: This is wrong if lexer errors can span multiple lines
     line: error.line - 1,
     col: error.column + error.length - 1,
   };

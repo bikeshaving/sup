@@ -1,4 +1,4 @@
-import { cloneDeep, cloneDeepWith, merge } from "lodash";
+import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
 import { createImplicitGroup } from "./builder";
 import { parse } from "./parser";
 import {
@@ -223,6 +223,7 @@ export default class Interpreter {
     return preparedRules;
   }
 
+  // TODO: align groupTokens with interpretTokens w/r/t parentState and state.
   protected groupTokens(
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
@@ -258,8 +259,7 @@ export default class Interpreter {
             contents: this.groupTokens(
               group.contents,
               childRule,
-              // TODO: token isn’t grouped or interpreted yet so it feels wrong to pass the token into childState here.
-              childRule.childState(state, token as TagToken),
+              childRule.childState(state, omit(token as TagToken, ["groups"])),
             ),
           })),
         };

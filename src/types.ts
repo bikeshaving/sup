@@ -68,6 +68,8 @@ type ruleType =
   | "end"
   | "main";
 
+type ChildStateToken = Pick<TagToken, Exclude<keyof TagToken, "groups">>;
+
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
   interpreter?: Interpreter;
@@ -76,7 +78,7 @@ export interface PartialRule {
   childRules?: PartialRuleMap;
   consume?(token: ContentToken, state: RuleState): boolean;
   rearrange?(token: TagToken, state: RuleState): TagToken;
-  childState?(state: RuleState, token: TagToken): RuleState;
+  childState?(state: RuleState, token: ChildStateToken): RuleState;
   textState?(state: RuleState, token: TextToken): RuleState;
   nextState?(state: RuleState, token: TagToken): RuleState;
 }
@@ -88,7 +90,7 @@ export interface Rule {
   childRules: RuleMap;
   consume(token: ContentToken, state: RuleState): boolean;
   rearrange(token: TagToken, state: RuleState): TagToken;
-  childState(state: RuleState, token: TagToken): RuleState;
+  childState(state: RuleState, token: ChildStateToken): RuleState;
   textState(state: RuleState, token: TextToken): RuleState;
   nextState(state: RuleState, token: TagToken): RuleState;
 }
