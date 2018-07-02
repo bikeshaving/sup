@@ -10,7 +10,7 @@ export const defaultRule: PartialRule = {
       ...state,
       path: state.path.concat(token.name),
       lineStart: false,
-      preventBlock: true,
+      preventBlock: this.type !== "multiline",
     };
   },
   textState(state, token) {
@@ -21,11 +21,11 @@ export const defaultRule: PartialRule = {
         (!!token.text.trim() || state.preventBlock) && !token.newline,
     };
   },
-  nextState(state) {
+  nextState(state, token) {
     return {
       ...state,
       lineStart: false,
-      preventBlock: true,
+      preventBlock: this.type === "inline",
     };
   },
 };
@@ -34,10 +34,6 @@ const beginRule: PartialRule = {
   type: "begin",
   childState(state: any) {
     state = this.interpreter.defaultRule.childState.apply(this, arguments);
-    return { ...state, preventBlock: false };
-  },
-  nextState(state: any) {
-    state = this.interpreter.defaultRule.nextState.apply(this, arguments);
     return { ...state, preventBlock: false };
   },
   consume(token, state) {
@@ -143,15 +139,7 @@ const imageRule: PartialRule = {
 };
 
 const itemRule: PartialRule = {
-  type: "block",
-  childState(state) {
-    state = this.interpreter.defaultRule.childState.apply(this, arguments);
-    return { ...state, preventBlock: false };
-  },
-  nextState(state) {
-    state = this.interpreter.defaultRule.nextState.apply(this, arguments);
-    return { ...state, preventBlock: false };
-  },
+  type: "multiline",
   consume(token, state) {
     return (
       token.type !== "tag" ||
