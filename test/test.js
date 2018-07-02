@@ -8,13 +8,14 @@ import { Interpreter } from "../lib/index";
 import * as base from "../lib/rules/base";
 import * as text from "../lib/rules/text";
 import * as html from "../lib/rules/html";
+import * as tokens from "../lib/rules/tokens";
 import fs from "fs";
 import path from "path";
 
 describe("parse", () => {
   let interpreter;
   beforeEach(() => {
-    interpreter = new Interpreter([base]);
+    interpreter = new Interpreter([base, tokens]);
   });
 
   it("should tokenize a document", () => {
@@ -62,7 +63,7 @@ describe("parse", () => {
         type: "text",
       },
     ];
-    expect(interpreter.groupTokens(parse(sup).tokens))
+    expect(interpreter.interpret(sup).tokens)
       .excludingEvery("position")
       .to.deep.equal(actual);
   });
@@ -75,7 +76,7 @@ describe("parse", () => {
     const json = fs
       .readFileSync(path.join(__dirname, "./fixtures/hello-world-grouped.json"))
       .toString();
-    expect(interpreter.groupTokens(parse(sup).tokens))
+    expect(interpreter.interpret(sup).tokens)
       .excludingEvery("position")
       .to.deep.equal(JSON.parse(json));
   });
@@ -91,7 +92,7 @@ describe("parse", () => {
         "utf8",
       )
       .toString();
-    expect(interpreter.groupTokens(parse(sup).tokens))
+    expect(interpreter.interpret(sup).tokens)
       .excludingEvery("position")
       .to.deep.equal(JSON.parse(json));
   });

@@ -117,17 +117,6 @@ export default class Interpreter {
     return rule;
   }
 
-  public interpret(text: string, state?: RuleState) {
-    state = { ...state, ...this.initialState };
-    const parseResult = parse(text);
-    const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
-    const [result] = this.interpretTokens(tokens, this.rootRule, state, state);
-    return {
-      ...result,
-      errors: parseResult.errors.concat(result.errors || []),
-    };
-  }
-
   public splitTokensWhere(
     tokens: ContentToken[],
     rule: Rule,
@@ -158,6 +147,22 @@ export default class Interpreter {
     }
     const after = found === -1 ? [] : tokens.slice(found);
     return [before, after];
+  }
+
+  // TODO: figure out why RuleState typechecks :(
+  public interpret(text: string, state?: RuleState) {
+    const parseResult = parse(text);
+    state = { ...state, ...this.initialState };
+    const [result] = this.interpretTokens(
+      parseResult.tokens,
+      this.rootRule,
+      state,
+      state,
+    );
+    return {
+      ...result,
+      errors: parseResult.errors.concat(result.errors || []),
+    };
   }
 
   // TODO: find a way to use lodash.merge instead
@@ -223,19 +228,40 @@ export default class Interpreter {
     return preparedRules;
   }
 
-  // TODO: Figure out if we need to align groupTokens with interpretTokens w/r/t parentState? Calling nextState is incorrect b/c the grouped tokens aren’t interpreted yet...
-  protected groupTokens(
+  protected interpretTokens(
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
     state: RuleState = this.initialState,
-  ): ContentToken[] {
-    const result: ContentToken[] = [];
+    parentState: RuleState,
+  ): [any, RuleState] {
+    let lines: Line[] = [{ outputs: cloneDeep(this.initial), wrap: true }];
+
     let token: ContentToken;
     while (tokens.length > 0) {
-      token = tokens[0];
-      tokens = tokens.slice(1);
+      [token, ...tokens] = tokens;
       if (token.type === "text") {
         state = rule.textState(state, token);
+        let line =
+          token.newline && rule.type !== "inline"
+            ? { outputs: cloneDeep(this.initial), wrap: true }
+            : (lines.pop() as Line);
+        for (const [outputName, output] of Object.entries(line.outputs)) {
+          if (state.afterMain != null && state.afterMain[outputName]) {
+            continue;
+          }
+          const outputBuilder = rule.outputs[outputName];
+          line = {
+            ...line,
+            outputs: {
+              ...line.outputs,
+              [outputName]: outputBuilder.join(
+                output,
+                outputBuilder.text(token, state),
+              ),
+            },
+          };
+        }
+        lines.push(line);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
         let consumed: ContentToken[];
@@ -252,61 +278,7 @@ export default class Interpreter {
           };
         }
         token = childRule.rearrange(token, state);
-        token = {
-          ...token,
-          groups: token.groups.map((group) => ({
-            ...group,
-            contents: this.groupTokens(
-              group.contents,
-              childRule,
-              childRule.childState(state, omit(token as TagToken, ["groups"])),
-            ),
-          })),
-        };
-      } else {
-        const neverToken: never = token;
-        throw new Error("Unexpected token type");
-      }
-      result.push(token);
-    }
-    return result;
-  }
-
-  protected interpretTokens(
-    tokens: ContentToken[],
-    rule: Rule = this.rootRule,
-    state: RuleState = this.initialState,
-    parentState: RuleState,
-  ): [any, RuleState] {
-    let lines: Line[] = [{ outputs: cloneDeep(this.initial), wrap: true }];
-
-    for (let token of tokens) {
-      if (token.type === "text") {
-        state = rule.textState(state, token);
-        if (token.newline && rule.type !== "inline") {
-          lines.push({ outputs: cloneDeep(this.initial), wrap: true });
-        } else {
-          let line = lines.pop() as Line;
-          for (const [outputName, output] of Object.entries(line.outputs)) {
-            if (state.afterMain != null && state.afterMain[outputName]) {
-              continue;
-            }
-            const outputBuilder = rule.outputs[outputName];
-            line = {
-              ...line,
-              outputs: {
-                ...line.outputs,
-                [outputName]: outputBuilder.join(
-                  output,
-                  outputBuilder.text(token, state),
-                ),
-              },
-            };
-          }
-          lines.push(line);
-        }
-      } else if (token.type === "tag") {
-        const childRule = this.getRule(token.name, state);
+        // NOTE: state is modified in the line following this one so we need to store afterMain in a variable here.
         const { afterMain } = state;
         token = {
           ...token,
@@ -326,7 +298,6 @@ export default class Interpreter {
           childRule.type !== "inline"
             ? { outputs: cloneDeep(this.initial), wrap: false }
             : (lines.pop() as Line);
-
         for (const [outputName, output] of Object.entries(line.outputs)) {
           if (afterMain != null && afterMain[outputName]) {
             continue;

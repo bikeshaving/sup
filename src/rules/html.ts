@@ -14,6 +14,9 @@ export const defaultRule: PartialRule = {
         return groups[groups.length - 1].outputs.html.trim();
       },
       text(token) {
+        if (token.newline) {
+          return "";
+        }
         return token.text
           .replace("&", "&amp;")
           .replace("<", "&lt;")
@@ -285,12 +288,6 @@ const codeblockRule: PartialRule = {
         const children = groups[groups.length - 1].rawContents.trim() + "\n";
         const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
-      },
-      text(token) {
-        return token.text
-          .replace("&", "&amp;")
-          .replace("<", "&lt;")
-          .replace(">", "&gt;");
       },
       line(html) {
         return html.replace(/^\n/, "");

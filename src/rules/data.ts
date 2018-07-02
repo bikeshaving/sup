@@ -48,6 +48,9 @@ export const defaultRule: DataRule = {
         return trim(groups[groups.length - 1].outputs.data);
       },
       text(token) {
+        if (token.newline) {
+          return [];
+        }
         return [token.text];
       },
       line(data) {

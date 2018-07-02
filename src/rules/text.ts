@@ -18,6 +18,9 @@ export const defaultRule: PartialRule = {
         return children;
       },
       text(token) {
+        if (token.newline) {
+          return "";
+        }
         return token.text;
       },
       line(text) {
