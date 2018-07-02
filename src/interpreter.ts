@@ -223,7 +223,7 @@ export default class Interpreter {
     return preparedRules;
   }
 
-  // TODO: align groupTokens with interpretTokens w/r/t parentState and state.
+  // TODO: Figure out if we need to align groupTokens with interpretTokens w/r/t parentState? Calling nextState is incorrect b/c the grouped tokens aren’t interpreted yet...
   protected groupTokens(
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
@@ -263,7 +263,6 @@ export default class Interpreter {
             ),
           })),
         };
-        state = childRule.nextState(state, token);
       } else {
         const neverToken: never = token;
         throw new Error("Unexpected token type");
