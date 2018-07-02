@@ -138,8 +138,30 @@
     "newline": true
   },
   {
-    "type": "text",
-    "text": "Text after the end of the document"
+    "text": "Text after the ",
+    "type": "text"
+  },
+  {
+    "groups": [
+      {
+        "contents": [
+          {
+            "text": "end",
+            "type": "text"
+          }
+        ],
+        "rawContents": "end",
+        "text": "{end}",
+        "type": "group"
+      }
+    ],
+    "name": "b",
+    "text": "\\b",
+    "type": "tag"
+  },
+  {
+    "text": " of the document",
+    "type": "text"
   },
   {
     "type": "text",

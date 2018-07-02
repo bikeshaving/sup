@@ -121,10 +121,10 @@ export default class Interpreter {
     state = { ...state, ...this.initialState };
     const parseResult = parse(text);
     const tokens = this.groupTokens(parseResult.tokens, this.rootRule, state);
-    const result = this.interpretTokens(tokens, this.rootRule, state);
+    const [result] = this.interpretTokens(tokens, this.rootRule, state, state);
     return {
       ...result,
-      errors: [...parseResult.errors, ...(result.errors || [])],
+      errors: parseResult.errors.concat(result.errors || []),
     };
   }
 
@@ -277,8 +277,10 @@ export default class Interpreter {
     tokens: ContentToken[],
     rule: Rule = this.rootRule,
     state: RuleState = this.initialState,
-  ): any {
-    const lines: Line[] = [{ outputs: cloneDeep(this.initial), wrap: true }];
+    parentState: RuleState,
+  ): [any, RuleState] {
+    let lines: Line[] = [{ outputs: cloneDeep(this.initial), wrap: true }];
+
     for (let token of tokens) {
       if (token.type === "text") {
         state = rule.textState(state, token);
@@ -287,13 +289,17 @@ export default class Interpreter {
         } else {
           let line = lines.pop() as Line;
           for (const [outputName, output] of Object.entries(line.outputs)) {
+            if (state.afterMain != null && state.afterMain[outputName]) {
+              continue;
+            }
+            const outputBuilder = rule.outputs[outputName];
             line = {
               ...line,
               outputs: {
                 ...line.outputs,
-                [outputName]: rule.outputs[outputName].join(
+                [outputName]: outputBuilder.join(
                   output,
-                  rule.outputs[outputName].text(token, state),
+                  outputBuilder.text(token, state),
                 ),
               },
             };
@@ -302,46 +308,78 @@ export default class Interpreter {
         }
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
+        const { afterMain } = state;
         token = {
           ...token,
-          groups: token.groups.map((group) => ({
-            ...group,
-            outputs: this.interpretTokens(
+          groups: token.groups.map((group) => {
+            let groupOutputs;
+            // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
+            [groupOutputs, state] = this.interpretTokens(
               group.contents,
               childRule,
               childRule.childState(state, token as TagToken),
-            ),
-          })),
+              state,
+            );
+            return { ...group, outputs: groupOutputs };
+          }),
         };
         let line =
           childRule.type !== "inline"
             ? { outputs: cloneDeep(this.initial), wrap: false }
             : (lines.pop() as Line);
+
         for (const [outputName, output] of Object.entries(line.outputs)) {
+          if (afterMain != null && afterMain[outputName]) {
+            continue;
+          }
+          const outputBuilder = childRule.outputs[outputName];
           line = {
             ...line,
             outputs: {
               ...line.outputs,
-              [outputName]: childRule.outputs[outputName].join(
+              [outputName]: outputBuilder.join(
                 output,
-                childRule.outputs[outputName].tag(token, state),
+                outputBuilder.tag(token, state),
               ),
             },
           };
+        }
+        if (childRule.type === "main") {
+          lines = lines.map((prevLine) => {
+            for (const outputName of Object.keys(this.initial)) {
+              const { truncate } = childRule.outputs[outputName];
+              if (truncate === "beforeMain" || truncate === "aroundMain") {
+                prevLine = {
+                  ...prevLine,
+                  outputs: {
+                    ...prevLine.outputs,
+                    [outputName]: cloneDeep(this.initial[outputName]),
+                  },
+                };
+              }
+            }
+            return prevLine;
+          });
         }
         lines.push(line);
         if (childRule.type !== "inline") {
           lines.push({ outputs: cloneDeep(this.initial), wrap: true });
         }
-        state = childRule.nextState(state, token);
+        parentState = childRule.nextState(parentState, token);
+        if (childRule.type === "main") {
+          parentState = { ...parentState, afterMain: {} };
+          for (const outputName of Object.keys(this.initial)) {
+            const { truncate } = childRule.outputs[outputName];
+            parentState.afterMain[outputName] =
+              truncate === "aroundMain" || truncate === "afterMain";
+          }
+        }
       } else {
         const neverToken: never = token;
         throw new Error("Unexpected token type");
       }
     }
-    if (!lines.length) {
-      throw new Error("Empty lines array found in interpretTokens");
-    }
+
     const outputs = cloneDeep(this.initial);
     for (const [i, line] of lines.entries()) {
       for (const [outputName, lineOutput] of Object.entries(line.outputs)) {
@@ -353,6 +391,6 @@ export default class Interpreter {
         );
       }
     }
-    return outputs;
+    return [outputs, parentState];
   }
 }
