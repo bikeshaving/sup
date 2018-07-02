@@ -7,8 +7,8 @@
     "clean": "shx rm -rf ./lib",
     "typecheck": "tsc",
     "build": "babel src --out-dir ./lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
-    "pretest": "npm run clean && npm run typecheck && npm run build",
-    "test": "nyc mocha --require @babel/register",
+    "pretest": "npm run typecheck && npm run build",
+    "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
     "publishLib": "npm run lint && npm run test && shx cp package.json yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
