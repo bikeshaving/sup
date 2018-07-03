@@ -353,10 +353,11 @@ export default class Interpreter {
     const outputs = cloneDeep(this.initial);
     for (const [i, line] of lines.entries()) {
       for (const [outputName, lineOutput] of Object.entries(line.outputs)) {
-        outputs[outputName] = rule.outputs[outputName].join(
+        const outputBuilder = rule.outputs[outputName];
+        outputs[outputName] = outputBuilder.join(
           outputs[outputName],
           rule.type !== "inline" && line.wrap
-            ? rule.outputs[outputName].line(lineOutput, i)
+            ? outputBuilder.line(lineOutput, i)
             : lineOutput,
         );
       }
