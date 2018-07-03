@@ -1,0 +1,35 @@
+[
+  {
+    "groups": [
+      {
+        "contents": [
+          {
+            "text": " Hello",
+            "type": "text"
+          }
+        ],
+        "implicit": true,
+        "rawContents": " Hello",
+        "text": " Hello",
+        "type": "group"
+      }
+    ],
+    "name": "h1",
+    "text": "\\h1",
+    "type": "tag"
+  },
+  {
+    "newline": true,
+    "text": "\n",
+    "type": "text"
+  },
+  {
+    "text": "World",
+    "type": "text"
+  },
+  {
+    "newline": true,
+    "text": "\n",
+    "type": "text"
+  }
+]
