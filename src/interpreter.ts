@@ -1,5 +1,5 @@
 import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
-import { createImplicitGroup } from "./builder";
+import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
   ContentToken,
