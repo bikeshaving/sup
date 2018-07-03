@@ -1,4 +1,4 @@
-import { ParseError, PartialRule } from "../types";
+import { ParseError, PartialRule, PartialRuleMap } from "../types";
 
 export const initial: { errors: ParseError[] } = { errors: [] };
 
@@ -10,7 +10,7 @@ export const defaultRule: PartialRule = {
         const errors: ParseError[] = [];
         if (this === this.interpreter.preventBlockRule) {
           errors.push({
-            message: `"${token.name}" is a block rule and cannot appear here`,
+            message: `"${token.name}" cannot appear here`,
             position: token.position,
           });
         } else if (this === this.interpreter.defaultRule) {
@@ -35,4 +35,38 @@ export const defaultRule: PartialRule = {
       },
     },
   },
+};
+
+const beginRule: PartialRule = {
+  outputs: {
+    errors: {
+      tag(token) {
+        const errors: ParseError[] = [];
+        const childTagRef = token.groups[0];
+        const childTagName = childTagRef && childTagRef.rawContents.trim();
+        if (childTagName) {
+          const childRule = this.interpreter.getRule(childTagName);
+          if (childRule.type !== "multiline" || childRule.type !== "main") {
+            errors.push({
+              message: `"${childTagName}" cannot be used with "${token.name}"`,
+              position: childTagRef.position,
+            });
+          } else if (childRule === this.interpreter.defaultRule) {
+            errors.push({
+              message: `Unknown tag "${childTagName}"`,
+              position: childTagRef.position,
+            });
+          }
+        }
+        return token.groups.reduce(
+          (newErrors, group) => newErrors.concat(group.outputs.errors || []),
+          errors,
+        );
+      },
+    },
+  },
+};
+
+export const rules: PartialRuleMap = {
+  begin: beginRule,
 };

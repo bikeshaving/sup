@@ -1,5 +1,5 @@
-import { PartialRule, PartialRuleMap } from "../types";
 import { createImplicitGroup, createImplicitTag } from "../factories";
+import { PartialRule, PartialRuleMap } from "../types";
 
 export const defaultRule: PartialRule = {
   consume(token) {
@@ -67,7 +67,7 @@ const beginRule: PartialRule = {
     const childTagName = childTagRef.rawContents.trim();
     const childRule = this.interpreter.getRule(childTagName, state);
     const childGroups = groups.slice(1).concat(implicitGroup);
-    if (childRule.type !== "inline") {
+    if (childRule.type === "multiline" || childRule.type === "main") {
       const childTag = createImplicitTag(
         childTagName,
         childGroups,
