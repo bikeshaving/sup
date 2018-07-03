@@ -286,6 +286,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           )
         : "",
       position: { start, end },
+      outputs: {},
+      implicit: false,
     };
   }
 
@@ -333,6 +335,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       contents: contents ? [contents] : [],
       rawContents: contents ? contents.text : "",
       position: { start, end },
+      outputs: {},
+      implicit: false,
     };
   }
 }

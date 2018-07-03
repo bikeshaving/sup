@@ -27,7 +27,7 @@ describe("parse", () => {
       .readFileSync(path.join(__dirname, "./fixtures/hello-world.json"))
       .toString();
     expect(parse(sup).tokens)
-      .excludingEvery("position")
+      .excludingEvery(["position", "outputs"])
       .to.deep.equal(JSON.parse(json));
   });
 
@@ -64,7 +64,7 @@ describe("parse", () => {
       },
     ];
     expect(interpreter.interpret(sup).tokens)
-      .excludingEvery("position")
+      .excludingEvery(["position", "outputs"])
       .to.deep.equal(actual);
   });
 
@@ -77,7 +77,7 @@ describe("parse", () => {
       .readFileSync(path.join(__dirname, "./fixtures/hello-world-grouped.json"))
       .toString();
     expect(interpreter.interpret(sup).tokens)
-      .excludingEvery("position")
+      .excludingEvery(["position", "outputs"])
       .to.deep.equal(JSON.parse(json));
   });
 
@@ -93,7 +93,7 @@ describe("parse", () => {
       )
       .toString();
     expect(interpreter.interpret(sup).tokens)
-      .excludingEvery("position")
+      .excludingEvery(["position", "outputs"])
       .to.deep.equal(JSON.parse(json));
   });
 

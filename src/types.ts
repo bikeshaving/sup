@@ -14,6 +14,7 @@ export interface Position {
 export interface Line {
   outputs: Record<string, any>;
   wrap: boolean;
+  contents: ContentToken[];
 }
 
 export interface Token {
@@ -40,8 +41,8 @@ export interface GroupToken extends Token {
   type: "group" | "escapeGroup";
   contents: ContentToken[];
   rawContents: string;
-  implicit?: boolean;
-  outputs?: any;
+  outputs: Record<string, any>;
+  implicit: boolean;
 }
 
 export interface ParseError {

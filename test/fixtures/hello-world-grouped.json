@@ -74,6 +74,7 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": false,
                         "text": "{sample}",
                         "rawContents": "sample",
                         "contents": [
@@ -152,7 +153,8 @@
         ],
         "rawContents": "end",
         "text": "{end}",
-        "type": "group"
+        "type": "group",
+        "implicit": false
       }
     ],
     "name": "b",

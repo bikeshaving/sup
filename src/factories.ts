@@ -29,7 +29,10 @@ function getRawContents(contents: ContentToken[]): string {
     .join("");
 }
 
-export function createImplicitGroup(contents: ContentToken[]): GroupToken {
+export function createImplicitGroup(
+  contents: ContentToken[],
+  outputs?: Record<any, string>,
+): GroupToken {
   if (!contents.length) {
     throw new Error("passed empty array into createImplicitGroup");
   }
@@ -43,5 +46,6 @@ export function createImplicitGroup(contents: ContentToken[]): GroupToken {
     contents,
     rawContents: text,
     implicit: true,
+    outputs: outputs || {},
   };
 }

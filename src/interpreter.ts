@@ -233,8 +233,10 @@ export default class Interpreter {
     rule: Rule = this.rootRule,
     state: RuleState = this.initialState,
     parentState: RuleState,
-  ): [any, RuleState] {
-    let lines: Line[] = [{ outputs: cloneDeep(this.initial), wrap: true }];
+  ): [Record<string, any>, RuleState] {
+    let lines: Line[] = [
+      { outputs: cloneDeep(this.initial), wrap: true, contents: [] },
+    ];
 
     let token: ContentToken;
     while (tokens.length > 0) {
@@ -243,8 +245,9 @@ export default class Interpreter {
         state = rule.textState(state, token);
         let line =
           token.newline && rule.type !== "inline"
-            ? { outputs: cloneDeep(this.initial), wrap: true }
+            ? { outputs: cloneDeep(this.initial), wrap: true, contents: [] }
             : (lines.pop() as Line);
+        line = { ...line, contents: [...line.contents, token] };
         for (const [outputName, output] of Object.entries(line.outputs)) {
           if (state.afterMain != null && state.afterMain[outputName]) {
             continue;
@@ -272,10 +275,8 @@ export default class Interpreter {
           (t) => !childRule.consume(t, state),
         );
         if (consumed.length) {
-          token = {
-            ...token,
-            groups: [...token.groups, createImplicitGroup(consumed)],
-          };
+          const group = createImplicitGroup(consumed);
+          token = { ...token, groups: [...token.groups, group] };
         }
         token = childRule.rearrange(token, state);
         // NOTE: state is modified in the line following this one so we need to store afterMain in a variable here.
@@ -296,8 +297,25 @@ export default class Interpreter {
         };
         let line =
           childRule.type !== "inline"
-            ? { outputs: cloneDeep(this.initial), wrap: false }
+            ? { outputs: cloneDeep(this.initial), wrap: false, contents: [] }
             : (lines.pop() as Line);
+        line = { ...line, contents: [...line.contents, token] };
+        if (childRule.type === "revision") {
+          let prevLine: Line | undefined = lines.pop();
+          while (
+            lines.length &&
+            (prevLine == null || !prevLine.contents.length)
+          ) {
+            prevLine = lines.pop();
+          }
+          if (prevLine && prevLine.contents.length) {
+            const group = createImplicitGroup(
+              prevLine.contents,
+              prevLine.outputs,
+            );
+            token = { ...token, groups: [group, ...token.groups] };
+          }
+        }
         for (const [outputName, output] of Object.entries(line.outputs)) {
           if (afterMain != null && afterMain[outputName]) {
             continue;
@@ -333,7 +351,11 @@ export default class Interpreter {
         }
         lines.push(line);
         if (childRule.type !== "inline") {
-          lines.push({ outputs: cloneDeep(this.initial), wrap: true });
+          lines.push({
+            outputs: cloneDeep(this.initial),
+            wrap: true,
+            contents: [],
+          });
         }
         parentState = childRule.nextState(parentState, token);
         if (childRule.type === "main") {
