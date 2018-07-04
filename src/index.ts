@@ -1,4 +1,4 @@
-import Interpreter from "./interpreter";
-import { escapeGroupRegex, parse, tagRegex } from "./parser";
-
-export { tagRegex, escapeGroupRegex, Interpreter };
+export * from "./parser";
+export { default as Interpreter } from "./interpreter";
+export * from "./factories";
+export * from "./types";
