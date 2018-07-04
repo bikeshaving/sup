@@ -23,9 +23,10 @@ export const defaultRule: PartialRule = {
           .replace(">", "&gt;")
           .replace('"', "&quot;");
       },
-      block(html) {
-        if (html.trim()) {
-          return `<p>${html.trim()}</p>`;
+      block(block) {
+        const children = block.outputs.html.trim();
+        if (children) {
+          return `<p>${children}</p>`;
         }
         return "";
       },
@@ -49,8 +50,8 @@ const endRule: PartialRule = {
 const h1Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h1>${html.trim()}</h1>`;
+      block(block) {
+        return `<h1>${block.outputs.html.trim()}</h1>`;
       },
     },
   },
@@ -59,8 +60,8 @@ const h1Rule: PartialRule = {
 const h2Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h2>${html.trim()}</h2>`;
+      block(block) {
+        return `<h2>${block.outputs.html.trim()}</h2>`;
       },
     },
   },
@@ -69,8 +70,8 @@ const h2Rule: PartialRule = {
 const h3Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h3>${html.trim()}</h3>`;
+      block(block) {
+        return `<h3>${block.outputs.html.trim()}</h3>`;
       },
     },
   },
@@ -79,8 +80,8 @@ const h3Rule: PartialRule = {
 const h4Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h4>${html.trim()}</h4>`;
+      block(block) {
+        return `<h4>${block.outputs.html.trim()}</h4>`;
       },
     },
   },
@@ -89,8 +90,8 @@ const h4Rule: PartialRule = {
 const h5Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h5>${html.trim()}</h5>`;
+      block(block) {
+        return `<h5>${block.outputs.html.trim()}</h5>`;
       },
     },
   },
@@ -99,8 +100,8 @@ const h5Rule: PartialRule = {
 const h6Rule: PartialRule = {
   outputs: {
     html: {
-      block(html) {
-        return `<h6>${html.trim()}</h6>`;
+      block(block) {
+        return `<h6>${block.outputs.html.trim()}</h6>`;
       },
     },
   },
@@ -110,7 +111,7 @@ const hrRule: PartialRule = {
   outputs: {
     html: {
       tag() {
-        return "<hr />";
+        return "<hr>";
       },
     },
   },
@@ -313,8 +314,8 @@ const codeblockRule: PartialRule = {
         const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
-      block(html) {
-        return html.replace(/^\n/, "");
+      block(block) {
+        return block.outputs.html.replace(/^\n/, "");
       },
     },
   },
@@ -344,7 +345,7 @@ const lineBreakRule: PartialRule = {
   outputs: {
     html: {
       tag() {
-        return "<br />";
+        return "<br>";
       },
     },
   },

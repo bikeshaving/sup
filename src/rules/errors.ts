@@ -27,8 +27,8 @@ export const defaultRule: PartialRule = {
       text() {
         return null;
       },
-      block(errors) {
-        return errors;
+      block(block) {
+        return block.outputs.errors;
       },
       join(a, b) {
         return b != null ? a.concat(b) : a;

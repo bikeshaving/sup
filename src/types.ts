@@ -1,21 +1,15 @@
-// NOTE: is this circular dependency okay?
+// NOTE: Is this circular dependency okay?
 import Interpreter from "./interpreter";
 
 export interface Location {
   offset: number;
   line: number;
-  col: number;
+  column: number;
 }
 
 export interface Position {
   start: Location;
   end: Location;
-}
-
-export interface Block {
-  outputs: Record<string, any>;
-  contents: ContentToken[];
-  name?: string;
 }
 
 export interface Token {
@@ -59,6 +53,13 @@ export interface ParseResult {
 export interface RuleState extends Record<string, any> {
   midBlock: boolean;
   path: string[];
+}
+
+export interface Block {
+  name?: string;
+  contents: ContentToken[];
+  rawContents: string;
+  outputs: Record<string, any>;
 }
 
 type ruleType =
@@ -111,6 +112,6 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(token: TagToken, state: RuleState): U;
   text(token: TextToken, state: RuleState): U;
-  block(output: T, i: number): U;
+  block(block: Block, i: number): U;
   join(output1: T, output2: U): T;
 }

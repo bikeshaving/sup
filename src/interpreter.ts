@@ -232,7 +232,9 @@ export default class Interpreter {
     state: RuleState = this.initialState,
     parentState: RuleState,
   ): [Record<string, any>, RuleState] {
-    let blocks: Block[] = [{ outputs: cloneDeep(this.initial), contents: [] }];
+    let blocks: Block[] = [
+      { outputs: cloneDeep(this.initial), contents: [], rawContents: "" },
+    ];
 
     let token: ContentToken;
     while (tokens.length > 0) {
@@ -243,7 +245,11 @@ export default class Interpreter {
       if (token.type === "text") {
         state = rule.textState(state, token);
         let block = blocks.pop() as Block;
-        block = { ...block, contents: [...block.contents, token] };
+        block = {
+          ...block,
+          contents: [...block.contents, token],
+          rawContents: block.rawContents + token.text,
+        };
         for (const [outputName, output] of Object.entries(block.outputs)) {
           if (
             state.truncate != null &&
@@ -269,6 +275,7 @@ export default class Interpreter {
           blocks.push({
             outputs: cloneDeep(this.initial),
             contents: [],
+            rawContents: "",
           });
         }
       } else if (token.type === "tag") {
@@ -309,7 +316,11 @@ export default class Interpreter {
                 contents: [],
               }
             : (blocks.pop() as Block);
-        block = { ...block, contents: [...block.contents, token] };
+        block = {
+          ...block,
+          contents: [...block.contents, token],
+          rawContents: block.contents + token.text,
+        };
         if (childRule.type === "revision") {
           const prevBlocks: Block[] = [];
           do {
@@ -317,10 +328,7 @@ export default class Interpreter {
             if (prevBlock) {
               prevBlocks.unshift(prevBlock);
             }
-          } while (
-            blocks.length &&
-            !prevBlocks[0].contents.some((t) => !!t.text.trim())
-          );
+          } while (blocks.length && !prevBlocks[0].rawContents.trim());
           if (prevBlocks.length) {
             const prevBlockContents = prevBlocks.reduce(
               (contents, prevBlock) => contents.concat(prevBlock.contents),
@@ -328,15 +336,15 @@ export default class Interpreter {
             );
             const prevBlockOutputs = cloneDeep(this.initial);
             for (const [i, prevBlock] of prevBlocks.entries()) {
-              for (const [outputName, blockOutput] of Object.entries(
+              for (const [outputName, prevBlockOutput] of Object.entries(
                 prevBlock.outputs,
               )) {
                 const outputBuilder = rule.outputs[outputName];
                 prevBlockOutputs[outputName] = outputBuilder.join(
                   prevBlockOutputs[outputName],
                   !prevBlock.name
-                    ? outputBuilder.block(blockOutput, i)
-                    : blockOutput,
+                    ? outputBuilder.block(prevBlock, i)
+                    : prevBlockOutput,
                 );
               }
             }
@@ -413,6 +421,7 @@ export default class Interpreter {
           blocks.push({
             outputs: cloneDeep(this.initial),
             contents: [],
+            rawContents: "",
           });
         }
       } else {
@@ -428,7 +437,7 @@ export default class Interpreter {
         outputs[outputName] = outputBuilder.join(
           outputs[outputName],
           rule.type !== "inline" && !block.name
-            ? outputBuilder.block(blockOutput, i)
+            ? outputBuilder.block(block, i)
             : blockOutput,
         );
       }

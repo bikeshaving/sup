@@ -53,8 +53,8 @@ export const defaultRule: DataRule = {
         }
         return [token.text];
       },
-      block(data) {
-        data = trim(data);
+      block(block) {
+        const data = trim(block.outputs.data);
         if (data.length) {
           return [
             {
@@ -86,8 +86,8 @@ const endRule: DataRule = {
 const h1Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h1", children: trim(data) }];
+      block(block) {
+        return [{ type: "h1", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -96,8 +96,8 @@ const h1Rule: DataRule = {
 const h2Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h2", children: trim(data) }];
+      block(block) {
+        return [{ type: "h2", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -106,8 +106,8 @@ const h2Rule: DataRule = {
 const h3Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h3", children: trim(data) }];
+      block(block) {
+        return [{ type: "h3", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -116,8 +116,8 @@ const h3Rule: DataRule = {
 const h4Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h4", children: trim(data) }];
+      block(block) {
+        return [{ type: "h4", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -126,8 +126,8 @@ const h4Rule: DataRule = {
 const h5Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h5", children: trim(data) }];
+      block(block) {
+        return [{ type: "h5", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -136,8 +136,8 @@ const h5Rule: DataRule = {
 const h6Rule: DataRule = {
   outputs: {
     data: {
-      block(data) {
-        return [{ type: "h6", children: trim(data) }];
+      block(block) {
+        return [{ type: "h6", children: trim(block.outputs.data) }];
       },
     },
   },
@@ -375,8 +375,8 @@ const codeblockRule = {
           },
         ];
       },
-      block(data) {
-        return trim(data);
+      block(block) {
+        return trim(block.outputs.data);
       },
     },
   },

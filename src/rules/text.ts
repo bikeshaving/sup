@@ -23,9 +23,10 @@ export const defaultRule: PartialRule = {
         }
         return token.text;
       },
-      block(text) {
-        if (text.trim()) {
-          return text.trim() + "\n";
+      block(block) {
+        const children = block.outputs.text.trim();
+        if (children) {
+          return children + "\n";
         }
         return "";
       },

@@ -193,7 +193,7 @@ function getStart(token): Location {
   return {
     offset: token.startOffset,
     line: token.startLine - 1,
-    col: token.startColumn - 1,
+    column: token.startColumn - 1,
   };
 }
 
@@ -201,7 +201,7 @@ function getEnd(token): Location {
   return {
     offset: token.endOffset,
     line: token.endLine - 1,
-    col: token.endColumn - 1,
+    column: token.endColumn - 1,
   };
 }
 
@@ -347,13 +347,13 @@ function formatLexerError(error): ParseError {
   const start = {
     offset: error.offset,
     line: error.line - 1,
-    col: error.column - 1,
+    column: error.column - 1,
   };
   const end = {
     offset: error.offset + error.length,
     // NOTE: This is wrong if lexer errors can span multiple lines
     line: error.line - 1,
-    col: error.column + error.length - 1,
+    column: error.column + error.length - 1,
   };
   return {
     message: error.message,
