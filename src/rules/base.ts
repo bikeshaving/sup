@@ -10,7 +10,7 @@ export const defaultRule: PartialRule = {
       ...state,
       path: state.path.concat(token.name),
       lineStart: false,
-      preventBlock: this.type !== "multiline",
+      preventBlock: this.type !== "multiline" || this.type !== "main",
     };
   },
   textState(state, token) {
