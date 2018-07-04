@@ -5,7 +5,7 @@
     "children": [
       "aaa ",
       {
-        "tag": "code",
+        "type": "code",
         "children": [
           "bbb"
         ]

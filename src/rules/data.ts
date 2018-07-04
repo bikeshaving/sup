@@ -1,23 +1,21 @@
 import { OutputBuilder, PartialRule, PartialRuleMap } from "../index";
 
-export type Data = DataElement[];
-
 export interface DataObject {
   type: string;
   props?: { [name: string]: any };
-  children?: Data;
+  children?: DataElement[];
 }
 
-type DataElement = DataObject | string;
+export type DataElement = DataObject | string;
 
 export interface DataRule extends PartialRule {
   outputs?: {
-    data: Partial<OutputBuilder<Data, Data>>;
+    data: Partial<OutputBuilder<DataElement[], DataElement[]>>;
     [name: string]: Partial<OutputBuilder<any, any>>;
   };
 }
 
-export function trim(arr: Data): Data {
+export function trim(arr: DataElement[]): DataElement[] {
   if (!arr.length) {
     return arr;
   }
@@ -40,7 +38,7 @@ export const defaultRule: DataRule = {
   outputs: {
     data: {
       truncate: "aroundMain",
-      tag(token): Data {
+      tag(token): DataElement[] {
         const { groups } = token;
         if (!groups.length) {
           return [];
@@ -168,7 +166,7 @@ const strongRule: DataRule = {
   },
 };
 
-const emRule = {
+const emRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -183,7 +181,7 @@ const emRule = {
   },
 };
 
-const strikeRule = {
+const strikeRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -198,7 +196,7 @@ const strikeRule = {
   },
 };
 
-const linkRule = {
+const linkRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -214,7 +212,7 @@ const linkRule = {
   },
 };
 
-const imageRule = {
+const imageRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -235,7 +233,7 @@ const imageRule = {
   },
 };
 
-const captionRule: PartialRule = {
+const captionRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -255,7 +253,7 @@ const captionRule: PartialRule = {
         return [
           {
             type: "figure",
-            children: [trim(groups[0].outputs.data), caption],
+            children: [...trim(groups[0].outputs.data), ...caption],
           },
         ];
       },
@@ -263,7 +261,7 @@ const captionRule: PartialRule = {
   },
 };
 
-const itemRule = {
+const itemRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -272,13 +270,13 @@ const itemRule = {
           return [];
         }
         const children = trim(groups[groups.length - 1].outputs.data);
-        return { type: "item", children };
+        return [{ type: "item", children }];
       },
     },
   },
 };
 
-const stepsRule = {
+const stepsRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -301,7 +299,7 @@ const stepsRule = {
   },
 };
 
-const pointsRule = {
+const pointsRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -324,7 +322,7 @@ const pointsRule = {
   },
 };
 
-const blockquoteRule = {
+const blockquoteRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -339,7 +337,7 @@ const blockquoteRule = {
   },
 };
 
-const codeRule = {
+const codeRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -348,13 +346,13 @@ const codeRule = {
           return [];
         }
         const children = trim(groups[groups.length - 1].outputs.data);
-        return [{ tag: "code", children }];
+        return [{ type: "code", children }];
       },
     },
   },
 };
 
-const codeblockRule = {
+const codeblockRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -382,7 +380,7 @@ const codeblockRule = {
   },
 };
 
-const escapeRule = {
+const escapeRule: DataRule = {
   outputs: {
     data: {
       tag(token) {
@@ -392,7 +390,7 @@ const escapeRule = {
   },
 };
 
-export const escapeRules = {
+export const escapeRules: PartialRuleMap = {
   "\\": escapeRule,
   "{": escapeRule,
   "}": escapeRule,
