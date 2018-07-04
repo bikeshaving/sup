@@ -3,59 +3,67 @@
 
 \begin document
 
+\h1 Design philosophy
 The following describes the philosophies behind the markup language \b{sup}, as in simple markup language. It is meant to be a replacement for markup languages like markdown, wikitext and html, designed for extensibility, ease-of-use and portability.
 
-\section Design philosophy
+\h2 Extensible
+The basic building block is the tag. A tag begins with a backslash \code|\|, followed by a word, and any number of groups delimited by opening and closing brackets (\code|{| and \code|}|).
 
-\subsection Extensible
-The basic building block is the tag. A tag begins with a backslash \code`\`, followed by a word, and any number of groups delimited by opening and closing brackets (\code`{` and \code`}`).
+\h2 Asymmetry
+One failing of many lightweight markup languages is the requirement for opening and closing tags to be symmetric. For instance, every \code|<b>| tag in html must be followed by a closing \code|</b>|. This means that valid markup must be well-formed, or in other words a nested element must be closed before the enclosing element is closed. By using asymmetric opening and closing tags, we make ill-formed nesting impossible and brackets can be moved arbitrarily so long as they are balanced.
 
-\subsection Asymmetry
-One failing of many lightweight markup languages is the requirement for opening and closing tags to be symmetric. For instance, every \c`<b>` tag in html must be followed by a closing \c`</b>`. This means that valid markup must be well-formed, or in other words a nested element must be closed before the enclosing element is closed. By using asymmetric opening and closing tags, we make ill-formed nesting impossible and brackets can be moved arbitrarily so long as they are balanced.
-
-\subsection Simplicity
-Sup is not Turing complete. For normal use, the special characters are \code`\`, \code`{`, \code`}` and this cannot be changed by means of special commands. For embedding other languages which might use those characters, like programming langauges, backticks (\code`` ` ``) are used in a way similar to markdown.
+\h2 Simplicity
+Sup is not Turing complete. For normal use, the special characters are \code|\|, \code|{|, \code|}| and this cannot be changed by means of special commands. For embedding other languages which might use those characters, like programming langauges, backticks (\code|| | ||) are used in a way similar to markdown.
 
 For example:
-\code{sup}````
-The last word of this sentence begins with a \code`\backslash`.
+\codeblock{sup}||||
+The last word of this sentence begins with a \code|\backslash|.
 
-The following is an inline math equation escaped and prefixed. \code{math}`2 + 2 = 4 - 1 = 3` Quick maffs.
+The following is an inline math equation escaped and prefixed. \katex|2 + 2 = 4 - 1 = 3| Quick maffs.
 
-\code{javascript}```
+\codeblock{javascript}|||
 console.log('This is a multi-line escape block');
-```
-````
+|||
+||||
 
-\subsection Portability
+\h2 Portability
 Whereas other languages have defined output formats (e.g. markdown produces html, LaTeX produces pdfs), sup is a portable language which produces JSON data. This means that it is up to the application to produce html, pdfs, epubs, subtitles or whatever else an application may desire.
 
-Furthermore, commands have no special meaning, and it is up to application code to make, for instance, \code`\b`-delimited text bold.
+Furthermore, commands have no special meaning, and it is up to application code to make, for instance, \code|\b|-delimited text bold.
 
 \end
 
 Still trying to figure out if groups should be able to extend into multiple lines.
 
 Pros:
-\- More logical, and means parallels between \code`{` and \code{\`} delimited groups.
+
+\begin points
+\- More logical, and means parallels between \code|{| and \code{\|} delimited groups.
 \- Fewer possible parse errors
+\end
 
 Cons:
+
+\begin points
 \- Harder to use the command without args consumes line convention
 \- Resulting data structure is slightly messier
 \- Might result in entire documents wrapped in nested groups
+\end
 
-Backticks act like groups except
+Escape groups act like groups except:
+
+\begin points
 \- they must be matched in number for opening and closing
-\- they do not treat \c`{`, \c`}` or \c`\` as special characters
+\- they do not treat \code|{|, \code|}| or \code|\| as special characters
 \- they cannot contain nested groups
+\end
 
 An aside about this list format
 What if I have a list \- where items start in the middle? How should an interpreter handle that?
 
-\question Should we use \c`\begin` and \c`\end` tags or should we just use groups with multiple lines in them?
+\question Should we use \code|\begin| and \code|\end| tags or should we just use groups with multiple lines in them?
 
-\code{sup}```
+\codeblock{sup}|||
 \document{
 \todo-list{
 \item Get groceries
@@ -63,19 +71,19 @@ What if I have a list \- where items start in the middle? How should an interpre
 \item Create a new lightweight markup language
 }
 }
-```
+|||
 
 vs.
 
-\code{sup}```
+\codeblock{sup}|||
 \begin document
 \begin todo-list
-\item Get groceries
-\item Do laundry
-\item Create a new lightweight markup language
-\end todo-list
-\end document
-```
+  \- Get groceries
+  \- Do laundry
+  \- Create a new lightweight markup language
+\end
+\end
+|||
 
 What is the difference between these two options?
 
@@ -83,69 +91,6 @@ The first option is more terse but the closing brackets at the end of a nested g
 
 It also allows us to add a parsing constraint where bracket-delimited groups can’t span multiple lines. This might make documents easier to read and parse, and help users catch unbalanced brackets earlier, but it creates a disanalogy between bracket- and backtick-delimited groups, in the sense that backtick-delimited groups can contain line-breaks but bracket-delimited groups cannot.
 
-An alternative is to continue to allow multiline groups AND use \c`begin` and \c`end` commands as syntactic sugar for a group. One problem with allowing groups to extend into multiple lines is that it makes the desired convention of having line based groupings harder to do, because a line could end in an unclosed group.
+An alternative is to continue to allow multiline groups AND use \code|begin| and \code|end| commands as syntactic sugar for a group. One problem with allowing groups to extend into multiple lines is that it makes the desired convention of having line based groupings harder to do, because a line could end in an unclosed group.
 
-
-\code{sup}````
-\h1 Heading 1
-\h2 Heading 2
-\h3 Heading 3
-\h4 Heading 4
-\h5 Heading 5
-\h6 Heading 6
-
-\emphasis
-\i
-
-\strong
-\b
-
-\strike
-
-This is a \strike{complicated} \b{\i{super} simple} markup language.
-
-\begin steps
-  \- first item
-  \- second item 
-  \- third item
-  \begin points
-    \- unordered item
-    \- unordered item
-  \end
-\end
-
-\link{https://google.com}{The Internet’s Homepage}
-
-\image{pizza.jpg}
-
-\code{javascript}```
-
-class Pizza extends Component {
-  render() {
-    return (
-      <div>PIZZA!</div>
-    )
-  }
-}
-
-```
-
-\begin table
-
-\begin table-header
-\c Tables \c Are \c Cool
-\end
-\c 1 \c 2 \c 3
-\c 4 \c 5 \c 6
-\end
-
-\begin blockquote
-This is to emulate reply text or something.
-\end
-
-\horizontal-rule
-\hr
-
-\embed http://www.youtube.com/watch?feature=player_embedded&v=YOUTUBE_VIDEO_ID_HERE
-````
-\end
+\end document
