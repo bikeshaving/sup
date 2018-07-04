@@ -1,5 +1,9 @@
-import { createImplicitGroup, createImplicitTag } from "../factories";
-import { PartialRule, PartialRuleMap } from "../types";
+import {
+  createImplicitGroup,
+  createImplicitTag,
+  PartialRule,
+  PartialRuleMap,
+} from "../index";
 
 export const defaultRule: PartialRule = {
   consume(token) {

@@ -1,4 +1,4 @@
-import { OutputBuilder, PartialRule, PartialRuleMap } from "../types";
+import { OutputBuilder, PartialRule, PartialRuleMap } from "../index";
 
 export type Data = DataElement[];
 

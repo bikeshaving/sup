@@ -1,4 +1,4 @@
-import { PartialRule, PartialRuleMap } from "../types";
+import { PartialRule, PartialRuleMap } from "../index";
 
 export const initial = { html: "" };
 

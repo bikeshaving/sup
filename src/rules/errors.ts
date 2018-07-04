@@ -1,4 +1,4 @@
-import { ParseError, PartialRule, PartialRuleMap } from "../types";
+import { ParseError, PartialRule, PartialRuleMap } from "../index";
 
 export const initial: { errors: ParseError[] } = { errors: [] };
 
