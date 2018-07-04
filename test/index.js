@@ -34,7 +34,7 @@ function createFixtureTests(dirname, rootDirname) {
     } catch (err) {
       // comment so eslint doesn’t yell at me.
     }
-    if (tokens) {
+    if (tokens != null) {
       it(path.join(basePath, "tokens.json"), () => {
         tokens = JSON.parse(tokens);
         expect(parse(input).tokens)
@@ -51,7 +51,7 @@ function createFixtureTests(dirname, rootDirname) {
     } catch (err) {
       // comment so eslint doesn’t yell at me.
     }
-    if (groups) {
+    if (groups != null) {
       it(path.join(basePath, "groups.json"), () => {
         groups = JSON.parse(groups);
         expect(interpreter.interpret(input).tokens)
@@ -66,7 +66,7 @@ function createFixtureTests(dirname, rootDirname) {
     } catch (err) {
       // comment so eslint doesn’t yell at me.
     }
-    if (text) {
+    if (text != null) {
       it(path.join(basePath, "output.txt"), () => {
         expect(interpreter.interpret(input).text).to.equal(text);
       });
@@ -79,7 +79,7 @@ function createFixtureTests(dirname, rootDirname) {
     } catch (err) {
       // comment so eslint doesn’t yell at me.
     }
-    if (html) {
+    if (html != null) {
       it(path.join(basePath, "output.html"), () => {
         expect(interpreter.interpret(input).html).to.equal(html);
       });
