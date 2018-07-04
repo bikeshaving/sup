@@ -1,3 +1,4 @@
+// NOTE: is this circular dependency okay?
 import Interpreter from "./interpreter";
 
 export interface Location {
