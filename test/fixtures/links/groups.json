@@ -1,0 +1,246 @@
+[
+  {
+    "type": "text",
+    "text": "Visit ",
+    "position": {
+      "start": {
+        "offset": 0,
+        "line": 0,
+        "col": 0
+      },
+      "end": {
+        "offset": 5,
+        "line": 0,
+        "col": 5
+      }
+    }
+  },
+  {
+    "type": "tag",
+    "name": "link",
+    "text": "\\link",
+    "groups": [
+      {
+        "type": "group",
+        "text": "{http://google.com}",
+        "contents": [
+          {
+            "type": "text",
+            "text": "http://google.com",
+            "position": {
+              "start": {
+                "offset": 12,
+                "line": 0,
+                "col": 12
+              },
+              "end": {
+                "offset": 28,
+                "line": 0,
+                "col": 28
+              }
+            }
+          }
+        ],
+        "rawContents": "http://google.com",
+        "position": {
+          "start": {
+            "offset": 11,
+            "line": 0,
+            "col": 11
+          },
+          "end": {
+            "offset": 29,
+            "line": 0,
+            "col": 29
+          }
+        },
+        "implicit": false
+      },
+      {
+        "type": "group",
+        "text": "{Google}",
+        "contents": [
+          {
+            "type": "text",
+            "text": "Google",
+            "position": {
+              "start": {
+                "offset": 31,
+                "line": 0,
+                "col": 31
+              },
+              "end": {
+                "offset": 36,
+                "line": 0,
+                "col": 36
+              }
+            }
+          }
+        ],
+        "rawContents": "Google",
+        "position": {
+          "start": {
+            "offset": 30,
+            "line": 0,
+            "col": 30
+          },
+          "end": {
+            "offset": 37,
+            "line": 0,
+            "col": 37
+          }
+        },
+        "implicit": false
+      }
+    ],
+    "position": {
+      "start": {
+        "offset": 6,
+        "line": 0,
+        "col": 6
+      },
+      "end": {
+        "offset": 10,
+        "line": 0,
+        "col": 10
+      }
+    }
+  },
+  {
+    "type": "text",
+    "text": " to start surfing the world wide web.",
+    "position": {
+      "start": {
+        "offset": 38,
+        "line": 0,
+        "col": 38
+      },
+      "end": {
+        "offset": 74,
+        "line": 0,
+        "col": 74
+      }
+    }
+  },
+  {
+    "type": "text",
+    "text": "\n",
+    "newline": true,
+    "position": {
+      "start": {
+        "offset": 75,
+        "line": 0,
+        "col": 75
+      },
+      "end": {
+        "offset": 75,
+        "line": 0,
+        "col": 75
+      }
+    }
+  },
+  {
+    "type": "text",
+    "text": "Or not (",
+    "position": {
+      "start": {
+        "offset": 76,
+        "line": 1,
+        "col": 0
+      },
+      "end": {
+        "offset": 83,
+        "line": 1,
+        "col": 7
+      }
+    }
+  },
+  {
+    "type": "tag",
+    "name": "link",
+    "text": "\\link",
+    "groups": [
+      {
+        "type": "group",
+        "text": "{http://google.com}",
+        "contents": [
+          {
+            "type": "text",
+            "text": "http://google.com",
+            "position": {
+              "start": {
+                "offset": 90,
+                "line": 1,
+                "col": 14
+              },
+              "end": {
+                "offset": 106,
+                "line": 1,
+                "col": 30
+              }
+            }
+          }
+        ],
+        "rawContents": "http://google.com",
+        "position": {
+          "start": {
+            "offset": 89,
+            "line": 1,
+            "col": 13
+          },
+          "end": {
+            "offset": 107,
+            "line": 1,
+            "col": 31
+          }
+        },
+        "implicit": false
+      }
+    ],
+    "position": {
+      "start": {
+        "offset": 84,
+        "line": 1,
+        "col": 8
+      },
+      "end": {
+        "offset": 88,
+        "line": 1,
+        "col": 12
+      }
+    }
+  },
+  {
+    "type": "text",
+    "text": ").",
+    "position": {
+      "start": {
+        "offset": 108,
+        "line": 1,
+        "col": 32
+      },
+      "end": {
+        "offset": 109,
+        "line": 1,
+        "col": 33
+      }
+    }
+  },
+  {
+    "type": "text",
+    "text": "\n",
+    "newline": true,
+    "position": {
+      "start": {
+        "offset": 110,
+        "line": 1,
+        "col": 34
+      },
+      "end": {
+        "offset": 110,
+        "line": 1,
+        "col": 34
+      }
+    }
+  }
+]
