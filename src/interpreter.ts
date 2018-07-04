@@ -243,10 +243,7 @@ export default class Interpreter {
       [token, ...tokens] = tokens;
       if (token.type === "text") {
         state = rule.textState(state, token);
-        let line =
-          token.newline && rule.type !== "inline"
-            ? { outputs: cloneDeep(this.initial), wrap: true, contents: [] }
-            : (lines.pop() as Line);
+        let line = lines.pop() as Line;
         line = { ...line, contents: [...line.contents, token] };
         for (const [outputName, output] of Object.entries(line.outputs)) {
           if (
@@ -269,6 +266,13 @@ export default class Interpreter {
           };
         }
         lines.push(line);
+        if (token.newline && rule.type !== "inline") {
+          lines.push({
+            outputs: cloneDeep(this.initial),
+            wrap: true,
+            contents: [],
+          });
+        }
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
         let consumed: ContentToken[];
@@ -313,6 +317,16 @@ export default class Interpreter {
             prevLine = lines.pop();
           }
           if (prevLine && prevLine.contents.length) {
+            if (prevLine.wrap) {
+              const prevLineOutputs = cloneDeep(prevLine.outputs);
+              for (const [outputName, lineOutput] of Object.entries(
+                prevLine.outputs,
+              )) {
+                const outputBuilder = rule.outputs[outputName];
+                prevLineOutputs[outputName] = outputBuilder.line(lineOutput, 0);
+              }
+              prevLine = { ...prevLine, outputs: prevLineOutputs };
+            }
             const group = createImplicitGroup(
               prevLine.contents,
               prevLine.outputs,

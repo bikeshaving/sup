@@ -186,10 +186,34 @@ const imageRule: PartialRule = {
           return "";
         }
         const src = groups[0].outputs.html.trim();
-        const alt = groups[1] ? groups[1].outputs.html.trim() || " " : " ";
+        let alt;
+        if (groups[1]) {
+          alt = groups[1].outputs.html.trim();
+        }
         return `<img${src ? ` src="${src}"` : ""}${
           alt ? ` alt="${alt}"` : ""
         }>`;
+      },
+    },
+  },
+};
+
+const captionRule: PartialRule = {
+  outputs: {
+    html: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return "";
+        }
+        const figcaption =
+          groups.length > 1
+            ? `<figcaption>${groups[
+                groups.length - 1
+              ].outputs.html.trim()}</figcaption>`
+            : "<figcaption></figcaption>";
+        const figure = groups[0].outputs.html.trim();
+        return `<figure>${figure}${figcaption}</figure>`;
       },
     },
   },
@@ -349,6 +373,7 @@ export const rules: PartialRuleMap = {
   strike: strikeRule,
   link: linkRule,
   image: imageRule,
+  caption: captionRule,
   steps: stepsRule,
   points: pointsRule,
   blockquote: blockquoteRule,

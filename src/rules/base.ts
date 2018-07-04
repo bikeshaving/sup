@@ -138,6 +138,10 @@ const imageRule: PartialRule = {
   type: "inline",
 };
 
+const captionRule: PartialRule = {
+  type: "revision",
+};
+
 const itemRule: PartialRule = {
   type: "multiline",
   consume(token, state) {
@@ -214,6 +218,7 @@ export const rules: PartialRuleMap = {
   strike: strikeRule,
   link: linkRule,
   image: imageRule,
+  caption: captionRule,
   steps: stepsRule,
   points: pointsRule,
   blockquote: blockquoteRule,
