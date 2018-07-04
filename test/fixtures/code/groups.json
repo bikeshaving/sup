@@ -1,7 +1,8 @@
 [
   {
     "type": "text",
-    "text": "aaa "
+    "text": "aaa ",
+    "newline": false
   },
   {
     "type": "tag",
@@ -20,11 +21,13 @@
         "rawContents": "bbb",
         "implicit": false
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",
-    "text": " ccc"
+    "text": " ccc",
+    "newline": false
   },
   {
     "type": "text",

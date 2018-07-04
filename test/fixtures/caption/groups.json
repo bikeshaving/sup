@@ -25,7 +25,8 @@
                 "rawContents": "batman.jpg",
                 "implicit": false
               }
-            ]
+            ],
+            "implicit": false
           },
           {
             "type": "text",
@@ -42,13 +43,15 @@
         "contents": [
           {
             "type": "text",
-            "text": " I am the Batman"
+            "text": " I am the Batman",
+            "newline": false
           }
         ],
         "rawContents": " I am the Batman",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",

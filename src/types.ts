@@ -25,14 +25,14 @@ export interface Token {
 
 export interface TextToken extends Token {
   type: "text";
-  newline?: boolean;
+  newline: boolean;
 }
 
 export interface TagToken extends Token {
   type: "tag";
   name: string;
   groups: GroupToken[];
-  implicit?: boolean;
+  implicit: boolean;
 }
 
 export type ContentToken = TextToken | TagToken;

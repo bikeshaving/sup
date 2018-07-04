@@ -28,7 +28,8 @@
         "rawContents": "\nconsole.log('hi')\n\n",
         "implicit": false
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",

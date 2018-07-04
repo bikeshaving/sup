@@ -19,13 +19,15 @@
                 "contents": [
                   {
                     "type": "text",
-                    "text": " Not a likely use-case..."
+                    "text": " Not a likely use-case...",
+                    "newline": false
                   }
                 ],
                 "rawContents": " Not a likely use-case...",
                 "implicit": true
               }
-            ]
+            ],
+            "implicit": false
           },
           {
             "type": "text",
@@ -42,13 +44,15 @@
         "contents": [
           {
             "type": "text",
-            "text": " ...but I want to test captions against block rules."
+            "text": " ...but I want to test captions against block rules.",
+            "newline": false
           }
         ],
         "rawContents": " ...but I want to test captions against block rules.",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",

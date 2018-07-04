@@ -220,6 +220,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       ? ctx.RegularText.map((t) => ({
           type: "text",
           text: t.image,
+          newline: false,
           position: {
             start: getStart(t),
             end: getEnd(t),
@@ -259,6 +260,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       name: tag.image.slice(1),
       text: tag.image,
       groups: [...groups, ...escapeGroups].sort(nodeCompare),
+      implicit: false,
       position: { start, end },
     };
   }

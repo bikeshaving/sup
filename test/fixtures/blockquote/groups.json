@@ -10,7 +10,8 @@
         "contents": [
           {
             "type": "text",
-            "text": " blockquote"
+            "text": " blockquote",
+            "newline": false
           }
         ],
         "rawContents": " blockquote",
@@ -36,7 +37,8 @@
                   },
                   {
                     "type": "text",
-                    "text": "This is a very "
+                    "text": "This is a very ",
+                    "newline": false
                   },
                   {
                     "type": "tag",
@@ -55,11 +57,13 @@
                         "rawContents": "important",
                         "implicit": false
                       }
-                    ]
+                    ],
+                    "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": " quote."
+                    "text": " quote.",
+                    "newline": false
                   },
                   {
                     "type": "text",
@@ -77,13 +81,15 @@
                         "contents": [
                           {
                             "type": "text",
-                            "text": " This is a second line."
+                            "text": " This is a second line.",
+                            "newline": false
                           }
                         ],
                         "rawContents": " This is a second line.",
                         "implicit": true
                       }
-                    ]
+                    ],
+                    "implicit": false
                   },
                   {
                     "type": "text",
@@ -101,13 +107,15 @@
         "rawContents": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "tag",
     "name": "end",
     "text": "\\end",
-    "groups": []
+    "groups": [],
+    "implicit": false
   },
   {
     "type": "text",

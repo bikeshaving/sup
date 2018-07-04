@@ -1,7 +1,8 @@
 [
   {
     "type": "text",
-    "text": "poop"
+    "text": "poop",
+    "newline": false
   },
   {
     "type": "text",
@@ -10,7 +11,8 @@
   },
   {
     "type": "text",
-    "text": "poop"
+    "text": "poop",
+    "newline": false
   },
   {
     "type": "text",

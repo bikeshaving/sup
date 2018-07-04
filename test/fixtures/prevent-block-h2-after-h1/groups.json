@@ -12,17 +12,20 @@
             "type": "tag",
             "name": "h2",
             "text": "\\h2",
-            "groups": []
+            "groups": [],
+            "implicit": false
           },
           {
             "type": "text",
-            "text": " A header"
+            "text": " A header",
+            "newline": false
           }
         ],
         "rawContents": "\\h2 A header",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",

@@ -1,7 +1,8 @@
 [
   {
     "type": "text",
-    "text": "bad "
+    "text": "bad ",
+    "newline": false
   },
   {
     "type": "tag",
@@ -20,11 +21,13 @@
         "rawContents": "edge case!",
         "implicit": false
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",
-    "text": " bad"
+    "text": " bad",
+    "newline": false
   },
   {
     "type": "text",

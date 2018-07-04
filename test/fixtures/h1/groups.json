@@ -10,13 +10,15 @@
         "contents": [
           {
             "type": "text",
-            "text": " Hello"
+            "text": " Hello",
+            "newline": false
           }
         ],
         "rawContents": " Hello",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",
@@ -25,7 +27,8 @@
   },
   {
     "type": "text",
-    "text": "World"
+    "text": "World",
+    "newline": false
   },
   {
     "type": "text",

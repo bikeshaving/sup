@@ -25,7 +25,8 @@
                 "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n",
                 "implicit": false
               }
-            ]
+            ],
+            "implicit": false
           },
           {
             "type": "text",
@@ -42,13 +43,15 @@
         "contents": [
           {
             "type": "text",
-            "text": " A simple program"
+            "text": " A simple program",
+            "newline": false
           }
         ],
         "rawContents": " A simple program",
         "implicit": true
       }
-    ]
+    ],
+    "implicit": false
   },
   {
     "type": "text",
