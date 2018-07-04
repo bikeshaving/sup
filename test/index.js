@@ -61,7 +61,10 @@ function createFixtureTests(dirname, rootDirname) {
       try {
         groups = fs.readFileSync(groupsPath, "utf8");
       } catch (err) {
-        groups = omitDeep(interpreter.interpret(input).tokens, ["position", "outputs"]);
+        groups = omitDeep(interpreter.interpret(input).tokens, [
+          "position",
+          "outputs",
+        ]);
         fs.writeFileSync(groupsPath, JSON.stringify(groups, null, 2) + "\n");
       }
       groups = typeof groups === "string" ? JSON.parse(groups) : groups;

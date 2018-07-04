@@ -1,5 +1,6 @@
 {
   "name": "@brainkim/sup",
+  "private": true,
   "version": "0.1.0-alpha.11",
   "main": "index.js",
   "license": "UNLICENSED",
@@ -11,7 +12,7 @@
     "pretest": "npm run typecheck && npm run build",
     "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
-    "publishLib": "npm run lint && npm run test && shx cp package.json yarn.lock README.md ./lib && cd ./lib && npm publish"
+    "publish-lib": "npm run lint && npm run test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
   "dependencies": {
     "chevrotain": "^3.6.1",
