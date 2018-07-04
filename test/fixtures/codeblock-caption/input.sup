@@ -1,0 +1,8 @@
+\codeblock|||
+
+function helloWorld(person = "world") {
+  console.log(`hello ${person}`);
+}
+
+|||
+\caption A simple program

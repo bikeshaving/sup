@@ -312,27 +312,38 @@ export default class Interpreter {
             : (lines.pop() as Line);
         line = { ...line, contents: [...line.contents, token] };
         if (childRule.type === "revision") {
-          let prevLine: Line | undefined;
+          const prevLines: Line[] = [];
           do {
-            prevLine = lines.pop();
+            const prevLine = lines.pop();
+            if (prevLine) {
+              prevLines.unshift(prevLine);
+            }
           } while (
             lines.length &&
-            (prevLine == null || !prevLine.contents.length)
+            !prevLines[0].contents.some((t) => !!t.text.trim())
           );
-          if (prevLine && prevLine.contents.length) {
-            if (prevLine.wrap) {
-              const prevLineOutputs = cloneDeep(prevLine.outputs);
+          if (prevLines.length) {
+            const prevLineContents = prevLines.reduce(
+              (contents, prevLine) => contents.concat(prevLine.contents),
+              [] as ContentToken[],
+            );
+            const prevLineOutputs = cloneDeep(this.initial);
+            for (const [i, prevLine] of prevLines.entries()) {
               for (const [outputName, lineOutput] of Object.entries(
                 prevLine.outputs,
               )) {
                 const outputBuilder = rule.outputs[outputName];
-                prevLineOutputs[outputName] = outputBuilder.line(lineOutput, 0);
+                prevLineOutputs[outputName] = outputBuilder.join(
+                  prevLineOutputs[outputName],
+                  prevLine.wrap
+                    ? outputBuilder.line(lineOutput, i)
+                    : lineOutput,
+                );
               }
-              prevLine = { ...prevLine, outputs: prevLineOutputs };
             }
             const group = createImplicitGroup(
-              prevLine.contents,
-              prevLine.outputs,
+              prevLineContents,
+              prevLineOutputs,
             );
             token = { ...token, groups: [group, ...token.groups] };
           }
@@ -399,7 +410,6 @@ export default class Interpreter {
           }
         }
         lines.push(line);
-        // NOTE: this might be an unnnecessary extra empty line
         if (childRule.type !== "inline") {
           lines.push({
             outputs: cloneDeep(this.initial),
