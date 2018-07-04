@@ -249,7 +249,11 @@ export default class Interpreter {
             : (lines.pop() as Line);
         line = { ...line, contents: [...line.contents, token] };
         for (const [outputName, output] of Object.entries(line.outputs)) {
-          if (state.afterMain != null && state.afterMain[outputName]) {
+          if (
+            state.truncate != null &&
+            (state.truncate[outputName] === "afterMain" ||
+              state.truncate[outputName] === "aroundMain")
+          ) {
             continue;
           }
           const outputBuilder = rule.outputs[outputName];
@@ -279,8 +283,8 @@ export default class Interpreter {
           token = { ...token, groups: [...token.groups, group] };
         }
         token = childRule.rearrange(token, state);
-        // NOTE: state is modified in the line following this one so we need to store afterMain in a variable here.
-        const { afterMain } = state;
+        // NOTE: state is modified in the line following this one so we need to store truncate in a variable here.
+        const currentTruncate = state.truncate;
         token = {
           ...token,
           groups: token.groups.map((group) => {
@@ -317,7 +321,11 @@ export default class Interpreter {
           }
         }
         for (const [outputName, output] of Object.entries(line.outputs)) {
-          if (afterMain != null && afterMain[outputName]) {
+          if (
+            currentTruncate != null &&
+            (currentTruncate[outputName] === "afterMain" ||
+              currentTruncate[outputName] === "aroundMain")
+          ) {
             continue;
           }
           const outputBuilder = childRule.outputs[outputName];
@@ -332,11 +340,13 @@ export default class Interpreter {
             },
           };
         }
-        if (childRule.type === "main") {
+        if (state.truncate != null) {
           lines = lines.map((prevLine) => {
             for (const outputName of Object.keys(this.initial)) {
-              const { truncate } = childRule.outputs[outputName];
-              if (truncate === "beforeMain" || truncate === "aroundMain") {
+              if (
+                state.truncate[outputName] === "beforeMain" ||
+                state.truncate[outputName] === "aroundMain"
+              ) {
                 prevLine = {
                   ...prevLine,
                   outputs: {
@@ -348,23 +358,37 @@ export default class Interpreter {
             }
             return prevLine;
           });
+          // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
+          if (rule === this.rootRule) {
+            const truncate = cloneDeep(state.truncate);
+            for (const [outputName, truncateType] of Object.entries(
+              state.truncate,
+            )) {
+              if (truncateType === "beforeMain") {
+                truncate[outputName] = undefined;
+              } else if (truncateType === "aroundMain") {
+                truncate[outputName] = "afterMain";
+              }
+            }
+            state = { ...state, truncate };
+          }
+        }
+        parentState = childRule.nextState(parentState, token);
+        if (childRule.type === "main") {
+          parentState = { ...parentState, truncate: {} };
+          for (const outputName of Object.keys(this.initial)) {
+            parentState.truncate[outputName] =
+              childRule.outputs[outputName].truncate;
+          }
         }
         lines.push(line);
+        // NOTE: this might be an unnnecessary extra empty line
         if (childRule.type !== "inline") {
           lines.push({
             outputs: cloneDeep(this.initial),
             wrap: true,
             contents: [],
           });
-        }
-        parentState = childRule.nextState(parentState, token);
-        if (childRule.type === "main") {
-          parentState = { ...parentState, afterMain: {} };
-          for (const outputName of Object.keys(this.initial)) {
-            const { truncate } = childRule.outputs[outputName];
-            parentState.afterMain[outputName] =
-              truncate === "aroundMain" || truncate === "afterMain";
-          }
         }
       } else {
         const neverToken: never = token;
