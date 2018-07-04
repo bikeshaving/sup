@@ -253,8 +253,7 @@ export default class Interpreter {
         for (const [outputName, output] of Object.entries(block.outputs)) {
           if (
             state.truncate != null &&
-            (state.truncate[outputName] === "afterMain" ||
-              state.truncate[outputName] === "aroundMain")
+            ["aroundMain", "afterMain"].includes(state.truncate[outputName])
           ) {
             continue;
           }
@@ -358,8 +357,7 @@ export default class Interpreter {
         for (const [outputName, output] of Object.entries(block.outputs)) {
           if (
             currentTruncate != null &&
-            (currentTruncate[outputName] === "afterMain" ||
-              currentTruncate[outputName] === "aroundMain")
+            ["aroundMain", "afterMain"].includes(currentTruncate[outputName])
           ) {
             continue;
           }
@@ -379,8 +377,9 @@ export default class Interpreter {
           blocks = blocks.map((prevBlock) => {
             for (const outputName of Object.keys(this.initial)) {
               if (
-                state.truncate[outputName] === "beforeMain" ||
-                state.truncate[outputName] === "aroundMain"
+                ["beforeMain", "aroundMain"].includes(
+                  state.truncate[outputName],
+                )
               ) {
                 prevBlock = {
                   ...prevBlock,
