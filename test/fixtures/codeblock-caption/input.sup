@@ -1,4 +1,4 @@
-\codeblock|||
+\codeblock{javascript}|||
 
 function helloWorld(person = "world") {
   console.log(`hello ${person}`);

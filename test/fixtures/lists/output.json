@@ -1,0 +1,91 @@
+[
+  {
+    "type": "steps",
+    "children": [
+      {
+        "type": "item",
+        "children": [
+          {
+            "type": "__line__",
+            "props": {},
+            "children": [
+              "Item 1"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "children": [
+          {
+            "type": "__line__",
+            "props": {},
+            "children": [
+              "Item 2"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "children": [
+          {
+            "type": "__line__",
+            "props": {},
+            "children": [
+              "Item 3"
+            ]
+          },
+          {
+            "type": "points",
+            "children": [
+              {
+                "type": "item",
+                "children": [
+                  {
+                    "type": "__line__",
+                    "props": {},
+                    "children": [
+                      "Sub-item 1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "item",
+                "children": [
+                  {
+                    "type": "__line__",
+                    "props": {},
+                    "children": [
+                      "Sub-item 2"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "item",
+        "children": [
+          {
+            "type": "__line__",
+            "props": {},
+            "children": [
+              "Item 4"
+            ]
+          },
+          {
+            "type": "__line__",
+            "props": {},
+            "children": [
+              "Item 4 continues"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

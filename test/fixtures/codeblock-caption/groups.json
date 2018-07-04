@@ -6,13 +6,25 @@
     "groups": [
       {
         "type": "group",
-        "text": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
+        "text": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
         "contents": [
           {
             "type": "tag",
             "name": "codeblock",
             "text": "\\codeblock",
             "groups": [
+              {
+                "type": "group",
+                "text": "{javascript}",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "javascript"
+                  }
+                ],
+                "rawContents": "javascript",
+                "implicit": false
+              },
               {
                 "type": "escapeGroup",
                 "text": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
@@ -34,7 +46,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
+        "rawContents": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
         "implicit": true
       },
       {

@@ -1,0 +1,29 @@
+[
+  {
+    "type": "figure",
+    "children": [
+      [
+        {
+          "type": "h1",
+          "children": [
+            "Not a likely use-case..."
+          ]
+        }
+      ],
+      [
+        {
+          "type": "caption",
+          "children": [
+            {
+              "type": "__line__",
+              "props": {},
+              "children": [
+                "...but I want to test captions against block rules."
+              ]
+            }
+          ]
+        }
+      ]
+    ]
+  }
+]

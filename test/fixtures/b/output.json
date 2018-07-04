@@ -1,0 +1,23 @@
+[
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "this is ",
+      {
+        "type": "strong",
+        "children": [
+          "some"
+        ]
+      },
+      " text"
+    ]
+  },
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "this is some other text"
+    ]
+  }
+]

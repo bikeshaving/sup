@@ -1,0 +1,27 @@
+[
+  {
+    "type": "blockquote",
+    "children": [
+      {
+        "type": "__line__",
+        "props": {},
+        "children": [
+          "This is a very ",
+          {
+            "type": "strong",
+            "children": [
+              "important"
+            ]
+          },
+          " quote."
+        ]
+      },
+      {
+        "type": "h2",
+        "children": [
+          "This is a second line."
+        ]
+      }
+    ]
+  }
+]

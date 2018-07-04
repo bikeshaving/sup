@@ -10,6 +10,7 @@ import * as baseExt from "../lib/rules/base";
 import * as tokensExt from "../lib/rules/tokens";
 import * as textExt from "../lib/rules/text";
 import * as htmlExt from "../lib/rules/html";
+import * as dataExt from "../lib/rules/data";
 
 // https://github.com/lodash/lodash/issues/723#issuecomment-194385740
 function omitDeep(coll, excludeKeys) {
@@ -53,7 +54,15 @@ function createFixtureTests(dirname, rootDirname) {
         .to.deep.equal(tokens);
     });
 
-    const interpreter = new Interpreter([baseExt, tokensExt, textExt, htmlExt]);
+    const interpreter = new Interpreter([
+      baseExt,
+      tokensExt,
+      textExt,
+      htmlExt,
+      dataExt,
+    ]);
+
+    // TODO: dry this up
 
     it(path.join(basePath, "groups.json"), () => {
       const groupsPath = path.join(childDirname, "groups.json");
@@ -96,6 +105,19 @@ function createFixtureTests(dirname, rootDirname) {
         fs.writeFileSync(htmlPath, html);
       }
       expect(interpreter.interpret(input).html).to.equal(html);
+    });
+
+    it(path.join(basePath, "output.json"), () => {
+      const dataPath = path.join(childDirname, "output.json");
+      let data;
+      try {
+        data = fs.readFileSync(dataPath, "utf8");
+      } catch (err) {
+        data = interpreter.interpret(input).data;
+        fs.writeFileSync(dataPath, JSON.stringify(data, null, 2) + "\n");
+      }
+      data = typeof data === "string" ? JSON.parse(data) : data;
+      expect(interpreter.interpret(input).data).to.deep.equal(data);
     });
   }
 }

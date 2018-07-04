@@ -1,0 +1,11 @@
+[
+  {
+    "type": "codeblock",
+    "props": {
+      "language": "javascript"
+    },
+    "children": [
+      "console.log('hi')"
+    ]
+  }
+]

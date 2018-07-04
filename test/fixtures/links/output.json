@@ -1,0 +1,36 @@
+[
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "Visit ",
+      {
+        "type": "link",
+        "props": {
+          "href": "http://google.com"
+        },
+        "children": [
+          "Google"
+        ]
+      },
+      " to start surfing the world wide web."
+    ]
+  },
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "Or not (",
+      {
+        "type": "link",
+        "props": {
+          "href": "http://google.com"
+        },
+        "children": [
+          "http://google.com"
+        ]
+      },
+      ")."
+    ]
+  }
+]

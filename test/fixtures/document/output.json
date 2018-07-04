@@ -1,0 +1,28 @@
+[
+  {
+    "type": "h1",
+    "children": [
+      "Document title"
+    ]
+  },
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "This is a ",
+      {
+        "type": "strong",
+        "children": [
+          "sample"
+        ]
+      },
+      " document"
+    ]
+  },
+  {
+    "type": "h2",
+    "children": [
+      "Subsection"
+    ]
+  }
+]

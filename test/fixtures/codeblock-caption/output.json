@@ -1,0 +1,32 @@
+[
+  {
+    "type": "figure",
+    "children": [
+      [
+        {
+          "type": "codeblock",
+          "props": {
+            "language": "javascript"
+          },
+          "children": [
+            "function helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}"
+          ]
+        }
+      ],
+      [
+        {
+          "type": "caption",
+          "children": [
+            {
+              "type": "__line__",
+              "props": {},
+              "children": [
+                "A simple program"
+              ]
+            }
+          ]
+        }
+      ]
+    ]
+  }
+]

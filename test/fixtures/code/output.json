@@ -1,0 +1,16 @@
+[
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "aaa ",
+      {
+        "tag": "code",
+        "children": [
+          "bbb"
+        ]
+      },
+      " ccc"
+    ]
+  }
+]

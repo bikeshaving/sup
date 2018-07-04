@@ -1,0 +1,15 @@
+[
+  {
+    "type": "h1",
+    "children": [
+      "Hello"
+    ]
+  },
+  {
+    "type": "__line__",
+    "props": {},
+    "children": [
+      "World"
+    ]
+  }
+]

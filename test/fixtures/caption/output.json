@@ -1,0 +1,36 @@
+[
+  {
+    "type": "figure",
+    "children": [
+      [
+        {
+          "type": "__line__",
+          "props": {},
+          "children": [
+            {
+              "type": "image",
+              "props": {
+                "src": "batman.jpg",
+                "alt": "batman.jpg"
+              }
+            }
+          ]
+        }
+      ],
+      [
+        {
+          "type": "caption",
+          "children": [
+            {
+              "type": "__line__",
+              "props": {},
+              "children": [
+                "I am the Batman"
+              ]
+            }
+          ]
+        }
+      ]
+    ]
+  }
+]
