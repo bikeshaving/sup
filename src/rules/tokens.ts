@@ -1,7 +1,7 @@
 import { omit } from "lodash";
-import { ContentToken, ParseError, PartialRule } from "../types";
+import { ParseError, PartialRule } from "../types";
 
-export const initial: { tokens: ContentToken[] } = { tokens: [] };
+export const initial = { tokens: [] };
 
 export const defaultRule: PartialRule = {
   outputs: {
