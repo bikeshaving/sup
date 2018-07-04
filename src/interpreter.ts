@@ -240,6 +240,9 @@ export default class Interpreter {
 
     let token: ContentToken;
     while (tokens.length > 0) {
+      if (!lines.length) {
+        throw new Error("Empty lines array.");
+      }
       [token, ...tokens] = tokens;
       if (token.type === "text") {
         state = rule.textState(state, token);
@@ -309,13 +312,13 @@ export default class Interpreter {
             : (lines.pop() as Line);
         line = { ...line, contents: [...line.contents, token] };
         if (childRule.type === "revision") {
-          let prevLine: Line | undefined = lines.pop();
-          while (
+          let prevLine: Line | undefined;
+          do {
+            prevLine = lines.pop();
+          } while (
             lines.length &&
             (prevLine == null || !prevLine.contents.length)
-          ) {
-            prevLine = lines.pop();
-          }
+          );
           if (prevLine && prevLine.contents.length) {
             if (prevLine.wrap) {
               const prevLineOutputs = cloneDeep(prevLine.outputs);
