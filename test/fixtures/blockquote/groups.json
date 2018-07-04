@@ -7,34 +7,10 @@
       {
         "type": "group",
         "text": " blockquote",
-        "position": {
-          "start": {
-            "offset": 6,
-            "line": 0,
-            "col": 6
-          },
-          "end": {
-            "offset": 16,
-            "line": 0,
-            "col": 16
-          }
-        },
         "contents": [
           {
             "type": "text",
-            "text": " blockquote",
-            "position": {
-              "start": {
-                "offset": 6,
-                "line": 0,
-                "col": 6
-              },
-              "end": {
-                "offset": 16,
-                "line": 0,
-                "col": 16
-              }
-            }
+            "text": " blockquote"
           }
         ],
         "rawContents": " blockquote",
@@ -43,84 +19,24 @@
       {
         "type": "group",
         "text": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-        "position": {
-          "start": {
-            "offset": 6,
-            "line": 0,
-            "col": 6
-          },
-          "end": {
-            "offset": 16,
-            "line": 0,
-            "col": 16
-          }
-        },
         "contents": [
           {
             "type": "tag",
             "text": " blockquote",
-            "position": {
-              "start": {
-                "offset": 6,
-                "line": 0,
-                "col": 6
-              },
-              "end": {
-                "offset": 16,
-                "line": 0,
-                "col": 16
-              }
-            },
             "name": "blockquote",
             "groups": [
               {
                 "type": "group",
                 "text": "\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-                "position": {
-                  "start": {
-                    "offset": 17,
-                    "line": 0,
-                    "col": 17
-                  },
-                  "end": {
-                    "offset": 80,
-                    "line": 2,
-                    "col": 26
-                  }
-                },
                 "contents": [
                   {
                     "type": "text",
                     "text": "\n",
-                    "newline": true,
-                    "position": {
-                      "start": {
-                        "offset": 17,
-                        "line": 0,
-                        "col": 17
-                      },
-                      "end": {
-                        "offset": 17,
-                        "line": 0,
-                        "col": 17
-                      }
-                    }
+                    "newline": true
                   },
                   {
                     "type": "text",
-                    "text": "This is a very ",
-                    "position": {
-                      "start": {
-                        "offset": 18,
-                        "line": 1,
-                        "col": 0
-                      },
-                      "end": {
-                        "offset": 32,
-                        "line": 1,
-                        "col": 14
-                      }
-                    }
+                    "text": "This is a very "
                   },
                   {
                     "type": "tag",
@@ -133,82 +49,22 @@
                         "contents": [
                           {
                             "type": "text",
-                            "text": "important",
-                            "position": {
-                              "start": {
-                                "offset": 36,
-                                "line": 1,
-                                "col": 18
-                              },
-                              "end": {
-                                "offset": 44,
-                                "line": 1,
-                                "col": 26
-                              }
-                            }
+                            "text": "important"
                           }
                         ],
                         "rawContents": "important",
-                        "position": {
-                          "start": {
-                            "offset": 35,
-                            "line": 1,
-                            "col": 17
-                          },
-                          "end": {
-                            "offset": 45,
-                            "line": 1,
-                            "col": 27
-                          }
-                        },
                         "implicit": false
                       }
-                    ],
-                    "position": {
-                      "start": {
-                        "offset": 33,
-                        "line": 1,
-                        "col": 15
-                      },
-                      "end": {
-                        "offset": 34,
-                        "line": 1,
-                        "col": 16
-                      }
-                    }
+                    ]
                   },
                   {
                     "type": "text",
-                    "text": " quote.",
-                    "position": {
-                      "start": {
-                        "offset": 46,
-                        "line": 1,
-                        "col": 28
-                      },
-                      "end": {
-                        "offset": 52,
-                        "line": 1,
-                        "col": 34
-                      }
-                    }
+                    "text": " quote."
                   },
                   {
                     "type": "text",
                     "text": "\n",
-                    "newline": true,
-                    "position": {
-                      "start": {
-                        "offset": 53,
-                        "line": 1,
-                        "col": 35
-                      },
-                      "end": {
-                        "offset": 53,
-                        "line": 1,
-                        "col": 35
-                      }
-                    }
+                    "newline": true
                   },
                   {
                     "type": "tag",
@@ -218,69 +74,21 @@
                       {
                         "type": "group",
                         "text": " This is a second line.",
-                        "position": {
-                          "start": {
-                            "offset": 57,
-                            "line": 2,
-                            "col": 3
-                          },
-                          "end": {
-                            "offset": 79,
-                            "line": 2,
-                            "col": 25
-                          }
-                        },
                         "contents": [
                           {
                             "type": "text",
-                            "text": " This is a second line.",
-                            "position": {
-                              "start": {
-                                "offset": 57,
-                                "line": 2,
-                                "col": 3
-                              },
-                              "end": {
-                                "offset": 79,
-                                "line": 2,
-                                "col": 25
-                              }
-                            }
+                            "text": " This is a second line."
                           }
                         ],
                         "rawContents": " This is a second line.",
                         "implicit": true
                       }
-                    ],
-                    "position": {
-                      "start": {
-                        "offset": 54,
-                        "line": 2,
-                        "col": 0
-                      },
-                      "end": {
-                        "offset": 56,
-                        "line": 2,
-                        "col": 2
-                      }
-                    }
+                    ]
                   },
                   {
                     "type": "text",
                     "text": "\n",
-                    "newline": true,
-                    "position": {
-                      "start": {
-                        "offset": 80,
-                        "line": 2,
-                        "col": 26
-                      },
-                      "end": {
-                        "offset": 80,
-                        "line": 2,
-                        "col": 26
-                      }
-                    }
+                    "newline": true
                   }
                 ],
                 "rawContents": "\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
@@ -293,53 +101,17 @@
         "rawContents": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
         "implicit": true
       }
-    ],
-    "position": {
-      "start": {
-        "offset": 0,
-        "line": 0,
-        "col": 0
-      },
-      "end": {
-        "offset": 5,
-        "line": 0,
-        "col": 5
-      }
-    }
+    ]
   },
   {
     "type": "tag",
     "name": "end",
     "text": "\\end",
-    "groups": [],
-    "position": {
-      "start": {
-        "offset": 81,
-        "line": 3,
-        "col": 0
-      },
-      "end": {
-        "offset": 84,
-        "line": 3,
-        "col": 3
-      }
-    }
+    "groups": []
   },
   {
     "type": "text",
     "text": "\n",
-    "newline": true,
-    "position": {
-      "start": {
-        "offset": 85,
-        "line": 3,
-        "col": 4
-      },
-      "end": {
-        "offset": 85,
-        "line": 3,
-        "col": 4
-      }
-    }
+    "newline": true
   }
 ]

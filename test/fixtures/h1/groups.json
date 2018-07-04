@@ -1,35 +1,35 @@
 [
   {
-    "groups": [
-      {
-        "contents": [
-          {
-            "text": " Hello",
-            "type": "text"
-          }
-        ],
-        "implicit": true,
-        "rawContents": " Hello",
-        "text": " Hello",
-        "type": "group"
-      }
-    ],
+    "type": "tag",
     "name": "h1",
     "text": "\\h1",
-    "type": "tag"
+    "groups": [
+      {
+        "type": "group",
+        "text": " Hello",
+        "contents": [
+          {
+            "type": "text",
+            "text": " Hello"
+          }
+        ],
+        "rawContents": " Hello",
+        "implicit": true
+      }
+    ]
   },
   {
-    "newline": true,
+    "type": "text",
     "text": "\n",
-    "type": "text"
+    "newline": true
   },
   {
-    "text": "World",
-    "type": "text"
+    "type": "text",
+    "text": "World"
   },
   {
-    "newline": true,
+    "type": "text",
     "text": "\n",
-    "type": "text"
+    "newline": true
   }
 ]

@@ -1,58 +1,58 @@
 [
   {
-    "groups": [
-      {
-        "contents": [
-          {
-            "groups": [
-              {
-                "contents": [
-                  {
-                    "text": "batman.jpg",
-                    "type": "text"
-                  }
-                ],
-                "implicit": false,
-                "rawContents": "batman.jpg",
-                "text": "{batman.jpg}",
-                "type": "group"
-              }
-            ],
-            "name": "image",
-            "text": "\\image",
-            "type": "tag"
-          },
-          {
-            "newline": true,
-            "text": "\n",
-            "type": "text"
-          }
-        ],
-        "implicit": true,
-        "rawContents": "\\image{batman.jpg}\n",
-        "text": "\\image{batman.jpg}\n",
-        "type": "group"
-      },
-      {
-        "contents": [
-          {
-            "text": " I am the Batman",
-            "type": "text"
-          }
-        ],
-        "implicit": true,
-        "rawContents": " I am the Batman",
-        "text": " I am the Batman",
-        "type": "group"
-      }
-    ],
+    "type": "tag",
     "name": "caption",
     "text": "\\caption",
-    "type": "tag"
+    "groups": [
+      {
+        "type": "group",
+        "text": "\\image{batman.jpg}\n",
+        "contents": [
+          {
+            "type": "tag",
+            "name": "image",
+            "text": "\\image",
+            "groups": [
+              {
+                "type": "group",
+                "text": "{batman.jpg}",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "batman.jpg"
+                  }
+                ],
+                "rawContents": "batman.jpg",
+                "implicit": false
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\\image{batman.jpg}\n",
+        "implicit": true
+      },
+      {
+        "type": "group",
+        "text": " I am the Batman",
+        "contents": [
+          {
+            "type": "text",
+            "text": " I am the Batman"
+          }
+        ],
+        "rawContents": " I am the Batman",
+        "implicit": true
+      }
+    ]
   },
   {
-    "newline": true,
+    "type": "text",
     "text": "\n",
-    "type": "text"
+    "newline": true
   }
 ]

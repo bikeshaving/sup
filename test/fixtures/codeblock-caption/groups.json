@@ -1,58 +1,58 @@
 [
   {
-    "groups": [
-      {
-        "contents": [
-          {
-            "groups": [
-              {
-                "contents": [
-                  {
-                    "text": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n",
-                    "type": "text"
-                  }
-                ],
-                "implicit": false,
-                "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n",
-                "text": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
-                "type": "escapeGroup"
-              }
-            ],
-            "name": "codeblock",
-            "text": "\\codeblock",
-            "type": "tag"
-          },
-          {
-            "newline": true,
-            "text": "\n",
-            "type": "text"
-          }
-        ],
-        "implicit": true,
-        "rawContents": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
-        "text": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
-        "type": "group"
-      },
-      {
-        "contents": [
-          {
-            "text": " A simple program",
-            "type": "text"
-          }
-        ],
-        "implicit": true,
-        "rawContents": " A simple program",
-        "text": " A simple program",
-        "type": "group"
-      }
-    ],
+    "type": "tag",
     "name": "caption",
     "text": "\\caption",
-    "type": "tag"
+    "groups": [
+      {
+        "type": "group",
+        "text": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
+        "contents": [
+          {
+            "type": "tag",
+            "name": "codeblock",
+            "text": "\\codeblock",
+            "groups": [
+              {
+                "type": "escapeGroup",
+                "text": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
+                  }
+                ],
+                "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n",
+                "implicit": false
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\\codeblock|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
+        "implicit": true
+      },
+      {
+        "type": "group",
+        "text": " A simple program",
+        "contents": [
+          {
+            "type": "text",
+            "text": " A simple program"
+          }
+        ],
+        "rawContents": " A simple program",
+        "implicit": true
+      }
+    ]
   },
   {
-    "newline": true,
+    "type": "text",
     "text": "\n",
-    "type": "text"
+    "newline": true
   }
 ]

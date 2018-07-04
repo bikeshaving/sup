@@ -7,86 +7,26 @@
       {
         "type": "group",
         "text": "\\h2 A header",
-        "position": {
-          "start": {
-            "offset": 3,
-            "line": 0,
-            "col": 3
-          },
-          "end": {
-            "offset": 14,
-            "line": 0,
-            "col": 14
-          }
-        },
         "contents": [
           {
             "type": "tag",
             "name": "h2",
             "text": "\\h2",
-            "groups": [],
-            "position": {
-              "start": {
-                "offset": 3,
-                "line": 0,
-                "col": 3
-              },
-              "end": {
-                "offset": 5,
-                "line": 0,
-                "col": 5
-              }
-            }
+            "groups": []
           },
           {
             "type": "text",
-            "text": " A header",
-            "position": {
-              "start": {
-                "offset": 6,
-                "line": 0,
-                "col": 6
-              },
-              "end": {
-                "offset": 14,
-                "line": 0,
-                "col": 14
-              }
-            }
+            "text": " A header"
           }
         ],
         "rawContents": "\\h2 A header",
         "implicit": true
       }
-    ],
-    "position": {
-      "start": {
-        "offset": 0,
-        "line": 0,
-        "col": 0
-      },
-      "end": {
-        "offset": 2,
-        "line": 0,
-        "col": 2
-      }
-    }
+    ]
   },
   {
     "type": "text",
     "text": "\n",
-    "newline": true,
-    "position": {
-      "start": {
-        "offset": 15,
-        "line": 0,
-        "col": 15
-      },
-      "end": {
-        "offset": 15,
-        "line": 0,
-        "col": 15
-      }
-    }
+    "newline": true
   }
 ]

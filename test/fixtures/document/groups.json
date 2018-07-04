@@ -1,12 +1,12 @@
 [
   {
-    "text": "Text before the start of the document",
-    "type": "text"
+    "type": "text",
+    "text": "Text before the start of the document"
   },
   {
+    "type": "text",
     "text": "\n",
-    "newline": true,
-    "type": "text"
+    "newline": true
   },
   {
     "type": "tag",
@@ -15,33 +15,28 @@
     "groups": [
       {
         "type": "group",
-        "implicit": true,
-        "rawContents": " document",
         "text": " document",
         "contents": [
           {
-            "text": " document",
-            "type": "text"
+            "type": "text",
+            "text": " document"
           }
-        ]
+        ],
+        "rawContents": " document",
+        "implicit": true
       },
       {
         "type": "group",
-        "implicit": true,
-        "rawContents": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
         "text": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
         "contents": [
           {
             "type": "tag",
-            "name": "document",
             "text": " document",
-            "implicit": true,
+            "name": "document",
             "groups": [
               {
                 "type": "group",
-                "implicit": true,
                 "text": "\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
-                "rawContents": "\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
                 "contents": [
                   {
                     "type": "text",
@@ -49,21 +44,21 @@
                     "newline": true
                   },
                   {
+                    "type": "tag",
                     "name": "h1",
                     "text": "\\h1",
-                    "type": "tag",
                     "groups": [
                       {
                         "type": "group",
-                        "implicit": true,
                         "text": " Document title",
-                        "rawContents": " Document title",
                         "contents": [
                           {
-                            "text": " Document title",
-                            "type": "text"
+                            "type": "text",
+                            "text": " Document title"
                           }
-                        ]
+                        ],
+                        "rawContents": " Document title",
+                        "implicit": true
                       }
                     ]
                   },
@@ -73,8 +68,8 @@
                     "newline": true
                   },
                   {
-                    "text": "This is a ",
-                    "type": "text"
+                    "type": "text",
+                    "text": "This is a "
                   },
                   {
                     "type": "tag",
@@ -83,15 +78,15 @@
                     "groups": [
                       {
                         "type": "group",
-                        "implicit": false,
                         "text": "{sample}",
-                        "rawContents": "sample",
                         "contents": [
                           {
                             "type": "text",
                             "text": "sample"
                           }
-                        ]
+                        ],
+                        "rawContents": "sample",
+                        "implicit": false
                       }
                     ]
                   },
@@ -105,21 +100,21 @@
                     "newline": true
                   },
                   {
+                    "type": "tag",
                     "name": "h2",
                     "text": "\\h2",
-                    "type": "tag",
                     "groups": [
                       {
                         "type": "group",
-                        "implicit": true,
                         "text": " Subsection",
-                        "rawContents": " Subsection",
                         "contents": [
                           {
-                            "text": " Subsection",
-                            "type": "text"
+                            "type": "text",
+                            "text": " Subsection"
                           }
-                        ]
+                        ],
+                        "rawContents": " Subsection",
+                        "implicit": true
                       }
                     ]
                   },
@@ -128,11 +123,16 @@
                     "text": "\n",
                     "newline": true
                   }
-                ]
+                ],
+                "rawContents": "\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+                "implicit": true
               }
-            ]
+            ],
+            "implicit": true
           }
-        ]
+        ],
+        "rawContents": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+        "implicit": true
       }
     ]
   },
@@ -148,31 +148,31 @@
     "newline": true
   },
   {
-    "text": "Text after the ",
-    "type": "text"
+    "type": "text",
+    "text": "Text after the "
   },
   {
+    "type": "tag",
+    "name": "b",
+    "text": "\\b",
     "groups": [
       {
+        "type": "group",
+        "text": "{end}",
         "contents": [
           {
-            "text": "end",
-            "type": "text"
+            "type": "text",
+            "text": "end"
           }
         ],
         "rawContents": "end",
-        "text": "{end}",
-        "type": "group",
         "implicit": false
       }
-    ],
-    "name": "b",
-    "text": "\\b",
-    "type": "tag"
+    ]
   },
   {
-    "text": " of the document",
-    "type": "text"
+    "type": "text",
+    "text": " of the document"
   },
   {
     "type": "text",
