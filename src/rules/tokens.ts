@@ -18,7 +18,7 @@ export const defaultRule: PartialRule = {
       text(token) {
         return token;
       },
-      line(tokens) {
+      block(tokens) {
         return tokens;
       },
       join(tokens, tokenOrTokens) {

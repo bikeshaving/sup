@@ -2,8 +2,8 @@ import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
 import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
+  Block,
   ContentToken,
-  Line,
   OutputBuilder,
   PartialRule,
   PartialRuleMap,
@@ -18,7 +18,7 @@ const noop = () => undefined;
 const noopOutputBuilder: OutputBuilder<undefined, undefined> = {
   tag: noop,
   text: noop,
-  line: noop,
+  block: noop,
   join: noop,
 };
 
@@ -52,7 +52,7 @@ export default class Interpreter {
 
   public rules: RuleMap;
   public defaultRule: Rule;
-  public preventBlockRule: Rule;
+  public invalidRule: Rule;
   public rootRule: Rule;
   public beginRule?: Rule;
   public endRule?: Rule;
@@ -81,7 +81,7 @@ export default class Interpreter {
   };
 
   protected initialState: RuleState = {
-    preventBlock: false,
+    midBlock: false,
     path: [],
   };
 
@@ -94,11 +94,9 @@ export default class Interpreter {
     this.unboundDefaultRule = this.completeRule(defaultRule);
     this.unboundRules = merge(this.unboundRules, rules);
     this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
-    this.preventBlockRule = bindOutputBuilders(
-      cloneRule(this.unboundDefaultRule),
-    );
+    this.invalidRule = bindOutputBuilders(cloneRule(this.unboundDefaultRule));
     this.rootRule = bindOutputBuilders(
-      cloneRule({ ...this.unboundDefaultRule, type: "multiline" }),
+      cloneRule({ ...this.unboundDefaultRule, type: "multiblock" }),
     );
     this.rules = this.prepareRules(this.unboundRules);
   }
@@ -111,8 +109,8 @@ export default class Interpreter {
     const rule = rules[name];
     if (rule == null) {
       return this.defaultRule;
-    } else if (rule.type !== "inline" && state.preventBlock) {
-      return this.preventBlockRule;
+    } else if (rule.type !== "inline" && state.midBlock) {
+      return this.invalidRule;
     }
     return rule;
   }
@@ -234,21 +232,19 @@ export default class Interpreter {
     state: RuleState = this.initialState,
     parentState: RuleState,
   ): [Record<string, any>, RuleState] {
-    let lines: Line[] = [
-      { outputs: cloneDeep(this.initial), wrap: true, contents: [] },
-    ];
+    let blocks: Block[] = [{ outputs: cloneDeep(this.initial), contents: [] }];
 
     let token: ContentToken;
     while (tokens.length > 0) {
-      if (!lines.length) {
-        throw new Error("Empty lines array.");
+      if (!blocks.length) {
+        throw new Error("Empty blocks array.");
       }
       [token, ...tokens] = tokens;
       if (token.type === "text") {
         state = rule.textState(state, token);
-        let line = lines.pop() as Line;
-        line = { ...line, contents: [...line.contents, token] };
-        for (const [outputName, output] of Object.entries(line.outputs)) {
+        let block = blocks.pop() as Block;
+        block = { ...block, contents: [...block.contents, token] };
+        for (const [outputName, output] of Object.entries(block.outputs)) {
           if (
             state.truncate != null &&
             (state.truncate[outputName] === "afterMain" ||
@@ -257,10 +253,10 @@ export default class Interpreter {
             continue;
           }
           const outputBuilder = rule.outputs[outputName];
-          line = {
-            ...line,
+          block = {
+            ...block,
             outputs: {
-              ...line.outputs,
+              ...block.outputs,
               [outputName]: outputBuilder.join(
                 output,
                 outputBuilder.text(token, state),
@@ -268,11 +264,10 @@ export default class Interpreter {
             },
           };
         }
-        lines.push(line);
+        blocks.push(block);
         if (token.newline && rule.type !== "inline") {
-          lines.push({
+          blocks.push({
             outputs: cloneDeep(this.initial),
-            wrap: true,
             contents: [],
           });
         }
@@ -290,7 +285,7 @@ export default class Interpreter {
           token = { ...token, groups: [...token.groups, group] };
         }
         token = childRule.rearrange(token, state);
-        // NOTE: state is modified in the line following this one so we need to store truncate in a variable here.
+        // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
         const currentTruncate = state.truncate;
         token = {
           ...token,
@@ -306,49 +301,53 @@ export default class Interpreter {
             return { ...group, outputs: groupOutputs };
           }),
         };
-        let line =
+        let block =
           childRule.type !== "inline"
-            ? { outputs: cloneDeep(this.initial), wrap: false, contents: [] }
-            : (lines.pop() as Line);
-        line = { ...line, contents: [...line.contents, token] };
+            ? {
+                outputs: cloneDeep(this.initial),
+                name: token.name,
+                contents: [],
+              }
+            : (blocks.pop() as Block);
+        block = { ...block, contents: [...block.contents, token] };
         if (childRule.type === "revision") {
-          const prevLines: Line[] = [];
+          const prevBlocks: Block[] = [];
           do {
-            const prevLine = lines.pop();
-            if (prevLine) {
-              prevLines.unshift(prevLine);
+            const prevBlock = blocks.pop();
+            if (prevBlock) {
+              prevBlocks.unshift(prevBlock);
             }
           } while (
-            lines.length &&
-            !prevLines[0].contents.some((t) => !!t.text.trim())
+            blocks.length &&
+            !prevBlocks[0].contents.some((t) => !!t.text.trim())
           );
-          if (prevLines.length) {
-            const prevLineContents = prevLines.reduce(
-              (contents, prevLine) => contents.concat(prevLine.contents),
+          if (prevBlocks.length) {
+            const prevBlockContents = prevBlocks.reduce(
+              (contents, prevBlock) => contents.concat(prevBlock.contents),
               [] as ContentToken[],
             );
-            const prevLineOutputs = cloneDeep(this.initial);
-            for (const [i, prevLine] of prevLines.entries()) {
-              for (const [outputName, lineOutput] of Object.entries(
-                prevLine.outputs,
+            const prevBlockOutputs = cloneDeep(this.initial);
+            for (const [i, prevBlock] of prevBlocks.entries()) {
+              for (const [outputName, blockOutput] of Object.entries(
+                prevBlock.outputs,
               )) {
                 const outputBuilder = rule.outputs[outputName];
-                prevLineOutputs[outputName] = outputBuilder.join(
-                  prevLineOutputs[outputName],
-                  prevLine.wrap
-                    ? outputBuilder.line(lineOutput, i)
-                    : lineOutput,
+                prevBlockOutputs[outputName] = outputBuilder.join(
+                  prevBlockOutputs[outputName],
+                  !prevBlock.name
+                    ? outputBuilder.block(blockOutput, i)
+                    : blockOutput,
                 );
               }
             }
             const group = createImplicitGroup(
-              prevLineContents,
-              prevLineOutputs,
+              prevBlockContents,
+              prevBlockOutputs,
             );
             token = { ...token, groups: [group, ...token.groups] };
           }
         }
-        for (const [outputName, output] of Object.entries(line.outputs)) {
+        for (const [outputName, output] of Object.entries(block.outputs)) {
           if (
             currentTruncate != null &&
             (currentTruncate[outputName] === "afterMain" ||
@@ -357,10 +356,10 @@ export default class Interpreter {
             continue;
           }
           const outputBuilder = childRule.outputs[outputName];
-          line = {
-            ...line,
+          block = {
+            ...block,
             outputs: {
-              ...line.outputs,
+              ...block.outputs,
               [outputName]: outputBuilder.join(
                 output,
                 outputBuilder.tag(token, state),
@@ -369,22 +368,22 @@ export default class Interpreter {
           };
         }
         if (state.truncate != null) {
-          lines = lines.map((prevLine) => {
+          blocks = blocks.map((prevBlock) => {
             for (const outputName of Object.keys(this.initial)) {
               if (
                 state.truncate[outputName] === "beforeMain" ||
                 state.truncate[outputName] === "aroundMain"
               ) {
-                prevLine = {
-                  ...prevLine,
+                prevBlock = {
+                  ...prevBlock,
                   outputs: {
-                    ...prevLine.outputs,
+                    ...prevBlock.outputs,
                     [outputName]: cloneDeep(this.initial[outputName]),
                   },
                 };
               }
             }
-            return prevLine;
+            return prevBlock;
           });
           // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
           if (rule === this.rootRule) {
@@ -409,11 +408,10 @@ export default class Interpreter {
               childRule.outputs[outputName].truncate;
           }
         }
-        lines.push(line);
+        blocks.push(block);
         if (childRule.type !== "inline") {
-          lines.push({
+          blocks.push({
             outputs: cloneDeep(this.initial),
-            wrap: true,
             contents: [],
           });
         }
@@ -424,14 +422,14 @@ export default class Interpreter {
     }
 
     const outputs = cloneDeep(this.initial);
-    for (const [i, line] of lines.entries()) {
-      for (const [outputName, lineOutput] of Object.entries(line.outputs)) {
+    for (const [i, block] of blocks.entries()) {
+      for (const [outputName, blockOutput] of Object.entries(block.outputs)) {
         const outputBuilder = rule.outputs[outputName];
         outputs[outputName] = outputBuilder.join(
           outputs[outputName],
-          rule.type !== "inline" && line.wrap
-            ? outputBuilder.line(lineOutput, i)
-            : lineOutput,
+          rule.type !== "inline" && !block.name
+            ? outputBuilder.block(blockOutput, i)
+            : blockOutput,
         );
       }
     }

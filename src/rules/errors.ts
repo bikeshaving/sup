@@ -8,7 +8,7 @@ export const defaultRule: PartialRule = {
       truncate: "aroundMain",
       tag(token) {
         const errors: ParseError[] = [];
-        if (this === this.interpreter.preventBlockRule) {
+        if (this === this.interpreter.invalidRule) {
           errors.push({
             message: `"${token.name}" cannot appear here`,
             position: token.position,
@@ -27,7 +27,7 @@ export const defaultRule: PartialRule = {
       text() {
         return null;
       },
-      line(errors) {
+      block(errors) {
         return errors;
       },
       join(a, b) {
@@ -46,7 +46,7 @@ const beginRule: PartialRule = {
         const childTagName = childTagRef && childTagRef.rawContents.trim();
         if (childTagName) {
           const childRule = this.interpreter.getRule(childTagName);
-          if (childRule.type !== "multiline" || childRule.type !== "main") {
+          if (childRule.type !== "multiblock" || childRule.type !== "main") {
             errors.push({
               message: `"${childTagName}" cannot be used with "${token.name}"`,
               position: childTagRef.position,

@@ -12,10 +12,10 @@ export interface Position {
   end: Location;
 }
 
-export interface Line {
+export interface Block {
   outputs: Record<string, any>;
-  wrap: boolean;
   contents: ContentToken[];
+  name?: string;
 }
 
 export interface Token {
@@ -57,14 +57,14 @@ export interface ParseResult {
 }
 
 export interface RuleState extends Record<string, any> {
-  preventBlock: boolean;
+  midBlock: boolean;
   path: string[];
 }
 
 type ruleType =
   | "inline"
   | "block"
-  | "multiline"
+  | "multiblock"
   | "revision"
   | "begin"
   | "end"
@@ -111,6 +111,6 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(token: TagToken, state: RuleState): U;
   text(token: TextToken, state: RuleState): U;
-  line(output: T, i: number): U;
+  block(output: T, i: number): U;
   join(output1: T, output2: U): T;
 }

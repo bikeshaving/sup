@@ -53,7 +53,7 @@ export const defaultRule: DataRule = {
         }
         return [token.text];
       },
-      line(data) {
+      block(data) {
         data = trim(data);
         if (data.length) {
           return [
@@ -86,7 +86,7 @@ const endRule: DataRule = {
 const h1Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h1", children: trim(data) }];
       },
     },
@@ -96,7 +96,7 @@ const h1Rule: DataRule = {
 const h2Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h2", children: trim(data) }];
       },
     },
@@ -106,7 +106,7 @@ const h2Rule: DataRule = {
 const h3Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h3", children: trim(data) }];
       },
     },
@@ -116,7 +116,7 @@ const h3Rule: DataRule = {
 const h4Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h4", children: trim(data) }];
       },
     },
@@ -126,7 +126,7 @@ const h4Rule: DataRule = {
 const h5Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h5", children: trim(data) }];
       },
     },
@@ -136,7 +136,7 @@ const h5Rule: DataRule = {
 const h6Rule: DataRule = {
   outputs: {
     data: {
-      line(data) {
+      block(data) {
         return [{ type: "h6", children: trim(data) }];
       },
     },
@@ -375,7 +375,7 @@ const codeblockRule = {
           },
         ];
       },
-      line(data) {
+      block(data) {
         return trim(data);
       },
     },
