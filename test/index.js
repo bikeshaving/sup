@@ -31,12 +31,12 @@ function createFixtureTests(dirname, rootDirname) {
     let tokens;
     try {
       tokens = fs.readFileSync(path.join(childDirname, "tokens.json"), "utf8");
-      tokens = JSON.parse(tokens);
     } catch (err) {
-      tokens = null;
+      // comment so eslint doesn’t yell at me.
     }
     if (tokens) {
       it(path.join(basePath, "tokens.json"), () => {
+        tokens = JSON.parse(tokens);
         expect(parse(input).tokens)
           .excludingEvery(["position", "outputs"])
           .to.deep.equal(tokens);
@@ -48,12 +48,12 @@ function createFixtureTests(dirname, rootDirname) {
     let groups;
     try {
       groups = fs.readFileSync(path.join(childDirname, "groups.json"), "utf8");
-      groups = JSON.parse(groups);
     } catch (err) {
-      groups = null;
+      // comment so eslint doesn’t yell at me.
     }
     if (groups) {
       it(path.join(basePath, "groups.json"), () => {
+        groups = JSON.parse(groups);
         expect(interpreter.interpret(input).tokens)
           .excludingEvery(["position", "outputs"])
           .to.deep.equal(groups);
