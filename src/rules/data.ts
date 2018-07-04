@@ -235,6 +235,34 @@ const imageRule = {
   },
 };
 
+const captionRule: PartialRule = {
+  outputs: {
+    data: {
+      tag(token) {
+        const groups = token.groups;
+        if (groups.length === 0) {
+          return [];
+        }
+        const caption =
+          groups.length > 1
+            ? [
+                {
+                  type: "caption",
+                  children: trim(groups[groups.length - 1].outputs.data),
+                },
+              ]
+            : [];
+        return [
+          {
+            type: "figure",
+            children: [trim(groups[0].outputs.data), caption],
+          },
+        ];
+      },
+    },
+  },
+};
+
 const itemRule = {
   outputs: {
     data: {
@@ -338,7 +366,7 @@ const codeblockRule = {
         if (groups.length > 1) {
           language = groups[0].rawContents;
         }
-        const children = groups[groups.length - 1].outputs.data;
+        const children = trim(groups[groups.length - 1].outputs.data);
         return [
           {
             type: "codeblock",
@@ -348,7 +376,7 @@ const codeblockRule = {
         ];
       },
       line(data) {
-        return [trim(data), "\n"];
+        return trim(data);
       },
     },
   },
@@ -387,6 +415,7 @@ export const rules: PartialRuleMap = {
   strike: strikeRule,
   link: linkRule,
   image: imageRule,
+  caption: captionRule,
   steps: stepsRule,
   points: pointsRule,
   blockquote: blockquoteRule,
