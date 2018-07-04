@@ -27,75 +27,63 @@ function createFixtureTests(dirname, rootDirname) {
       continue;
     }
 
-    describe(path.relative(rootDirname, childDirname), () => {
-      let tokens;
-      try {
-        tokens = fs.readFileSync(
-          path.join(childDirname, "tokens.json"),
-          "utf8",
-        );
-        tokens = JSON.parse(tokens);
-      } catch (err) {
-        tokens = null;
-      }
-      if (tokens) {
-        it("tokens.json", () => {
-          expect(parse(input).tokens)
-            .excludingEvery(["position", "outputs"])
-            .to.deep.equal(tokens);
-        });
-      }
+    const basePath = path.relative(rootDirname, childDirname);
+    let tokens;
+    try {
+      tokens = fs.readFileSync(path.join(childDirname, "tokens.json"), "utf8");
+      tokens = JSON.parse(tokens);
+    } catch (err) {
+      tokens = null;
+    }
+    if (tokens) {
+      it(path.join(basePath, "tokens.json"), () => {
+        expect(parse(input).tokens)
+          .excludingEvery(["position", "outputs"])
+          .to.deep.equal(tokens);
+      });
+    }
 
-      const interpreter = new Interpreter([
-        baseExt,
-        tokensExt,
-        textExt,
-        htmlExt,
-      ]);
+    const interpreter = new Interpreter([baseExt, tokensExt, textExt, htmlExt]);
 
-      let groups;
-      try {
-        groups = fs.readFileSync(
-          path.join(childDirname, "groups.json"),
-          "utf8",
-        );
-        groups = JSON.parse(groups);
-      } catch (err) {
-        groups = null;
-      }
-      if (groups) {
-        it("groups.json", () => {
-          expect(interpreter.interpret(input).tokens)
-            .excludingEvery(["position", "outputs"])
-            .to.deep.equal(groups);
-        });
-      }
+    let groups;
+    try {
+      groups = fs.readFileSync(path.join(childDirname, "groups.json"), "utf8");
+      groups = JSON.parse(groups);
+    } catch (err) {
+      groups = null;
+    }
+    if (groups) {
+      it(path.join(basePath, "groups.json"), () => {
+        expect(interpreter.interpret(input).tokens)
+          .excludingEvery(["position", "outputs"])
+          .to.deep.equal(groups);
+      });
+    }
 
-      let text;
-      try {
-        text = fs.readFileSync(path.join(childDirname, "output.txt"), "utf8");
-      } catch (err) {
-        // comment so eslint doesn’t yell at me.
-      }
-      if (text) {
-        it("output.txt", () => {
-          expect(interpreter.interpret(input).text).to.equal(text);
-        });
-      }
+    let text;
+    try {
+      text = fs.readFileSync(path.join(childDirname, "output.txt"), "utf8");
+    } catch (err) {
+      // comment so eslint doesn’t yell at me.
+    }
+    if (text) {
+      it(path.join(basePath, "output.txt"), () => {
+        expect(interpreter.interpret(input).text).to.equal(text);
+      });
+    }
 
-      let html;
-      try {
-        html = fs.readFileSync(path.join(childDirname, "output.html"), "utf8");
-        html = html.replace(/\n$/, "");
-      } catch (err) {
-        // comment so eslint doesn’t yell at me.
-      }
-      if (html) {
-        it("output.html", () => {
-          expect(interpreter.interpret(input).html).to.equal(html);
-        });
-      }
-    });
+    let html;
+    try {
+      html = fs.readFileSync(path.join(childDirname, "output.html"), "utf8");
+      html = html.replace(/\n$/, "");
+    } catch (err) {
+      // comment so eslint doesn’t yell at me.
+    }
+    if (html) {
+      it(path.join(basePath, "output.html"), () => {
+        expect(interpreter.interpret(input).html).to.equal(html);
+      });
+    }
   }
 }
 
