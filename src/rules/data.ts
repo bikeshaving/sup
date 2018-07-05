@@ -52,6 +52,9 @@ export const defaultRule: DataRule = {
         return [token.text];
       },
       block(block) {
+        if (block.name != null) {
+          return block.outputs.data;
+        }
         const data = trim(block.outputs.data);
         if (data.length) {
           return [
@@ -261,21 +264,6 @@ const captionRule: DataRule = {
   },
 };
 
-const itemRule: DataRule = {
-  outputs: {
-    data: {
-      tag(token) {
-        const { groups } = token;
-        if (groups.length === 0) {
-          return [];
-        }
-        const children = trim(groups[groups.length - 1].outputs.data);
-        return [{ type: "item", children }];
-      },
-    },
-  },
-};
-
 const stepsRule: DataRule = {
   outputs: {
     data: {
@@ -292,10 +280,19 @@ const stepsRule: DataRule = {
           },
         ];
       },
+      block(block) {
+        const children = trim(block.outputs.data);
+        if (!children.length) {
+          return [];
+        }
+        return [
+          {
+            type: "item",
+            children,
+          },
+        ];
+      },
     },
-  },
-  childRules: {
-    "-": itemRule,
   },
 };
 
@@ -315,10 +312,19 @@ const pointsRule: DataRule = {
           },
         ];
       },
+      block(block) {
+        const children = trim(block.outputs.data);
+        if (!children.length) {
+          return [];
+        }
+        return [
+          {
+            type: "item",
+            children,
+          },
+        ];
+      },
     },
-  },
-  childRules: {
-    "-": itemRule,
   },
 };
 

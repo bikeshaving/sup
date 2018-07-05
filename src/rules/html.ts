@@ -6,7 +6,7 @@ export const defaultRule: PartialRule = {
   outputs: {
     html: {
       truncate: "aroundMain",
-      tag(token) {
+      tag(token, state) {
         const groups = token.groups;
         if (groups.length === 0) {
           return "";
@@ -24,6 +24,9 @@ export const defaultRule: PartialRule = {
           .replace('"', "&quot;");
       },
       block(block) {
+        if (block.name != null) {
+          return block.outputs.html;
+        }
         const children = block.outputs.html.trim();
         if (children) {
           return `<p>${children}</p>`;
@@ -220,21 +223,6 @@ const captionRule: PartialRule = {
   },
 };
 
-const itemRule: PartialRule = {
-  outputs: {
-    html: {
-      tag(token) {
-        const groups = token.groups;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].outputs.html.trim();
-        return `<li>${children}</li>`;
-      },
-    },
-  },
-};
-
 const stepsRule: PartialRule = {
   outputs: {
     html: {
@@ -246,10 +234,14 @@ const stepsRule: PartialRule = {
         const children = groups[groups.length - 1].outputs.html.trim();
         return `<ol>${children}</ol>`;
       },
+      block(block) {
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<li>${children}</li>`;
+      },
     },
-  },
-  childRules: {
-    "-": itemRule,
   },
 };
 
@@ -264,10 +256,14 @@ const pointsRule: PartialRule = {
         const children = groups[groups.length - 1].outputs.html.trim();
         return `<ul>${children}</ul>`;
       },
+      block(block) {
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<li>${children}</li>`;
+      },
     },
-  },
-  childRules: {
-    "-": itemRule,
   },
 };
 

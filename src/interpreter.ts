@@ -426,9 +426,7 @@ export default class Interpreter {
         const outputBuilder = rule.outputs[outputName];
         outputs[outputName] = outputBuilder.join(
           outputs[outputName],
-          rule.type !== "inline" && !block.name
-            ? outputBuilder.block(block, i)
-            : blockOutput,
+          rule.type !== "inline" ? outputBuilder.block(block, i) : blockOutput,
         );
       }
     }

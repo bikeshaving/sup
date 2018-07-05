@@ -31,49 +31,74 @@ export const defaultRule: PartialRule = {
   },
 };
 
+function untilEndRule(token, state) {
+  return (
+    token.type !== "tag" ||
+    this.interpreter.getRule(token.name, state).type !== "end"
+  );
+}
+
+function createImplicitFirstGroup(token, state) {
+  let implicitGroup = token.groups.find((group) => !!group.implicit);
+  if (!implicitGroup) {
+    return token;
+  }
+  const groups = token.groups.filter((group) => !group.implicit);
+  let childTagRef = groups[0];
+  if (!childTagRef) {
+    const [refContents, groupContents] = this.interpreter.splitTokensWhere(
+      implicitGroup.contents,
+      this,
+      state,
+      (t) => t.type === "text" && t.newline,
+    );
+    if (!refContents.length || !groupContents.length) {
+      return token;
+    }
+    childTagRef = createImplicitGroup(refContents);
+    implicitGroup = createImplicitGroup(groupContents);
+  }
+  const childTagName = childTagRef.rawContents.trim();
+  const childRule = this.interpreter.getRule(childTagName, state);
+  const childGroups = groups.slice(1).concat(implicitGroup);
+  if (childRule.type === "multiblock" || childRule.type === "main") {
+    const childTag = createImplicitTag(childTagName, childGroups, childTagRef);
+    const group = createImplicitGroup([childTag]);
+    token = { ...token, groups: [childTagRef, group] };
+  } else {
+    token = { ...token, groups: [childTagRef, ...childGroups] };
+  }
+  return token;
+}
+
 const beginRule: PartialRule = {
   type: "begin",
+  consume: untilEndRule,
+  rearrange: createImplicitFirstGroup,
+};
+
+const describeRule: PartialRule = {
+  type: "begin",
+  consume: untilEndRule,
+  rearrange: createImplicitFirstGroup,
+};
+
+const multilineItemRule: PartialRule = {
+  type: "multiblock",
   consume(token, state) {
     return (
       token.type !== "tag" ||
-      this.interpreter.getRule(token.name, state).type !== "end"
+      this.interpreter.getRule(token.name, state) !== this
     );
   },
-  rearrange(token, state) {
-    let implicitGroup = token.groups.find((group) => !!group.implicit);
-    if (!implicitGroup) {
-      return token;
-    }
-    const groups = token.groups.filter((group) => !group.implicit);
-    let childTagRef = groups[0];
-    if (!childTagRef) {
-      const [refContents, groupContents] = this.interpreter.splitTokensWhere(
-        implicitGroup.contents,
-        this,
-        state,
-        (t) => t.type === "text" && t.newline,
-      );
-      if (!refContents.length || !groupContents.length) {
-        return token;
-      }
-      childTagRef = createImplicitGroup(refContents);
-      implicitGroup = createImplicitGroup(groupContents);
-    }
-    const childTagName = childTagRef.rawContents.trim();
-    const childRule = this.interpreter.getRule(childTagName, state);
-    const childGroups = groups.slice(1).concat(implicitGroup);
-    if (childRule.type === "multiblock" || childRule.type === "main") {
-      const childTag = createImplicitTag(
-        childTagName,
-        childGroups,
-        childTagRef,
-      );
-      const group = createImplicitGroup([childTag]);
-      token = { ...token, groups: [childTagRef, group] };
-    } else {
-      token = { ...token, groups: [childTagRef, ...childGroups] };
-    }
-    return token;
+};
+
+const listRule: PartialRule = {
+  type: "begin",
+  consume: untilEndRule,
+  rearrange: createImplicitFirstGroup,
+  childRules: {
+    "-": multilineItemRule,
   },
 };
 
@@ -137,28 +162,12 @@ const captionRule: PartialRule = {
   type: "revision",
 };
 
-const itemRule: PartialRule = {
-  type: "multiblock",
-  consume(token, state) {
-    return (
-      token.type !== "tag" ||
-      this.interpreter.getRule(token.name, state) !== this
-    );
-  },
-};
-
 const stepsRule: PartialRule = {
   type: "multiblock",
-  childRules: {
-    "-": itemRule,
-  },
 };
 
 const pointsRule: PartialRule = {
   type: "multiblock",
-  childRules: {
-    "-": itemRule,
-  },
 };
 
 const blockquoteRule: PartialRule = {
@@ -199,6 +208,8 @@ export const escapeRules: PartialRuleMap = {
 
 export const rules: PartialRuleMap = {
   begin: beginRule,
+  describe: describeRule,
+  list: listRule,
   end: endRule,
   document: documentRule,
   h1: h1Rule,
