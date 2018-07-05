@@ -54,8 +54,6 @@ export default class Interpreter {
   public defaultRule: Rule;
   public invalidRule: Rule;
   public rootRule: Rule;
-  public beginRule?: Rule;
-  public endRule?: Rule;
 
   protected unboundRules: PartialRuleMap;
   protected unboundDefaultRule: Rule = {
@@ -115,6 +113,7 @@ export default class Interpreter {
     return rule;
   }
 
+  // TODO: move this off the class
   public splitTokensWhere(
     tokens: ContentToken[],
     rule: Rule,
@@ -133,9 +132,9 @@ export default class Interpreter {
           state = rule.textState(state, token);
         } else if (token.type === "tag") {
           const rule1 = this.getRule(token.name, state);
-          if (this.beginRule != null && this.beginRule === rule1) {
+          if (rule1.type === "begin") {
             beginCount++;
-          } else if (this.endRule != null && this.endRule === rule1) {
+          } else if (rule1.type === "end") {
             beginCount = Math.max(0, beginCount - 1);
           }
           state = rule.nextState(state, token);
@@ -210,14 +209,6 @@ export default class Interpreter {
     let preparedRules = {};
     for (const [name, rule] of Object.entries(rules)) {
       const preparedRule = bindOutputBuilders(this.completeRule(rule));
-      switch (preparedRule.type) {
-        case "begin":
-          this.beginRule = preparedRule;
-          break;
-        case "end":
-          this.endRule = preparedRule;
-          break;
-      }
       preparedRules = {
         ...preparedRules,
         [name]: preparedRule,

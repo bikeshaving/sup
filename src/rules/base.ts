@@ -35,10 +35,8 @@ const beginRule: PartialRule = {
   type: "begin",
   consume(token, state) {
     return (
-      this.interpreter.endRule != null &&
-      (token.type !== "tag" ||
-        this.interpreter.getRule(token.name, state) !==
-          this.interpreter.endRule)
+      token.type !== "tag" ||
+      this.interpreter.getRule(token.name, state).type !== "end"
     );
   },
   rearrange(token, state) {
