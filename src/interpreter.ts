@@ -22,7 +22,7 @@ const noopOutputBuilder: OutputBuilder<undefined, undefined> = {
   join: noop,
 };
 
-function cloneRule(rule: Rule) {
+function cloneRule(rule: Rule): Rule {
   return cloneDeepWith(rule, (value) => {
     if (value instanceof Interpreter) {
       return value;
@@ -30,7 +30,7 @@ function cloneRule(rule: Rule) {
   });
 }
 
-function bindOutputBuilders(rule: Rule) {
+function bindOutputBuilders(rule: Rule): Rule {
   rule = cloneRule(rule);
   for (const outputBuilder of Object.values(rule.outputs)) {
     for (const [name, method] of Object.entries(outputBuilder)) {
@@ -109,11 +109,12 @@ export default class Interpreter {
       return this.defaultRule;
     } else if (rule.type !== "inline" && state.midBlock) {
       return this.invalidRule;
+    } else if (rule.type === "main" && state.path > 1) {
+      return this.invalidRule;
     }
     return rule;
   }
 
-  // TODO: move this off the class
   public splitTokensWhere(
     tokens: ContentToken[],
     rule: Rule,
@@ -147,7 +148,7 @@ export default class Interpreter {
   }
 
   // TODO: figure out why RuleState typechecks :(
-  public interpret(text: string, state?: RuleState) {
+  public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
     const [result] = this.interpretTokens(

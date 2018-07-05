@@ -1,21 +1,21 @@
 import { OutputBuilder, PartialRule, PartialRuleMap } from "../index";
 
-export interface DataObject {
+export interface Element {
   type: string;
   props?: { [name: string]: any };
-  children?: DataElement[];
+  children?: Array<Element | string>;
 }
 
-export type DataElement = DataObject | string;
-
-export interface DataRule extends PartialRule {
+export interface ElementRule extends PartialRule {
   outputs?: {
-    data: Partial<OutputBuilder<DataElement[], DataElement[]>>;
+    elements: Partial<
+      OutputBuilder<Array<Element | string>, Array<Element | string>>
+    >;
     [name: string]: Partial<OutputBuilder<any, any>>;
   };
 }
 
-export function trim(arr: DataElement[]): DataElement[] {
+export function trim(arr: Array<Element | string>): Array<Element | string> {
   if (!arr.length) {
     return arr;
   }
@@ -32,18 +32,18 @@ export function trim(arr: DataElement[]): DataElement[] {
   return arr.filter((el) => el);
 }
 
-export const initial = { data: [] };
+export const initial = { elements: [] };
 
-export const defaultRule: DataRule = {
+export const defaultRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       truncate: "aroundMain",
-      tag(token): DataElement[] {
+      tag(token): Array<Element | string> {
         const { groups } = token;
         if (!groups.length) {
           return [];
         }
-        return trim(groups[groups.length - 1].outputs.data);
+        return trim(groups[groups.length - 1].outputs.elements);
       },
       text(token) {
         if (token.newline) {
@@ -53,15 +53,15 @@ export const defaultRule: DataRule = {
       },
       block(block) {
         if (block.name != null) {
-          return block.outputs.data;
+          return block.outputs.elements;
         }
-        const data = trim(block.outputs.data);
-        if (data.length) {
+        const elements = trim(block.outputs.elements);
+        if (elements.length) {
           return [
             {
               type: "__line__",
               props: {},
-              children: data,
+              children: elements,
             },
           ];
         }
@@ -74,9 +74,9 @@ export const defaultRule: DataRule = {
   },
 };
 
-const endRule: DataRule = {
+const endRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         return [];
       },
@@ -84,69 +84,69 @@ const endRule: DataRule = {
   },
 };
 
-const h1Rule: DataRule = {
+const h1Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h1", children: trim(block.outputs.data) }];
+        return [{ type: "h1", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const h2Rule: DataRule = {
+const h2Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h2", children: trim(block.outputs.data) }];
+        return [{ type: "h2", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const h3Rule: DataRule = {
+const h3Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h3", children: trim(block.outputs.data) }];
+        return [{ type: "h3", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const h4Rule: DataRule = {
+const h4Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h4", children: trim(block.outputs.data) }];
+        return [{ type: "h4", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const h5Rule: DataRule = {
+const h5Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h5", children: trim(block.outputs.data) }];
+        return [{ type: "h5", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const h6Rule: DataRule = {
+const h6Rule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       block(block) {
-        return [{ type: "h6", children: trim(block.outputs.data) }];
+        return [{ type: "h6", children: trim(block.outputs.elements) }];
       },
     },
   },
 };
 
-const hrRule: DataRule = {
+const hrRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag() {
         return [{ type: "hr" }];
       },
@@ -154,70 +154,70 @@ const hrRule: DataRule = {
   },
 };
 
-const strongRule: DataRule = {
+const strongRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "strong", children }];
       },
     },
   },
 };
 
-const emRule: DataRule = {
+const emRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "em", children }];
       },
     },
   },
 };
 
-const strikeRule: DataRule = {
+const strikeRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "strike", children }];
       },
     },
   },
 };
 
-const linkRule: DataRule = {
+const linkRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
         const href = groups[0].rawContents;
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "link", props: { href }, children }];
       },
     },
   },
 };
 
-const imageRule: DataRule = {
+const imageRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
@@ -236,9 +236,9 @@ const imageRule: DataRule = {
   },
 };
 
-const captionRule: DataRule = {
+const captionRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const groups = token.groups;
         if (groups.length === 0) {
@@ -249,14 +249,14 @@ const captionRule: DataRule = {
             ? [
                 {
                   type: "caption",
-                  children: trim(groups[groups.length - 1].outputs.data),
+                  children: trim(groups[groups.length - 1].outputs.elements),
                 },
               ]
             : [];
         return [
           {
             type: "figure",
-            children: [...trim(groups[0].outputs.data), ...caption],
+            children: [...trim(groups[0].outputs.elements), ...caption],
           },
         ];
       },
@@ -264,15 +264,15 @@ const captionRule: DataRule = {
   },
 };
 
-const stepsRule: DataRule = {
+const stepsRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [
           {
             type: "steps",
@@ -281,7 +281,7 @@ const stepsRule: DataRule = {
         ];
       },
       block(block) {
-        const children = trim(block.outputs.data);
+        const children = trim(block.outputs.elements);
         if (!children.length) {
           return [];
         }
@@ -296,15 +296,15 @@ const stepsRule: DataRule = {
   },
 };
 
-const pointsRule: DataRule = {
+const pointsRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [
           {
             type: "points",
@@ -313,7 +313,7 @@ const pointsRule: DataRule = {
         ];
       },
       block(block) {
-        const children = trim(block.outputs.data);
+        const children = trim(block.outputs.elements);
         if (!children.length) {
           return [];
         }
@@ -328,39 +328,39 @@ const pointsRule: DataRule = {
   },
 };
 
-const blockquoteRule: DataRule = {
+const blockquoteRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "blockquote", children }];
       },
     },
   },
 };
 
-const codeRule: DataRule = {
+const codeRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
           return [];
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [{ type: "code", children }];
       },
     },
   },
 };
 
-const codeblockRule: DataRule = {
+const codeblockRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         const { groups } = token;
         if (groups.length === 0) {
@@ -370,7 +370,7 @@ const codeblockRule: DataRule = {
         if (groups.length > 1) {
           language = groups[0].rawContents;
         }
-        const children = trim(groups[groups.length - 1].outputs.data);
+        const children = trim(groups[groups.length - 1].outputs.elements);
         return [
           {
             type: "codeblock",
@@ -380,15 +380,15 @@ const codeblockRule: DataRule = {
         ];
       },
       block(block) {
-        return trim(block.outputs.data);
+        return trim(block.outputs.elements);
       },
     },
   },
 };
 
-const escapeRule: DataRule = {
+const escapeRule: ElementRule = {
   outputs: {
-    data: {
+    elements: {
       tag(token) {
         return [{ type: token.name }];
       },

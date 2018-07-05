@@ -1,0 +1,18 @@
+\title Sup with Metadata
+\describe author
+  \name Brian Kim
+  \email brian@example.com
+\end
+\begin description
+  This is a description.
+  This description has multiple lines.
+\end
+\list tags
+  metadata
+  frontmatter
+  revolutionary
+\end
+
+\begin document
+After the document starts, the data should be promoted to metadata.
+\end document
