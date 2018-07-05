@@ -127,7 +127,7 @@ describe("sup", () => {
     const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
     expect(() => parse(sup)).to.not.throw();
   });
-  describe("fixtures", () => {
+  describe("interpreter", () => {
     createFixtureTests(path.join(__dirname, "fixtures"));
   });
 });
