@@ -18,13 +18,15 @@ export function createImplicitTag(
 function getRawContents(contents: ContentToken[]): string {
   return contents
     .map((token) => {
+      /* istanbul ignore else */
       if (token.type === "text") {
         return token.text;
       } else if (token.type === "tag") {
         return token.text + token.groups.map((group) => group.text).join("");
+      } else {
+        const neverToken: never = token;
+        throw new Error("non-exhaustive match");
       }
-      const neverToken: never = token;
-      throw new Error("non-exhaustive match");
     })
     .join("");
 }

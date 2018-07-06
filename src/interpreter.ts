@@ -400,6 +400,7 @@ export default class Interpreter {
           }
         }
         parentState = childRule.nextState(parentState, token);
+        /* istanbul ignore else */
         if (childRule.type === "main") {
           parentState = { ...parentState, truncate: {} };
           for (const outputName of Object.keys(this.initial)) {
