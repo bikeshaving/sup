@@ -1,0 +1,50 @@
+[
+  {
+    "type": "tag",
+    "name": "begin",
+    "text": "\\begin",
+    "groups": [
+      {
+        "type": "group",
+        "text": "\n  Edge case.\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          },
+          {
+            "type": "text",
+            "text": "  Edge case.",
+            "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\n  Edge case.\n",
+        "implicit": true
+      }
+    ],
+    "implicit": false
+  },
+  {
+    "type": "tag",
+    "name": "end",
+    "text": "\\end",
+    "groups": [],
+    "implicit": false
+  },
+  {
+    "type": "text",
+    "text": "\n",
+    "newline": true
+  },
+  {
+    "type": "text",
+    "text": "\n",
+    "newline": true
+  }
+]
