@@ -57,6 +57,7 @@ export default class Interpreter {
   public rootRule: Rule;
 
   protected unboundRules: PartialRuleMap;
+  /* istanbul ignore next */
   protected unboundDefaultRule: Rule = {
     interpreter: this,
     type: "inline",
@@ -109,8 +110,6 @@ export default class Interpreter {
     if (rule == null) {
       return this.defaultRule;
     } else if (rule.type !== "inline" && state.midBlock) {
-      return this.invalidRule;
-    } else if (rule.type === "main" && state.path > 1) {
       return this.invalidRule;
     }
     return rule;
@@ -231,6 +230,7 @@ export default class Interpreter {
 
     let token: ContentToken;
     while (tokens.length > 0) {
+      /* istanbul ignore if */
       if (!blocks.length) {
         throw new Error("Empty blocks array.");
       }
@@ -407,24 +407,6 @@ export default class Interpreter {
           ),
         },
       };
-    }
-    if (state.truncate != null) {
-      blocks = blocks.map((prevBlock) => {
-        for (const outputName of Object.keys(this.initial)) {
-          if (
-            ["beforeMain", "aroundMain"].includes(state.truncate[outputName])
-          ) {
-            prevBlock = {
-              ...prevBlock,
-              outputs: {
-                ...prevBlock.outputs,
-                [outputName]: cloneDeep(this.initial[outputName]),
-              },
-            };
-          }
-        }
-        return prevBlock;
-      });
     }
     blocks.push(block);
     if (rule.type !== "inline") {
