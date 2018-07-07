@@ -237,7 +237,8 @@ export default class Interpreter {
       [token, ...tokens] = tokens;
       /* istanbul ignore else */
       if (token.type === "text") {
-        [blocks, state] = this.interpretTextToken(rule, token, blocks, state);
+        blocks = this.interpretTextToken(rule, token, blocks, state);
+        state = rule.textState(state, token);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
         [tokens, blocks, state] = this.interpretTagToken(
@@ -275,16 +276,7 @@ export default class Interpreter {
       }
     }
 
-    const outputs = cloneDeep(this.initial);
-    for (const [i, block] of blocks.entries()) {
-      for (const [outputName, blockOutput] of Object.entries(block.outputs)) {
-        const outputBuilder = rule.outputs[outputName];
-        outputs[outputName] = outputBuilder.join(
-          outputs[outputName],
-          rule.type !== "inline" ? outputBuilder.block(block, i) : blockOutput,
-        );
-      }
-    }
+    const outputs = this.joinBlocks(rule, blocks);
     return [outputs, parentState];
   }
 
@@ -293,7 +285,7 @@ export default class Interpreter {
     token: TextToken,
     blocks: Block[],
     state: RuleState,
-  ): [Block[], RuleState] {
+  ): Block[] {
     let block = blocks.pop() as Block;
     block = {
       ...block,
@@ -327,8 +319,7 @@ export default class Interpreter {
         rawContents: "",
       });
     }
-    state = rule.textState(state, token);
-    return [blocks, state];
+    return blocks;
   }
 
   protected interpretTagToken(
@@ -457,23 +448,24 @@ export default class Interpreter {
         (contents1, block) => contents1.concat(block.contents),
         [] as ContentToken[],
       );
-      const outputs = cloneDeep(this.initial);
-      for (const [i, prevBlock] of prevBlocks.entries()) {
-        for (const [outputName, prevBlockOutput] of Object.entries(
-          prevBlock.outputs,
-        )) {
-          const outputBuilder = rule.outputs[outputName];
-          outputs[outputName] = outputBuilder.join(
-            outputs[outputName],
-            !prevBlock.name
-              ? outputBuilder.block(prevBlock, i)
-              : prevBlockOutput,
-          );
-        }
-      }
+      const outputs = this.joinBlocks(rule, prevBlocks);
       const group = createImplicitGroup(contents, outputs);
       token = { ...token, groups: [group, ...token.groups] };
     }
     return [token, blocks];
+  }
+
+  protected joinBlocks(rule: Rule, blocks: Block[]): Record<string, any> {
+    const outputs = cloneDeep(this.initial);
+    for (const [i, block] of blocks.entries()) {
+      for (const [outputName, output] of Object.entries(block.outputs)) {
+        const outputBuilder = rule.outputs[outputName];
+        outputs[outputName] = outputBuilder.join(
+          outputs[outputName],
+          rule.type !== "inline" ? outputBuilder.block(block, i) : output,
+        );
+      }
+    }
+    return outputs;
   }
 }
