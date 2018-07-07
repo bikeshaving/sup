@@ -1,4 +1,4 @@
-import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
+import { cloneDeep, cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
@@ -12,6 +12,7 @@ import {
   RuleMap,
   RuleState,
   TagToken,
+  TextToken,
 } from "./types";
 
 const noop = () => undefined;
@@ -115,17 +116,17 @@ export default class Interpreter {
     return rule;
   }
 
-  public splitTokensWhere(
-    tokens: ContentToken[],
+  public splitTokens(
     rule: Rule,
+    tokens: ContentToken[],
     state: RuleState,
-    testFn: (ContentToken) => any,
-  ) {
+    predicate: (ContentToken) => any,
+  ): [ContentToken[], ContentToken[]] {
     const before: ContentToken[] = [];
     let beginCount = 0;
     let found = -1;
     for (const [i, token] of tokens.entries()) {
-      if (beginCount <= 0 && testFn(token)) {
+      if (beginCount <= 0 && predicate(token)) {
         found = i;
         break;
       } else {
@@ -152,8 +153,8 @@ export default class Interpreter {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
     const [result] = this.interpretTokens(
-      parseResult.tokens,
       this.rootRule,
+      parseResult.tokens,
       state,
       state,
     );
@@ -219,9 +220,9 @@ export default class Interpreter {
   }
 
   protected interpretTokens(
-    tokens: ContentToken[],
     rule: Rule = this.rootRule,
-    state: RuleState = this.initialState,
+    tokens: ContentToken[],
+    state: RuleState,
     parentState: RuleState,
   ): [Record<string, any>, RuleState] {
     let blocks: Block[] = [
@@ -234,187 +235,39 @@ export default class Interpreter {
         throw new Error("Empty blocks array.");
       }
       [token, ...tokens] = tokens;
+      /* istanbul ignore else */
       if (token.type === "text") {
-        state = rule.textState(state, token);
-        let block = blocks.pop() as Block;
-        block = {
-          ...block,
-          contents: [...block.contents, token],
-          rawContents: block.rawContents + token.text,
-        };
-        for (const [outputName, output] of Object.entries(block.outputs)) {
-          if (
-            state.truncate != null &&
-            ["aroundMain", "afterMain"].includes(state.truncate[outputName])
-          ) {
-            continue;
-          }
-          const outputBuilder = rule.outputs[outputName];
-          block = {
-            ...block,
-            outputs: {
-              ...block.outputs,
-              [outputName]: outputBuilder.join(
-                output,
-                outputBuilder.text(token, state),
-              ),
-            },
-          };
-        }
-        blocks.push(block);
-        if (token.newline && rule.type !== "inline") {
-          blocks.push({
-            outputs: cloneDeep(this.initial),
-            contents: [],
-            rawContents: "",
-          });
-        }
+        [blocks, state] = this.interpretTextToken(rule, token, blocks, state);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
-        let consumed: ContentToken[];
-        [consumed, tokens] = this.splitTokensWhere(
+        [tokens, blocks, state] = this.interpretTagToken(
+          childRule,
+          token,
           tokens,
-          rule,
+          blocks,
           state,
-          (t) => !childRule.consume(t, state),
         );
-        if (consumed.length) {
-          const group = createImplicitGroup(consumed);
-          token = { ...token, groups: [...token.groups, group] };
-        }
-        token = childRule.rearrange(token, state);
-        // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
-        const currentTruncate = state.truncate;
-        token = {
-          ...token,
-          groups: token.groups.map((group) => {
-            let groupOutputs;
-            // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
-            [groupOutputs, state] = this.interpretTokens(
-              group.contents,
-              childRule,
-              childRule.childState(state, token as TagToken),
-              state,
-            );
-            return { ...group, outputs: groupOutputs };
-          }),
-        };
-        let block =
-          childRule.type !== "inline"
-            ? {
-                outputs: cloneDeep(this.initial),
-                name: token.name,
-                contents: [],
-              }
-            : (blocks.pop() as Block);
-        block = {
-          ...block,
-          contents: [...block.contents, token],
-          rawContents: block.contents + token.text,
-        };
-        if (childRule.type === "revision") {
-          const prevBlocks: Block[] = [];
-          do {
-            const prevBlock = blocks.pop();
-            if (prevBlock) {
-              prevBlocks.unshift(prevBlock);
+        // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
+        if (rule === this.rootRule && state.truncate != null) {
+          const truncate = cloneDeep(state.truncate);
+          for (const [outputName, truncateType] of Object.entries(
+            state.truncate,
+          )) {
+            if (truncateType === "beforeMain") {
+              truncate[outputName] = undefined;
+            } else if (truncateType === "aroundMain") {
+              truncate[outputName] = "afterMain";
             }
-          } while (blocks.length && !prevBlocks[0].rawContents.trim());
-          if (prevBlocks.length) {
-            const prevBlockContents = prevBlocks.reduce(
-              (contents, prevBlock) => contents.concat(prevBlock.contents),
-              [] as ContentToken[],
-            );
-            const prevBlockOutputs = cloneDeep(this.initial);
-            for (const [i, prevBlock] of prevBlocks.entries()) {
-              for (const [outputName, prevBlockOutput] of Object.entries(
-                prevBlock.outputs,
-              )) {
-                const outputBuilder = rule.outputs[outputName];
-                prevBlockOutputs[outputName] = outputBuilder.join(
-                  prevBlockOutputs[outputName],
-                  !prevBlock.name
-                    ? outputBuilder.block(prevBlock, i)
-                    : prevBlockOutput,
-                );
-              }
-            }
-            const group = createImplicitGroup(
-              prevBlockContents,
-              prevBlockOutputs,
-            );
-            token = { ...token, groups: [group, ...token.groups] };
           }
-        }
-        for (const [outputName, output] of Object.entries(block.outputs)) {
-          if (
-            currentTruncate != null &&
-            ["aroundMain", "afterMain"].includes(currentTruncate[outputName])
-          ) {
-            continue;
-          }
-          const outputBuilder = childRule.outputs[outputName];
-          block = {
-            ...block,
-            outputs: {
-              ...block.outputs,
-              [outputName]: outputBuilder.join(
-                output,
-                outputBuilder.tag(token, state),
-              ),
-            },
-          };
-        }
-        if (state.truncate != null) {
-          blocks = blocks.map((prevBlock) => {
-            for (const outputName of Object.keys(this.initial)) {
-              if (
-                ["beforeMain", "aroundMain"].includes(
-                  state.truncate[outputName],
-                )
-              ) {
-                prevBlock = {
-                  ...prevBlock,
-                  outputs: {
-                    ...prevBlock.outputs,
-                    [outputName]: cloneDeep(this.initial[outputName]),
-                  },
-                };
-              }
-            }
-            return prevBlock;
-          });
-          // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
-          if (rule === this.rootRule) {
-            const truncate = cloneDeep(state.truncate);
-            for (const [outputName, truncateType] of Object.entries(
-              state.truncate,
-            )) {
-              if (truncateType === "beforeMain") {
-                truncate[outputName] = undefined;
-              } else if (truncateType === "aroundMain") {
-                truncate[outputName] = "afterMain";
-              }
-            }
-            state = { ...state, truncate };
-          }
+          state = { ...state, truncate };
         }
         parentState = childRule.nextState(parentState, token);
-        /* istanbul ignore else */
         if (childRule.type === "main") {
           parentState = { ...parentState, truncate: {} };
           for (const outputName of Object.keys(this.initial)) {
             parentState.truncate[outputName] =
               childRule.outputs[outputName].truncate;
           }
-        }
-        blocks.push(block);
-        if (childRule.type !== "inline") {
-          blocks.push({
-            outputs: cloneDeep(this.initial),
-            contents: [],
-            rawContents: "",
-          });
         }
       } else {
         const neverToken: never = token;
@@ -433,5 +286,212 @@ export default class Interpreter {
       }
     }
     return [outputs, parentState];
+  }
+
+  protected interpretTextToken(
+    rule: Rule,
+    token: TextToken,
+    blocks: Block[],
+    state: RuleState,
+  ): [Block[], RuleState] {
+    let block = blocks.pop() as Block;
+    block = {
+      ...block,
+      contents: [...block.contents, token],
+      rawContents: block.rawContents + token.text,
+    };
+    for (const [outputName, output] of Object.entries(block.outputs)) {
+      if (
+        state.truncate != null &&
+        ["aroundMain", "afterMain"].includes(state.truncate[outputName])
+      ) {
+        continue;
+      }
+      const outputBuilder = rule.outputs[outputName];
+      block = {
+        ...block,
+        outputs: {
+          ...block.outputs,
+          [outputName]: outputBuilder.join(
+            output,
+            outputBuilder.text(token, state),
+          ),
+        },
+      };
+    }
+    blocks.push(block);
+    if (token.newline && rule.type !== "inline") {
+      blocks.push({
+        outputs: cloneDeep(this.initial),
+        contents: [],
+        rawContents: "",
+      });
+    }
+    state = rule.textState(state, token);
+    return [blocks, state];
+  }
+
+  protected interpretTagToken(
+    rule: Rule,
+    token: TagToken,
+    tokens: ContentToken[],
+    blocks: Block[],
+    state: RuleState,
+  ): [ContentToken[], Block[], RuleState] {
+    [token, tokens] = this.group(rule, token, tokens, state);
+    // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
+    const currentTruncate = state.truncate;
+    token = {
+      ...token,
+      groups: token.groups.map((group) => {
+        let outputs;
+        // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
+        [outputs, state] = this.interpretTokens(
+          rule,
+          group.contents,
+          rule.childState(state, token),
+          state,
+        );
+        return { ...group, outputs };
+      }),
+    };
+    let block =
+      rule.type !== "inline"
+        ? {
+            outputs: cloneDeep(this.initial),
+            name: token.name,
+            contents: [],
+          }
+        : (blocks.pop() as Block);
+    block = {
+      ...block,
+      contents: [...block.contents, token],
+      rawContents: block.contents + token.text,
+    };
+    if (rule.type === "revision") {
+      [token, blocks] = this.revise(rule, token, blocks);
+    }
+    if (state.truncate != null) {
+      blocks = blocks.map((prevBlock) => {
+        for (const outputName of Object.keys(this.initial)) {
+          if (
+            ["beforeMain", "aroundMain"].includes(state.truncate[outputName])
+          ) {
+            prevBlock = {
+              ...prevBlock,
+              outputs: {
+                ...prevBlock.outputs,
+                [outputName]: cloneDeep(this.initial[outputName]),
+              },
+            };
+          }
+        }
+        return prevBlock;
+      });
+    }
+    for (const [outputName, output] of Object.entries(block.outputs)) {
+      if (
+        currentTruncate != null &&
+        ["aroundMain", "afterMain"].includes(currentTruncate[outputName])
+      ) {
+        continue;
+      }
+      const outputBuilder = rule.outputs[outputName];
+      block = {
+        ...block,
+        outputs: {
+          ...block.outputs,
+          [outputName]: outputBuilder.join(
+            output,
+            outputBuilder.tag(token, state),
+          ),
+        },
+      };
+    }
+    if (state.truncate != null) {
+      blocks = blocks.map((prevBlock) => {
+        for (const outputName of Object.keys(this.initial)) {
+          if (
+            ["beforeMain", "aroundMain"].includes(state.truncate[outputName])
+          ) {
+            prevBlock = {
+              ...prevBlock,
+              outputs: {
+                ...prevBlock.outputs,
+                [outputName]: cloneDeep(this.initial[outputName]),
+              },
+            };
+          }
+        }
+        return prevBlock;
+      });
+    }
+    blocks.push(block);
+    if (rule.type !== "inline") {
+      blocks.push({
+        outputs: cloneDeep(this.initial),
+        contents: [],
+        rawContents: "",
+      });
+    }
+    return [tokens, blocks, state];
+  }
+
+  protected group(
+    rule: Rule,
+    token: TagToken,
+    tokens: ContentToken[],
+    state: RuleState,
+  ): [TagToken, ContentToken[]] {
+    let consumed: ContentToken[];
+    [consumed, tokens] = this.splitTokens(
+      rule,
+      tokens,
+      state,
+      (t) => !rule.consume(t, state),
+    );
+    if (consumed.length) {
+      const group = createImplicitGroup(consumed);
+      token = { ...token, groups: [...token.groups, group] };
+    }
+    token = rule.rearrange(token, state);
+    return [token, tokens];
+  }
+
+  protected revise(
+    rule: Rule,
+    token: TagToken,
+    blocks: Block[],
+  ): [TagToken, Block[]] {
+    const prevBlocks: Block[] = [];
+    do {
+      const prevBlock = blocks.pop();
+      if (prevBlock) {
+        prevBlocks.unshift(prevBlock);
+      }
+    } while (blocks.length && !prevBlocks[0].rawContents.trim());
+    if (prevBlocks.length) {
+      const contents = prevBlocks.reduce(
+        (contents1, block) => contents1.concat(block.contents),
+        [] as ContentToken[],
+      );
+      const outputs = cloneDeep(this.initial);
+      for (const [i, prevBlock] of prevBlocks.entries()) {
+        for (const [outputName, prevBlockOutput] of Object.entries(
+          prevBlock.outputs,
+        )) {
+          const outputBuilder = rule.outputs[outputName];
+          outputs[outputName] = outputBuilder.join(
+            outputs[outputName],
+            !prevBlock.name
+              ? outputBuilder.block(prevBlock, i)
+              : prevBlockOutput,
+          );
+        }
+      }
+      const group = createImplicitGroup(contents, outputs);
+      token = { ...token, groups: [group, ...token.groups] };
+    }
+    return [token, blocks];
   }
 }

@@ -46,9 +46,9 @@ function createImplicitFirstGroup(token, state) {
   const groups = token.groups.filter((group) => !group.implicit);
   let childTagRef = groups[0];
   if (!childTagRef) {
-    const [refContents, groupContents] = this.interpreter.splitTokensWhere(
-      implicitGroup.contents,
+    const [refContents, groupContents] = this.interpreter.splitTokens(
       this,
+      implicitGroup.contents,
       state,
       (t) => t.type === "text" && t.newline,
     );
