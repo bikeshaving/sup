@@ -70,8 +70,8 @@ const EscapeContents = createToken({
   pattern: {
     exec(text, startOffset) {
       let nextFence = "";
-      let offset = startOffset;
       let contents = "";
+      let offset = startOffset;
       while (
         prevFence != null &&
         text[offset] != null &&
