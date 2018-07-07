@@ -40,13 +40,13 @@ export const defaultRule: PartialRule = {
 const beginRule: PartialRule = {
   outputs: {
     errors: {
-      tag(token) {
+      tag(token, state) {
         const errors: ParseError[] = [];
         const childTagRef = token.groups[0];
         const childTagName = childTagRef && childTagRef.rawContents.trim();
         if (childTagName) {
-          const childRule = this.interpreter.getRule(childTagName);
-          if (childRule.type !== "multiblock" || childRule.type !== "main") {
+          const childRule = this.interpreter.getRule(childTagName, state);
+          if (childRule.type !== "multiblock" && childRule.type !== "main") {
             errors.push({
               message: `"${childTagName}" cannot be used with "${token.name}"`,
               position: childTagRef.position,

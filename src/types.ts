@@ -79,11 +79,11 @@ export interface PartialRule {
   type?: ruleType;
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRuleMap;
-  consume?(token: ContentToken, state: RuleState): boolean;
-  rearrange?(token: TagToken, state: RuleState): TagToken;
-  childState?(state: RuleState, token: ChildStateToken): RuleState;
-  textState?(state: RuleState, token: TextToken): RuleState;
-  nextState?(state: RuleState, token: TagToken): RuleState;
+  consume?(this: Rule, token: ContentToken, state: RuleState): boolean;
+  rearrange?(this: Rule, token: TagToken, state: RuleState): TagToken;
+  childState?(this: Rule, state: RuleState, token: ChildStateToken): RuleState;
+  textState?(this: Rule, state: RuleState, token: TextToken): RuleState;
+  nextState?(this: Rule, state: RuleState, token: TagToken): RuleState;
 }
 
 export interface Rule {
@@ -110,8 +110,8 @@ export interface RuleExtension extends Record<string, any> {
 
 export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
-  tag(token: TagToken, state: RuleState): U;
-  text(token: TextToken, state: RuleState): U;
-  block(block: Block, i: number): U;
-  join(output1: T, output2: U): T;
+  tag(this: Rule, token: TagToken, state: RuleState): U;
+  text(this: Rule, token: TextToken, state: RuleState): U;
+  block(this: Rule, block: Block, i: number): U;
+  join(this: Rule, output1: T, output2: U): T;
 }

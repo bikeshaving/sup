@@ -16,7 +16,7 @@ import {
 } from "./types";
 
 const noop = () => undefined;
-const noopOutputBuilder: OutputBuilder<undefined, undefined> = {
+const noopOutputBuilder: OutputBuilder<void, void> = {
   tag: noop,
   text: noop,
   block: noop,
@@ -31,34 +31,12 @@ function cloneRule(rule: Rule): Rule {
   });
 }
 
-function bindOutputBuilders(rule: Rule): Rule {
-  rule = cloneRule(rule);
-  for (const outputBuilder of Object.values(rule.outputs)) {
-    for (const [name, method] of Object.entries(outputBuilder)) {
-      if (typeof method === "function") {
-        outputBuilder[name] = method.bind(rule);
-      }
-    }
-  }
-  if (rule.childRules) {
-    for (const [name, childRule] of Object.entries(rule.childRules)) {
-      rule.childRules[name] = bindOutputBuilders(childRule);
-    }
-  }
-  return rule;
-}
-
 export default class Interpreter {
   public initial;
 
-  public rules: RuleMap;
-  public defaultRule: Rule;
-  public invalidRule: Rule;
-  public rootRule: Rule;
-
-  protected unboundRules: PartialRuleMap;
+  public rules: RuleMap = {};
   /* istanbul ignore next */
-  protected unboundDefaultRule: Rule = {
+  public defaultRule: Rule = {
     interpreter: this,
     type: "inline",
     consume() {
@@ -79,6 +57,8 @@ export default class Interpreter {
     childRules: {},
     outputs: {},
   };
+  public invalidRule: Rule;
+  public rootRule: Rule;
 
   protected initialState: RuleState = {
     midBlock: false,
@@ -91,14 +71,10 @@ export default class Interpreter {
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
     this.initial = { ...cloneDeep(this.initial), ...cloneDeep(initial) };
-    this.unboundDefaultRule = this.completeRule(defaultRule);
-    this.unboundRules = merge(this.unboundRules, rules);
-    this.defaultRule = bindOutputBuilders(this.unboundDefaultRule);
-    this.invalidRule = bindOutputBuilders(cloneRule(this.unboundDefaultRule));
-    this.rootRule = bindOutputBuilders(
-      cloneRule({ ...this.unboundDefaultRule, type: "multiblock" }),
-    );
-    this.rules = this.prepareRules(this.unboundRules);
+    this.defaultRule = this.completeRule(defaultRule);
+    this.invalidRule = cloneRule(this.defaultRule);
+    this.rootRule = { ...cloneRule(this.defaultRule), type: "multiblock" };
+    this.rules = this.prepareRules(merge(this.rules, rules));
   }
 
   public getRule(name, state): Rule {
@@ -166,7 +142,7 @@ export default class Interpreter {
   // TODO: find a way to use lodash.merge instead
   protected completeRule(
     partialRule: PartialRule = {},
-    baseRule: Rule = this.unboundDefaultRule,
+    baseRule: Rule = this.defaultRule,
   ): Rule {
     const rule = cloneRule(baseRule);
     for (const key of Object.keys(partialRule)) {
@@ -209,11 +185,7 @@ export default class Interpreter {
   protected prepareRules(rules: PartialRuleMap): RuleMap {
     let preparedRules = {};
     for (const [name, rule] of Object.entries(rules)) {
-      const preparedRule = bindOutputBuilders(this.completeRule(rule));
-      preparedRules = {
-        ...preparedRules,
-        [name]: preparedRule,
-      };
+      preparedRules = { ...preparedRules, [name]: this.completeRule(rule) };
     }
     return preparedRules;
   }
@@ -304,9 +276,10 @@ export default class Interpreter {
         ...block,
         outputs: {
           ...block.outputs,
-          [outputName]: outputBuilder.join(
+          [outputName]: outputBuilder.join.call(
+            rule,
             output,
-            outputBuilder.text(token, state),
+            outputBuilder.text.call(rule, token, state),
           ),
         },
       };
@@ -392,9 +365,10 @@ export default class Interpreter {
         ...block,
         outputs: {
           ...block.outputs,
-          [outputName]: outputBuilder.join(
+          [outputName]: outputBuilder.join.call(
+            rule,
             output,
-            outputBuilder.tag(token, state),
+            outputBuilder.tag.call(rule, token, state),
           ),
         },
       };
@@ -460,9 +434,12 @@ export default class Interpreter {
     for (const [i, block] of blocks.entries()) {
       for (const [outputName, output] of Object.entries(block.outputs)) {
         const outputBuilder = rule.outputs[outputName];
-        outputs[outputName] = outputBuilder.join(
+        outputs[outputName] = outputBuilder.join.call(
+          rule,
           outputs[outputName],
-          rule.type !== "inline" ? outputBuilder.block(block, i) : output,
+          rule.type !== "inline"
+            ? outputBuilder.block.call(rule, block, i)
+            : output,
         );
       }
     }

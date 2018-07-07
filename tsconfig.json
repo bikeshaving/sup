@@ -2,12 +2,13 @@
   "compilerOptions": {
     "jsx": "preserve",
     "outDir": "lib",
+    "moduleResolution": "node",
     "lib": ["ES2017"],
     "declaration": true,
-    "strictNullChecks": true,
-    "downlevelIteration": true,
     "emitDeclarationOnly": true,
-    "moduleResolution": "node"
+    "strictNullChecks": true,
+    "noImplicitThis": true,
+    "downlevelIteration": true
   },
   "include": ["src/**/*", "test/**/*"]
 }

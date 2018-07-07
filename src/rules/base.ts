@@ -3,6 +3,7 @@ import {
   createImplicitTag,
   PartialRule,
   PartialRuleMap,
+  Rule,
 } from "../index";
 
 export const defaultRule: PartialRule = {
@@ -31,14 +32,14 @@ export const defaultRule: PartialRule = {
   },
 };
 
-function untilEndRule(token, state) {
+function untilEndRule(this: Rule, token, state) {
   return (
     token.type !== "tag" ||
     this.interpreter.getRule(token.name, state).type !== "end"
   );
 }
 
-function createImplicitFirstGroup(token, state) {
+function createImplicitFirstGroup(this: Rule, token, state) {
   let implicitGroup = token.groups.find((group) => !!group.implicit);
   if (!implicitGroup) {
     return token;
