@@ -213,10 +213,10 @@ export default class Interpreter {
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
-        [tokens, blocks, state] = this.interpretTagToken(
+        [token, tokens] = this.group(childRule, token, tokens, state);
+        [blocks, state] = this.interpretTagToken(
           childRule,
           token,
-          tokens,
           blocks,
           state,
         );
@@ -298,11 +298,9 @@ export default class Interpreter {
   protected interpretTagToken(
     rule: Rule,
     token: TagToken,
-    tokens: ContentToken[],
     blocks: Block[],
     state: RuleState,
-  ): [ContentToken[], Block[], RuleState] {
-    [token, tokens] = this.group(rule, token, tokens, state);
+  ): [Block[], RuleState] {
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
     const currentTruncate = state.truncate;
     token = {
@@ -381,7 +379,7 @@ export default class Interpreter {
         rawContents: "",
       });
     }
-    return [tokens, blocks, state];
+    return [blocks, state];
   }
 
   protected group(
