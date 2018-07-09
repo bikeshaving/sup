@@ -8,8 +8,8 @@ import {
 
 export const defaultRule: PartialRule = {
   type: "inline",
-  consume(token) {
-    return this.type !== "inline" && (token.type !== "text" || !token.newline);
+  consume(prev, next) {
+    return this.type !== "inline" && (next.type !== "text" || !next.newline);
   },
   childState(state, token) {
     return {
@@ -32,14 +32,14 @@ export const defaultRule: PartialRule = {
   },
 };
 
-function untilEndRule(this: Rule, token, state) {
+function consumeBegin(this: Rule, prev, next, state) {
   return (
-    token.type !== "tag" ||
-    this.interpreter.getRule(token.name, state).type !== "end"
+    next.type !== "tag" ||
+    this.interpreter.getRule(next.name, state).type !== "end"
   );
 }
 
-function createImplicitFirstGroup(this: Rule, token, state) {
+function rearrangeBegin(this: Rule, token, state) {
   let implicitGroup = token.groups.find((group) => !!group.implicit);
   if (!implicitGroup) {
     return token;
@@ -47,11 +47,11 @@ function createImplicitFirstGroup(this: Rule, token, state) {
   const groups = token.groups.filter((group) => !group.implicit);
   let childTagRef = groups[0];
   if (!childTagRef) {
-    const [refContents, groupContents] = this.interpreter.splitTokens(
+    const [refContents, groupContents] = this.interpreter.splitTokensWith(
       this,
       implicitGroup.contents,
       state,
-      (t) => t.type === "text" && t.newline,
+      (prev, next) => next.type !== "text" || !next.newline,
     );
     if (!refContents.length || !groupContents.length) {
       return token;
@@ -74,30 +74,29 @@ function createImplicitFirstGroup(this: Rule, token, state) {
 
 const beginRule: PartialRule = {
   type: "begin",
-  consume: untilEndRule,
-  rearrange: createImplicitFirstGroup,
+  consume: consumeBegin,
+  rearrange: rearrangeBegin,
 };
 
 const describeRule: PartialRule = {
   type: "begin",
-  consume: untilEndRule,
-  rearrange: createImplicitFirstGroup,
+  consume: consumeBegin,
+  rearrange: rearrangeBegin,
 };
 
 const multilineItemRule: PartialRule = {
   type: "multiblock",
-  consume(token, state) {
+  consume(prev, next, state) {
     return (
-      token.type !== "tag" ||
-      this.interpreter.getRule(token.name, state) !== this
+      next.type !== "tag" || this.interpreter.getRule(next.name, state) !== this
     );
   },
 };
 
 const listRule: PartialRule = {
   type: "begin",
-  consume: untilEndRule,
-  rearrange: createImplicitFirstGroup,
+  consume: consumeBegin,
+  rearrange: rearrangeBegin,
   childRules: {
     "-": multilineItemRule,
   },

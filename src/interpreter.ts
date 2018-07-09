@@ -91,18 +91,21 @@ export default class Interpreter {
     return rule;
   }
 
-  public splitTokens(
+  public splitTokensWith(
     rule: Rule,
     tokens: ContentToken[],
     state: RuleState,
-    predicate: (ContentToken) => any,
+    predicate: (
+      prev: ContentToken | undefined,
+      next: ContentToken,
+      state: RuleState,
+    ) => boolean,
   ): [ContentToken[], ContentToken[]] {
-    const before: ContentToken[] = [];
     let beginCount = 0;
-    let found = -1;
+    let split = -1;
     for (const [i, token] of tokens.entries()) {
-      if (beginCount <= 0 && predicate(token)) {
-        found = i;
+      if (beginCount <= 0 && !predicate(tokens[i - 1], token, state)) {
+        split = i;
         break;
       } else {
         if (token.type === "text") {
@@ -116,11 +119,12 @@ export default class Interpreter {
           }
           state = rule1.nextState(state, token);
         }
-        before.push(token);
       }
     }
-    const after = found === -1 ? [] : tokens.slice(found);
-    return [before, after];
+    if (split === -1) {
+      return [tokens, []];
+    }
+    return [tokens.slice(0, split), tokens.slice(split)];
   }
 
   // TODO: figure out why RuleState typechecks :(
@@ -389,11 +393,11 @@ export default class Interpreter {
     state: RuleState,
   ): [TagToken, ContentToken[]] {
     let consumed: ContentToken[];
-    [consumed, tokens] = this.splitTokens(
+    [consumed, tokens] = this.splitTokensWith(
       rule,
       tokens,
       state,
-      (t) => !rule.consume(t, state),
+      rule.consume.bind(rule),
     );
     if (consumed.length) {
       const group = createImplicitGroup(consumed);
