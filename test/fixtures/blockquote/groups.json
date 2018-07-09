@@ -6,15 +6,20 @@
     "groups": [
       {
         "type": "group",
-        "text": " blockquote",
+        "text": " blockquote\n",
         "contents": [
           {
             "type": "text",
             "text": " blockquote",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " blockquote",
+        "rawContents": " blockquote\n",
         "implicit": true
       },
       {
@@ -23,18 +28,13 @@
         "contents": [
           {
             "type": "tag",
-            "text": " blockquote",
+            "text": " blockquote\n",
             "name": "blockquote",
             "groups": [
               {
                 "type": "group",
-                "text": "\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
+                "text": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
                 "contents": [
-                  {
-                    "type": "text",
-                    "text": "\n",
-                    "newline": true
-                  },
                   {
                     "type": "text",
                     "text": "This is a very ",
@@ -97,7 +97,7 @@
                     "implicit": false
                   }
                 ],
-                "rawContents": "\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
+                "rawContents": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
                 "implicit": true
               }
             ],

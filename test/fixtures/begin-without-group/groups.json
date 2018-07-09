@@ -6,13 +6,21 @@
     "groups": [
       {
         "type": "group",
-        "text": "\n  Edge case.\n",
+        "text": "\n",
         "contents": [
           {
             "type": "text",
             "text": "\n",
             "newline": true
-          },
+          }
+        ],
+        "rawContents": "\n",
+        "implicit": true
+      },
+      {
+        "type": "group",
+        "text": "  Edge case.\n",
+        "contents": [
           {
             "type": "text",
             "text": "  Edge case.",
@@ -24,7 +32,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n  Edge case.\n",
+        "rawContents": "  Edge case.\n",
         "implicit": true
       }
     ],

@@ -16,15 +16,20 @@
     "groups": [
       {
         "type": "group",
-        "text": " document",
+        "text": " document\n",
         "contents": [
           {
             "type": "text",
             "text": " document",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " document",
+        "rawContents": " document\n",
         "implicit": true
       },
       {
@@ -33,18 +38,13 @@
         "contents": [
           {
             "type": "tag",
-            "text": " document",
+            "text": " document\n",
             "name": "document",
             "groups": [
               {
                 "type": "group",
-                "text": "\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+                "text": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
                 "contents": [
-                  {
-                    "type": "text",
-                    "text": "\n",
-                    "newline": true
-                  },
                   {
                     "type": "tag",
                     "name": "h1",
@@ -133,7 +133,7 @@
                     "implicit": false
                   }
                 ],
-                "rawContents": "\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+                "rawContents": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
                 "implicit": true
               }
             ],

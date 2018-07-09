@@ -54,7 +54,7 @@ function rearrangeBegin(this: Rule, token, state) {
       this,
       implicitGroup.contents,
       state,
-      (prev, next) => next.type !== "text" || !next.newline,
+      (prev) => prev == null || prev.type !== "text" || !prev.newline,
     );
     if (!refContents.length || !groupContents.length) {
       return token;
