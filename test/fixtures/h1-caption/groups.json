@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\\h1 Not a likely use-case...\n",
         "contents": [
           {
@@ -15,6 +17,8 @@
             "groups": [
               {
                 "type": "group",
+                "implicit": true,
+                "escape": false,
                 "text": " Not a likely use-case...\n",
                 "contents": [
                   {
@@ -28,18 +32,18 @@
                     "newline": true
                   }
                 ],
-                "rawContents": " Not a likely use-case...\n",
-                "implicit": true
+                "rawContents": " Not a likely use-case...\n"
               }
             ],
             "implicit": false
           }
         ],
-        "rawContents": "\\h1 Not a likely use-case...\n",
-        "implicit": true
+        "rawContents": "\\h1 Not a likely use-case...\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " ...but I want to test captions against block rules.\n",
         "contents": [
           {
@@ -53,8 +57,7 @@
             "newline": true
           }
         ],
-        "rawContents": " ...but I want to test captions against block rules.\n",
-        "implicit": true
+        "rawContents": " ...but I want to test captions against block rules.\n"
       }
     ],
     "implicit": false

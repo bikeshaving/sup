@@ -16,6 +16,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " document\n",
         "contents": [
           {
@@ -29,20 +31,24 @@
             "newline": true
           }
         ],
-        "rawContents": " document\n",
-        "implicit": true
+        "rawContents": " document\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
         "contents": [
           {
             "type": "tag",
+            "implicit": true,
             "text": " document\n",
             "name": "document",
             "groups": [
               {
                 "type": "group",
+                "implicit": true,
+                "escape": false,
                 "text": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
                 "contents": [
                   {
@@ -52,6 +58,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Document title\n",
                         "contents": [
                           {
@@ -65,8 +73,7 @@
                             "newline": true
                           }
                         ],
-                        "rawContents": " Document title\n",
-                        "implicit": true
+                        "rawContents": " Document title\n"
                       }
                     ],
                     "implicit": false
@@ -83,6 +90,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": false,
+                        "escape": false,
                         "text": "{sample}",
                         "contents": [
                           {
@@ -90,8 +99,7 @@
                             "text": "sample"
                           }
                         ],
-                        "rawContents": "sample",
-                        "implicit": false
+                        "rawContents": "sample"
                       }
                     ],
                     "implicit": false
@@ -113,6 +121,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Subsection\n",
                         "contents": [
                           {
@@ -126,22 +136,18 @@
                             "newline": true
                           }
                         ],
-                        "rawContents": " Subsection\n",
-                        "implicit": true
+                        "rawContents": " Subsection\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
-                "implicit": true
+                "rawContents": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
               }
-            ],
-            "implicit": true
+            ]
           }
         ],
-        "rawContents": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
-        "implicit": true
+        "rawContents": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
       }
     ],
     "implicit": false
@@ -153,6 +159,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -161,8 +169,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       }
     ],
     "implicit": false
@@ -179,6 +186,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": false,
+        "escape": false,
         "text": "{end}",
         "contents": [
           {
@@ -186,8 +195,7 @@
             "text": "end"
           }
         ],
-        "rawContents": "end",
-        "implicit": false
+        "rawContents": "end"
       }
     ],
     "implicit": false

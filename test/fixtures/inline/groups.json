@@ -11,6 +11,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": false,
+        "escape": false,
         "text": "{b}",
         "contents": [
           {
@@ -18,8 +20,7 @@
             "text": "b"
           }
         ],
-        "rawContents": "b",
-        "implicit": false
+        "rawContents": "b"
       }
     ],
     "implicit": false
@@ -36,6 +37,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": false,
+        "escape": false,
         "text": "{c}",
         "contents": [
           {
@@ -43,8 +46,7 @@
             "text": "c"
           }
         ],
-        "rawContents": "c",
-        "implicit": false
+        "rawContents": "c"
       }
     ],
     "implicit": false

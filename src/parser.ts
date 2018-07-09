@@ -279,6 +279,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     }
     return {
       type: "group",
+      implicit: false,
+      escape: false,
       text: params.input.slice(start.offset, end.offset + 1),
       contents,
       rawContents: contents.length
@@ -289,7 +291,6 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         : "",
       position: { start, end },
       outputs: {},
-      implicit: false,
     };
   }
 
@@ -332,13 +333,14 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       end = getEnd(ctx.EscapeFence[0]);
     }
     return {
-      type: "escapeGroup",
+      type: "group",
+      implicit: false,
+      escape: true,
       text: params.input.slice(start.offset, end.offset + 1),
       contents: contents ? [contents] : [],
       rawContents: contents ? contents.text : "",
       position: { start, end },
       outputs: {},
-      implicit: false,
     };
   }
 }

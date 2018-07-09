@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
         "contents": [
           {
@@ -15,6 +17,8 @@
             "groups": [
               {
                 "type": "group",
+                "implicit": false,
+                "escape": false,
                 "text": "{javascript}",
                 "contents": [
                   {
@@ -22,11 +26,12 @@
                     "text": "javascript"
                   }
                 ],
-                "rawContents": "javascript",
-                "implicit": false
+                "rawContents": "javascript"
               },
               {
-                "type": "escapeGroup",
+                "type": "group",
+                "implicit": false,
+                "escape": true,
                 "text": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
                 "contents": [
                   {
@@ -34,8 +39,7 @@
                     "text": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
                   }
                 ],
-                "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n",
-                "implicit": false
+                "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
               }
             ],
             "implicit": false
@@ -46,11 +50,12 @@
             "newline": true
           }
         ],
-        "rawContents": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
-        "implicit": true
+        "rawContents": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " A simple program\n",
         "contents": [
           {
@@ -64,8 +69,7 @@
             "newline": true
           }
         ],
-        "rawContents": " A simple program\n",
-        "implicit": true
+        "rawContents": " A simple program\n"
       }
     ],
     "implicit": false

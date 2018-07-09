@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " steps\n",
         "contents": [
           {
@@ -19,20 +21,24 @@
             "newline": true
           }
         ],
-        "rawContents": " steps\n",
-        "implicit": true
+        "rawContents": " steps\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
         "contents": [
           {
             "type": "tag",
+            "implicit": true,
             "text": " steps\n",
             "name": "steps",
             "groups": [
               {
                 "type": "group",
+                "implicit": true,
+                "escape": false,
                 "text": "  \\- Item \\b{1}\n  \\- Item 2\n",
                 "contents": [
                   {
@@ -47,6 +53,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item \\b{1}\n  ",
                         "contents": [
                           {
@@ -61,6 +69,8 @@
                             "groups": [
                               {
                                 "type": "group",
+                                "implicit": false,
+                                "escape": false,
                                 "text": "{1}",
                                 "contents": [
                                   {
@@ -68,8 +78,7 @@
                                     "text": "1"
                                   }
                                 ],
-                                "rawContents": "1",
-                                "implicit": false
+                                "rawContents": "1"
                               }
                             ],
                             "implicit": false
@@ -85,8 +94,7 @@
                             "newline": false
                           }
                         ],
-                        "rawContents": " Item \\b{1}\n  ",
-                        "implicit": true
+                        "rawContents": " Item \\b{1}\n  "
                       }
                     ],
                     "implicit": false
@@ -98,6 +106,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item 2\n",
                         "contents": [
                           {
@@ -111,22 +121,18 @@
                             "newline": true
                           }
                         ],
-                        "rawContents": " Item 2\n",
-                        "implicit": true
+                        "rawContents": " Item 2\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "  \\- Item \\b{1}\n  \\- Item 2\n",
-                "implicit": true
+                "rawContents": "  \\- Item \\b{1}\n  \\- Item 2\n"
               }
-            ],
-            "implicit": true
+            ]
           }
         ],
-        "rawContents": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
-        "implicit": true
+        "rawContents": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n"
       }
     ],
     "implicit": false
@@ -138,6 +144,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -146,8 +154,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       }
     ],
     "implicit": false

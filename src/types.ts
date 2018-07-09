@@ -14,7 +14,7 @@ export interface Position {
 }
 
 export interface Token {
-  type: "text" | "tag" | "group" | "escapeGroup";
+  type: "text" | "tag" | "group";
   position: Position;
   text: string;
 }
@@ -26,19 +26,20 @@ export interface TextToken extends Token {
 
 export interface TagToken extends Token {
   type: "tag";
+  implicit: boolean;
   name: string;
   groups: GroupToken[];
-  implicit: boolean;
 }
 
 export type ContentToken = TextToken | TagToken;
 
 export interface GroupToken extends Token {
-  type: "group" | "escapeGroup";
+  type: "group";
+  implicit: boolean;
+  escape: boolean;
   contents: ContentToken[];
   rawContents: string;
   outputs: Record<string, any>;
-  implicit: boolean;
 }
 
 export interface ParseError {

@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " blockquote\n",
         "contents": [
           {
@@ -19,20 +21,24 @@
             "newline": true
           }
         ],
-        "rawContents": " blockquote\n",
-        "implicit": true
+        "rawContents": " blockquote\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
         "contents": [
           {
             "type": "tag",
+            "implicit": true,
             "text": " blockquote\n",
             "name": "blockquote",
             "groups": [
               {
                 "type": "group",
+                "implicit": true,
+                "escape": false,
                 "text": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
                 "contents": [
                   {
@@ -47,6 +53,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": false,
+                        "escape": false,
                         "text": "{important}",
                         "contents": [
                           {
@@ -54,8 +62,7 @@
                             "text": "important"
                           }
                         ],
-                        "rawContents": "important",
-                        "implicit": false
+                        "rawContents": "important"
                       }
                     ],
                     "implicit": false
@@ -77,6 +84,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " This is a second line.\n",
                         "contents": [
                           {
@@ -90,22 +99,18 @@
                             "newline": true
                           }
                         ],
-                        "rawContents": " This is a second line.\n",
-                        "implicit": true
+                        "rawContents": " This is a second line.\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-                "implicit": true
+                "rawContents": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n"
               }
-            ],
-            "implicit": true
+            ]
           }
         ],
-        "rawContents": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-        "implicit": true
+        "rawContents": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n"
       }
     ],
     "implicit": false
@@ -117,6 +122,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -125,8 +132,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       }
     ],
     "implicit": false

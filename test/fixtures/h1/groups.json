@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " Hello\n",
         "contents": [
           {
@@ -19,8 +21,7 @@
             "newline": true
           }
         ],
-        "rawContents": " Hello\n",
-        "implicit": true
+        "rawContents": " Hello\n"
       }
     ],
     "implicit": false

@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\\image{batman.jpg}\n",
         "contents": [
           {
@@ -15,6 +17,8 @@
             "groups": [
               {
                 "type": "group",
+                "implicit": false,
+                "escape": false,
                 "text": "{batman.jpg}",
                 "contents": [
                   {
@@ -22,8 +26,7 @@
                     "text": "batman.jpg"
                   }
                 ],
-                "rawContents": "batman.jpg",
-                "implicit": false
+                "rawContents": "batman.jpg"
               }
             ],
             "implicit": false
@@ -34,11 +37,12 @@
             "newline": true
           }
         ],
-        "rawContents": "\\image{batman.jpg}\n",
-        "implicit": true
+        "rawContents": "\\image{batman.jpg}\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " I am the Batman\n",
         "contents": [
           {
@@ -52,8 +56,7 @@
             "newline": true
           }
         ],
-        "rawContents": " I am the Batman\n",
-        "implicit": true
+        "rawContents": " I am the Batman\n"
       }
     ],
     "implicit": false

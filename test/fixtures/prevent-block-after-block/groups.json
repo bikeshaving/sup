@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\\h2 A header\n",
         "contents": [
           {
@@ -26,8 +28,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\\h2 A header\n",
-        "implicit": true
+        "rawContents": "\\h2 A header\n"
       }
     ],
     "implicit": false

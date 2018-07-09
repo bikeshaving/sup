@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -14,11 +16,12 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "  Edge case.\n",
         "contents": [
           {
@@ -32,8 +35,7 @@
             "newline": true
           }
         ],
-        "rawContents": "  Edge case.\n",
-        "implicit": true
+        "rawContents": "  Edge case.\n"
       }
     ],
     "implicit": false
@@ -45,6 +47,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -53,8 +57,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       }
     ],
     "implicit": false

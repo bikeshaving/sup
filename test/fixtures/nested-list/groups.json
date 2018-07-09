@@ -6,6 +6,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " steps\n",
         "contents": [
           {
@@ -19,20 +21,24 @@
             "newline": true
           }
         ],
-        "rawContents": " steps\n",
-        "implicit": true
+        "rawContents": " steps\n"
       },
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": " steps\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
         "contents": [
           {
             "type": "tag",
+            "implicit": true,
             "text": " steps\n",
             "name": "steps",
             "groups": [
               {
                 "type": "group",
+                "implicit": true,
+                "escape": false,
                 "text": "  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
                 "contents": [
                   {
@@ -47,6 +53,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item 1\n  ",
                         "contents": [
                           {
@@ -65,8 +73,7 @@
                             "newline": false
                           }
                         ],
-                        "rawContents": " Item 1\n  ",
-                        "implicit": true
+                        "rawContents": " Item 1\n  "
                       }
                     ],
                     "implicit": false
@@ -78,6 +85,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item 2\n  ",
                         "contents": [
                           {
@@ -96,8 +105,7 @@
                             "newline": false
                           }
                         ],
-                        "rawContents": " Item 2\n  ",
-                        "implicit": true
+                        "rawContents": " Item 2\n  "
                       }
                     ],
                     "implicit": false
@@ -109,6 +117,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  ",
                         "contents": [
                           {
@@ -133,6 +143,8 @@
                             "groups": [
                               {
                                 "type": "group",
+                                "implicit": true,
+                                "escape": false,
                                 "text": " points\n",
                                 "contents": [
                                   {
@@ -146,20 +158,24 @@
                                     "newline": true
                                   }
                                 ],
-                                "rawContents": " points\n",
-                                "implicit": true
+                                "rawContents": " points\n"
                               },
                               {
                                 "type": "group",
+                                "implicit": true,
+                                "escape": false,
                                 "text": " points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
                                 "contents": [
                                   {
                                     "type": "tag",
+                                    "implicit": true,
                                     "text": " points\n",
                                     "name": "points",
                                     "groups": [
                                       {
                                         "type": "group",
+                                        "implicit": true,
+                                        "escape": false,
                                         "text": "    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
                                         "contents": [
                                           {
@@ -174,6 +190,8 @@
                                             "groups": [
                                               {
                                                 "type": "group",
+                                                "implicit": true,
+                                                "escape": false,
                                                 "text": " Sub-item 1\n    ",
                                                 "contents": [
                                                   {
@@ -192,8 +210,7 @@
                                                     "newline": false
                                                   }
                                                 ],
-                                                "rawContents": " Sub-item 1\n    ",
-                                                "implicit": true
+                                                "rawContents": " Sub-item 1\n    "
                                               }
                                             ],
                                             "implicit": false
@@ -205,6 +222,8 @@
                                             "groups": [
                                               {
                                                 "type": "group",
+                                                "implicit": true,
+                                                "escape": false,
                                                 "text": " Sub-item 2\n  ",
                                                 "contents": [
                                                   {
@@ -223,22 +242,18 @@
                                                     "newline": false
                                                   }
                                                 ],
-                                                "rawContents": " Sub-item 2\n  ",
-                                                "implicit": true
+                                                "rawContents": " Sub-item 2\n  "
                                               }
                                             ],
                                             "implicit": false
                                           }
                                         ],
-                                        "rawContents": "    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
-                                        "implicit": true
+                                        "rawContents": "    \\- Sub-item 1\n    \\- Sub-item 2\n  "
                                       }
-                                    ],
-                                    "implicit": true
+                                    ]
                                   }
                                 ],
-                                "rawContents": " points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  ",
-                                "implicit": true
+                                "rawContents": " points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  "
                               }
                             ],
                             "implicit": false
@@ -250,6 +265,8 @@
                             "groups": [
                               {
                                 "type": "group",
+                                "implicit": true,
+                                "escape": false,
                                 "text": "\n",
                                 "contents": [
                                   {
@@ -258,8 +275,7 @@
                                     "newline": true
                                   }
                                 ],
-                                "rawContents": "\n",
-                                "implicit": true
+                                "rawContents": "\n"
                               }
                             ],
                             "implicit": false
@@ -270,8 +286,7 @@
                             "newline": false
                           }
                         ],
-                        "rawContents": " Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  ",
-                        "implicit": true
+                        "rawContents": " Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  "
                       }
                     ],
                     "implicit": false
@@ -283,6 +298,8 @@
                     "groups": [
                       {
                         "type": "group",
+                        "implicit": true,
+                        "escape": false,
                         "text": " Item 4\n  Item 4 continues\n",
                         "contents": [
                           {
@@ -306,22 +323,18 @@
                             "newline": true
                           }
                         ],
-                        "rawContents": " Item 4\n  Item 4 continues\n",
-                        "implicit": true
+                        "rawContents": " Item 4\n  Item 4 continues\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
-                "implicit": true
+                "rawContents": "  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n"
               }
-            ],
-            "implicit": true
+            ]
           }
         ],
-        "rawContents": " steps\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n",
-        "implicit": true
+        "rawContents": " steps\n  \\- Item 1\n  \\- Item 2\n  \\- Item 3\n  \\list points\n    \\- Sub-item 1\n    \\- Sub-item 2\n  \\end\n  \\- Item 4\n  Item 4 continues\n"
       }
     ],
     "implicit": false
@@ -333,6 +346,8 @@
     "groups": [
       {
         "type": "group",
+        "implicit": true,
+        "escape": false,
         "text": "\n",
         "contents": [
           {
@@ -341,8 +356,7 @@
             "newline": true
           }
         ],
-        "rawContents": "\n",
-        "implicit": true
+        "rawContents": "\n"
       }
     ],
     "implicit": false
