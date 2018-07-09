@@ -28,6 +28,16 @@ export const defaultRule: PartialRule = {
     };
   },
   nextState(state, token) {
+    if (this.type === "main") {
+      let truncate = {};
+      for (const outputName of Object.keys(this.outputs)) {
+        truncate = {
+          ...truncate,
+          [outputName]: this.outputs[outputName].truncate,
+        };
+      }
+      state = { ...state, truncate };
+    }
     return {
       ...state,
       midBlock: this.type === "inline",

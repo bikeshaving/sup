@@ -197,9 +197,9 @@ export default class Interpreter {
   protected interpretTokens(
     rule: Rule = this.rootRule,
     tokens: ContentToken[],
-    state: RuleState,
     parentState: RuleState,
-  ): [Record<string, any>, RuleState] {
+    state: RuleState,
+  ): [Record<string, any>, RuleState, RuleState] {
     let blocks: Block[] = [
       { outputs: cloneDeep(this.initial), contents: [], rawContents: "" },
     ];
@@ -214,37 +214,31 @@ export default class Interpreter {
       /* istanbul ignore else */
       if (token.type === "text") {
         blocks = this.interpretTextToken(rule, token, blocks, state);
+        parentState = rule.textState(parentState, token);
         state = rule.textState(state, token);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
         [token, tokens] = this.group(childRule, token, tokens, state);
-        [blocks, state] = this.interpretTagToken(
+        [blocks, parentState, state] = this.interpretTagToken(
           childRule,
           token,
           blocks,
+          parentState,
           state,
         );
+        parentState = childRule.nextState(parentState, token);
+        state = childRule.nextState(state, token);
         // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
         if (rule === this.rootRule && state.truncate != null) {
-          const truncate = cloneDeep(state.truncate);
-          for (const [outputName, truncateType] of Object.entries(
-            state.truncate,
-          )) {
+          let truncate = state.truncate;
+          for (const [outputName, truncateType] of Object.entries(truncate)) {
             if (truncateType === "beforeMain") {
-              truncate[outputName] = undefined;
+              truncate = { ...truncate, [outputName]: undefined };
             } else if (truncateType === "aroundMain") {
-              truncate[outputName] = "afterMain";
+              truncate = { ...truncate, [outputName]: "afterMain" };
             }
           }
           state = { ...state, truncate };
-        }
-        parentState = childRule.nextState(parentState, token);
-        if (childRule.type === "main") {
-          parentState = { ...parentState, truncate: {} };
-          for (const outputName of Object.keys(this.initial)) {
-            parentState.truncate[outputName] =
-              childRule.outputs[outputName].truncate;
-          }
         }
       } else {
         const neverToken: never = token;
@@ -253,7 +247,7 @@ export default class Interpreter {
     }
 
     const outputs = this.joinBlocks(rule, blocks);
-    return [outputs, parentState];
+    return [outputs, parentState, state];
   }
 
   protected interpretTextToken(
@@ -303,8 +297,9 @@ export default class Interpreter {
     rule: Rule,
     token: TagToken,
     blocks: Block[],
+    parentState: RuleState,
     state: RuleState,
-  ): [Block[], RuleState] {
+  ): [Block[], RuleState, RuleState] {
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
     const currentTruncate = state.truncate;
     token = {
@@ -312,11 +307,11 @@ export default class Interpreter {
       groups: token.groups.map((group) => {
         let outputs;
         // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
-        [outputs, state] = this.interpretTokens(
+        [outputs, parentState, state] = this.interpretTokens(
           rule,
           group.contents,
+          parentState,
           rule.childState(state, token),
-          state,
         );
         return { ...group, outputs };
       }),
@@ -383,7 +378,7 @@ export default class Interpreter {
         rawContents: "",
       });
     }
-    return [blocks, state];
+    return [blocks, parentState, state];
   }
 
   protected group(

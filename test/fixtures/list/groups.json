@@ -1,0 +1,155 @@
+[
+  {
+    "type": "tag",
+    "name": "list",
+    "text": "\\list",
+    "groups": [
+      {
+        "type": "group",
+        "text": " steps\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": " steps",
+            "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": " steps\n",
+        "implicit": true
+      },
+      {
+        "type": "group",
+        "text": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
+        "contents": [
+          {
+            "type": "tag",
+            "text": " steps\n",
+            "name": "steps",
+            "groups": [
+              {
+                "type": "group",
+                "text": "  \\- Item \\b{1}\n  \\- Item 2\n",
+                "contents": [
+                  {
+                    "type": "text",
+                    "text": "  ",
+                    "newline": false
+                  },
+                  {
+                    "type": "tag",
+                    "name": "-",
+                    "text": "\\-",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "text": " Item \\b{1}\n  ",
+                        "contents": [
+                          {
+                            "type": "text",
+                            "text": " Item ",
+                            "newline": false
+                          },
+                          {
+                            "type": "tag",
+                            "name": "b",
+                            "text": "\\b",
+                            "groups": [
+                              {
+                                "type": "group",
+                                "text": "{1}",
+                                "contents": [
+                                  {
+                                    "type": "text",
+                                    "text": "1"
+                                  }
+                                ],
+                                "rawContents": "1",
+                                "implicit": false
+                              }
+                            ],
+                            "implicit": false
+                          },
+                          {
+                            "type": "text",
+                            "text": "\n",
+                            "newline": true
+                          },
+                          {
+                            "type": "text",
+                            "text": "  ",
+                            "newline": false
+                          }
+                        ],
+                        "rawContents": " Item \\b{1}\n  ",
+                        "implicit": true
+                      }
+                    ],
+                    "implicit": false
+                  },
+                  {
+                    "type": "tag",
+                    "name": "-",
+                    "text": "\\-",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "text": " Item 2\n",
+                        "contents": [
+                          {
+                            "type": "text",
+                            "text": " Item 2",
+                            "newline": false
+                          },
+                          {
+                            "type": "text",
+                            "text": "\n",
+                            "newline": true
+                          }
+                        ],
+                        "rawContents": " Item 2\n",
+                        "implicit": true
+                      }
+                    ],
+                    "implicit": false
+                  }
+                ],
+                "rawContents": "  \\- Item \\b{1}\n  \\- Item 2\n",
+                "implicit": true
+              }
+            ],
+            "implicit": true
+          }
+        ],
+        "rawContents": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
+        "implicit": true
+      }
+    ],
+    "implicit": false
+  },
+  {
+    "type": "tag",
+    "name": "end",
+    "text": "\\end",
+    "groups": [
+      {
+        "type": "group",
+        "text": "\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\n",
+        "implicit": true
+      }
+    ],
+    "implicit": false
+  }
+]
