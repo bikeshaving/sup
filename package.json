@@ -5,7 +5,7 @@
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
-    "watch": "nodemon -i ./lib --ext js,ts,tsx,json,sup,txt,html --exec",
+    "watch": "nodemon --ignore ./lib --delay 2 --ext js,ts,tsx,json,sup,txt,html --exec",
     "clean": "shx rm -rf ./lib",
     "typecheck": "tsc",
     "build": "babel src --out-dir ./lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
