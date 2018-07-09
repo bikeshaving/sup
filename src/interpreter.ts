@@ -77,7 +77,7 @@ export default class Interpreter {
     this.rules = this.prepareRules(merge(this.rules, rules));
   }
 
-  public getRule(name, state): Rule {
+  public getRule(name: string, state: RuleState): Rule {
     let rules = this.rules;
     for (const parent of state.path) {
       rules = { ...rules, ...rules[parent].childRules };
@@ -147,6 +147,7 @@ export default class Interpreter {
   protected completeRule(
     partialRule: PartialRule = {},
     baseRule: Rule = this.defaultRule,
+    state: RuleState = this.initialState,
   ): Rule {
     const rule = cloneRule(baseRule);
     for (const key of Object.keys(partialRule)) {
@@ -179,7 +180,8 @@ export default class Interpreter {
       for (const [name, childRule] of Object.entries(partialRule.childRules)) {
         rule.childRules[name] = this.completeRule(
           childRule,
-          rule.childRules[name],
+          this.getRule(name, state),
+          { ...state, path: [...state.path, name] },
         );
       }
     }
