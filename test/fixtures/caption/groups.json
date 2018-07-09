@@ -39,23 +39,23 @@
       },
       {
         "type": "group",
-        "text": " I am the Batman",
+        "text": " I am the Batman\n",
         "contents": [
           {
             "type": "text",
             "text": " I am the Batman",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " I am the Batman",
+        "rawContents": " I am the Batman\n",
         "implicit": true
       }
     ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   }
 ]

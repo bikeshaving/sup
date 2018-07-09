@@ -28,10 +28,10 @@ export const defaultRule: PartialRule = {
           return block.outputs.html;
         }
         const children = block.outputs.html.trim();
-        if (children) {
-          return `<p>${children}</p>`;
+        if (!children) {
+          return "";
         }
-        return "";
+        return `<p>${children}</p>`;
       },
       join(a, b) {
         return a + b;
@@ -54,7 +54,11 @@ const h1Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h1>${block.outputs.html.trim()}</h1>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h1>${children}</h1>`;
       },
     },
   },
@@ -64,7 +68,11 @@ const h2Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h2>${block.outputs.html.trim()}</h2>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h2>${children}</h2>`;
       },
     },
   },
@@ -74,7 +82,11 @@ const h3Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h3>${block.outputs.html.trim()}</h3>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h3>${children}</h3>`;
       },
     },
   },
@@ -84,7 +96,11 @@ const h4Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h4>${block.outputs.html.trim()}</h4>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h4>${children}</h4>`;
       },
     },
   },
@@ -94,7 +110,11 @@ const h5Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h5>${block.outputs.html.trim()}</h5>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h5>${children}</h5>`;
       },
     },
   },
@@ -104,7 +124,11 @@ const h6Rule: PartialRule = {
   outputs: {
     html: {
       block(block) {
-        return `<h6>${block.outputs.html.trim()}</h6>`;
+        const children = block.outputs.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<h6>${children}</h6>`;
       },
     },
   },

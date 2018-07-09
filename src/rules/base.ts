@@ -9,7 +9,10 @@ import {
 export const defaultRule: PartialRule = {
   type: "inline",
   consume(prev, next) {
-    return this.type !== "inline" && (next.type !== "text" || !next.newline);
+    return (
+      this.type !== "inline" &&
+      (prev == null || prev.type !== "text" || !prev.newline)
+    );
   },
   childState(state, token) {
     return {

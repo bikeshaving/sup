@@ -247,13 +247,22 @@
                             "type": "tag",
                             "name": "end",
                             "text": "\\end",
-                            "groups": [],
+                            "groups": [
+                              {
+                                "type": "group",
+                                "text": "\n",
+                                "contents": [
+                                  {
+                                    "type": "text",
+                                    "text": "\n",
+                                    "newline": true
+                                  }
+                                ],
+                                "rawContents": "\n",
+                                "implicit": true
+                              }
+                            ],
                             "implicit": false
-                          },
-                          {
-                            "type": "text",
-                            "text": "\n",
-                            "newline": true
                           },
                           {
                             "type": "text",
@@ -321,12 +330,21 @@
     "type": "tag",
     "name": "end",
     "text": "\\end",
-    "groups": [],
+    "groups": [
+      {
+        "type": "group",
+        "text": "\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\n",
+        "implicit": true
+      }
+    ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   }
 ]

@@ -6,24 +6,24 @@
     "groups": [
       {
         "type": "group",
-        "text": " Hello",
+        "text": " Hello\n",
         "contents": [
           {
             "type": "text",
             "text": " Hello",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " Hello",
+        "rawContents": " Hello\n",
         "implicit": true
       }
     ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   },
   {
     "type": "text",

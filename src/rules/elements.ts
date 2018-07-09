@@ -55,17 +55,11 @@ export const defaultRule: ElementRule = {
         if (block.name != null) {
           return block.outputs.elements;
         }
-        const elements = trim(block.outputs.elements);
-        if (elements.length) {
-          return [
-            {
-              type: "__line__",
-              props: {},
-              children: elements,
-            },
-          ];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
         }
-        return [];
+        return [{ type: "__line__", props: {}, children }];
       },
       join(a, b) {
         return a.concat(b);
@@ -88,7 +82,11 @@ const h1Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h1", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h1", children }];
       },
     },
   },
@@ -98,7 +96,11 @@ const h2Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h2", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h2", children }];
       },
     },
   },
@@ -108,7 +110,11 @@ const h3Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h3", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h3", children }];
       },
     },
   },
@@ -118,7 +124,11 @@ const h4Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h4", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h4", children }];
       },
     },
   },
@@ -128,7 +138,11 @@ const h5Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h5", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h5", children }];
       },
     },
   },
@@ -138,7 +152,11 @@ const h6Rule: ElementRule = {
   outputs: {
     elements: {
       block(block) {
-        return [{ type: "h6", children: trim(block.outputs.elements) }];
+        const children = trim(block.outputs.elements);
+        if (!children.length) {
+          return [];
+        }
+        return [{ type: "h6", children }];
       },
     },
   },
@@ -305,24 +323,14 @@ const pointsRule: ElementRule = {
           return [];
         }
         const children = trim(groups[groups.length - 1].outputs.elements);
-        return [
-          {
-            type: "points",
-            children,
-          },
-        ];
+        return [{ type: "points", children }];
       },
       block(block) {
         const children = trim(block.outputs.elements);
         if (!children.length) {
           return [];
         }
-        return [
-          {
-            type: "item",
-            children,
-          },
-        ];
+        return [{ type: "item", children }];
       },
     },
   },

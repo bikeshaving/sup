@@ -25,10 +25,10 @@ export const defaultRule: PartialRule = {
       },
       block(block) {
         const children = block.outputs.text.trim();
-        if (children) {
-          return children + "\n";
+        if (!children) {
+          return "";
         }
-        return "";
+        return children + "\n";
       },
       join(a, b) {
         return a + b;

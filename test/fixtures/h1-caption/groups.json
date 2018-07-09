@@ -15,24 +15,24 @@
             "groups": [
               {
                 "type": "group",
-                "text": " Not a likely use-case...",
+                "text": " Not a likely use-case...\n",
                 "contents": [
                   {
                     "type": "text",
                     "text": " Not a likely use-case...",
                     "newline": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n",
+                    "newline": true
                   }
                 ],
-                "rawContents": " Not a likely use-case...",
+                "rawContents": " Not a likely use-case...\n",
                 "implicit": true
               }
             ],
             "implicit": false
-          },
-          {
-            "type": "text",
-            "text": "\n",
-            "newline": true
           }
         ],
         "rawContents": "\\h1 Not a likely use-case...\n",
@@ -40,23 +40,23 @@
       },
       {
         "type": "group",
-        "text": " ...but I want to test captions against block rules.",
+        "text": " ...but I want to test captions against block rules.\n",
         "contents": [
           {
             "type": "text",
             "text": " ...but I want to test captions against block rules.",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " ...but I want to test captions against block rules.",
+        "rawContents": " ...but I want to test captions against block rules.\n",
         "implicit": true
       }
     ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   }
 ]

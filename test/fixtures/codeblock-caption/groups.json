@@ -51,23 +51,23 @@
       },
       {
         "type": "group",
-        "text": " A simple program",
+        "text": " A simple program\n",
         "contents": [
           {
             "type": "text",
             "text": " A simple program",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": " A simple program",
+        "rawContents": " A simple program\n",
         "implicit": true
       }
     ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   }
 ]

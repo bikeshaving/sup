@@ -6,7 +6,7 @@
     "groups": [
       {
         "type": "group",
-        "text": "\\h2 A header",
+        "text": "\\h2 A header\n",
         "contents": [
           {
             "type": "tag",
@@ -19,17 +19,17 @@
             "type": "text",
             "text": " A header",
             "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
           }
         ],
-        "rawContents": "\\h2 A header",
+        "rawContents": "\\h2 A header\n",
         "implicit": true
       }
     ],
     "implicit": false
-  },
-  {
-    "type": "text",
-    "text": "\n",
-    "newline": true
   }
 ]

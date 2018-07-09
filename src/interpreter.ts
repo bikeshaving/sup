@@ -289,7 +289,7 @@ export default class Interpreter {
       };
     }
     blocks.push(block);
-    if (token.newline && rule.type !== "inline") {
+    if (token.newline && ["multiblock", "main"].includes(rule.type)) {
       blocks.push({
         outputs: cloneDeep(this.initial),
         contents: [],
