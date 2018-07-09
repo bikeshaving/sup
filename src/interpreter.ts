@@ -114,7 +114,7 @@ export default class Interpreter {
           } else if (rule1.type === "end") {
             beginCount = Math.max(0, beginCount - 1);
           }
-          state = rule.nextState(state, token);
+          state = rule1.nextState(state, token);
         }
         before.push(token);
       }
