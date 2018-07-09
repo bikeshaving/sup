@@ -2,9 +2,9 @@ import { createToken, Lexer, Parser } from "chevrotain";
 import {
   ContentToken,
   GroupToken,
-  Location,
   ParseError,
   ParseResult,
+  Point,
   Position,
   TagToken,
   TextToken,
@@ -189,7 +189,7 @@ class SupParser extends Parser {
 
 const parser = new SupParser([]);
 
-function getStart(token): Location {
+function getStart(token): Point {
   return {
     offset: token.startOffset,
     line: token.startLine - 1,
@@ -197,7 +197,7 @@ function getStart(token): Location {
   };
 }
 
-function getEnd(token): Location {
+function getEnd(token): Point {
   return {
     offset: token.endOffset,
     line: token.endLine - 1,

@@ -60,7 +60,7 @@ export default class Interpreter {
   public invalidRule: Rule;
   public rootRule: Rule;
 
-  protected initialState: RuleState = {
+  protected readonly initialState: RuleState = {
     midBlock: false,
     path: [],
   };

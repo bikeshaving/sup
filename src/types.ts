@@ -1,15 +1,16 @@
 // NOTE: Is this circular dependency okay?
 import Interpreter from "./interpreter";
 
-export interface Location {
+export interface Point {
   offset: number;
   line: number;
   column: number;
 }
 
 export interface Position {
-  start: Location;
-  end: Location;
+  start: Point;
+  end: Point;
+  indent?: number;
 }
 
 export interface Token {
