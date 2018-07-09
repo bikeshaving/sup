@@ -53,11 +53,11 @@ export interface ParseResult {
 }
 
 export interface RuleState extends Record<string, any> {
-  midBlock: boolean;
+  midline: boolean;
   path: string[];
 }
 
-export interface Block {
+export interface Line {
   name?: string;
   contents: ContentToken[];
   rawContents: string;
@@ -66,8 +66,8 @@ export interface Block {
 
 type ruleType =
   | "inline"
-  | "block"
-  | "multiblock"
+  | "line"
+  | "multiline"
   | "revision"
   | "begin"
   | "end"
@@ -122,6 +122,6 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(this: Rule, token: TagToken, state: RuleState): U;
   text(this: Rule, token: TextToken, state: RuleState): U;
-  block(this: Rule, block: Block, i: number): U;
+  line(this: Rule, line: Line, i: number): U;
   join(this: Rule, output1: T, output2: U): T;
 }

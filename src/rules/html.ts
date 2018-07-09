@@ -23,11 +23,11 @@ export const defaultRule: PartialRule = {
           .replace(">", "&gt;")
           .replace('"', "&quot;");
       },
-      block(block) {
-        if (block.name != null) {
-          return block.outputs.html;
+      line(line) {
+        if (line.name != null) {
+          return line.outputs.html;
         }
-        const children = block.outputs.html.trim();
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -53,8 +53,8 @@ const endRule: PartialRule = {
 const h1Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -67,8 +67,8 @@ const h1Rule: PartialRule = {
 const h2Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -81,8 +81,8 @@ const h2Rule: PartialRule = {
 const h3Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -95,8 +95,8 @@ const h3Rule: PartialRule = {
 const h4Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -109,8 +109,8 @@ const h4Rule: PartialRule = {
 const h5Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -123,8 +123,8 @@ const h5Rule: PartialRule = {
 const h6Rule: PartialRule = {
   outputs: {
     html: {
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -258,8 +258,8 @@ const stepsRule: PartialRule = {
         const children = groups[groups.length - 1].outputs.html.trim();
         return `<ol>${children}</ol>`;
       },
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -280,8 +280,8 @@ const pointsRule: PartialRule = {
         const children = groups[groups.length - 1].outputs.html.trim();
         return `<ul>${children}</ul>`;
       },
-      block(block) {
-        const children = block.outputs.html.trim();
+      line(line) {
+        const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
@@ -334,8 +334,8 @@ const codeblockRule: PartialRule = {
         const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
-      block(block) {
-        return block.outputs.html.replace(/^\n/, "");
+      line(line) {
+        return line.outputs.html.replace(/^\n/, "");
       },
     },
   },

@@ -18,13 +18,13 @@ export const defaultRule: PartialRule = {
     return {
       ...state,
       path: [...state.path, token.name],
-      midBlock: !["multiblock", "main", "begin"].includes(this.type),
+      midline: !["multiline", "begin", "main"].includes(this.type),
     };
   },
   textState(state, token) {
     return {
       ...state,
-      midBlock: (!!token.text.trim() || state.midBlock) && !token.newline,
+      midline: (!!token.text.trim() || state.midline) && !token.newline,
     };
   },
   nextState(state, token) {
@@ -40,7 +40,7 @@ export const defaultRule: PartialRule = {
     }
     return {
       ...state,
-      midBlock: this.type === "inline",
+      midline: this.type === "inline",
     };
   },
 };
@@ -75,7 +75,7 @@ function rearrangeBegin(this: Rule, token, state) {
   const childTagName = childTagRef.rawContents.trim();
   const childRule = this.interpreter.getRule(childTagName, state);
   const childGroups = groups.slice(1).concat(implicitGroup);
-  if (childRule.type === "multiblock" || childRule.type === "main") {
+  if (childRule.type === "multiline" || childRule.type === "main") {
     const childTag = createImplicitTag(childTagName, childGroups, childTagRef);
     const group = createImplicitGroup([childTag]);
     token = { ...token, groups: [childTagRef, group] };
@@ -98,7 +98,7 @@ const describeRule: PartialRule = {
 };
 
 const multilineItemRule: PartialRule = {
-  type: "multiblock",
+  type: "multiline",
   consume(prev, next, state) {
     return (
       next.type !== "tag" || this.interpreter.getRule(next.name, state) !== this
@@ -124,31 +124,31 @@ const documentRule: PartialRule = {
 };
 
 const h1Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const h2Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const h3Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const h4Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const h5Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const h6Rule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const hrRule: PartialRule = {
-  type: "block",
+  type: "line",
 };
 
 const strongRule: PartialRule = {
@@ -176,15 +176,15 @@ const captionRule: PartialRule = {
 };
 
 const stepsRule: PartialRule = {
-  type: "multiblock",
+  type: "multiline",
 };
 
 const pointsRule: PartialRule = {
-  type: "multiblock",
+  type: "multiline",
 };
 
 const blockquoteRule: PartialRule = {
-  type: "multiblock",
+  type: "multiline",
 };
 
 const codeRule: PartialRule = {
@@ -192,7 +192,7 @@ const codeRule: PartialRule = {
 };
 
 const codeblockRule: PartialRule = {
-  type: "block",
+  type: "line",
   consume() {
     return false;
   },

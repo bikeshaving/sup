@@ -27,8 +27,8 @@ export const defaultRule: PartialRule = {
       text() {
         return null;
       },
-      block(block) {
-        return block.outputs.errors;
+      line(line) {
+        return line.outputs.errors;
       },
       join(a, b) {
         return b != null ? a.concat(b) : a;
@@ -46,7 +46,7 @@ const beginRule: PartialRule = {
         const childTagName = childTagRef && childTagRef.rawContents.trim();
         if (childTagName) {
           const childRule = this.interpreter.getRule(childTagName, state);
-          if (childRule.type !== "multiblock" && childRule.type !== "main") {
+          if (childRule.type !== "multiline" && childRule.type !== "main") {
             errors.push({
               message: `"${childTagName}" cannot be used with "${token.name}"`,
               position: childTagRef.position,
