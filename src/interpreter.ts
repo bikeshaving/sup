@@ -1,4 +1,4 @@
-import { cloneDeep, cloneDeepWith, merge } from "lodash";
+import { clone, cloneDeep, cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
@@ -70,7 +70,7 @@ export default class Interpreter {
   }
 
   public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
-    this.initial = { ...cloneDeep(this.initial), ...cloneDeep(initial) };
+    this.initial = merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.invalidRule = cloneRule(this.defaultRule);
     this.rootRule = { ...cloneRule(this.defaultRule), type: "multiline" };
@@ -150,39 +150,39 @@ export default class Interpreter {
     state: RuleState = this.initialState,
   ): Rule {
     const rule = cloneRule(baseRule);
-    for (const key of Object.keys(partialRule)) {
-      if (
-        key !== "outputs" &&
-        key !== "childRules" &&
-        partialRule[key] !== undefined
-      ) {
-        rule[key] = partialRule[key];
-      }
-    }
-    if (partialRule.outputs) {
-      for (const [outputName, partialOutputBuilder] of Object.entries(
-        partialRule.outputs,
-      )) {
-        const outputBuilder = rule.outputs[outputName]
-          ? { ...rule.outputs[outputName] }
-          : { ...noopOutputBuilder };
-        for (const [methodName, method] of Object.entries(
-          partialOutputBuilder,
-        )) {
-          if (method !== undefined) {
-            outputBuilder[methodName] = method;
-          }
+    for (const [key, value] of Object.entries(partialRule)) {
+      if (value !== undefined) {
+        switch (key) {
+          case "outputs":
+            for (const [outputName, partialOutputBuilder] of Object.entries(
+              value,
+            )) {
+              const outputBuilder = rule.outputs[outputName]
+                ? clone(rule.outputs[outputName])
+                : clone(noopOutputBuilder);
+              for (const [methodName, method] of Object.entries(
+                partialOutputBuilder,
+              )) {
+                if (method !== undefined) {
+                  outputBuilder[methodName] = method;
+                }
+              }
+              rule.outputs[outputName] = outputBuilder;
+            }
+            break;
+          case "childRules":
+            for (const [name, childRule] of Object.entries(value)) {
+              rule.childRules[name] = this.completeRule(
+                childRule,
+                this.getRule(name, state),
+                { ...state, path: [...state.path, name] },
+              );
+            }
+            break;
+          default:
+            rule[key] = value;
+            break;
         }
-        rule.outputs[outputName] = outputBuilder;
-      }
-    }
-    if (partialRule.childRules) {
-      for (const [name, childRule] of Object.entries(partialRule.childRules)) {
-        rule.childRules[name] = this.completeRule(
-          childRule,
-          this.getRule(name, state),
-          { ...state, path: [...state.path, name] },
-        );
       }
     }
     return rule;
@@ -191,7 +191,10 @@ export default class Interpreter {
   protected prepareRules(rules: PartialRuleMap): RuleMap {
     let preparedRules = {};
     for (const [name, rule] of Object.entries(rules)) {
-      preparedRules = { ...preparedRules, [name]: this.completeRule(rule) };
+      preparedRules = {
+        ...preparedRules,
+        [name]: this.completeRule(rule),
+      };
     }
     return preparedRules;
   }
