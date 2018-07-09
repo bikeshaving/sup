@@ -91,12 +91,6 @@ const beginRule: PartialRule = {
   rearrange: rearrangeBegin,
 };
 
-const describeRule: PartialRule = {
-  type: "begin",
-  consume: consumeBegin,
-  rearrange: rearrangeBegin,
-};
-
 const multilineItemRule: PartialRule = {
   type: "multiline",
   consume(prev, next, state) {
@@ -221,7 +215,6 @@ export const escapeRules: PartialRuleMap = {
 
 export const rules: PartialRuleMap = {
   begin: beginRule,
-  describe: describeRule,
   list: listRule,
   end: endRule,
   document: documentRule,
