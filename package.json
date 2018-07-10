@@ -18,8 +18,7 @@
   },
   "dependencies": {
     "chevrotain": "^3.7.0",
-    "lodash": "^4.17.10",
-    "react": "^16.4.1"
+    "lodash": "^4.17.10"
   },
   "devDependencies": {
     "@babel/cli": "7.0.0-beta.51",
@@ -28,7 +27,6 @@
     "@babel/plugin-proposal-numeric-separator": "^7.0.0-beta.51",
     "@babel/polyfill": "7.0.0-beta.51",
     "@babel/preset-env": "7.0.0-beta.51",
-    "@babel/preset-react": "^7.0.0-beta.51",
     "@babel/preset-typescript": "^7.0.0-beta.51",
     "@babel/register": "7.0.0-beta.51",
     "@types/mocha": "^5.2.4",
