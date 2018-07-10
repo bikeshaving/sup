@@ -25,13 +25,13 @@ export const defaultRule: PartialRule = {
       },
       line(line) {
         if (line.name != null) {
-          return line.outputs.html;
+          return line.outputs.html + "\n";
         }
         const children = line.outputs.html.trim();
         if (!children) {
           return "";
         }
-        return `<p>${children}</p>`;
+        return `<p>${children}</p>\n`;
       },
       join(a, b) {
         return a + b;

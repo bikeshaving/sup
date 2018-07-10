@@ -99,7 +99,6 @@ function createFixtureTests(dirname, rootDirname) {
       let html;
       try {
         html = fs.readFileSync(htmlPath, "utf8");
-        html = html.replace(/\n$/, "");
       } catch (err) {
         html = interpreter.interpret(input).html;
         fs.writeFileSync(htmlPath, html);
