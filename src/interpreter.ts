@@ -306,7 +306,7 @@ export default class Interpreter {
     state: RuleState,
   ): [Line[], RuleState, RuleState] {
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
-    const currentTruncate = state.truncate;
+    const initialTruncate = state.truncate;
     token = {
       ...token,
       groups: token.groups.map((group) => {
@@ -357,8 +357,8 @@ export default class Interpreter {
     }
     for (const [outputName, output] of Object.entries(line.outputs)) {
       if (
-        currentTruncate != null &&
-        ["aroundMain", "afterMain"].includes(currentTruncate[outputName])
+        initialTruncate != null &&
+        ["aroundMain", "afterMain"].includes(initialTruncate[outputName])
       ) {
         continue;
       }
