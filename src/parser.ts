@@ -192,16 +192,16 @@ const parser = new SupParser([]);
 function getStart(token): Point {
   return {
     offset: token.startOffset,
-    line: token.startLine - 1,
-    column: token.startColumn - 1,
+    line: token.startLine,
+    column: token.startColumn,
   };
 }
 
 function getEnd(token): Point {
   return {
     offset: token.endOffset,
-    line: token.endLine - 1,
-    column: token.endColumn - 1,
+    line: token.endLine,
+    column: token.endColumn,
   };
 }
 
@@ -348,14 +348,14 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
 function formatLexerError(error): ParseError {
   const start = {
     offset: error.offset,
-    line: error.line - 1,
-    column: error.column - 1,
+    line: error.line,
+    column: error.column,
   };
   const end = {
     offset: error.offset + error.length,
-    // NOTE: This is wrong if lexer errors can span multiple lines
-    line: error.line - 1,
-    column: error.column + error.length - 1,
+    // TODO: figure out if lexer errors can span multiple lines.
+    line: error.line,
+    column: error.column + error.length,
   };
   return {
     message: error.message,
