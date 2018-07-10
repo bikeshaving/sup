@@ -1,96 +1,47 @@
 \title The Sup Markup Language
-\author Brian Kim
 
 \begin document
 
-\h1 Design philosophy
-The following describes the philosophies behind the markup language \b{sup}, as in simple markup language. It is meant to be a replacement for markup languages like markdown, wikitext and html, designed for extensibility, ease-of-use and portability.
+\h1 SUP (Simple markUP language)
+An extensible, human-friendly markup language.
 
-\h2 Extensible
-The basic building block is the tag. A tag begins with a backslash \code|\|, followed by a word, and any number of groups delimited by opening and closing brackets (\code|{| and \code|}|).
+\h2 Overview
+Sup is a lightweight markup language designed to allow non-technical people to write multimedia-rich, interactive documents. It is about as easy to learn as punctuation. Sup can be used to produce any type of output, including html and json, and the API can be extended by developers to interpret domain-specific markup.
 
-\h2 Asymmetry
-One failing of many lightweight markup languages is the requirement for opening and closing tags to be symmetric. For instance, every \code|<b>| tag in html must be followed by a closing \code|</b>|. This means that valid markup must be well-formed, or in other words a nested element must be closed before the enclosing element is closed. By using asymmetric opening and closing tags, we make ill-formed nesting impossible and brackets can be moved arbitrarily so long as they are balanced.
+\h2 Syntax
+A Sup document is composed of tags and groups. Tags start with a backslash (\code|\|), continue with a self-descriptive word, and can be followed by any number of groups delimited by braces (\code|{|,\code|}|). For example:
 
-\h2 Simplicity
-Sup is not Turing complete. For normal use, the special characters are \code|\|, \code|{|, \code|}| and this cannot be changed by means of special commands. For embedding other languages which might use those characters, like programming langauges, backticks (\code|| | ||) are used in a way similar to markdown.
+\codeblock{sup}|||
+The last word of this sentence is \b{bold}.
+\link{http://example.com}{This sentence is a link.}
+|||
 
-For example:
-\codeblock{sup}||||
-The last word of this sentence begins with a \code|\backslash|.
+Tags and groups are used to mark and delimit text which should produce output different from regular text.
 
-The following is an inline math equation escaped and prefixed. \katex|2 + 2 = 4 - 1 = 3| Quick maffs.
+The standard sup interpreter also allows line-based tags to modify lines without the use of braces when they begin the line.
+
+\codeblock{sup}|||
+\h1 This line is a header.
+This is regular text.
+|||
+
+Additionally, the standard sup interpreter allows for multiline tags using the special tags \code|\begin| and \code|\end|.
+
+\codeblock{sup}|||
+\begin blockquote
+This is a blockquote with multiple lines.
+This is the second within the blockquote.
+\end
+
+\blockquote This is a single-line blockquote.
+|||
 
 \codeblock{javascript}|||
-console.log('This is a multi-line escape block');
-|||
-||||
-
-\h2 Portability
-Whereas other languages have defined output formats (e.g. markdown produces html, LaTeX produces pdfs), sup is a portable language which produces JSON data. This means that it is up to the application to produce html, pdfs, epubs, subtitles or whatever else an application may desire.
-
-Furthermore, commands have no special meaning, and it is up to application code to make, for instance, \code|\b|-delimited text bold.
-
-\end
-
-Still trying to figure out if groups should be able to extend into multiple lines.
-
-Pros:
-
-\begin points
-\- More logical, and means parallels between \code|{| and \code{\|} delimited groups.
-\- Fewer possible parse errors
-\end
-
-Cons:
-
-\begin points
-\- Harder to use the command without args consumes line convention
-\- Resulting data structure is slightly messier
-\- Might result in entire documents wrapped in nested groups
-\end
-
-Escape groups act like groups except:
-
-\begin points
-\- they must be matched in number for opening and closing
-\- they do not treat \code|{|, \code|}| or \code|\| as special characters
-\- they cannot contain nested groups
-\end
-
-An aside about this list format
-What if I have a list \- where items start in the middle? How should an interpreter handle that?
-
-\question Should we use \code|\begin| and \code|\end| tags or should we just use groups with multiple lines in them?
-
-\codeblock{sup}|||
-\document{
-\todo-list{
-\item Get groceries
-\item Do laundry
-\item Create a new lightweight markup language
-}
-}
+console.log("hello");
 |||
 
-vs.
+This is necessary because the sup parser prevents brace-delimited groups from spanning multiple lines.
 
-\codeblock{sup}|||
-\begin document
-\begin todo-list
-  \- Get groceries
-  \- Do laundry
-  \- Create a new lightweight markup language
+\h2 Usage
+
 \end
-\end
-|||
-
-What is the difference between these two options?
-
-The first option is more terse but the closing brackets at the end of a nested group looks ugly. The second option allows us to optionally label closing lines. 
-
-It also allows us to add a parsing constraint where bracket-delimited groups can’t span multiple lines. This might make documents easier to read and parse, and help users catch unbalanced brackets earlier, but it creates a disanalogy between bracket- and backtick-delimited groups, in the sense that backtick-delimited groups can contain line-breaks but bracket-delimited groups cannot.
-
-An alternative is to continue to allow multiline groups AND use \code|begin| and \code|end| commands as syntactic sugar for a group. One problem with allowing groups to extend into multiple lines is that it makes the desired convention of having line based groupings harder to do, because a line could end in an unclosed group.
-
-\end document
