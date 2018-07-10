@@ -2,46 +2,43 @@
 
 \begin document
 
-\h1 SUP (Simple markUP language)
+\h1 Sup (Simple markUP language)
 An extensible, human-friendly markup language.
 
 \h2 Overview
-Sup is a lightweight markup language designed to allow non-technical people to write multimedia-rich, interactive documents. It is about as easy to learn as punctuation. Sup can be used to produce any type of output, including html and json, and the API can be extended by developers to interpret domain-specific markup.
+Sup is a lightweight markup language designed to allow non-technical people to write multimedia-rich, interactive documents. It is about as easy to learn as punctuation. Developers can extend the Sup interpreter to read domain-specific markup and produce any kind of output, including json and html.
 
 \h2 Syntax
 A Sup document is composed of tags and groups. Tags start with a backslash (\code|\|), continue with a self-descriptive word, and can be followed by any number of groups delimited by braces (\code|{|,\code|}|). For example:
 
-\codeblock{sup}|||
+\codeblock{Sup}|||
 The last word of this sentence is \b{bold}.
 \link{http://example.com}{This sentence is a link.}
 |||
 
 Tags and groups are used to mark and delimit text which should produce output different from regular text.
 
-The standard sup interpreter also allows line-based tags to modify lines without the use of braces when they begin the line.
+The standard Sup interpreter also allows line-based tags to modify lines without the use of braces when they begin the line.
 
 \codeblock{sup}|||
 \h1 This line is a header.
 This is regular text.
 |||
 
-Additionally, the standard sup interpreter allows for multiline tags using the special tags \code|\begin| and \code|\end|.
+The Sup parser prevents brace-delimited groups from spanning multiple lines. To facilitate multiline groups, the standard Sup interpreter defines the special tags \code|\begin| and \code|\end|.
 
 \codeblock{sup}|||
 \begin blockquote
 This is a blockquote with multiple lines.
 This is the second within the blockquote.
 \end
-
 \blockquote This is a single-line blockquote.
 |||
 
-\codeblock{javascript}|||
-console.log("hello");
-|||
-
-This is necessary because the sup parser prevents brace-delimited groups from spanning multiple lines.
-
 \h2 Usage
+
+\codeblock{javascript}|||
+console.log("testing github markup codeblocks");
+|||
 
 \end
