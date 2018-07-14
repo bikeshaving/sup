@@ -229,7 +229,7 @@ export default class Interpreter {
           token,
           lines,
           parentState,
-          state,
+          childRule.childState(state, token),
         );
         parentState = childRule.nextState(parentState, token);
         state = childRule.nextState(state, token);
@@ -316,7 +316,7 @@ export default class Interpreter {
           rule,
           group.contents,
           parentState,
-          rule.childState(state, token),
+          state,
         );
         return { ...group, outputs };
       }),

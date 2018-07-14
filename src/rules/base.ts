@@ -18,13 +18,13 @@ export const defaultRule: PartialRule = {
     return {
       ...state,
       path: [...state.path, token.name],
-      midline: !["multiline", "begin", "main"].includes(this.type),
+      midline: !["multiline", "main", "begin"].includes(this.type),
     };
   },
   textState(state, token) {
     return {
       ...state,
-      midline: (!!token.text.trim() || state.midline) && !token.newline,
+      midline: (state.midline || !!token.text.trim()) && !token.newline,
     };
   },
   nextState(state, token) {
