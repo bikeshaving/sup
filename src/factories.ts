@@ -15,7 +15,7 @@ export function createImplicitTag(
   };
 }
 
-function getRawContents(contents: ContentToken[]): string {
+export function getRawContents(contents: ContentToken[]): string {
   return contents
     .map((token) => {
       /* istanbul ignore else */
