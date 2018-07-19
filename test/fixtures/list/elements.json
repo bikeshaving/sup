@@ -3,7 +3,7 @@
     "type": "steps",
     "children": [
       {
-        "type": "item",
+        "type": "__item__",
         "children": [
           {
             "type": "__line__",
@@ -21,7 +21,7 @@
         ]
       },
       {
-        "type": "item",
+        "type": "__item__",
         "children": [
           {
             "type": "__line__",

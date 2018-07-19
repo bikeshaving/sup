@@ -1,6 +1,6 @@
 [
   {
-    "type": "figure",
+    "type": "caption",
     "children": [
       {
         "type": "codeblock",
@@ -12,7 +12,7 @@
         ]
       },
       {
-        "type": "caption",
+        "type": "__caption__",
         "children": [
           {
             "type": "__line__",

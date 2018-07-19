@@ -1,6 +1,6 @@
 [
   {
-    "type": "figure",
+    "type": "caption",
     "children": [
       {
         "type": "h1",
@@ -9,7 +9,7 @@
         ]
       },
       {
-        "type": "caption",
+        "type": "__caption__",
         "children": [
           {
             "type": "__line__",
