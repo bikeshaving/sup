@@ -9,12 +9,13 @@
     "clean": "shx rm -rf ./lib",
     "typecheck": "tsc",
     "build": "babel src --out-dir ./lib --source-maps inline --extensions \".js\",\".jsx\",\".ts\",\".tsx\"",
+    "develop": "yarn watch yarn test",
     "readme": "node bin/markup.js README.sup > README.md",
-    "coverage": "nyc npm test",
-    "pretest": "npm run typecheck && npm run build",
+    "coverage": "nyc yarn test",
+    "pretest": "yarn typecheck && yarn build",
     "test": "mocha --require @babel/register",
     "lint": "tslint -c tslint.json 'src/**/*.{ts,tsx,js}' 'test/**/*.{ts,tsx,js}'",
-    "publish-lib": "npm run lint && npm run test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
+    "publish-lib": "yarn lint && yarn test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
   "dependencies": {
     "chevrotain": "^3.7.0",
