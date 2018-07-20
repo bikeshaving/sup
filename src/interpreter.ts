@@ -79,6 +79,7 @@ export default class Interpreter {
 
   public getRule(name: string, state: RuleState): Rule {
     let rules = this.rules;
+    // NOTE: not adding a null check b/c if rules[parent] is undefined something went wrong somewhere (probably state?).
     for (const parent of state.path) {
       rules = { ...rules, ...rules[parent].childRules };
     }
@@ -131,12 +132,9 @@ export default class Interpreter {
   public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
-    const [result] = this.interpretTokens(
-      this.rootRule,
-      parseResult.tokens,
+    const [result] = this.interpretTokens(this.rootRule, parseResult.tokens, [
       state,
-      state,
-    );
+    ]);
     return {
       ...result,
       errors: parseResult.errors.concat(result.errors || []),
@@ -202,9 +200,8 @@ export default class Interpreter {
   protected interpretTokens(
     rule: Rule = this.rootRule,
     tokens: ContentToken[],
-    parentState: RuleState,
-    state: RuleState,
-  ): [Record<string, any>, RuleState, RuleState] {
+    scope: RuleState[],
+  ): [Record<string, any>, RuleState[]] {
     let lines: Line[] = [
       { outputs: cloneDeep(this.initial), contents: [], rawContents: "" },
     ];
@@ -217,33 +214,31 @@ export default class Interpreter {
       }
       [token, ...tokens] = tokens;
       /* istanbul ignore else */
+      const state = scope[scope.length - 1];
       if (token.type === "text") {
         lines = this.interpretTextToken(rule, token, lines, state);
-        parentState = rule.textState(parentState, token);
-        state = rule.textState(state, token);
+        scope = this.textScope(rule, scope, token);
       } else if (token.type === "tag") {
         const childRule = this.getRule(token.name, state);
         [token, tokens] = this.group(childRule, token, tokens, state);
-        [lines, parentState, state] = this.interpretTagToken(
-          childRule,
-          token,
-          lines,
-          parentState,
-          childRule.childState(state, token),
-        );
-        parentState = childRule.nextState(parentState, token);
-        state = childRule.nextState(state, token);
+        [lines, scope] = this.interpretTagToken(childRule, token, lines, scope);
+        scope = this.nextScope(childRule, scope, token);
         // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
-        if (rule === this.rootRule && state.truncate != null) {
-          let truncate = state.truncate;
-          for (const [outputName, truncateType] of Object.entries(truncate)) {
-            if (truncateType === "beforeMain") {
-              truncate = { ...truncate, [outputName]: undefined };
-            } else if (truncateType === "aroundMain") {
-              truncate = { ...truncate, [outputName]: "afterMain" };
+        if (rule === this.rootRule) {
+          scope = scope.map((state) => {
+            let truncate = state.truncate;
+            if (truncate == null) {
+              return state;
             }
-          }
-          state = { ...state, truncate };
+            for (const [outputName, truncateType] of Object.entries(truncate)) {
+              if (truncateType === "beforeMain") {
+                truncate = { ...truncate, [outputName]: undefined };
+              } else if (truncateType === "aroundMain") {
+                truncate = { ...truncate, [outputName]: "afterMain" };
+              }
+            }
+            return { ...state, truncate };
+          });
         }
       } else {
         const neverToken: never = token;
@@ -252,7 +247,20 @@ export default class Interpreter {
     }
 
     const outputs = this.joinLines(rule, lines);
-    return [outputs, parentState, state];
+    return [outputs, scope];
+  }
+
+  protected textScope(rule: Rule, scope: RuleState[], token: TextToken) {
+    return scope.map((state) => rule.textState(state, token));
+  }
+
+  protected nextScope(rule: Rule, scope: RuleState[], token: TagToken) {
+    return scope.map((state) => rule.nextState(state, token));
+  }
+
+  protected addChildScope(rule: Rule, scope: RuleState[], token: TagToken) {
+    const state = scope[scope.length - 1];
+    return [...scope, rule.childState(state, token)];
   }
 
   protected interpretTextToken(
@@ -302,22 +310,19 @@ export default class Interpreter {
     rule: Rule,
     token: TagToken,
     lines: Line[],
-    parentState: RuleState,
-    state: RuleState,
-  ): [Line[], RuleState, RuleState] {
+    scope: RuleState[],
+  ): [Line[], RuleState[]] {
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
+    scope = this.addChildScope(rule, scope, token);
+    let state = scope[scope.length - 1];
     const initialTruncate = state.truncate;
     token = {
       ...token,
       groups: token.groups.map((group) => {
         let outputs;
         // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
-        [outputs, parentState, state] = this.interpretTokens(
-          rule,
-          group.contents,
-          parentState,
-          state,
-        );
+        [outputs, scope] = this.interpretTokens(rule, group.contents, scope);
+        state = scope[scope.length - 1];
         return { ...group, outputs };
       }),
     };
@@ -383,7 +388,7 @@ export default class Interpreter {
         rawContents: "",
       });
     }
-    return [lines, parentState, state];
+    return [lines, scope.slice(0, -1)];
   }
 
   protected group(

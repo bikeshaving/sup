@@ -1,0 +1,140 @@
+[
+  {
+    "type": "tag",
+    "name": "begin",
+    "text": "\\begin",
+    "groups": [
+      {
+        "type": "group",
+        "implicit": true,
+        "escape": false,
+        "text": " points\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": " points",
+            "newline": false
+          },
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": " points\n"
+      },
+      {
+        "type": "group",
+        "implicit": true,
+        "escape": false,
+        "text": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
+        "contents": [
+          {
+            "type": "tag",
+            "implicit": true,
+            "text": " points\n",
+            "name": "points",
+            "groups": [
+              {
+                "type": "group",
+                "implicit": true,
+                "escape": false,
+                "text": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
+                "contents": [
+                  {
+                    "type": "tag",
+                    "name": "-",
+                    "text": "\\-",
+                    "groups": [],
+                    "implicit": false
+                  },
+                  {
+                    "type": "text",
+                    "text": " hi",
+                    "newline": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n",
+                    "newline": true
+                  },
+                  {
+                    "type": "text",
+                    "text": "this is a ",
+                    "newline": false
+                  },
+                  {
+                    "type": "tag",
+                    "name": "b",
+                    "text": "\\b",
+                    "groups": [
+                      {
+                        "type": "group",
+                        "implicit": false,
+                        "escape": false,
+                        "text": "{tight}",
+                        "contents": [
+                          {
+                            "type": "text",
+                            "text": "tight"
+                          }
+                        ],
+                        "rawContents": "tight"
+                      }
+                    ],
+                    "implicit": false
+                  },
+                  {
+                    "type": "text",
+                    "text": " list",
+                    "newline": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n",
+                    "newline": true
+                  },
+                  {
+                    "type": "text",
+                    "text": "this is okay",
+                    "newline": false
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n",
+                    "newline": true
+                  }
+                ],
+                "rawContents": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
+              }
+            ]
+          }
+        ],
+        "rawContents": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
+      }
+    ],
+    "implicit": false
+  },
+  {
+    "type": "tag",
+    "name": "end",
+    "text": "\\end",
+    "groups": [
+      {
+        "type": "group",
+        "implicit": true,
+        "escape": false,
+        "text": "\n",
+        "contents": [
+          {
+            "type": "text",
+            "text": "\n",
+            "newline": true
+          }
+        ],
+        "rawContents": "\n"
+      }
+    ],
+    "implicit": false
+  }
+]
