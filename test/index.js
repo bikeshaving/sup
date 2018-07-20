@@ -7,6 +7,7 @@ import chaiExclude from "chai-exclude";
 use(chaiExclude);
 import { Interpreter, parse } from "../lib/index";
 import * as baseExt from "../lib/rules/base";
+import * as errorsExt from "../lib/rules/errors";
 import * as tokensExt from "../lib/rules/tokens";
 import * as textExt from "../lib/rules/text";
 import * as htmlExt from "../lib/rules/html";
@@ -56,6 +57,7 @@ function createFixtureTests(dirname, rootDirname) {
 
     const interpreter = new Interpreter([
       baseExt,
+      errorsExt,
       tokensExt,
       textExt,
       htmlExt,
@@ -63,6 +65,18 @@ function createFixtureTests(dirname, rootDirname) {
     ]);
 
     // TODO: dry this up
+    it(path.join(basePath, "errors.json"), () => {
+      const errorsPath = path.join(childDirname, "errors.json");
+      let errors;
+      try {
+        errors = fs.readFileSync(errorsPath, "utf8");
+      } catch (err) {
+        errors = interpreter.interpret(input).errors;
+        fs.writeFileSync(errorsPath, JSON.stringify(errors, null, 2) + "\n");
+      }
+      errors = typeof errors === "string" ? JSON.parse(errors) : errors;
+      expect(interpreter.interpret(input).errors).to.deep.equal(errors);
+    });
 
     it(path.join(basePath, "groups.json"), () => {
       const groupsPath = path.join(childDirname, "groups.json");

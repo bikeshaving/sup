@@ -1,0 +1,17 @@
+[
+  {
+    "message": "\"h2\" cannot appear here",
+    "position": {
+      "start": {
+        "offset": 3,
+        "line": 1,
+        "column": 4
+      },
+      "end": {
+        "offset": 5,
+        "line": 1,
+        "column": 6
+      }
+    }
+  }
+]
