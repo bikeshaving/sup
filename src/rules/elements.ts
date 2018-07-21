@@ -96,7 +96,7 @@ export const defaultRule: ElementRule = {
 const endRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
+      tag() {
         return null;
       },
     },

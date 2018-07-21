@@ -33,7 +33,7 @@ function createFixtureTests(dirname, rootDirname) {
     const inputPath = path.join(childDirname, "input.sup");
     let input;
     try {
-      input = fs.readFileSync(path.join(childDirname, "input.sup"), "utf8");
+      input = fs.readFileSync(inputPath, "utf8");
     } catch (err) {
       continue;
     }

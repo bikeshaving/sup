@@ -5,7 +5,6 @@ import {
   ParseError,
   ParseResult,
   Point,
-  Position,
   TagToken,
   TextToken,
   Token,
@@ -246,7 +245,6 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
 
   protected tag(ctx, params): TagToken {
     const tag = ctx.Tag[0];
-    const name = tag.image.slice(1);
     const start = getStart(tag);
     const end = getEnd(tag);
     const groups: GroupToken[] = ctx.group

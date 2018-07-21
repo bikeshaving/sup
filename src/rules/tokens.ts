@@ -1,5 +1,5 @@
 import { omit } from "lodash";
-import { ParseError, PartialRule } from "../index";
+import { PartialRule } from "../index";
 
 export const initial = { tokens: [] };
 

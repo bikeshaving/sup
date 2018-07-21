@@ -6,7 +6,7 @@ export const defaultRule: PartialRule = {
   outputs: {
     html: {
       truncate: "aroundMain",
-      tag(token, state) {
+      tag(token) {
         const groups = token.groups;
         if (groups.length === 0) {
           return "";

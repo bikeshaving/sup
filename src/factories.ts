@@ -24,6 +24,7 @@ export function getRawContents(contents: ContentToken[]): string {
       } else if (token.type === "tag") {
         return token.text + token.groups.map((group) => group.text).join("");
       } else {
+        // eslint-disable-next-line
         const neverToken: never = token;
         throw new Error("non-exhaustive match");
       }

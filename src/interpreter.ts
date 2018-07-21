@@ -242,6 +242,7 @@ export default class Interpreter implements AbstractInterpreter {
           });
         }
       } else {
+        // eslint-disable-next-line
         const neverToken: never = token;
         throw new Error("Unexpected token type");
       }

@@ -8,7 +8,7 @@ import {
 
 export const defaultRule: PartialRule = {
   type: "inline",
-  consume(prev, next) {
+  consume(prev) {
     return (
       this.type !== "inline" &&
       (prev == null || prev.type !== "text" || !prev.newline)
@@ -27,7 +27,7 @@ export const defaultRule: PartialRule = {
       midline: (state.midline || !!token.text.trim()) && !token.newline,
     };
   },
-  nextState(state, token) {
+  nextState(state) {
     if (this.type === "main") {
       let truncate = {};
       for (const outputName of Object.keys(this.outputs)) {
