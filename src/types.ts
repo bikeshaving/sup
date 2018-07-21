@@ -90,7 +90,7 @@ export interface OutputBuilder<T, U> {
   join(this: Rule, output1: T, output2: U): T;
 }
 
-type ruleType =
+type RuleType =
   | "inline"
   | "line"
   | "multiline"
@@ -101,7 +101,7 @@ type ruleType =
 
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
-  type?: ruleType;
+  type?: RuleType;
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRuleMap;
   consume?(
@@ -118,7 +118,7 @@ export interface PartialRule {
 
 export interface Rule {
   interpreter: AbstractInterpreter;
-  type: ruleType;
+  type: RuleType;
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: RuleMap;
   consume(
