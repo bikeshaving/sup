@@ -7,7 +7,6 @@ import {
   ContentToken,
   Line,
   OutputBuilder,
-  PartialRule,
   PartialRuleMap,
   Rule,
   RuleExtension,
@@ -329,14 +328,13 @@ export default class Interpreter implements AbstractInterpreter {
         return { ...group, outputs };
       }),
     };
-    let line =
-      ["default", "inline"].includes(rule.type)
-        ? (lines.pop() as Line)
-        : {
-            outputs: cloneDeep(this.initial),
-            name: token.name,
-            contents: [],
-          };
+    let line = ["default", "inline"].includes(rule.type)
+      ? (lines.pop() as Line)
+      : {
+          outputs: cloneDeep(this.initial),
+          name: token.name,
+          contents: [],
+        };
     line = {
       ...line,
       contents: [...line.contents, token],

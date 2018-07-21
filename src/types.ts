@@ -100,7 +100,6 @@ type RuleType =
   | "end"
   | "main";
 
-
 // TODO: maybe implement and use DeepPartial or something
 export interface AbstractPartialRule {
   name?: string;
