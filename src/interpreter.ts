@@ -3,6 +3,7 @@ import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
   AbstractInterpreter,
+  AbstractPartialRule,
   ContentToken,
   Line,
   OutputBuilder,
@@ -39,7 +40,7 @@ export default class Interpreter implements AbstractInterpreter {
   /* istanbul ignore next */
   public defaultRule: Rule = {
     interpreter: this,
-    type: "inline",
+    type: "default",
     consume() {
       return false;
     },
@@ -144,7 +145,7 @@ export default class Interpreter implements AbstractInterpreter {
 
   // TODO: find a way to use lodash.merge instead
   protected completeRule(
-    partialRule: PartialRule = {},
+    partialRule: AbstractPartialRule = {},
     baseRule: Rule = this.defaultRule,
     state: RuleState = this.initialState,
   ): Rule {
@@ -329,13 +330,13 @@ export default class Interpreter implements AbstractInterpreter {
       }),
     };
     let line =
-      rule.type !== "inline"
-        ? {
+      ["default", "inline"].includes(rule.type)
+        ? (lines.pop() as Line)
+        : {
             outputs: cloneDeep(this.initial),
             name: token.name,
             contents: [],
-          }
-        : (lines.pop() as Line);
+          };
     line = {
       ...line,
       contents: [...line.contents, token],
@@ -383,7 +384,7 @@ export default class Interpreter implements AbstractInterpreter {
       };
     }
     lines.push(line);
-    if (rule.type !== "inline") {
+    if (!["default", "inline"].includes(rule.type)) {
       lines.push({
         outputs: cloneDeep(this.initial),
         contents: [],
@@ -446,9 +447,9 @@ export default class Interpreter implements AbstractInterpreter {
         outputs[outputName] = outputBuilder.join.call(
           rule,
           outputs[outputName],
-          rule.type !== "inline"
-            ? outputBuilder.line.call(rule, line, i)
-            : output,
+          ["default", "inline"].includes(rule.type)
+            ? output
+            : outputBuilder.line.call(rule, line, i),
         );
       }
     }

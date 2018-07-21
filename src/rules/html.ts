@@ -159,7 +159,7 @@ const strongRule: PartialRule = {
   },
 };
 
-const emphasisRule: PartialRule = {
+const emRule: PartialRule = {
   outputs: {
     html: {
       tag(token) {
@@ -351,16 +351,6 @@ const escapeRule: PartialRule = {
   },
 };
 
-const nonBreakingSpaceRule: PartialRule = {
-  outputs: {
-    html: {
-      tag() {
-        return "&nbsp;";
-      },
-    },
-  },
-};
-
 const lineBreakRule: PartialRule = {
   outputs: {
     html: {
@@ -376,7 +366,6 @@ export const escapeRules: PartialRuleMap = {
   "{": escapeRule,
   "}": escapeRule,
   "|": escapeRule,
-  " ": nonBreakingSpaceRule,
   "\n": lineBreakRule,
 };
 
@@ -390,7 +379,7 @@ export const rules: PartialRuleMap = {
   h6: h6Rule,
   hr: hrRule,
   b: strongRule,
-  i: emphasisRule,
+  i: emRule,
   strike: strikeRule,
   link: linkRule,
   image: imageRule,

@@ -12,7 +12,7 @@ export const defaultRule: PartialRule = {
           return "";
         }
         const children = groups[groups.length - 1].outputs.text.trim();
-        if (this.type !== "inline") {
+        if (!["default", "inline"].includes("inline")) {
           return children + "\n";
         }
         return children;

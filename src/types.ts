@@ -91,6 +91,7 @@ export interface OutputBuilder<T, U> {
 }
 
 type RuleType =
+  | "default"
   | "inline"
   | "line"
   | "multiline"
@@ -99,9 +100,10 @@ type RuleType =
   | "end"
   | "main";
 
+
 // TODO: maybe implement and use DeepPartial or something
-export interface PartialRule {
-  type?: RuleType;
+export interface AbstractPartialRule {
+  name?: string;
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRuleMap;
   consume?(
@@ -116,9 +118,18 @@ export interface PartialRule {
   nextState?(this: Rule, state: RuleState, token: TagToken): RuleState;
 }
 
+export interface PartialDefaultRule extends AbstractPartialRule {
+  type?: "default";
+}
+
+export interface PartialRule extends AbstractPartialRule {
+  type?: Exclude<RuleType, "default">;
+}
+
 export interface Rule {
   interpreter: AbstractInterpreter;
   type: RuleType;
+  name?: string;
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: RuleMap;
   consume(
@@ -138,6 +149,6 @@ export type RuleMap = Record<string, Rule>;
 
 export interface RuleExtension extends Record<string, any> {
   initial: Record<string, any>;
-  defaultRule: PartialRule;
+  defaultRule: PartialDefaultRule;
   rules: PartialRuleMap;
 }

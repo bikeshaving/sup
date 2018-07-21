@@ -6,11 +6,11 @@ import {
   Rule,
 } from "../index";
 
+// TODO: move this to interpreter?
 export const defaultRule: PartialRule = {
-  type: "inline",
   consume(prev) {
     return (
-      this.type !== "inline" &&
+      !["default", "inline"].includes(this.type) &&
       (prev == null || prev.type !== "text" || !prev.newline)
     );
   },
@@ -40,7 +40,7 @@ export const defaultRule: PartialRule = {
     }
     return {
       ...state,
-      midline: this.type === "inline",
+      midline: ["default", "inline"].includes(this.type),
     };
   },
 };
@@ -87,12 +87,14 @@ function rearrangeBegin(this: Rule, token, state) {
 
 const beginRule: PartialRule = {
   type: "begin",
+  name: "begin",
   consume: consumeBegin,
   rearrange: rearrangeBegin,
 };
 
 const multilineItemRule: PartialRule = {
   type: "multiline",
+  name: "-",
   consume(prev, next, state) {
     return (
       next.type !== "tag" || this.interpreter.getRule(next.name, state) !== this
@@ -102,6 +104,7 @@ const multilineItemRule: PartialRule = {
 
 const listRule: PartialRule = {
   type: "begin",
+  name: "list",
   consume: consumeBegin,
   rearrange: rearrangeBegin,
   childRules: {
@@ -111,96 +114,109 @@ const listRule: PartialRule = {
 
 const endRule: PartialRule = {
   type: "end",
+  name: "end",
 };
 
 const documentRule: PartialRule = {
   type: "main",
+  name: "document",
 };
 
 const h1Rule: PartialRule = {
   type: "line",
+  name: "h1",
 };
 
 const h2Rule: PartialRule = {
   type: "line",
+  name: "h2",
 };
 
 const h3Rule: PartialRule = {
   type: "line",
+  name: "h3",
 };
 
 const h4Rule: PartialRule = {
   type: "line",
+  name: "h4",
 };
 
 const h5Rule: PartialRule = {
   type: "line",
+  name: "h5",
 };
 
 const h6Rule: PartialRule = {
   type: "line",
+  name: "h6",
 };
 
 const hrRule: PartialRule = {
   type: "line",
+  name: "hr",
 };
 
 const strongRule: PartialRule = {
   type: "inline",
+  name: "strong",
 };
 
-const emphasisRule: PartialRule = {
+const emRule: PartialRule = {
   type: "inline",
+  name: "em",
 };
 
 const strikeRule: PartialRule = {
   type: "inline",
+  name: "strike",
 };
 
 const linkRule: PartialRule = {
   type: "inline",
+  name: "link",
 };
 
 const imageRule: PartialRule = {
   type: "inline",
+  name: "image",
 };
 
 const captionRule: PartialRule = {
   type: "revision",
+  name: "caption",
 };
 
 const stepsRule: PartialRule = {
   type: "multiline",
+  name: "steps",
 };
 
 const pointsRule: PartialRule = {
   type: "multiline",
+  name: "points",
 };
 
 const blockquoteRule: PartialRule = {
   type: "multiline",
+  name: "blockquote",
 };
 
 const codeRule: PartialRule = {
   type: "inline",
+  name: "code",
 };
 
 const codeblockRule: PartialRule = {
   type: "line",
+  name: "codeblock",
   consume() {
     return false;
   },
 };
 
+// TODO: how to name escape rules
 const escapeRule: PartialRule = {
-  type: "inline",
-};
-
-const nonBreakingSpaceRule: PartialRule = {
-  type: "inline",
-};
-
-const lineBreakRule: PartialRule = {
   type: "inline",
 };
 
@@ -209,8 +225,8 @@ export const escapeRules: PartialRuleMap = {
   "{": escapeRule,
   "}": escapeRule,
   "|": escapeRule,
-  " ": nonBreakingSpaceRule,
-  "\n": lineBreakRule,
+  " ": escapeRule,
+  "\n": escapeRule,
 };
 
 export const rules: PartialRuleMap = {
@@ -226,7 +242,7 @@ export const rules: PartialRuleMap = {
   h6: h6Rule,
   hr: hrRule,
   b: strongRule,
-  i: emphasisRule,
+  i: emRule,
   strike: strikeRule,
   link: linkRule,
   image: imageRule,
