@@ -2,6 +2,7 @@ import { clone, cloneDeep, cloneDeepWith, merge } from "lodash";
 import { createImplicitGroup } from "./factories";
 import { parse } from "./parser";
 import {
+  AbstractInterpreter,
   ContentToken,
   Line,
   OutputBuilder,
@@ -31,7 +32,7 @@ function cloneRule(rule: Rule): Rule {
   });
 }
 
-export default class Interpreter {
+export default class Interpreter implements AbstractInterpreter {
   public initial;
 
   public rules: RuleMap = {};

@@ -1,6 +1,3 @@
-// NOTE: Is this circular dependency okay?
-import Interpreter from "./interpreter";
-
 export interface Point {
   offset: number;
   line: number;
@@ -10,7 +7,6 @@ export interface Point {
 export interface Position {
   start: Point;
   end: Point;
-  indent?: number;
 }
 
 export interface Token {
@@ -64,6 +60,36 @@ export interface Line {
   outputs: Record<string, any>;
 }
 
+type ChildStateToken = Pick<TagToken, Exclude<keyof TagToken, "groups">>;
+
+export interface AbstractInterpreter {
+  initial: Record<string, any>;
+  rules: RuleMap;
+  defaultRule: Rule;
+  invalidRule: Rule;
+  rootRule: Rule;
+  getRule(name: string, state: RuleState): Rule;
+  splitTokensWith(
+    rule: Rule,
+    tokens: ContentToken[],
+    state: RuleState,
+    predicate: (
+      prev: ContentToken | undefined,
+      next: ContentToken,
+      state: RuleState,
+    ) => boolean,
+  ): [ContentToken[], ContentToken[]];
+  interpret(text: string, state?: RuleState): Record<string, any>;
+}
+
+export interface OutputBuilder<T, U> {
+  truncate?: "beforeMain" | "afterMain" | "aroundMain";
+  tag(this: Rule, token: TagToken, state: RuleState): U;
+  text(this: Rule, token: TextToken, state: RuleState): U;
+  line(this: Rule, line: Line, i: number): U;
+  join(this: Rule, output1: T, output2: U): T;
+}
+
 type ruleType =
   | "inline"
   | "line"
@@ -72,8 +98,6 @@ type ruleType =
   | "begin"
   | "end"
   | "main";
-
-type ChildStateToken = Pick<TagToken, Exclude<keyof TagToken, "groups">>;
 
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
@@ -93,7 +117,7 @@ export interface PartialRule {
 }
 
 export interface Rule {
-  interpreter: Interpreter;
+  interpreter: AbstractInterpreter;
   type: ruleType;
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: RuleMap;
@@ -116,12 +140,4 @@ export interface RuleExtension extends Record<string, any> {
   initial: Record<string, any>;
   defaultRule: PartialRule;
   rules: PartialRuleMap;
-}
-
-export interface OutputBuilder<T, U> {
-  truncate?: "beforeMain" | "afterMain" | "aroundMain";
-  tag(this: Rule, token: TagToken, state: RuleState): U;
-  text(this: Rule, token: TextToken, state: RuleState): U;
-  line(this: Rule, line: Line, i: number): U;
-  join(this: Rule, output1: T, output2: U): T;
 }
