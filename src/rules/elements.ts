@@ -84,7 +84,7 @@ export const defaultRule: ElementRule = {
         if (!children.length) {
           return null;
         }
-        return { type: "__line__", props: {}, children };
+        return { type: "__line__", children };
       },
       join(a, b) {
         return b != null ? a.concat(b) : a;
@@ -250,9 +250,9 @@ const linkRule: ElementRule = {
         if (groups.length === 0) {
           return null;
         }
-        const href = groups[0].rawContents;
+        const url = groups[0].rawContents;
         const children = trim(groups[groups.length - 1].outputs.elements);
-        return { type: "link", props: { href }, children };
+        return { type: "link", props: { url }, children };
       },
     },
   },
@@ -266,9 +266,9 @@ const imageRule: ElementRule = {
         if (groups.length === 0) {
           return null;
         }
-        const src = groups[0].rawContents;
-        const alt = groups[groups.length - 1].rawContents;
-        return { type: "image", props: { src, alt } };
+        const url = groups[0].rawContents;
+        const description = groups[groups.length - 1].rawContents;
+        return { type: "image", props: { url, description } };
       },
     },
   },

@@ -13,7 +13,6 @@
         "children": [
           {
             "type": "__line__",
-            "props": {},
             "children": [
               "...but I want to test captions against block rules."
             ]

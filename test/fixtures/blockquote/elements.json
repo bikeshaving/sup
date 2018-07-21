@@ -4,7 +4,6 @@
     "children": [
       {
         "type": "__line__",
-        "props": {},
         "children": [
           "This is a very ",
           {

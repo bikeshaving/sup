@@ -4,13 +4,12 @@
     "children": [
       {
         "type": "__line__",
-        "props": {},
         "children": [
           {
             "type": "image",
             "props": {
-              "src": "batman.jpg",
-              "alt": "batman.jpg"
+              "url": "batman.jpg",
+              "description": "batman.jpg"
             }
           }
         ]
@@ -20,7 +19,6 @@
         "children": [
           {
             "type": "__line__",
-            "props": {},
             "children": [
               "I am the Batman"
             ]

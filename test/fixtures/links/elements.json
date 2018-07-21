@@ -1,13 +1,12 @@
 [
   {
     "type": "__line__",
-    "props": {},
     "children": [
       "Visit ",
       {
         "type": "link",
         "props": {
-          "href": "http://google.com"
+          "url": "http://google.com"
         },
         "children": [
           "Google"
@@ -18,13 +17,12 @@
   },
   {
     "type": "__line__",
-    "props": {},
     "children": [
       "Or not (",
       {
         "type": "link",
         "props": {
-          "href": "http://google.com"
+          "url": "http://google.com"
         },
         "children": [
           "http://google.com"
