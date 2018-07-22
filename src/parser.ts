@@ -43,8 +43,9 @@ const RightCurly = createToken({
 export const escapeGroupRegex = /(\|+)([^|]+)?(\1\|*)?/;
 
 let prevFence: string | null = null;
-const EscapeFence = createToken({
-  name: "EscapeFence",
+
+const EscapeOpen = createToken({
+  name: "EscapeOpen",
   pattern: {
     exec(text, startOffset) {
       let fence = "";
@@ -56,12 +57,13 @@ const EscapeFence = createToken({
       if (fence === "") {
         return null as any;
       }
-      prevFence = prevFence == null ? fence : null;
+      prevFence = fence;
       return [fence] as any;
     },
   },
   line_breaks: false,
   start_chars_hint: ["|"],
+  push_mode: "escape",
 });
 
 const EscapeContents = createToken({
@@ -92,17 +94,38 @@ const EscapeContents = createToken({
   line_breaks: true,
 });
 
-const tokens = [
-  EscapeContents,
-  Tag,
-  LeftCurly,
-  RightCurly,
-  EscapeFence,
-  RegularText,
-  Newline,
-];
+const EscapeClose = createToken({
+  name: "EscapeClose",
+  pattern: {
+    exec(text, startOffset) {
+      let fence = "";
+      let offset = startOffset;
+      while (text[offset] === "|") {
+        fence += text[offset];
+        offset += 1;
+      }
+      if (prevFence == null || fence.length < prevFence.length) {
+        return null as any;
+      }
+      prevFence = null;
+      return [fence] as any;
+    },
+  },
+  line_breaks: false,
+  start_chars_hint: ["|"],
+  pop_mode: true,
+});
 
-const lexer = new Lexer(tokens, { positionTracking: "full" });
+const lexer = new Lexer(
+  {
+    modes: {
+      normal: [RegularText, Newline, Tag, LeftCurly, RightCurly, EscapeOpen],
+      escape: [EscapeContents, EscapeClose],
+    },
+    defaultMode: "normal",
+  },
+  { positionTracking: "full" },
+);
 function tokenize(text) {
   // NOTE: we need to make sure to reset token function closure between lexes
   // Do not call lexer.tokenize directly.
@@ -175,13 +198,26 @@ class SupParser extends Parser {
   });
 
   protected escapeGroup = this.RULE("escapeGroup", () => {
-    this.CONSUME(EscapeFence);
+    this.CONSUME(EscapeOpen);
     this.CONSUME(EscapeContents);
-    this.CONSUME2(EscapeFence);
+    this.CONSUME(EscapeClose);
   });
 
   constructor(input) {
-    super(input, tokens, { recoveryEnabled: true, outputCst: true });
+    super(
+      input,
+      [
+        RegularText,
+        Newline,
+        Tag,
+        LeftCurly,
+        RightCurly,
+        EscapeOpen,
+        EscapeContents,
+        EscapeClose,
+      ],
+      { recoveryEnabled: true, outputCst: true },
+    );
     this.performSelfAnalysis();
   }
 }
@@ -321,14 +357,14 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         },
       };
     }
-    const start = getStart(ctx.EscapeFence[0]);
+    const start = getStart(ctx.EscapeOpen[0]);
     let end;
-    if (ctx.EscapeFence[1] && !ctx.EscapeFence[1].isInsertedInRecovery) {
-      end = getEnd(ctx.EscapeFence[1]);
+    if (ctx.EscapeClose && !ctx.EscapeClose[0].isInsertedInRecovery) {
+      end = getEnd(ctx.EscapeClose[0]);
     } else if (contents) {
       end = contents.position.end;
     } else {
-      end = getEnd(ctx.EscapeFence[0]);
+      end = getEnd(ctx.EscapeOpen[0]);
     }
     return {
       type: "group",
