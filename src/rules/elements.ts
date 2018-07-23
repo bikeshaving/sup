@@ -3,7 +3,7 @@ import { OutputBuilder, PartialRule, PartialRuleMap } from "../index";
 export interface Element {
   type: string;
   props?: { [name: string]: any };
-  children?: Array<Element | string>;
+  children?: (Element | string)[];
 }
 
 export interface AbstractElement<T> {
@@ -16,15 +16,15 @@ export interface ElementRule extends PartialRule {
   outputs?: {
     elements: Partial<
       OutputBuilder<
-        Array<Element | string>,
-        Element | string | null | undefined | Array<Element | string>
+        (Element | string)[],
+        Element | string | null | undefined | (Element | string)[]
       >
     >;
     [name: string]: Partial<OutputBuilder<any, any>>;
   };
 }
 
-export function trim(arr: Array<Element | string>): Array<Element | string> {
+export function trim(arr: (Element | string)[]): (Element | string)[] {
   if (!arr.length) {
     return arr;
   }
@@ -42,8 +42,8 @@ export function trim(arr: Array<Element | string>): Array<Element | string> {
 }
 
 export function walk<T>(
-  elements: Array<Element | string>,
-  fn: (walkedElements: Array<AbstractElement<T> | string>) => T,
+  elements: (Element | string)[],
+  fn: (walkedElements: (AbstractElement<T> | string)[]) => T,
 ): T {
   const walkedElements = elements.map((el) => {
     if (typeof el === "string") {
