@@ -2,33 +2,33 @@
   {
     "type": "tag",
     "name": "h1",
-    "text": "\\h1",
-    "groups": [
+    "raw": "\\h1",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\\h2 A header\n",
-        "contents": [
+        "raw": "\\h2 A header\n",
+        "children": [
           {
             "type": "tag",
             "name": "h2",
-            "text": "\\h2",
-            "groups": [],
+            "raw": "\\h2",
+            "children": [],
             "implicit": false
           },
           {
             "type": "text",
-            "text": " A header",
+            "value": " A header",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\\h2 A header\n"
+        "rawChildren": "\\h2 A header\n"
       }
     ],
     "implicit": false

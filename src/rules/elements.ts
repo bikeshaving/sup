@@ -63,24 +63,24 @@ export const defaultRule: ElementRule = {
   outputs: {
     elements: {
       truncate: "aroundMain",
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (!groups.length) {
           return null;
         }
-        return trim(groups[groups.length - 1].outputs.elements);
+        return trim(groups[groups.length - 1].data.elements);
       },
-      text(token) {
-        if (token.newline) {
+      text(node) {
+        if (node.newline) {
           return null;
         }
-        return token.text;
+        return node.value;
       },
       line(line) {
         if (line.name != null) {
-          return line.outputs.elements;
+          return line.data.elements;
         }
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -107,7 +107,7 @@ const h1Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -121,7 +121,7 @@ const h2Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -135,7 +135,7 @@ const h3Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -149,7 +149,7 @@ const h4Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -163,7 +163,7 @@ const h5Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -177,7 +177,7 @@ const h6Rule: ElementRule = {
   outputs: {
     elements: {
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -200,12 +200,12 @@ const hrRule: ElementRule = {
 const strongRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "strong", children };
       },
     },
@@ -215,12 +215,12 @@ const strongRule: ElementRule = {
 const emRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "em", children };
       },
     },
@@ -230,12 +230,12 @@ const emRule: ElementRule = {
 const strikeRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "strike", children };
       },
     },
@@ -245,13 +245,13 @@ const strikeRule: ElementRule = {
 const linkRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const url = groups[0].rawContents;
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const url = groups[0].rawChildren;
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "link", props: { url }, children };
       },
     },
@@ -261,13 +261,13 @@ const linkRule: ElementRule = {
 const imageRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const url = groups[0].rawContents;
-        const description = groups[groups.length - 1].rawContents;
+        const url = groups[0].rawChildren;
+        const description = groups[groups.length - 1].rawChildren;
         return { type: "image", props: { url, description } };
       },
     },
@@ -277,8 +277,8 @@ const imageRule: ElementRule = {
 const captionRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const groups = token.groups;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
@@ -287,13 +287,13 @@ const captionRule: ElementRule = {
             ? [
                 {
                   type: "__caption__",
-                  children: trim(groups[groups.length - 1].outputs.elements),
+                  children: trim(groups[groups.length - 1].data.elements),
                 },
               ]
             : [];
         return {
           type: "caption",
-          children: [...trim(groups[0].outputs.elements), ...caption],
+          children: [...trim(groups[0].data.elements), ...caption],
         };
       },
     },
@@ -303,16 +303,16 @@ const captionRule: ElementRule = {
 const stepsRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "steps", children };
       },
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -325,16 +325,16 @@ const stepsRule: ElementRule = {
 const pointsRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "points", children };
       },
       line(line) {
-        const children = trim(line.outputs.elements);
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -347,12 +347,12 @@ const pointsRule: ElementRule = {
 const blockquoteRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "blockquote", children };
       },
     },
@@ -362,12 +362,12 @@ const blockquoteRule: ElementRule = {
 const codeRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "code", children };
       },
     },
@@ -377,20 +377,20 @@ const codeRule: ElementRule = {
 const codeblockRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        const { groups } = token;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return null;
         }
         let language;
         if (groups.length > 1) {
-          language = groups[0].rawContents;
+          language = groups[0].rawChildren;
         }
-        const children = trim(groups[groups.length - 1].outputs.elements);
+        const children = trim(groups[groups.length - 1].data.elements);
         return { type: "codeblock", props: { language }, children };
       },
       line(line) {
-        return trim(line.outputs.elements);
+        return trim(line.data.elements);
       },
     },
   },
@@ -399,8 +399,8 @@ const codeblockRule: ElementRule = {
 const escapeRule: ElementRule = {
   outputs: {
     elements: {
-      tag(token) {
-        return { type: token.name };
+      tag(node) {
+        return { type: node.name };
       },
     },
   },

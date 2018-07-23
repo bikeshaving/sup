@@ -2,62 +2,62 @@
   {
     "type": "tag",
     "name": "caption",
-    "text": "\\caption",
-    "groups": [
+    "raw": "\\caption",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\\h1 Not a likely use-case...\n",
-        "contents": [
+        "raw": "\\h1 Not a likely use-case...\n",
+        "children": [
           {
             "type": "tag",
             "name": "h1",
-            "text": "\\h1",
-            "groups": [
+            "raw": "\\h1",
+            "children": [
               {
                 "type": "group",
                 "implicit": true,
                 "escape": false,
-                "text": " Not a likely use-case...\n",
-                "contents": [
+                "raw": " Not a likely use-case...\n",
+                "children": [
                   {
                     "type": "text",
-                    "text": " Not a likely use-case...",
+                    "value": " Not a likely use-case...",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   }
                 ],
-                "rawContents": " Not a likely use-case...\n"
+                "rawChildren": " Not a likely use-case...\n"
               }
             ],
             "implicit": false
           }
         ],
-        "rawContents": "\\h1 Not a likely use-case...\n"
+        "rawChildren": "\\h1 Not a likely use-case...\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " ...but I want to test captions against block rules.\n",
-        "contents": [
+        "raw": " ...but I want to test captions against block rules.\n",
+        "children": [
           {
             "type": "text",
-            "text": " ...but I want to test captions against block rules.",
+            "value": " ...but I want to test captions against block rules.",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " ...but I want to test captions against block rules.\n"
+        "rawChildren": " ...but I want to test captions against block rules.\n"
       }
     ],
     "implicit": false

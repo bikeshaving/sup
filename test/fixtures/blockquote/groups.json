@@ -2,115 +2,115 @@
   {
     "type": "tag",
     "name": "begin",
-    "text": "\\begin",
-    "groups": [
+    "raw": "\\begin",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " blockquote\n",
-        "contents": [
+        "raw": " blockquote\n",
+        "children": [
           {
             "type": "text",
-            "text": " blockquote",
+            "value": " blockquote",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " blockquote\n"
+        "rawChildren": " blockquote\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-        "contents": [
+        "raw": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n",
+        "children": [
           {
             "type": "tag",
             "implicit": true,
-            "text": " blockquote\n",
+            "raw": " blockquote\n",
             "name": "blockquote",
-            "groups": [
+            "children": [
               {
                 "type": "group",
                 "implicit": true,
                 "escape": false,
-                "text": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
-                "contents": [
+                "raw": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n",
+                "children": [
                   {
                     "type": "text",
-                    "text": "This is a very ",
+                    "value": "This is a very ",
                     "newline": false
                   },
                   {
                     "type": "tag",
                     "name": "b",
-                    "text": "\\b",
-                    "groups": [
+                    "raw": "\\b",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": false,
                         "escape": false,
-                        "text": "{important}",
-                        "contents": [
+                        "raw": "{important}",
+                        "children": [
                           {
                             "type": "text",
-                            "text": "important"
+                            "value": "important"
                           }
                         ],
-                        "rawContents": "important"
+                        "rawChildren": "important"
                       }
                     ],
                     "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": " quote.",
+                    "value": " quote.",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   },
                   {
                     "type": "tag",
                     "name": "h2",
-                    "text": "\\h2",
-                    "groups": [
+                    "raw": "\\h2",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": true,
                         "escape": false,
-                        "text": " This is a second line.\n",
-                        "contents": [
+                        "raw": " This is a second line.\n",
+                        "children": [
                           {
                             "type": "text",
-                            "text": " This is a second line.",
+                            "value": " This is a second line.",
                             "newline": false
                           },
                           {
                             "type": "text",
-                            "text": "\n",
+                            "value": "\n",
                             "newline": true
                           }
                         ],
-                        "rawContents": " This is a second line.\n"
+                        "rawChildren": " This is a second line.\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n"
+                "rawChildren": "This is a very \\b{important} quote.\n\\h2 This is a second line.\n"
               }
             ]
           }
         ],
-        "rawContents": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n"
+        "rawChildren": " blockquote\nThis is a very \\b{important} quote.\n\\h2 This is a second line.\n"
       }
     ],
     "implicit": false
@@ -118,21 +118,21 @@
   {
     "type": "tag",
     "name": "end",
-    "text": "\\end",
-    "groups": [
+    "raw": "\\end",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       }
     ],
     "implicit": false

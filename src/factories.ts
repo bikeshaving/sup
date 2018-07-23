@@ -1,31 +1,43 @@
-import { ContentToken, GroupToken, TagToken, Token } from "./types";
+import { ContentNode, GroupNode, TagNode, Node } from "./types";
 
 export function createImplicitTag(
   tagName: string,
-  groups: GroupToken[],
-  refToken: Token,
-): TagToken {
+  groups: GroupNode[],
+  refNode: Node,
+): TagNode {
+  let raw;
+  /* istanbul ignore else */
+  if (refNode.type === "text") {
+    raw = refNode.value;
+  } else if (refNode.type === "tag" || refNode.type === "group") {
+    raw = refNode.raw;
+  } else {
+    // eslint-disable-next-line
+    const neverNode: never = refNode;
+    throw new Error("non-exhaustive match");
+  }
+
   return {
     type: "tag",
     implicit: true,
-    text: refToken.text,
-    position: refToken.position,
+    raw,
+    position: refNode.position,
     name: tagName,
-    groups,
+    children: groups,
   };
 }
 
-export function getRawContents(contents: ContentToken[]): string {
-  return contents
-    .map((token) => {
+export function getRawChildren(children: ContentNode[]): string {
+  return children
+    .map((node) => {
       /* istanbul ignore else */
-      if (token.type === "text") {
-        return token.text;
-      } else if (token.type === "tag") {
-        return token.text + token.groups.map((group) => group.text).join("");
+      if (node.type === "text") {
+        return node.value;
+      } else if (node.type === "tag") {
+        return node.raw + node.children.map((group) => group.raw).join("");
       } else {
         // eslint-disable-next-line
-        const neverToken: never = token;
+        const neverNode: never = node;
         throw new Error("non-exhaustive match");
       }
     })
@@ -33,23 +45,25 @@ export function getRawContents(contents: ContentToken[]): string {
 }
 
 export function createImplicitGroup(
-  contents: ContentToken[],
-  outputs?: Record<any, string>,
-): GroupToken {
-  if (!contents.length) {
+  children: ContentNode[],
+  data: Record<any, string> = {},
+): GroupNode {
+  if (!children.length) {
     throw new Error("passed empty array into createImplicitGroup");
   }
-  const start = contents[0].position.start;
-  const end = contents[contents.length - 1].position.end;
-  const text = getRawContents(contents);
+  const position = {
+    start: children[0].position.start,
+    end: children[children.length - 1].position.end,
+  };
+  const raw = getRawChildren(children);
   return {
     type: "group",
+    position,
     implicit: true,
     escape: false,
-    text,
-    position: { start, end },
-    contents,
-    rawContents: text,
-    outputs: outputs || {},
+    raw,
+    children,
+    rawChildren: raw,
+    data,
   };
 }

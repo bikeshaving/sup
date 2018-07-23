@@ -1,153 +1,153 @@
 [
   {
     "type": "text",
-    "text": "Text before the start of the document",
+    "value": "Text before the start of the document",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   },
   {
     "type": "tag",
     "name": "begin",
-    "text": "\\begin",
-    "groups": [
+    "raw": "\\begin",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " document\n",
-        "contents": [
+        "raw": " document\n",
+        "children": [
           {
             "type": "text",
-            "text": " document",
+            "value": " document",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " document\n"
+        "rawChildren": " document\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
-        "contents": [
+        "raw": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+        "children": [
           {
             "type": "tag",
             "implicit": true,
-            "text": " document\n",
+            "raw": " document\n",
             "name": "document",
-            "groups": [
+            "children": [
               {
                 "type": "group",
                 "implicit": true,
                 "escape": false,
-                "text": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
-                "contents": [
+                "raw": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n",
+                "children": [
                   {
                     "type": "tag",
                     "name": "h1",
-                    "text": "\\h1",
-                    "groups": [
+                    "raw": "\\h1",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": true,
                         "escape": false,
-                        "text": " Document title\n",
-                        "contents": [
+                        "raw": " Document title\n",
+                        "children": [
                           {
                             "type": "text",
-                            "text": " Document title",
+                            "value": " Document title",
                             "newline": false
                           },
                           {
                             "type": "text",
-                            "text": "\n",
+                            "value": "\n",
                             "newline": true
                           }
                         ],
-                        "rawContents": " Document title\n"
+                        "rawChildren": " Document title\n"
                       }
                     ],
                     "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": "This is a ",
+                    "value": "This is a ",
                     "newline": false
                   },
                   {
                     "type": "tag",
                     "name": "b",
-                    "text": "\\b",
-                    "groups": [
+                    "raw": "\\b",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": false,
                         "escape": false,
-                        "text": "{sample}",
-                        "contents": [
+                        "raw": "{sample}",
+                        "children": [
                           {
                             "type": "text",
-                            "text": "sample"
+                            "value": "sample"
                           }
                         ],
-                        "rawContents": "sample"
+                        "rawChildren": "sample"
                       }
                     ],
                     "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": " document",
+                    "value": " document",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   },
                   {
                     "type": "tag",
                     "name": "h2",
-                    "text": "\\h2",
-                    "groups": [
+                    "raw": "\\h2",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": true,
                         "escape": false,
-                        "text": " Subsection\n",
-                        "contents": [
+                        "raw": " Subsection\n",
+                        "children": [
                           {
                             "type": "text",
-                            "text": " Subsection",
+                            "value": " Subsection",
                             "newline": false
                           },
                           {
                             "type": "text",
-                            "text": "\n",
+                            "value": "\n",
                             "newline": true
                           }
                         ],
-                        "rawContents": " Subsection\n"
+                        "rawChildren": " Subsection\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
+                "rawChildren": "\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
               }
             ]
           }
         ],
-        "rawContents": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
+        "rawChildren": " document\n\\h1 Document title\nThis is a \\b{sample} document\n\\h2 Subsection\n"
       }
     ],
     "implicit": false
@@ -155,59 +155,59 @@
   {
     "type": "tag",
     "name": "end",
-    "text": "\\end",
-    "groups": [
+    "raw": "\\end",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": "Text after the ",
+    "value": "Text after the ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "b",
-    "text": "\\b",
-    "groups": [
+    "raw": "\\b",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{end}",
-        "contents": [
+        "raw": "{end}",
+        "children": [
           {
             "type": "text",
-            "text": "end"
+            "value": "end"
           }
         ],
-        "rawContents": "end"
+        "rawChildren": "end"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " of the document",
+    "value": " of the document",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

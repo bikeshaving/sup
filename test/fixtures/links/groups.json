@@ -1,87 +1,87 @@
 [
   {
     "type": "text",
-    "text": "Visit ",
+    "value": "Visit ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "link",
-    "text": "\\link",
-    "groups": [
+    "raw": "\\link",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{http://google.com}",
-        "contents": [
+        "raw": "{http://google.com}",
+        "children": [
           {
             "type": "text",
-            "text": "http://google.com"
+            "value": "http://google.com"
           }
         ],
-        "rawContents": "http://google.com"
+        "rawChildren": "http://google.com"
       },
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{Google}",
-        "contents": [
+        "raw": "{Google}",
+        "children": [
           {
             "type": "text",
-            "text": "Google"
+            "value": "Google"
           }
         ],
-        "rawContents": "Google"
+        "rawChildren": "Google"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " to start surfing the world wide web.",
+    "value": " to start surfing the world wide web.",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   },
   {
     "type": "text",
-    "text": "Or not (",
+    "value": "Or not (",
     "newline": false
   },
   {
     "type": "tag",
     "name": "link",
-    "text": "\\link",
-    "groups": [
+    "raw": "\\link",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{http://google.com}",
-        "contents": [
+        "raw": "{http://google.com}",
+        "children": [
           {
             "type": "text",
-            "text": "http://google.com"
+            "value": "http://google.com"
           }
         ],
-        "rawContents": "http://google.com"
+        "rawChildren": "http://google.com"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": ").",
+    "value": ").",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

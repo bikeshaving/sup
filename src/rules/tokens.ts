@@ -6,20 +6,20 @@ export const initial = { tokens: [] };
 export const defaultRule: PartialRule = {
   outputs: {
     tokens: {
-      tag(token) {
+      tag(node) {
         return {
-          ...token,
-          groups: token.groups.map((group) => {
-            group = { ...group, contents: group.outputs.tokens };
-            return omit(group, ["outputs"]);
+          ...node,
+          children: node.children.map((group) => {
+            group = { ...group, children: group.data.tokens };
+            return omit(group, ["data"]);
           }),
         };
       },
-      text(token) {
-        return token;
+      text(node) {
+        return node;
       },
       line(line) {
-        return line.outputs.tokens;
+        return line.data.tokens;
       },
       join(tokens, tokenOrTokens) {
         return tokens.concat(tokenOrTokens);

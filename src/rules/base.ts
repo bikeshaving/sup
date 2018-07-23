@@ -14,17 +14,17 @@ export const defaultRule: PartialRule = {
       (prev == null || prev.type !== "text" || !prev.newline)
     );
   },
-  childState(state, token) {
+  childState(state, node) {
     return {
       ...state,
-      path: [...state.path, token.name],
+      path: [...state.path, node.name],
       midline: !["multiline", "main", "begin"].includes(this.type),
     };
   },
-  textState(state, token) {
+  textState(state, node) {
     return {
       ...state,
-      midline: (state.midline || !!token.text.trim()) && !token.newline,
+      midline: (state.midline || !!node.value.trim()) && !node.newline,
     };
   },
   nextState(state) {
@@ -52,37 +52,37 @@ function consumeBegin(this: Rule, prev, next, state) {
   );
 }
 
-function rearrangeBegin(this: Rule, token, state) {
-  let implicitGroup = token.groups.find((group) => !!group.implicit);
+function rearrangeBegin(this: Rule, node, state) {
+  let implicitGroup = node.children.find((group) => !!group.implicit);
   if (!implicitGroup) {
-    return token;
+    return node;
   }
-  const groups = token.groups.filter((group) => !group.implicit);
-  let childTagRef = groups[0];
+  const children = node.children.filter((group) => !group.implicit);
+  let childTagRef = children[0];
   if (!childTagRef) {
-    const [refContents, groupContents] = this.interpreter.splitTokensWith(
+    const [refContents, groupContents] = this.interpreter.splitNodesWith(
       this,
-      implicitGroup.contents,
+      implicitGroup.children,
       state,
       (prev) => prev == null || prev.type !== "text" || !prev.newline,
     );
     if (!refContents.length || !groupContents.length) {
-      return token;
+      return node;
     }
     childTagRef = createImplicitGroup(refContents);
     implicitGroup = createImplicitGroup(groupContents);
   }
-  const childTagName = childTagRef.rawContents.trim();
+  const childTagName = childTagRef.rawChildren.trim();
   const childRule = this.interpreter.getRule(childTagName, state);
-  const childGroups = groups.slice(1).concat(implicitGroup);
+  const childGroups = children.slice(1).concat(implicitGroup);
   if (childRule.type === "multiline" || childRule.type === "main") {
     const childTag = createImplicitTag(childTagName, childGroups, childTagRef);
     const group = createImplicitGroup([childTag]);
-    token = { ...token, groups: [childTagRef, group] };
+    node = { ...node, children: [childTagRef, group] };
   } else {
-    token = { ...token, groups: [childTagRef, ...childGroups] };
+    node = { ...node, children: [childTagRef, ...childGroups] };
   }
-  return token;
+  return node;
 }
 
 const beginRule: PartialRule = {

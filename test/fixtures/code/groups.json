@@ -1,38 +1,38 @@
 [
   {
     "type": "text",
-    "text": "aaa ",
+    "value": "aaa ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "code",
-    "text": "\\code",
-    "groups": [
+    "raw": "\\code",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": true,
-        "text": "|bbb|",
-        "contents": [
+        "raw": "|bbb|",
+        "children": [
           {
             "type": "text",
-            "text": "bbb"
+            "value": "bbb"
           }
         ],
-        "rawContents": "bbb"
+        "rawChildren": "bbb"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " ccc",
+    "value": " ccc",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

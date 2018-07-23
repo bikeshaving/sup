@@ -1,22 +1,22 @@
 [
   {
     "type": "text",
-    "text": "Hello ",
+    "value": "Hello ",
     "newline": false
   },
   {
     "type": "text",
-    "text": " world ",
+    "value": " world ",
     "newline": false
   },
   {
     "type": "text",
-    "text": "!",
+    "value": "!",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

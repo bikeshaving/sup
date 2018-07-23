@@ -2,99 +2,99 @@
   {
     "type": "tag",
     "name": "list",
-    "text": "\\list",
-    "groups": [
+    "raw": "\\list",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " steps\n",
-        "contents": [
+        "raw": " steps\n",
+        "children": [
           {
             "type": "text",
-            "text": " steps",
+            "value": " steps",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " steps\n"
+        "rawChildren": " steps\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
-        "contents": [
+        "raw": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n",
+        "children": [
           {
             "type": "tag",
             "implicit": true,
-            "text": " steps\n",
+            "raw": " steps\n",
             "name": "steps",
-            "groups": [
+            "children": [
               {
                 "type": "group",
                 "implicit": true,
                 "escape": false,
-                "text": "  \\- Item \\b{1}\n  \\- Item 2\n",
-                "contents": [
+                "raw": "  \\- Item \\b{1}\n  \\- Item 2\n",
+                "children": [
                   {
                     "type": "text",
-                    "text": "  ",
+                    "value": "  ",
                     "newline": false
                   },
                   {
                     "type": "tag",
                     "name": "-",
-                    "text": "\\-",
-                    "groups": [
+                    "raw": "\\-",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": true,
                         "escape": false,
-                        "text": " Item \\b{1}\n  ",
-                        "contents": [
+                        "raw": " Item \\b{1}\n  ",
+                        "children": [
                           {
                             "type": "text",
-                            "text": " Item ",
+                            "value": " Item ",
                             "newline": false
                           },
                           {
                             "type": "tag",
                             "name": "b",
-                            "text": "\\b",
-                            "groups": [
+                            "raw": "\\b",
+                            "children": [
                               {
                                 "type": "group",
                                 "implicit": false,
                                 "escape": false,
-                                "text": "{1}",
-                                "contents": [
+                                "raw": "{1}",
+                                "children": [
                                   {
                                     "type": "text",
-                                    "text": "1"
+                                    "value": "1"
                                   }
                                 ],
-                                "rawContents": "1"
+                                "rawChildren": "1"
                               }
                             ],
                             "implicit": false
                           },
                           {
                             "type": "text",
-                            "text": "\n",
+                            "value": "\n",
                             "newline": true
                           },
                           {
                             "type": "text",
-                            "text": "  ",
+                            "value": "  ",
                             "newline": false
                           }
                         ],
-                        "rawContents": " Item \\b{1}\n  "
+                        "rawChildren": " Item \\b{1}\n  "
                       }
                     ],
                     "implicit": false
@@ -102,37 +102,37 @@
                   {
                     "type": "tag",
                     "name": "-",
-                    "text": "\\-",
-                    "groups": [
+                    "raw": "\\-",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": true,
                         "escape": false,
-                        "text": " Item 2\n",
-                        "contents": [
+                        "raw": " Item 2\n",
+                        "children": [
                           {
                             "type": "text",
-                            "text": " Item 2",
+                            "value": " Item 2",
                             "newline": false
                           },
                           {
                             "type": "text",
-                            "text": "\n",
+                            "value": "\n",
                             "newline": true
                           }
                         ],
-                        "rawContents": " Item 2\n"
+                        "rawChildren": " Item 2\n"
                       }
                     ],
                     "implicit": false
                   }
                 ],
-                "rawContents": "  \\- Item \\b{1}\n  \\- Item 2\n"
+                "rawChildren": "  \\- Item \\b{1}\n  \\- Item 2\n"
               }
             ]
           }
         ],
-        "rawContents": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n"
+        "rawChildren": " steps\n  \\- Item \\b{1}\n  \\- Item 2\n"
       }
     ],
     "implicit": false
@@ -140,21 +140,21 @@
   {
     "type": "tag",
     "name": "end",
-    "text": "\\end",
-    "groups": [
+    "raw": "\\end",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       }
     ],
     "implicit": false

@@ -1,48 +1,48 @@
 [
   {
     "type": "text",
-    "text": "this is ",
+    "value": "this is ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "b",
-    "text": "\\b",
-    "groups": [
+    "raw": "\\b",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{some}",
-        "contents": [
+        "raw": "{some}",
+        "children": [
           {
             "type": "text",
-            "text": "some"
+            "value": "some"
           }
         ],
-        "rawContents": "some"
+        "rawChildren": "some"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " text",
+    "value": " text",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   },
   {
     "type": "text",
-    "text": "this is some other text",
+    "value": "this is some other text",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

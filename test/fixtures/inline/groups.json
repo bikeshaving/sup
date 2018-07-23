@@ -1,64 +1,64 @@
 [
   {
     "type": "text",
-    "text": "a ",
+    "value": "a ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "b",
-    "text": "\\b",
-    "groups": [
+    "raw": "\\b",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{b}",
-        "contents": [
+        "raw": "{b}",
+        "children": [
           {
             "type": "text",
-            "text": "b"
+            "value": "b"
           }
         ],
-        "rawContents": "b"
+        "rawChildren": "b"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " ",
+    "value": " ",
     "newline": false
   },
   {
     "type": "tag",
     "name": "i",
-    "text": "\\i",
-    "groups": [
+    "raw": "\\i",
+    "children": [
       {
         "type": "group",
         "implicit": false,
         "escape": false,
-        "text": "{c}",
-        "contents": [
+        "raw": "{c}",
+        "children": [
           {
             "type": "text",
-            "text": "c"
+            "value": "c"
           }
         ],
-        "rawContents": "c"
+        "rawChildren": "c"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": " d",
+    "value": " d",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

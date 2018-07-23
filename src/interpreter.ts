@@ -4,7 +4,7 @@ import { parse } from "./parser";
 import {
   AbstractInterpreter,
   AbstractPartialRule,
-  ContentToken,
+  ContentNode,
   Line,
   OutputBuilder,
   PartialRuleMap,
@@ -12,8 +12,8 @@ import {
   RuleExtension,
   RuleMap,
   RuleState,
-  TagToken,
-  TextToken,
+  TagNode,
+  TextNode,
 } from "./types";
 
 const noop = () => undefined;
@@ -43,8 +43,8 @@ export default class Interpreter implements AbstractInterpreter {
     consume() {
       return false;
     },
-    rearrange(token) {
-      return token;
+    rearrange(node) {
+      return node;
     },
     childState(state) {
       return state;
@@ -93,47 +93,47 @@ export default class Interpreter implements AbstractInterpreter {
     return rule;
   }
 
-  public splitTokensWith(
+  public splitNodesWith(
     rule: Rule,
-    tokens: ContentToken[],
+    nodes: ContentNode[],
     state: RuleState,
     predicate: (
-      prev: ContentToken | undefined,
-      next: ContentToken,
+      prev: ContentNode | undefined,
+      next: ContentNode,
       state: RuleState,
     ) => boolean,
-  ): [ContentToken[], ContentToken[]] {
+  ): [ContentNode[], ContentNode[]] {
     let beginCount = 0;
     let split = -1;
-    for (const [i, token] of tokens.entries()) {
-      if (beginCount <= 0 && !predicate(tokens[i - 1], token, state)) {
+    for (const [i, node] of nodes.entries()) {
+      if (beginCount <= 0 && !predicate(nodes[i - 1], node, state)) {
         split = i;
         break;
       } else {
-        if (token.type === "text") {
-          state = rule.textState(state, token);
-        } else if (token.type === "tag") {
-          const rule1 = this.getRule(token.name, state);
+        if (node.type === "text") {
+          state = rule.textState(state, node);
+        } else if (node.type === "tag") {
+          const rule1 = this.getRule(node.name, state);
           if (rule1.type === "begin") {
             beginCount++;
           } else if (rule1.type === "end") {
             beginCount = Math.max(0, beginCount - 1);
           }
-          state = rule1.nextState(state, token);
+          state = rule1.nextState(state, node);
         }
       }
     }
     if (split === -1) {
-      return [tokens, []];
+      return [nodes, []];
     }
-    return [tokens.slice(0, split), tokens.slice(split)];
+    return [nodes.slice(0, split), nodes.slice(split)];
   }
 
   // TODO: figure out why RuleState typechecks :(
   public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
-    const [result] = this.interpretTokens(this.rootRule, parseResult.tokens, [
+    const [result] = this.interpretNodes(this.rootRule, parseResult.nodes, [
       state,
     ]);
     return {
@@ -198,32 +198,32 @@ export default class Interpreter implements AbstractInterpreter {
     return preparedRules;
   }
 
-  protected interpretTokens(
+  protected interpretNodes(
     rule: Rule = this.rootRule,
-    tokens: ContentToken[],
+    nodes: ContentNode[],
     scope: RuleState[],
   ): [Record<string, any>, RuleState[]] {
     let lines: Line[] = [
-      { outputs: cloneDeep(this.initial), contents: [], rawContents: "" },
+      { data: cloneDeep(this.initial), children: [], rawChildren: "" },
     ];
 
-    let token: ContentToken;
-    while (tokens.length > 0) {
+    let node: ContentNode;
+    while (nodes.length > 0) {
       /* istanbul ignore if */
       if (!lines.length) {
         throw new Error("Empty lines array.");
       }
-      [token, ...tokens] = tokens;
+      [node, ...nodes] = nodes;
       /* istanbul ignore else */
       const state = scope[scope.length - 1];
-      if (token.type === "text") {
-        lines = this.interpretTextToken(rule, token, lines, state);
-        scope = this.textScope(rule, scope, token);
-      } else if (token.type === "tag") {
-        const childRule = this.getRule(token.name, state);
-        [token, tokens] = this.group(childRule, token, tokens, state);
-        [lines, scope] = this.interpretTagToken(childRule, token, lines, scope);
-        scope = this.nextScope(childRule, scope, token);
+      if (node.type === "text") {
+        lines = this.interpretTextNode(rule, node, lines, state);
+        scope = this.textScope(rule, scope, node);
+      } else if (node.type === "tag") {
+        const childRule = this.getRule(node.name, state);
+        [node, nodes] = this.group(childRule, node, nodes, state);
+        [lines, scope] = this.interpretTagNode(childRule, node, lines, scope);
+        scope = this.nextScope(childRule, scope, node);
         // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
         if (rule === this.rootRule) {
           scope = scope.map((state) => {
@@ -243,41 +243,41 @@ export default class Interpreter implements AbstractInterpreter {
         }
       } else {
         // eslint-disable-next-line
-        const neverToken: never = token;
-        throw new Error("Unexpected token type");
+        const neverNode: never = node;
+        throw new Error("Unexpected node type");
       }
     }
 
-    const outputs = this.joinLines(rule, lines);
-    return [outputs, scope];
+    const data = this.joinLines(rule, lines);
+    return [data, scope];
   }
 
-  protected textScope(rule: Rule, scope: RuleState[], token: TextToken) {
-    return scope.map((state) => rule.textState(state, token));
+  protected textScope(rule: Rule, scope: RuleState[], node: TextNode) {
+    return scope.map((state) => rule.textState(state, node));
   }
 
-  protected nextScope(rule: Rule, scope: RuleState[], token: TagToken) {
-    return scope.map((state) => rule.nextState(state, token));
+  protected nextScope(rule: Rule, scope: RuleState[], node: TagNode) {
+    return scope.map((state) => rule.nextState(state, node));
   }
 
-  protected addChildScope(rule: Rule, scope: RuleState[], token: TagToken) {
+  protected addChildScope(rule: Rule, scope: RuleState[], node: TagNode) {
     const state = scope[scope.length - 1];
-    return [...scope, rule.childState(state, token)];
+    return [...scope, rule.childState(state, node)];
   }
 
-  protected interpretTextToken(
+  protected interpretTextNode(
     rule: Rule,
-    token: TextToken,
+    node: TextNode,
     lines: Line[],
     state: RuleState,
   ): Line[] {
     let line = lines.pop() as Line;
     line = {
       ...line,
-      contents: [...line.contents, token],
-      rawContents: line.rawContents + token.text,
+      children: [...line.children, node],
+      rawChildren: line.rawChildren + node.value,
     };
-    for (const [outputName, output] of Object.entries(line.outputs)) {
+    for (const [outputName, output] of Object.entries(line.data)) {
       if (
         state.truncate != null &&
         ["aroundMain", "afterMain"].includes(state.truncate[outputName])
@@ -287,61 +287,62 @@ export default class Interpreter implements AbstractInterpreter {
       const outputBuilder = rule.outputs[outputName];
       line = {
         ...line,
-        outputs: {
-          ...line.outputs,
+        data: {
+          ...line.data,
           [outputName]: outputBuilder.join.call(
             rule,
             output,
-            outputBuilder.text.call(rule, token, state),
+            outputBuilder.text.call(rule, node, state),
           ),
         },
       };
     }
     lines.push(line);
-    if (token.newline && ["multiline", "main"].includes(rule.type)) {
+    if (node.newline && ["multiline", "main"].includes(rule.type)) {
       lines.push({
-        outputs: cloneDeep(this.initial),
-        contents: [],
-        rawContents: "",
+        data: cloneDeep(this.initial),
+        children: [],
+        rawChildren: "",
       });
     }
     return lines;
   }
 
-  protected interpretTagToken(
+  protected interpretTagNode(
     rule: Rule,
-    token: TagToken,
+    node: TagNode,
     lines: Line[],
     scope: RuleState[],
   ): [Line[], RuleState[]] {
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
-    scope = this.addChildScope(rule, scope, token);
+    scope = this.addChildScope(rule, scope, node);
     let state = scope[scope.length - 1];
     const initialTruncate = state.truncate;
-    token = {
-      ...token,
-      groups: token.groups.map((group) => {
-        let outputs;
+    node = {
+      ...node,
+      children: node.children.map((group) => {
+        let data;
         // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
-        [outputs, scope] = this.interpretTokens(rule, group.contents, scope);
+        [data, scope] = this.interpretNodes(rule, group.children, scope);
         state = scope[scope.length - 1];
-        return { ...group, outputs };
+        return { ...group, data };
       }),
     };
     let line = ["default", "inline"].includes(rule.type)
       ? (lines.pop() as Line)
       : {
-          outputs: cloneDeep(this.initial),
-          name: token.name,
-          contents: [],
+          data: cloneDeep(this.initial),
+          name: node.name,
+          children: [],
+          rawChildren: "",
         };
     line = {
       ...line,
-      contents: [...line.contents, token],
-      rawContents: line.contents + token.text,
+      children: [...line.children, node],
+      rawChildren: line.rawChildren + node.raw,
     };
     if (rule.type === "revision") {
-      [token, lines] = this.revise(rule, token, lines);
+      [node, lines] = this.revise(rule, node, lines);
     }
     if (state.truncate != null) {
       lines = lines.map((prevLine) => {
@@ -351,8 +352,8 @@ export default class Interpreter implements AbstractInterpreter {
           ) {
             prevLine = {
               ...prevLine,
-              outputs: {
-                ...prevLine.outputs,
+              data: {
+                ...prevLine.data,
                 [outputName]: cloneDeep(this.initial[outputName]),
               },
             };
@@ -361,7 +362,7 @@ export default class Interpreter implements AbstractInterpreter {
         return prevLine;
       });
     }
-    for (const [outputName, output] of Object.entries(line.outputs)) {
+    for (const [outputName, output] of Object.entries(line.data)) {
       if (
         initialTruncate != null &&
         ["aroundMain", "afterMain"].includes(initialTruncate[outputName])
@@ -371,12 +372,12 @@ export default class Interpreter implements AbstractInterpreter {
       const outputBuilder = rule.outputs[outputName];
       line = {
         ...line,
-        outputs: {
-          ...line.outputs,
+        data: {
+          ...line.data,
           [outputName]: outputBuilder.join.call(
             rule,
             output,
-            outputBuilder.tag.call(rule, token, state),
+            outputBuilder.tag.call(rule, node, state),
           ),
         },
       };
@@ -384,9 +385,9 @@ export default class Interpreter implements AbstractInterpreter {
     lines.push(line);
     if (!["default", "inline"].includes(rule.type)) {
       lines.push({
-        outputs: cloneDeep(this.initial),
-        contents: [],
-        rawContents: "",
+        data: cloneDeep(this.initial),
+        children: [],
+        rawChildren: "",
       });
     }
     return [lines, scope.slice(0, -1)];
@@ -394,63 +395,63 @@ export default class Interpreter implements AbstractInterpreter {
 
   protected group(
     rule: Rule,
-    token: TagToken,
-    tokens: ContentToken[],
+    node: TagNode,
+    nodes: ContentNode[],
     state: RuleState,
-  ): [TagToken, ContentToken[]] {
-    let consumed: ContentToken[];
-    [consumed, tokens] = this.splitTokensWith(
+  ): [TagNode, ContentNode[]] {
+    let consumed: ContentNode[];
+    [consumed, nodes] = this.splitNodesWith(
       rule,
-      tokens,
+      nodes,
       state,
       rule.consume.bind(rule),
     );
     if (consumed.length) {
       const group = createImplicitGroup(consumed);
-      token = { ...token, groups: [...token.groups, group] };
+      node = { ...node, children: [...node.children, group] };
     }
-    token = rule.rearrange(token, state);
-    return [token, tokens];
+    node = rule.rearrange(node, state);
+    return [node, nodes];
   }
 
   protected revise(
     rule: Rule,
-    token: TagToken,
+    node: TagNode,
     lines: Line[],
-  ): [TagToken, Line[]] {
+  ): [TagNode, Line[]] {
     const prevLines: Line[] = [];
     do {
       const prevLine = lines.pop();
       if (prevLine) {
         prevLines.unshift(prevLine);
       }
-    } while (lines.length && !prevLines[0].rawContents.trim());
+    } while (lines.length && !prevLines[0].rawChildren.trim());
     if (prevLines.length) {
       const contents = prevLines.reduce(
-        (contents1, line) => contents1.concat(line.contents),
-        [] as ContentToken[],
+        (contents1, line) => contents1.concat(line.children),
+        [] as ContentNode[],
       );
-      const outputs = this.joinLines(rule, prevLines);
-      const group = createImplicitGroup(contents, outputs);
-      token = { ...token, groups: [group, ...token.groups] };
+      const data = this.joinLines(rule, prevLines);
+      const group = createImplicitGroup(contents, data);
+      node = { ...node, children: [group, ...node.children] };
     }
-    return [token, lines];
+    return [node, lines];
   }
 
   protected joinLines(rule: Rule, lines: Line[]): Record<string, any> {
-    const outputs = cloneDeep(this.initial);
+    const data = cloneDeep(this.initial);
     for (const [i, line] of lines.entries()) {
-      for (const [outputName, output] of Object.entries(line.outputs)) {
+      for (const [outputName, output] of Object.entries(line.data)) {
         const outputBuilder = rule.outputs[outputName];
-        outputs[outputName] = outputBuilder.join.call(
+        data[outputName] = outputBuilder.join.call(
           rule,
-          outputs[outputName],
+          data[outputName],
           ["default", "inline"].includes(rule.type)
             ? output
             : outputBuilder.line.call(rule, line, i),
         );
       }
     }
-    return outputs;
+    return data;
   }
 }

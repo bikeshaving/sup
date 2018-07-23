@@ -2,115 +2,115 @@
   {
     "type": "tag",
     "name": "begin",
-    "text": "\\begin",
-    "groups": [
+    "raw": "\\begin",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " points\n",
-        "contents": [
+        "raw": " points\n",
+        "children": [
           {
             "type": "text",
-            "text": " points",
+            "value": " points",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " points\n"
+        "rawChildren": " points\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
-        "contents": [
+        "raw": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
+        "children": [
           {
             "type": "tag",
             "implicit": true,
-            "text": " points\n",
+            "raw": " points\n",
             "name": "points",
-            "groups": [
+            "children": [
               {
                 "type": "group",
                 "implicit": true,
                 "escape": false,
-                "text": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
-                "contents": [
+                "raw": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n",
+                "children": [
                   {
                     "type": "tag",
                     "name": "-",
-                    "text": "\\-",
-                    "groups": [],
+                    "raw": "\\-",
+                    "children": [],
                     "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": " hi",
+                    "value": " hi",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   },
                   {
                     "type": "text",
-                    "text": "this is a ",
+                    "value": "this is a ",
                     "newline": false
                   },
                   {
                     "type": "tag",
                     "name": "b",
-                    "text": "\\b",
-                    "groups": [
+                    "raw": "\\b",
+                    "children": [
                       {
                         "type": "group",
                         "implicit": false,
                         "escape": false,
-                        "text": "{tight}",
-                        "contents": [
+                        "raw": "{tight}",
+                        "children": [
                           {
                             "type": "text",
-                            "text": "tight"
+                            "value": "tight"
                           }
                         ],
-                        "rawContents": "tight"
+                        "rawChildren": "tight"
                       }
                     ],
                     "implicit": false
                   },
                   {
                     "type": "text",
-                    "text": " list",
+                    "value": " list",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   },
                   {
                     "type": "text",
-                    "text": "this is okay",
+                    "value": "this is okay",
                     "newline": false
                   },
                   {
                     "type": "text",
-                    "text": "\n",
+                    "value": "\n",
                     "newline": true
                   }
                 ],
-                "rawContents": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
+                "rawChildren": "\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
               }
             ]
           }
         ],
-        "rawContents": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
+        "rawChildren": " points\n\\- hi\nthis is a \\b{tight} list\nthis is okay\n"
       }
     ],
     "implicit": false
@@ -118,21 +118,21 @@
   {
     "type": "tag",
     "name": "end",
-    "text": "\\end",
-    "groups": [
+    "raw": "\\end",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       }
     ],
     "implicit": false

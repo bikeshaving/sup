@@ -1,22 +1,22 @@
 [
   {
     "type": "text",
-    "text": "poop",
+    "value": "poop",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   },
   {
     "type": "text",
-    "text": "poop",
+    "value": "poop",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

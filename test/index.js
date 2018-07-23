@@ -46,12 +46,12 @@ function createFixtureTests(dirname, rootDirname) {
       try {
         tokens = fs.readFileSync(tokensPath, "utf8");
       } catch (err) {
-        tokens = omitDeep(parse(input).tokens, ["position", "outputs"]);
+        tokens = omitDeep(parse(input).nodes, ["position", "data"]);
         fs.writeFileSync(tokensPath, JSON.stringify(tokens, null, 2) + "\n");
       }
       tokens = typeof tokens === "string" ? JSON.parse(tokens) : tokens;
-      expect(parse(input).tokens)
-        .excludingEvery(["position", "outputs"])
+      expect(parse(input).nodes)
+        .excludingEvery(["position", "data"])
         .to.deep.equal(tokens);
     });
 
@@ -86,13 +86,13 @@ function createFixtureTests(dirname, rootDirname) {
       } catch (err) {
         groups = omitDeep(interpreter.interpret(input).tokens, [
           "position",
-          "outputs",
+          "data",
         ]);
         fs.writeFileSync(groupsPath, JSON.stringify(groups, null, 2) + "\n");
       }
       groups = typeof groups === "string" ? JSON.parse(groups) : groups;
       expect(interpreter.interpret(input).tokens)
-        .excludingEvery(["position", "outputs"])
+        .excludingEvery(["position", "data"])
         .to.deep.equal(groups);
     });
 

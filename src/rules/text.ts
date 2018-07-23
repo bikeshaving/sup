@@ -6,25 +6,25 @@ export const defaultRule: PartialRule = {
   outputs: {
     text: {
       truncate: "aroundMain",
-      tag(token) {
-        const groups = token.groups;
+      tag(node) {
+        const groups = node.children;
         if (groups.length === 0) {
           return "";
         }
-        const children = groups[groups.length - 1].outputs.text.trim();
+        const children = groups[groups.length - 1].data.text.trim();
         if (!["default", "inline"].includes("inline")) {
           return children + "\n";
         }
         return children;
       },
-      text(token) {
-        if (token.newline) {
+      text(node) {
+        if (node.newline) {
           return "";
         }
-        return token.text;
+        return node.value;
       },
       line(line) {
-        const children = line.outputs.text.trim();
+        const children = line.data.text.trim();
         if (!children) {
           return "";
         }
@@ -50,8 +50,8 @@ const endRule: PartialRule = {
 const escapeRule: PartialRule = {
   outputs: {
     text: {
-      tag(token) {
-        return token.name;
+      tag(node) {
+        return node.name;
       },
     },
   },

@@ -9,34 +9,38 @@ export interface Position {
   end: Point;
 }
 
-export interface Token {
-  type: "text" | "tag" | "group";
+export interface AbstractNode {
+  type: string;
   position: Position;
-  text: string;
 }
 
-export interface TextToken extends Token {
+export interface TextNode extends AbstractNode {
   type: "text";
   newline: boolean;
+  value: string;
 }
 
-export interface TagToken extends Token {
+export interface TagNode extends AbstractNode {
   type: "tag";
   implicit: boolean;
   name: string;
-  groups: GroupToken[];
+  raw: string;
+  children: GroupNode[];
 }
 
-export type ContentToken = TextToken | TagToken;
+export type ContentNode = TextNode | TagNode;
 
-export interface GroupToken extends Token {
+export interface GroupNode extends AbstractNode {
   type: "group";
   implicit: boolean;
   escape: boolean;
-  contents: ContentToken[];
-  rawContents: string;
-  outputs: Record<string, any>;
+  raw: string;
+  children: ContentNode[];
+  rawChildren: string;
+  data: Record<string, any>;
 }
+
+export type Node = ContentNode | GroupNode;
 
 export interface ParseError {
   message: string;
@@ -45,7 +49,7 @@ export interface ParseError {
 
 export interface ParseResult {
   errors: ParseError[];
-  tokens: ContentToken[];
+  nodes: ContentNode[];
 }
 
 export interface RuleState extends Record<string, any> {
@@ -55,12 +59,12 @@ export interface RuleState extends Record<string, any> {
 
 export interface Line {
   name?: string;
-  contents: ContentToken[];
-  rawContents: string;
-  outputs: Record<string, any>;
+  children: ContentNode[];
+  rawChildren: string;
+  data: Record<string, any>;
 }
 
-type ChildStateToken = Pick<TagToken, Exclude<keyof TagToken, "groups">>;
+type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "groups">>;
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
@@ -69,23 +73,23 @@ export interface AbstractInterpreter {
   invalidRule: Rule;
   rootRule: Rule;
   getRule(name: string, state: RuleState): Rule;
-  splitTokensWith(
+  splitNodesWith(
     rule: Rule,
-    tokens: ContentToken[],
+    nodes: ContentNode[],
     state: RuleState,
     predicate: (
-      prev: ContentToken | undefined,
-      next: ContentToken,
+      prev: ContentNode | undefined,
+      next: ContentNode,
       state: RuleState,
     ) => boolean,
-  ): [ContentToken[], ContentToken[]];
+  ): [ContentNode[], ContentNode[]];
   interpret(text: string, state?: RuleState): Record<string, any>;
 }
 
 export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
-  tag(this: Rule, token: TagToken, state: RuleState): U;
-  text(this: Rule, token: TextToken, state: RuleState): U;
+  tag(this: Rule, node: TagNode, state: RuleState): U;
+  text(this: Rule, node: TextNode, state: RuleState): U;
   line(this: Rule, line: Line, i: number): U;
   join(this: Rule, output1: T, output2: U): T;
 }
@@ -107,14 +111,14 @@ export interface AbstractPartialRule {
   childRules?: PartialRuleMap;
   consume?(
     this: Rule,
-    prev: ContentToken | undefined,
-    next: ContentToken,
+    prev: ContentNode | undefined,
+    next: ContentNode,
     state: RuleState,
   ): boolean;
-  rearrange?(this: Rule, token: TagToken, state: RuleState): TagToken;
-  childState?(this: Rule, state: RuleState, token: ChildStateToken): RuleState;
-  textState?(this: Rule, state: RuleState, token: TextToken): RuleState;
-  nextState?(this: Rule, state: RuleState, token: TagToken): RuleState;
+  rearrange?(this: Rule, node: TagNode, state: RuleState): TagNode;
+  childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
+  textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
+  nextState?(this: Rule, state: RuleState, node: TagNode): RuleState;
 }
 
 export interface PartialDefaultRule extends AbstractPartialRule {
@@ -132,14 +136,14 @@ export interface Rule {
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: RuleMap;
   consume(
-    prev: ContentToken | undefined,
-    next: ContentToken,
+    prev: ContentNode | undefined,
+    next: ContentNode,
     state: RuleState,
   ): boolean;
-  rearrange(token: TagToken, state: RuleState): TagToken;
-  childState(state: RuleState, token: ChildStateToken): RuleState;
-  textState(state: RuleState, token: TextToken): RuleState;
-  nextState(state: RuleState, token: TagToken): RuleState;
+  rearrange(node: TagNode, state: RuleState): TagNode;
+  childState(state: RuleState, node: ChildStateNode): RuleState;
+  textState(state: RuleState, node: TextNode): RuleState;
+  nextState(state: RuleState, node: TagNode): RuleState;
 }
 
 export type PartialRuleMap = Record<string, PartialRule>;

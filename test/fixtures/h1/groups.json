@@ -2,38 +2,38 @@
   {
     "type": "tag",
     "name": "h1",
-    "text": "\\h1",
-    "groups": [
+    "raw": "\\h1",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " Hello\n",
-        "contents": [
+        "raw": " Hello\n",
+        "children": [
           {
             "type": "text",
-            "text": " Hello",
+            "value": " Hello",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " Hello\n"
+        "rawChildren": " Hello\n"
       }
     ],
     "implicit": false
   },
   {
     "type": "text",
-    "text": "World",
+    "value": "World",
     "newline": false
   },
   {
     "type": "text",
-    "text": "\n",
+    "value": "\n",
     "newline": true
   }
 ]

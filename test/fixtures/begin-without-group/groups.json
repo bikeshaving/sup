@@ -2,40 +2,40 @@
   {
     "type": "tag",
     "name": "begin",
-    "text": "\\begin",
-    "groups": [
+    "raw": "\\begin",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "  Edge case.\n",
-        "contents": [
+        "raw": "  Edge case.\n",
+        "children": [
           {
             "type": "text",
-            "text": "  Edge case.",
+            "value": "  Edge case.",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "  Edge case.\n"
+        "rawChildren": "  Edge case.\n"
       }
     ],
     "implicit": false
@@ -43,21 +43,21 @@
   {
     "type": "tag",
     "name": "end",
-    "text": "\\end",
-    "groups": [
+    "raw": "\\end",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\n",
-        "contents": [
+        "raw": "\n",
+        "children": [
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\n"
+        "rawChildren": "\n"
       }
     ],
     "implicit": false

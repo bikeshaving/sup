@@ -6,21 +6,21 @@ export const defaultRule: PartialRule = {
   outputs: {
     errors: {
       truncate: "aroundMain",
-      tag(token) {
+      tag(node) {
         const errors: ParseError[] = [];
         if (this === this.interpreter.invalidRule) {
           errors.push({
-            message: `"${token.name}" cannot appear here`,
-            position: token.position,
+            message: `"${node.name}" cannot appear here`,
+            position: node.position,
           });
         } else if (this === this.interpreter.defaultRule) {
           errors.push({
-            message: `Unknown tag "${token.name}"`,
-            position: token.position,
+            message: `Unknown tag "${node.name}"`,
+            position: node.position,
           });
         }
-        return token.groups.reduce(
-          (newErrors, group) => newErrors.concat(group.outputs.errors || []),
+        return node.children.reduce(
+          (newErrors, group) => newErrors.concat(group.data.errors || []),
           errors,
         );
       },
@@ -28,7 +28,7 @@ export const defaultRule: PartialRule = {
         return null;
       },
       line(line) {
-        return line.outputs.errors;
+        return line.data.errors;
       },
       join(a, b) {
         return b != null ? a.concat(b) : a;
@@ -40,15 +40,15 @@ export const defaultRule: PartialRule = {
 const beginRule: PartialRule = {
   outputs: {
     errors: {
-      tag(token, state) {
+      tag(node, state) {
         const errors: ParseError[] = [];
-        const childTagRef = token.groups[0];
-        const childTagName = childTagRef && childTagRef.rawContents.trim();
+        const childTagRef = node.children[0];
+        const childTagName = childTagRef && childTagRef.rawChildren.trim();
         if (childTagName) {
           const childRule = this.interpreter.getRule(childTagName, state);
           if (childRule.type !== "multiline" && childRule.type !== "main") {
             errors.push({
-              message: `"${childTagName}" cannot be used with "${token.name}"`,
+              message: `"${childTagName}" cannot be used with "${node.name}"`,
               position: childTagRef.position,
             });
           } else if (childRule === this.interpreter.defaultRule) {
@@ -58,8 +58,8 @@ const beginRule: PartialRule = {
             });
           }
         }
-        return token.groups.reduce(
-          (newErrors, group) => newErrors.concat(group.outputs.errors || []),
+        return node.children.reduce(
+          (newErrors, group) => newErrors.concat(group.data.errors || []),
           errors,
         );
       },

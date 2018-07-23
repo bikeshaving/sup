@@ -2,74 +2,74 @@
   {
     "type": "tag",
     "name": "caption",
-    "text": "\\caption",
-    "groups": [
+    "raw": "\\caption",
+    "children": [
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
-        "contents": [
+        "raw": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n",
+        "children": [
           {
             "type": "tag",
             "name": "codeblock",
-            "text": "\\codeblock",
-            "groups": [
+            "raw": "\\codeblock",
+            "children": [
               {
                 "type": "group",
                 "implicit": false,
                 "escape": false,
-                "text": "{javascript}",
-                "contents": [
+                "raw": "{javascript}",
+                "children": [
                   {
                     "type": "text",
-                    "text": "javascript"
+                    "value": "javascript"
                   }
                 ],
-                "rawContents": "javascript"
+                "rawChildren": "javascript"
               },
               {
                 "type": "group",
                 "implicit": false,
                 "escape": true,
-                "text": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
-                "contents": [
+                "raw": "|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||",
+                "children": [
                   {
                     "type": "text",
-                    "text": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
+                    "value": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
                   }
                 ],
-                "rawContents": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
+                "rawChildren": "\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n"
               }
             ],
             "implicit": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n"
+        "rawChildren": "\\codeblock{javascript}|||\n\nfunction helloWorld(person = \"world\") {\n  console.log(`hello ${person}`);\n}\n\n|||\n"
       },
       {
         "type": "group",
         "implicit": true,
         "escape": false,
-        "text": " A simple program\n",
-        "contents": [
+        "raw": " A simple program\n",
+        "children": [
           {
             "type": "text",
-            "text": " A simple program",
+            "value": " A simple program",
             "newline": false
           },
           {
             "type": "text",
-            "text": "\n",
+            "value": "\n",
             "newline": true
           }
         ],
-        "rawContents": " A simple program\n"
+        "rawChildren": " A simple program\n"
       }
     ],
     "implicit": false

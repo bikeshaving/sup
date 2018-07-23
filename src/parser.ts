@@ -1,13 +1,13 @@
 import { createToken, Lexer, Parser } from "chevrotain";
 import {
-  ContentToken,
-  GroupToken,
+  ContentNode,
+  GroupNode,
   ParseError,
   ParseResult,
   Point,
-  TagToken,
-  TextToken,
-  Token,
+  TagNode,
+  TextNode,
+  Node,
 } from "./types";
 
 const RegularText = createToken({
@@ -240,7 +240,7 @@ function getEnd(token): Point {
   };
 }
 
-function nodeCompare(a: Token, b: Token): number {
+function nodeCompare(a: Node, b: Node): number {
   return a.position.start.offset - b.position.start.offset;
 }
 
@@ -250,11 +250,11 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     this.validateVisitor();
   }
 
-  protected root(ctx, params): ContentToken[] {
-    const texts: TextToken[] = ctx.RegularText
+  protected root(ctx, params): ContentNode[] {
+    const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
-          text: t.image,
+          value: t.image,
           newline: false,
           position: {
             start: getStart(t),
@@ -262,10 +262,10 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const newlines: TextToken[] = ctx.Newline
+    const newlines: TextNode[] = ctx.Newline
       ? ctx.Newline.map((t) => ({
           type: "text",
-          text: t.image,
+          value: t.image,
           newline: true,
           position: {
             start: getStart(t),
@@ -273,41 +273,41 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags: TagToken[] = ctx.tag
+    const tags: TagNode[] = ctx.tag
       ? ctx.tag.map((t) => this.visit(t, params))
       : [];
     return [...texts, ...newlines, ...tags].sort(nodeCompare);
   }
 
-  protected tag(ctx, params): TagToken {
+  protected tag(ctx, params): TagNode {
     const tag = ctx.Tag[0];
     const start = getStart(tag);
     const end = getEnd(tag);
-    const groups: GroupToken[] = ctx.group
+    const groups: GroupNode[] = ctx.group
       ? ctx.group.map((t) => this.visit(t, params))
       : [];
-    const escapeGroups: GroupToken[] = ctx.escapeGroup
+    const escapeGroups: GroupNode[] = ctx.escapeGroup
       ? ctx.escapeGroup.map((t) => this.visit(t, params))
       : [];
     return {
       type: "tag",
       name: tag.image.slice(1),
-      text: tag.image,
-      groups: [...groups, ...escapeGroups].sort(nodeCompare),
+      raw: tag.image,
+      children: [...groups, ...escapeGroups].sort(nodeCompare),
       implicit: false,
       position: { start, end },
     };
   }
 
-  protected group(ctx, params): GroupToken {
+  protected group(ctx, params): GroupNode {
     const leftCurly = ctx.LeftCurly[0];
-    const contents = this.visit(ctx.groupContents, params);
+    const children = this.visit(ctx.groupContents, params);
     const start = getStart(leftCurly);
     let end;
     if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
       end = getEnd(ctx.RightCurly[0]);
-    } else if (contents.length) {
-      end = contents[contents.length - 1].position.end;
+    } else if (children.length) {
+      end = children[children.length - 1].position.end;
     } else {
       end = getEnd(leftCurly);
     }
@@ -315,42 +315,42 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       type: "group",
       implicit: false,
       escape: false,
-      text: params.input.slice(start.offset, end.offset + 1),
-      contents,
-      rawContents: contents.length
+      raw: params.input.slice(start.offset, end.offset + 1),
+      children,
+      rawChildren: children.length
         ? params.input.slice(
-            contents[0].position.start.offset,
-            contents[contents.length - 1].position.end.offset + 1,
+            children[0].position.start.offset,
+            children[children.length - 1].position.end.offset + 1,
           )
         : "",
       position: { start, end },
-      outputs: {},
+      data: {},
     };
   }
 
-  protected groupContents(ctx, params): ContentToken[] {
-    const texts: TextToken[] = ctx.RegularText
+  protected groupContents(ctx, params): ContentNode[] {
+    const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
-          text: t.image,
+          value: t.image,
           position: {
             start: getStart(t),
             end: getEnd(t),
           },
         }))
       : [];
-    const tags: TagToken[] = ctx.tag
+    const tags: TagNode[] = ctx.tag
       ? ctx.tag.map((t) => this.visit(t, params))
       : [];
     return [...texts, ...tags].sort(nodeCompare);
   }
 
-  protected escapeGroup(ctx, params): GroupToken {
-    let contents;
+  protected escapeGroup(ctx, params): GroupNode {
+    let children;
     if (ctx.EscapeContents) {
-      contents = {
+      children = {
         type: "text",
-        text: ctx.EscapeContents[0].image,
+        value: ctx.EscapeContents[0].image,
         position: {
           start: getStart(ctx.EscapeContents[0]),
           end: getEnd(ctx.EscapeContents[0]),
@@ -361,8 +361,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     let end;
     if (ctx.EscapeClose && !ctx.EscapeClose[0].isInsertedInRecovery) {
       end = getEnd(ctx.EscapeClose[0]);
-    } else if (contents) {
-      end = contents.position.end;
+    } else if (children) {
+      end = children.position.end;
     } else {
       end = getEnd(ctx.EscapeOpen[0]);
     }
@@ -370,11 +370,11 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       type: "group",
       implicit: false,
       escape: true,
-      text: params.input.slice(start.offset, end.offset + 1),
-      contents: contents ? [contents] : [],
-      rawContents: contents ? contents.text : "",
+      raw: params.input.slice(start.offset, end.offset + 1),
+      children: children ? [children] : [],
+      rawChildren: children ? children.value : "",
       position: { start, end },
-      outputs: {},
+      data: {},
     };
   }
 }
@@ -418,5 +418,5 @@ export function parse(input: string): ParseResult {
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return { errors, tokens: visitor.visit(result, { input }) };
+  return { errors, nodes: visitor.visit(result, { input }) };
 }
