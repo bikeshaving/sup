@@ -14,7 +14,7 @@ export function createImplicitTag(
   } else {
     // eslint-disable-next-line
     const neverNode: never = refNode;
-    throw new Error("non-exhaustive match");
+    throw new Error("Unexpected node type");
   }
 
   return {
@@ -38,7 +38,7 @@ export function getRawChildren(children: ContentNode[]): string {
       } else {
         // eslint-disable-next-line
         const neverNode: never = node;
-        throw new Error("non-exhaustive match");
+        throw new Error("Unexpected node type");
       }
     })
     .join("");
@@ -49,7 +49,7 @@ export function createImplicitGroup(
   data: Record<any, string> = {},
 ): GroupNode {
   if (!children.length) {
-    throw new Error("passed empty array into createImplicitGroup");
+    throw new Error("Passed empty array into createImplicitGroup");
   }
   const position = {
     start: children[0].position.start,

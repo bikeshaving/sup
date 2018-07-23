@@ -211,7 +211,7 @@ export default class Interpreter implements AbstractInterpreter {
     while (nodes.length > 0) {
       /* istanbul ignore if */
       if (!lines.length) {
-        throw new Error("Empty lines array.");
+        throw new Error("Empty lines array");
       }
       [node, ...nodes] = nodes;
       /* istanbul ignore else */
