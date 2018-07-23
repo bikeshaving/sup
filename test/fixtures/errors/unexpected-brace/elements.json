@@ -1,0 +1,10 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      "Hello ",
+      " world ",
+      "!"
+    ]
+  }
+]
