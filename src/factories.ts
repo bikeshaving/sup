@@ -1,8 +1,8 @@
 import { ContentNode, GroupNode, TagNode, Node } from "./types";
 
 export function createImplicitTag(
-  tagName: string,
-  groups: GroupNode[],
+  name: string,
+  children: GroupNode[],
   refNode: Node,
 ): TagNode {
   let raw;
@@ -22,8 +22,8 @@ export function createImplicitTag(
     implicit: true,
     raw,
     position: refNode.position,
-    name: tagName,
-    children: groups,
+    name,
+    children,
   };
 }
 
