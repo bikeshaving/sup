@@ -1,5 +1,5 @@
 import { clone, cloneDeep, cloneDeepWith, merge } from "lodash";
-import { createImplicitGroup } from "./factories";
+import { createImplicitGroup, createImplicitTag } from "./factories";
 import { parse } from "./parser";
 import {
   AbstractInterpreter,
@@ -40,10 +40,53 @@ export default class Interpreter implements AbstractInterpreter {
   public defaultRule: Rule = {
     interpreter: this,
     type: "default",
-    consume() {
+    consume(prev, next, state) {
+      if (this.type === "begin") {
+        return (
+          next.type !== "tag" ||
+          this.interpreter.getRule(next.name, state).type !== "end"
+        );
+      } else if (!["default", "inline"].includes(this.type)) {
+        return prev == null || prev.type !== "text" || !prev.newline;
+      }
       return false;
     },
-    rearrange(node) {
+    rearrange(node, state) {
+      if (this.type === "begin") {
+        let implicitGroup = node.children.find((group) => !!group.implicit);
+        if (!implicitGroup) {
+          return node;
+        }
+        const children = node.children.filter((group) => !group.implicit);
+        let childTagRef = children[0];
+        if (!childTagRef) {
+          const [refContents, groupContents] = this.interpreter.splitNodesWith(
+            this,
+            implicitGroup.children,
+            state,
+            (prev) => prev == null || prev.type !== "text" || !prev.newline,
+          );
+          if (!refContents.length || !groupContents.length) {
+            return node;
+          }
+          childTagRef = createImplicitGroup(refContents);
+          implicitGroup = createImplicitGroup(groupContents);
+        }
+        const childTagName = childTagRef.rawChildren.trim();
+        const childRule = this.interpreter.getRule(childTagName, state);
+        const childGroups = children.slice(1).concat(implicitGroup);
+        if (childRule.type === "multiline" || childRule.type === "main") {
+          const childTag = createImplicitTag(
+            childTagName,
+            childGroups,
+            childTagRef,
+          );
+          const group = createImplicitGroup([childTag]);
+          node = { ...node, children: [childTagRef, group] };
+        } else {
+          node = { ...node, children: [childTagRef, ...childGroups] };
+        }
+      }
       return node;
     },
     childState(state) {
