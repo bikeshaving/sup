@@ -14,35 +14,6 @@ export const defaultRule: PartialRule = {
       (prev == null || prev.type !== "text" || !prev.newline)
     );
   },
-  childState(state, node) {
-    return {
-      ...state,
-      path: [...state.path, node.name],
-      midline: !["multiline", "main", "begin"].includes(this.type),
-    };
-  },
-  textState(state, node) {
-    return {
-      ...state,
-      midline: (state.midline || !!node.value.trim()) && !node.newline,
-    };
-  },
-  nextState(state) {
-    if (this.type === "main") {
-      let truncate = {};
-      for (const outputName of Object.keys(this.outputs)) {
-        truncate = {
-          ...truncate,
-          [outputName]: this.outputs[outputName].truncate,
-        };
-      }
-      state = { ...state, truncate };
-    }
-    return {
-      ...state,
-      midline: ["default", "inline"].includes(this.type),
-    };
-  },
 };
 
 function consumeBegin(this: Rule, prev, next, state) {

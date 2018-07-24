@@ -111,7 +111,7 @@ export default class Interpreter implements AbstractInterpreter {
         break;
       } else {
         if (node.type === "text") {
-          state = rule.textState(state, node);
+          state = this.textState(rule, state, node);
         } else if (node.type === "tag") {
           const rule1 = this.getRule(node.name, state);
           if (rule1.type === "begin") {
@@ -119,7 +119,7 @@ export default class Interpreter implements AbstractInterpreter {
           } else if (rule1.type === "end") {
             beginCount = Math.max(0, beginCount - 1);
           }
-          state = rule1.nextState(state, node);
+          state = this.nextState(rule1, state, node);
         }
       }
     }
@@ -252,16 +252,46 @@ export default class Interpreter implements AbstractInterpreter {
     return [data, scope];
   }
 
+  protected textState(rule: Rule, state: RuleState, node: TextNode) {
+    state = {
+      ...state,
+      midline: (state.midline || !!node.value.trim()) && !node.newline,
+    };
+    return rule.textState(state, node);
+  }
+
   protected textScope(rule: Rule, scope: RuleState[], node: TextNode) {
-    return scope.map((state) => rule.textState(state, node));
+    return scope.map((state) => this.textState(rule, state, node));
+  }
+
+  protected nextState(rule: Rule, state: RuleState, node: TagNode) {
+    if (rule.type === "main") {
+      let truncate = {};
+      for (const outputName of Object.keys(rule.outputs)) {
+        truncate = {
+          ...truncate,
+          [outputName]: rule.outputs[outputName].truncate,
+        };
+      }
+      state = { ...state, truncate };
+    }
+    return rule.nextState(
+      { ...state, midline: ["default", "inline"].includes(rule.type) },
+      node,
+    );
   }
 
   protected nextScope(rule: Rule, scope: RuleState[], node: TagNode) {
-    return scope.map((state) => rule.nextState(state, node));
+    return scope.map((state) => this.nextState(rule, state, node));
   }
 
   protected addChildScope(rule: Rule, scope: RuleState[], node: TagNode) {
-    const state = scope[scope.length - 1];
+    let state = scope[scope.length - 1];
+    state = {
+      ...state,
+      path: [...state.path, node.name],
+      midline: !["multiline", "main", "begin"].includes(rule.type),
+    };
     return [...scope, rule.childState(state, node)];
   }
 
