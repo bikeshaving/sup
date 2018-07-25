@@ -1,4 +1,4 @@
-import { PartialRule, PartialRuleMap } from "../index";
+import { PartialRule } from "../index";
 
 export const initial = { text: "" };
 
@@ -38,6 +38,7 @@ export const defaultRule: PartialRule = {
 };
 
 const endRule: PartialRule = {
+  name: "end",
   outputs: {
     text: {
       tag() {
@@ -47,17 +48,18 @@ const endRule: PartialRule = {
   },
 };
 
-const escapeRule: PartialRule = {
+const escapeRule = {
   outputs: {
     text: {
-      tag(node) {
-        return node.name;
+      tag() {
+        return (this as any).name;
       },
     },
   },
 };
 
 const nonBreakingSpaceRule: PartialRule = {
+  name: " ",
   outputs: {
     text: {
       tag() {
@@ -67,26 +69,14 @@ const nonBreakingSpaceRule: PartialRule = {
   },
 };
 
-const lineBreakRule: PartialRule = {
-  outputs: {
-    text: {
-      tag() {
-        return "\n";
-      },
-    },
-  },
-};
+export const escapeRules: PartialRule[] = [
+  { ...escapeRule, name: "\\" },
+  { ...escapeRule, name: "{" },
+  { ...escapeRule, name: "}" },
+  { ...escapeRule, name: "|" },
+  { ...escapeRule, name: "\n" },
+  { ...escapeRule, name: "\n" },
+  nonBreakingSpaceRule,
+];
 
-export const escapeRules: PartialRuleMap = {
-  "\\": escapeRule,
-  "{": escapeRule,
-  "}": escapeRule,
-  "|": escapeRule,
-  " ": nonBreakingSpaceRule,
-  "\n": lineBreakRule,
-};
-
-export const rules: PartialRuleMap = {
-  end: endRule,
-  ...escapeRules,
-};
+export const rules: PartialRule[] = [endRule, ...escapeRules];

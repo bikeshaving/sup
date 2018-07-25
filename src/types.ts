@@ -68,7 +68,6 @@ type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "groups">>;
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
-  rules: RuleMap;
   defaultRule: Rule;
   invalidRule: Rule;
   rootRule: Rule;
@@ -105,10 +104,12 @@ type RuleType =
   | "main";
 
 // TODO: maybe implement and use DeepPartial or something
-export interface AbstractPartialRule {
+export interface PartialRule {
+  type?: RuleType;
   name?: string;
+  aliases?: string[];
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
-  childRules?: PartialRuleMap;
+  childRules?: PartialRule[];
   consume?(
     this: Rule,
     prev: ContentNode | undefined,
@@ -121,20 +122,13 @@ export interface AbstractPartialRule {
   nextState?(this: Rule, state: RuleState, node: TagNode): RuleState;
 }
 
-export interface PartialDefaultRule extends AbstractPartialRule {
-  type?: "default";
-}
-
-export interface PartialRule extends AbstractPartialRule {
-  type?: Exclude<RuleType, "default">;
-}
-
 export interface Rule {
   interpreter: AbstractInterpreter;
   type: RuleType;
   name?: string;
+  aliases: string[];
   outputs: Record<string, OutputBuilder<any, any>>;
-  childRules: RuleMap;
+  childRules: Rule[];
   consume(
     prev: ContentNode | undefined,
     next: ContentNode,
@@ -146,12 +140,8 @@ export interface Rule {
   nextState(state: RuleState, node: TagNode): RuleState;
 }
 
-export type PartialRuleMap = Record<string, PartialRule>;
-
-export type RuleMap = Record<string, Rule>;
-
 export interface RuleExtension extends Record<string, any> {
   initial: Record<string, any>;
-  defaultRule: PartialDefaultRule;
-  rules: PartialRuleMap;
+  defaultRule: PartialRule;
+  rules: PartialRule[];
 }
