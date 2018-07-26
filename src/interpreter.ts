@@ -108,6 +108,7 @@ export default class Interpreter implements AbstractInterpreter {
   public invalidRule: Rule;
   public rootRule: Rule;
 
+  protected rules: Rule[] = [];
   protected ruleCache: RuleCache = {};
   protected readonly initialState: RuleState = {
     midline: false,
@@ -231,24 +232,23 @@ export default class Interpreter implements AbstractInterpreter {
     let ruleCache: RuleCache = {};
     for (const rule of rules) {
       if (rule.name != null) {
-        ruleCache[rule.name] = {
+        const value = {
           rule,
           childCache: this.createRuleCache(rule.childRules),
         };
+        ruleCache[rule.name] = value;
+        for (const alias of rule.aliases) {
+          ruleCache[alias] = value;
+        }
       }
     }
     return ruleCache;
   }
 
-  protected updateRuleCache(rules: PartialRule[]) {
-    const oldRules = Object.values(this.ruleCache).map(({ rule }) => {
-      return this.completeRule(rule);
-    });
-    const newRules = rules.map((rule) => this.completeRule(rule));
-    this.ruleCache = merge(
-      this.createRuleCache(oldRules),
-      this.createRuleCache(newRules),
-    );
+  protected updateRuleCache(rules: PartialRule[]): void {
+    rules = [...this.rules, ...rules];
+    this.rules = rules.map((rule) => this.completeRule(rule));
+    merge(this.ruleCache, this.createRuleCache(this.rules));
   }
 
   protected interpretNodes(
@@ -345,7 +345,7 @@ export default class Interpreter implements AbstractInterpreter {
       path: [...state.path, node.name],
       midline: !["multiline", "main", "begin"].includes(rule.type),
     };
-    return [...scope, rule.childState(state, node)];
+    return [...scope, rule.childState(state, omit(node, ["children"]))];
   }
 
   protected interpretTextNode(

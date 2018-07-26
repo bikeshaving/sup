@@ -64,7 +64,8 @@ export interface Line {
   data: Record<string, any>;
 }
 
-type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "groups">>;
+type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "children">>;
+
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
