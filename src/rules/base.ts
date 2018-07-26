@@ -1,66 +1,8 @@
-import {
-  createImplicitGroup,
-  createImplicitTag,
-  PartialRule,
-  PartialRuleMap,
-  Rule,
-} from "../index";
-
-// TODO: move this to interpreter?
-export const defaultRule: PartialRule = {
-  consume(prev) {
-    return (
-      !["default", "inline"].includes(this.type) &&
-      (prev == null || prev.type !== "text" || !prev.newline)
-    );
-  },
-};
-
-function consumeBegin(this: Rule, prev, next, state) {
-  return (
-    next.type !== "tag" ||
-    this.interpreter.getRule(next.name, state).type !== "end"
-  );
-}
-
-function rearrangeBegin(this: Rule, node, state) {
-  let implicitGroup = node.children.find((group) => !!group.implicit);
-  if (!implicitGroup) {
-    return node;
-  }
-  const children = node.children.filter((group) => !group.implicit);
-  let childTagRef = children[0];
-  if (!childTagRef) {
-    const [refContents, groupContents] = this.interpreter.splitNodesWith(
-      this,
-      implicitGroup.children,
-      state,
-      (prev) => prev == null || prev.type !== "text" || !prev.newline,
-    );
-    if (!refContents.length || !groupContents.length) {
-      return node;
-    }
-    childTagRef = createImplicitGroup(refContents);
-    implicitGroup = createImplicitGroup(groupContents);
-  }
-  const childTagName = childTagRef.rawChildren.trim();
-  const childRule = this.interpreter.getRule(childTagName, state);
-  const childGroups = children.slice(1).concat(implicitGroup);
-  if (childRule.type === "multiline" || childRule.type === "main") {
-    const childTag = createImplicitTag(childTagName, childGroups, childTagRef);
-    const group = createImplicitGroup([childTag]);
-    node = { ...node, children: [childTagRef, group] };
-  } else {
-    node = { ...node, children: [childTagRef, ...childGroups] };
-  }
-  return node;
-}
+import { PartialRule } from "../index";
 
 const beginRule: PartialRule = {
   type: "begin",
   name: "begin",
-  consume: consumeBegin,
-  rearrange: rearrangeBegin,
 };
 
 const multilineItemRule: PartialRule = {
@@ -76,11 +18,7 @@ const multilineItemRule: PartialRule = {
 const listRule: PartialRule = {
   type: "begin",
   name: "list",
-  consume: consumeBegin,
-  rearrange: rearrangeBegin,
-  childRules: {
-    "-": multilineItemRule,
-  },
+  childRules: [multilineItemRule],
 };
 
 const endRule: PartialRule = {
@@ -130,12 +68,12 @@ const hrRule: PartialRule = {
 
 const strongRule: PartialRule = {
   type: "inline",
-  name: "strong",
+  name: "b",
 };
 
 const emRule: PartialRule = {
   type: "inline",
-  name: "em",
+  name: "i",
 };
 
 const strikeRule: PartialRule = {
@@ -186,42 +124,37 @@ const codeblockRule: PartialRule = {
   },
 };
 
-// TODO: how to name escape rules
-const escapeRule: PartialRule = {
-  type: "inline",
-};
+export const escapeRules = [
+  { name: "\\", type: "inline" },
+  { name: "{", type: "inline" },
+  { name: "}", type: "inline" },
+  { name: "|", type: "inline" },
+  { name: " ", type: "inline" },
+  { name: "\n", type: "inline" },
+];
 
-export const escapeRules: PartialRuleMap = {
-  "\\": escapeRule,
-  "{": escapeRule,
-  "}": escapeRule,
-  "|": escapeRule,
-  " ": escapeRule,
-  "\n": escapeRule,
-};
-
-export const rules: PartialRuleMap = {
-  begin: beginRule,
-  list: listRule,
-  end: endRule,
-  document: documentRule,
-  h1: h1Rule,
-  h2: h2Rule,
-  h3: h3Rule,
-  h4: h4Rule,
-  h5: h5Rule,
-  h6: h6Rule,
-  hr: hrRule,
-  b: strongRule,
-  i: emRule,
-  strike: strikeRule,
-  link: linkRule,
-  image: imageRule,
-  caption: captionRule,
-  steps: stepsRule,
-  points: pointsRule,
-  blockquote: blockquoteRule,
-  code: codeRule,
-  codeblock: codeblockRule,
+export const rules = [
+  beginRule,
+  listRule,
+  endRule,
+  documentRule,
+  h1Rule,
+  h2Rule,
+  h3Rule,
+  h4Rule,
+  h5Rule,
+  h6Rule,
+  hrRule,
+  strongRule,
+  emRule,
+  strikeRule,
+  linkRule,
+  imageRule,
+  captionRule,
+  stepsRule,
+  pointsRule,
+  blockquoteRule,
+  codeRule,
+  codeblockRule,
   ...escapeRules,
-};
+];

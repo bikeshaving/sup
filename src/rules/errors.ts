@@ -1,4 +1,4 @@
-import { ParseError, PartialRule, PartialRuleMap } from "../index";
+import { ParseError, PartialRule } from "../index";
 
 export const initial: { errors: ParseError[] } = { errors: [] };
 
@@ -38,6 +38,7 @@ export const defaultRule: PartialRule = {
 };
 
 const beginRule: PartialRule = {
+  name: "begin",
   outputs: {
     errors: {
       tag(node, state) {
@@ -67,6 +68,4 @@ const beginRule: PartialRule = {
   },
 };
 
-export const rules: PartialRuleMap = {
-  begin: beginRule,
-};
+export const rules = [beginRule];

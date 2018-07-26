@@ -1,16 +1,14 @@
-import { clone, cloneDeep, cloneDeepWith, merge } from "lodash";
-import { createImplicitGroup } from "./factories";
+import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
+import { createImplicitGroup, createImplicitTag } from "./factories";
 import { parse } from "./parser";
 import {
   AbstractInterpreter,
-  AbstractPartialRule,
   ContentNode,
   Line,
   OutputBuilder,
-  PartialRuleMap,
+  PartialRule,
   Rule,
   RuleExtension,
-  RuleMap,
   RuleState,
   TagNode,
   TextNode,
@@ -32,18 +30,67 @@ function cloneRule(rule: Rule): Rule {
   });
 }
 
+interface RuleCache {
+  [name: string]: {
+    rule: Rule;
+    childCache: RuleCache;
+  };
+}
+
 export default class Interpreter implements AbstractInterpreter {
   public initial;
 
-  public rules: RuleMap = {};
-  /* istanbul ignore next */
   public defaultRule: Rule = {
     interpreter: this,
     type: "default",
-    consume() {
+    aliases: [],
+    consume(prev, next, state) {
+      if (this.type === "begin") {
+        return (
+          next.type !== "tag" ||
+          this.interpreter.getRule(next.name, state).type !== "end"
+        );
+      } else if (!["default", "inline"].includes(this.type)) {
+        return prev == null || prev.type !== "text" || !prev.newline;
+      }
       return false;
     },
-    rearrange(node) {
+    rearrange(node, state) {
+      if (this.type === "begin") {
+        let implicitGroup = node.children.find((group) => !!group.implicit);
+        if (!implicitGroup) {
+          return node;
+        }
+        const children = node.children.filter((group) => !group.implicit);
+        let childTagRef = children[0];
+        if (!childTagRef) {
+          const [refContents, groupContents] = this.interpreter.splitNodesWith(
+            this,
+            implicitGroup.children,
+            state,
+            (prev) => prev == null || prev.type !== "text" || !prev.newline,
+          );
+          if (!refContents.length || !groupContents.length) {
+            return node;
+          }
+          childTagRef = createImplicitGroup(refContents);
+          implicitGroup = createImplicitGroup(groupContents);
+        }
+        const childTagName = childTagRef.rawChildren.trim();
+        const childRule = this.interpreter.getRule(childTagName, state);
+        const childGroups = children.slice(1).concat(implicitGroup);
+        if (childRule.type === "multiline" || childRule.type === "main") {
+          const childTag = createImplicitTag(
+            childTagName,
+            childGroups,
+            childTagRef,
+          );
+          const group = createImplicitGroup([childTag]);
+          node = { ...node, children: [childTagRef, group] };
+        } else {
+          node = { ...node, children: [childTagRef, ...childGroups] };
+        }
+      }
       return node;
     },
     childState(state) {
@@ -55,36 +102,41 @@ export default class Interpreter implements AbstractInterpreter {
     nextState(state) {
       return state;
     },
-    childRules: {},
+    childRules: [],
     outputs: {},
   };
   public invalidRule: Rule;
   public rootRule: Rule;
 
+  protected ruleCache: RuleCache = {};
   protected readonly initialState: RuleState = {
     midline: false,
     path: [],
   };
 
-  constructor(ruleExtensions: Array<Partial<RuleExtension>> = []) {
+  constructor(ruleExtensions: Partial<RuleExtension>[] = []) {
     ruleExtensions.forEach((re) => this.extend(re));
   }
 
-  public extend({ initial, defaultRule, rules }: Partial<RuleExtension>): void {
+  public extend({
+    initial = {},
+    defaultRule = {},
+    rules = [],
+  }: Partial<RuleExtension>): void {
     this.initial = merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.invalidRule = cloneRule(this.defaultRule);
     this.rootRule = { ...cloneRule(this.defaultRule), type: "multiline" };
-    this.rules = this.prepareRules(merge(this.rules, rules));
+    this.updateRuleCache(rules);
   }
 
   public getRule(name: string, state: RuleState): Rule {
-    let rules = this.rules;
-    // NOTE: not adding a null check b/c if rules[parent] is undefined something went wrong somewhere (probably state?).
+    let ruleCache = this.ruleCache;
     for (const parent of state.path) {
-      rules = { ...rules, ...rules[parent].childRules };
+      const childCache = ruleCache[parent] && ruleCache[parent].childCache;
+      ruleCache = { ...ruleCache, ...childCache };
     }
-    const rule = rules[name];
+    const rule = ruleCache[name] && ruleCache[name].rule;
     if (rule == null) {
       return this.defaultRule;
     } else if (rule.type !== "inline" && state.midline) {
@@ -129,7 +181,6 @@ export default class Interpreter implements AbstractInterpreter {
     return [nodes.slice(0, split), nodes.slice(split)];
   }
 
-  // TODO: figure out why RuleState typechecks :(
   public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
@@ -144,58 +195,60 @@ export default class Interpreter implements AbstractInterpreter {
 
   // TODO: find a way to use lodash.merge instead
   protected completeRule(
-    partialRule: AbstractPartialRule = {},
-    baseRule: Rule = this.defaultRule,
+    partialRule: PartialRule,
     state: RuleState = this.initialState,
   ): Rule {
-    const rule = cloneRule(baseRule);
-    for (const [key, value] of Object.entries(partialRule)) {
-      if (value !== undefined) {
-        switch (key) {
-          case "outputs":
-            for (const [outputName, partialOutputBuilder] of Object.entries(
-              value,
-            )) {
-              const outputBuilder = rule.outputs[outputName]
-                ? clone(rule.outputs[outputName])
-                : clone(noopOutputBuilder);
-              for (const [methodName, method] of Object.entries(
-                partialOutputBuilder,
-              )) {
-                if (method !== undefined) {
-                  outputBuilder[methodName] = method;
-                }
-              }
-              rule.outputs[outputName] = outputBuilder;
-            }
-            break;
-          case "childRules":
-            for (const [name, childRule] of Object.entries(value)) {
-              rule.childRules[name] = this.completeRule(
-                childRule,
-                this.getRule(name, state),
-                { ...state, path: [...state.path, name] },
-              );
-            }
-            break;
-          default:
-            rule[key] = value;
-            break;
-        }
-      }
+    let rule =
+      partialRule.name == null
+        ? this.defaultRule
+        : this.getRule(partialRule.name, state);
+    rule = cloneRule(rule);
+    for (const outputName of Object.keys(this.initial)) {
+      rule.outputs[outputName] = merge(
+        {},
+        noopOutputBuilder,
+        this.defaultRule.outputs[outputName],
+        rule.outputs[outputName],
+        partialRule.outputs && partialRule.outputs[outputName],
+      );
     }
-    return rule;
+    if (partialRule.childRules != null) {
+      rule.childRules = partialRule.childRules.map((childRule) => {
+        let childState = state;
+        if (partialRule.name != null) {
+          childState = {
+            ...state,
+            path: [...state.path, partialRule.name],
+          };
+        }
+        return this.completeRule(childRule, childState);
+      });
+    }
+    return merge(rule, omit(partialRule, ["outputs", "childRules"]));
   }
 
-  protected prepareRules(rules: PartialRuleMap): RuleMap {
-    let preparedRules = {};
-    for (const [name, rule] of Object.entries(rules)) {
-      preparedRules = {
-        ...preparedRules,
-        [name]: this.completeRule(rule),
-      };
+  protected createRuleCache(rules: Rule[]): RuleCache {
+    let ruleCache: RuleCache = {};
+    for (const rule of rules) {
+      if (rule.name != null) {
+        ruleCache[rule.name] = {
+          rule,
+          childCache: this.createRuleCache(rule.childRules),
+        };
+      }
     }
-    return preparedRules;
+    return ruleCache;
+  }
+
+  protected updateRuleCache(rules: PartialRule[]) {
+    const oldRules = Object.values(this.ruleCache).map(({ rule }) => {
+      return this.completeRule(rule);
+    });
+    const newRules = rules.map((rule) => this.completeRule(rule));
+    this.ruleCache = merge(
+      this.createRuleCache(oldRules),
+      this.createRuleCache(newRules),
+    );
   }
 
   protected interpretNodes(
@@ -224,7 +277,7 @@ export default class Interpreter implements AbstractInterpreter {
         [node, nodes] = this.group(childRule, node, nodes, state);
         [lines, scope] = this.interpretTagNode(childRule, node, lines, scope);
         scope = this.nextScope(childRule, scope, node);
-        // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag.
+        // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag and we can’t put this in this.nextScope
         if (rule === this.rootRule) {
           scope = scope.map((state) => {
             let truncate = state.truncate;
@@ -314,6 +367,7 @@ export default class Interpreter implements AbstractInterpreter {
       ) {
         continue;
       }
+
       const outputBuilder = rule.outputs[outputName];
       line = {
         ...line,

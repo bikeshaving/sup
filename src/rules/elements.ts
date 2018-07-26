@@ -1,4 +1,4 @@
-import { OutputBuilder, PartialRule, PartialRuleMap } from "../index";
+import { OutputBuilder, PartialRule } from "../index";
 
 export interface Element {
   type: string;
@@ -94,6 +94,7 @@ export const defaultRule: ElementRule = {
 };
 
 const endRule: ElementRule = {
+  name: "end",
   outputs: {
     elements: {
       tag() {
@@ -104,6 +105,7 @@ const endRule: ElementRule = {
 };
 
 const h1Rule: ElementRule = {
+  name: "h1",
   outputs: {
     elements: {
       line(line) {
@@ -118,6 +120,7 @@ const h1Rule: ElementRule = {
 };
 
 const h2Rule: ElementRule = {
+  name: "h2",
   outputs: {
     elements: {
       line(line) {
@@ -132,6 +135,7 @@ const h2Rule: ElementRule = {
 };
 
 const h3Rule: ElementRule = {
+  name: "h3",
   outputs: {
     elements: {
       line(line) {
@@ -146,6 +150,7 @@ const h3Rule: ElementRule = {
 };
 
 const h4Rule: ElementRule = {
+  name: "h4",
   outputs: {
     elements: {
       line(line) {
@@ -160,6 +165,7 @@ const h4Rule: ElementRule = {
 };
 
 const h5Rule: ElementRule = {
+  name: "h5",
   outputs: {
     elements: {
       line(line) {
@@ -174,6 +180,7 @@ const h5Rule: ElementRule = {
 };
 
 const h6Rule: ElementRule = {
+  name: "h6",
   outputs: {
     elements: {
       line(line) {
@@ -188,6 +195,7 @@ const h6Rule: ElementRule = {
 };
 
 const hrRule: ElementRule = {
+  name: "hr",
   outputs: {
     elements: {
       tag() {
@@ -198,6 +206,7 @@ const hrRule: ElementRule = {
 };
 
 const strongRule: ElementRule = {
+  name: "b",
   outputs: {
     elements: {
       tag(node) {
@@ -213,6 +222,7 @@ const strongRule: ElementRule = {
 };
 
 const emRule: ElementRule = {
+  name: "i",
   outputs: {
     elements: {
       tag(node) {
@@ -228,6 +238,7 @@ const emRule: ElementRule = {
 };
 
 const strikeRule: ElementRule = {
+  name: "strike",
   outputs: {
     elements: {
       tag(node) {
@@ -243,6 +254,7 @@ const strikeRule: ElementRule = {
 };
 
 const linkRule: ElementRule = {
+  name: "link",
   outputs: {
     elements: {
       tag(node) {
@@ -259,6 +271,7 @@ const linkRule: ElementRule = {
 };
 
 const imageRule: ElementRule = {
+  name: "image",
   outputs: {
     elements: {
       tag(node) {
@@ -275,6 +288,7 @@ const imageRule: ElementRule = {
 };
 
 const captionRule: ElementRule = {
+  name: "caption",
   outputs: {
     elements: {
       tag(node) {
@@ -301,6 +315,7 @@ const captionRule: ElementRule = {
 };
 
 const stepsRule: ElementRule = {
+  name: "steps",
   outputs: {
     elements: {
       tag(node) {
@@ -323,6 +338,7 @@ const stepsRule: ElementRule = {
 };
 
 const pointsRule: ElementRule = {
+  name: "points",
   outputs: {
     elements: {
       tag(node) {
@@ -345,6 +361,7 @@ const pointsRule: ElementRule = {
 };
 
 const blockquoteRule: ElementRule = {
+  name: "blockquote",
   outputs: {
     elements: {
       tag(node) {
@@ -360,6 +377,7 @@ const blockquoteRule: ElementRule = {
 };
 
 const codeRule: ElementRule = {
+  name: "code",
   outputs: {
     elements: {
       tag(node) {
@@ -375,6 +393,7 @@ const codeRule: ElementRule = {
 };
 
 const codeblockRule: ElementRule = {
+  name: "codeblock",
   outputs: {
     elements: {
       tag(node) {
@@ -399,41 +418,41 @@ const codeblockRule: ElementRule = {
 const escapeRule: ElementRule = {
   outputs: {
     elements: {
-      tag(node) {
-        return { type: node.name };
+      tag() {
+        return { type: (this as any).name };
       },
     },
   },
 };
 
-export const escapeRules: PartialRuleMap = {
-  "\\": escapeRule,
-  "{": escapeRule,
-  "}": escapeRule,
-  "|": escapeRule,
-  " ": escapeRule,
-  "\n": escapeRule,
-};
+export const escapeRules = [
+  { ...escapeRule, name: "\\" },
+  { ...escapeRule, name: "{" },
+  { ...escapeRule, name: "}" },
+  { ...escapeRule, name: "|" },
+  { ...escapeRule, name: " " },
+  { ...escapeRule, name: "\n" },
+];
 
-export const rules: PartialRuleMap = {
-  end: endRule,
-  h1: h1Rule,
-  h2: h2Rule,
-  h3: h3Rule,
-  h4: h4Rule,
-  h5: h5Rule,
-  h6: h6Rule,
-  hr: hrRule,
-  b: strongRule,
-  i: emRule,
-  strike: strikeRule,
-  link: linkRule,
-  image: imageRule,
-  caption: captionRule,
-  steps: stepsRule,
-  points: pointsRule,
-  blockquote: blockquoteRule,
-  code: codeRule,
-  codeblock: codeblockRule,
+export const rules = [
+  endRule,
+  h1Rule,
+  h2Rule,
+  h3Rule,
+  h4Rule,
+  h5Rule,
+  h6Rule,
+  hrRule,
+  strongRule,
+  emRule,
+  strikeRule,
+  linkRule,
+  imageRule,
+  captionRule,
+  stepsRule,
+  pointsRule,
+  blockquoteRule,
+  codeRule,
+  codeblockRule,
   ...escapeRules,
-};
+];
