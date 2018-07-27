@@ -11,12 +11,7 @@
       {
         "type": "__caption__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "...but I want to test captions against block rules."
-            ]
-          }
+          "...but I want to test captions against block rules."
         ]
       }
     ]

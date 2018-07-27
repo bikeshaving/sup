@@ -66,7 +66,6 @@ export interface Line {
 
 type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "children">>;
 
-
 export interface AbstractInterpreter {
   initial: Record<string, any>;
   defaultRule: Rule;
@@ -126,6 +125,7 @@ export interface PartialRule {
 export interface Rule {
   interpreter: AbstractInterpreter;
   type: RuleType;
+  // default rule doesn’t have a name
   name?: string;
   aliases: string[];
   outputs: Record<string, OutputBuilder<any, any>>;

@@ -14,12 +14,7 @@
       {
         "type": "__caption__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "A simple program"
-            ]
-          }
+          "A simple program"
         ]
       }
     ]

@@ -3,26 +3,16 @@
     "type": "caption",
     "children": [
       {
-        "type": "__line__",
-        "children": [
-          {
-            "type": "image",
-            "props": {
-              "url": "batman.jpg",
-              "description": "batman.jpg"
-            }
-          }
-        ]
+        "type": "image",
+        "props": {
+          "url": "batman.jpg",
+          "description": "batman.jpg"
+        }
       },
       {
         "type": "__caption__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "I am the Batman"
-            ]
-          }
+          "I am the Batman"
         ]
       }
     ]
