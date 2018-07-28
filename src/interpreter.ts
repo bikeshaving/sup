@@ -1,4 +1,4 @@
-import { cloneDeep, cloneDeepWith, merge, omit } from "lodash";
+import { cloneDeep, cloneDeepWith, mapValues, merge, omit } from "lodash";
 import {
   createImplicitGroup,
   createImplicitTag,
@@ -42,7 +42,7 @@ interface RuleCache {
 }
 
 export default class Interpreter implements AbstractInterpreter {
-  public initial;
+  public initial = {};
 
   public defaultRule: Rule = {
     interpreter: this,
@@ -128,7 +128,7 @@ export default class Interpreter implements AbstractInterpreter {
     defaultRule = {},
     rules = [],
   }: Partial<RuleExtension>): void {
-    this.initial = merge(this.initial, initial);
+    merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.invalidRule = cloneRule(this.defaultRule);
     this.rootRule = { ...cloneRule(this.defaultRule), type: "multiline" };
@@ -198,7 +198,6 @@ export default class Interpreter implements AbstractInterpreter {
     };
   }
 
-  // TODO: find a way to use lodash.merge instead
   protected completeRule(
     partialRule: PartialRule,
     state: RuleState = this.initialState,
@@ -292,13 +291,14 @@ export default class Interpreter implements AbstractInterpreter {
             if (truncate == null) {
               return state;
             }
-            for (const [outputName, truncateType] of Object.entries(truncate)) {
+            truncate = mapValues(truncate, (truncateType) => {
               if (truncateType === "beforeMain") {
-                truncate = { ...truncate, [outputName]: undefined };
+                return;
               } else if (truncateType === "aroundMain") {
-                truncate = { ...truncate, [outputName]: "afterMain" };
+                return "afterMain";
               }
-            }
+              return truncateType;
+            });
             return { ...state, truncate };
           });
         }
@@ -360,34 +360,23 @@ export default class Interpreter implements AbstractInterpreter {
       children: [...line.children, node],
       rawChildren: line.rawChildren + node.value,
     };
-    for (const [outputName, output] of Object.entries(line.data)) {
+    const data = mapValues(line.data, (output, name) => {
       if (
         state.truncate != null &&
-        ["aroundMain", "afterMain"].includes(state.truncate[outputName])
+        ["aroundMain", "afterMain"].includes(state.truncate[name])
       ) {
-        continue;
+        return output;
       }
-
-      const outputBuilder = rule.outputs[outputName];
-      line = {
-        ...line,
-        data: {
-          ...line.data,
-          [outputName]: outputBuilder.join.call(
-            rule,
-            output,
-            outputBuilder.text.call(rule, node, state),
-          ),
-        },
-      };
-    }
-    lines.push(line);
+      const outputBuilder = rule.outputs[name];
+      return outputBuilder.join.call(
+        rule,
+        output,
+        outputBuilder.text.call(rule, node, state),
+      );
+    });
+    lines.push({ ...line, data });
     if (node.newline && ["multiline", "main"].includes(rule.type)) {
-      lines.push({
-        data: cloneDeep(this.initial),
-        children: [],
-        rawChildren: "",
-      });
+      lines = this.addLine(rule, lines);
     }
     return lines;
   }
@@ -412,14 +401,11 @@ export default class Interpreter implements AbstractInterpreter {
         return { ...group, data };
       }),
     };
-    let line = ["default", "inline"].includes(rule.type)
-      ? (lines.pop() as Line)
-      : {
-          data: cloneDeep(this.initial),
-          name: node.name,
-          children: [],
-          rawChildren: "",
-        };
+
+    if (!["default", "inline"].includes(rule.type)) {
+      lines = this.addLine(rule, lines, node);
+    }
+    let line = lines.pop() as Line;
     line = {
       ...line,
       children: [...line.children, node],
@@ -446,33 +432,25 @@ export default class Interpreter implements AbstractInterpreter {
         return prevLine;
       });
     }
-    for (const [outputName, output] of Object.entries(line.data)) {
+
+    const data = mapValues(line.data, (output, name) => {
       if (
         initialTruncate != null &&
-        ["aroundMain", "afterMain"].includes(initialTruncate[outputName])
+        ["aroundMain", "afterMain"].includes(initialTruncate[name])
       ) {
-        continue;
+        return output;
       }
-      const outputBuilder = rule.outputs[outputName];
-      line = {
-        ...line,
-        data: {
-          ...line.data,
-          [outputName]: outputBuilder.join.call(
-            rule,
-            output,
-            outputBuilder.tag.call(rule, node, state),
-          ),
-        },
-      };
-    }
-    lines.push(line);
+      const outputBuilder = rule.outputs[name];
+      return outputBuilder.join.call(
+        rule,
+        output,
+        outputBuilder.tag.call(rule, node, state),
+      );
+    });
+    lines.push({ ...line, data });
+
     if (!["default", "inline"].includes(rule.type)) {
-      lines.push({
-        data: cloneDeep(this.initial),
-        children: [],
-        rawChildren: "",
-      });
+      lines = this.addLine(rule, lines);
     }
     return [lines, scope.slice(0, -1)];
   }
@@ -520,6 +498,16 @@ export default class Interpreter implements AbstractInterpreter {
       node = { ...node, children: [group, ...node.children] };
     }
     return [node, lines];
+  }
+
+  protected addLine(rule: Rule, lines: Line[], node?: TagNode): Line[] {
+    lines.push({
+      data: cloneDeep(this.initial),
+      children: [],
+      rawChildren: "",
+      name: node && node.name,
+    });
+    return lines;
   }
 
   protected joinLines(rule: Rule, lines: Line[]): Record<string, any> {

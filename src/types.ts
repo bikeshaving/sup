@@ -89,7 +89,7 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(this: Rule, node: TagNode, state: RuleState): U;
   text(this: Rule, node: TextNode, state: RuleState): U;
-  line(this: Rule, line: Line, i: number): U;
+  line(this: Rule, line: Line): U;
   join(this: Rule, output1: T, output2: U): T;
 }
 
