@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "chevrotain": "^3.7.0",
-    "lodash": "^4.17.10"
+    "lodash": "^4"
   },
   "devDependencies": {
     "@babel/cli": "7.0.0-beta.51",
