@@ -282,7 +282,13 @@ export default class Interpreter implements AbstractInterpreter {
       } else if (node.type === "tag") {
         const childRule = this.getRule(node.name, state);
         [node, nodes] = this.group(childRule, node, nodes, state);
-        [lines, scope] = this.interpretTagNode(childRule, node, lines, scope);
+        [lines, scope] = this.interpretTagNode(
+          rule,
+          childRule,
+          node,
+          lines,
+          scope,
+        );
         scope = scope.map((state) =>
           this.nextState(childRule, state, node as TagNode),
         );
@@ -349,6 +355,7 @@ export default class Interpreter implements AbstractInterpreter {
   }
 
   protected interpretTagNode(
+    parentRule: Rule,
     rule: Rule,
     node: TagNode,
     lines: Line[],
@@ -370,7 +377,7 @@ export default class Interpreter implements AbstractInterpreter {
     };
 
     if (!["default", "inline"].includes(rule.type)) {
-      lines = this.addLine(rule, lines, node);
+      lines = this.addLine(parentRule, lines, node);
     }
     let line = lines.pop() as Line;
     line = {
@@ -417,7 +424,7 @@ export default class Interpreter implements AbstractInterpreter {
     lines.push({ ...line, data });
 
     if (!["default", "inline"].includes(rule.type)) {
-      lines = this.addLine(rule, lines);
+      lines = this.addLine(parentRule, lines);
     }
     return [lines, scope.slice(0, -1)];
   }
@@ -484,25 +491,47 @@ export default class Interpreter implements AbstractInterpreter {
     lines: Line[],
   ): [TagNode, Line[]] {
     const prevLines: Line[] = [];
+    let line;
     do {
-      const prevLine = lines.pop();
-      if (prevLine) {
-        prevLines.unshift(prevLine);
-      }
-    } while (lines.length && !prevLines[0].rawChildren.trim());
-    if (prevLines.length) {
-      const contents = prevLines.reduce(
-        (contents1, line) => contents1.concat(line.children),
-        [] as ContentNode[],
-      );
-      const data = this.joinLines(rule, prevLines);
-      const group = createImplicitGroup(contents, data);
-      node = { ...node, children: [group, ...node.children] };
-    }
+      line = lines.pop() as Line;
+      prevLines.unshift(line);
+    } while (lines.length && line.rawChildren.trim() === "");
+    const prevLine = prevLines.reduce((line, line1) => {
+      const data = mapValues(line.data, (output, name) => {
+        const output1 = line1.data[name];
+        const outputBuilder = rule.outputs[name];
+        return outputBuilder.join.call(rule, output, output1);
+      });
+      return {
+        name: line.name,
+        children: line.children.concat(line1.children),
+        rawChildren: line.rawChildren + line1.rawChildren,
+        data,
+      };
+    });
+    const group = createImplicitGroup(prevLine.children, prevLine.data);
+    node = { ...node, children: [group, ...node.children] };
     return [node, lines];
   }
 
   protected addLine(rule: Rule, lines: Line[], node?: TagNode): Line[] {
+    let line = lines.pop() as Line;
+    if (["multiline", "begin", "main"].includes(rule.type)) {
+      const data = Object.keys(line.data).reduce((data, name) => {
+        const output = this.initial[name];
+        const outputBuilder = rule.outputs[name];
+        return {
+          ...data,
+          [name]: outputBuilder.join.call(
+            rule,
+            output,
+            outputBuilder.line.call(rule, line),
+          ),
+        };
+      }, line.data);
+      line = { ...line, data };
+    }
+    lines.push(line);
     lines.push({
       data: cloneDeep(this.initial),
       children: [],
@@ -514,15 +543,13 @@ export default class Interpreter implements AbstractInterpreter {
 
   protected joinLines(rule: Rule, lines: Line[]): Record<string, any> {
     const data = cloneDeep(this.initial);
-    for (const [i, line] of lines.entries()) {
+    for (const line of lines) {
       for (const [outputName, output] of Object.entries(line.data)) {
         const outputBuilder = rule.outputs[outputName];
         data[outputName] = outputBuilder.join.call(
           rule,
           data[outputName],
-          ["multiline", "begin", "main"].includes(rule.type)
-            ? outputBuilder.line.call(rule, line, i)
-            : output,
+          output,
         );
       }
     }

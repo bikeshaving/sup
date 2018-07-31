@@ -3,11 +3,16 @@
     "type": "caption",
     "children": [
       {
-        "type": "image",
-        "props": {
-          "url": "batman.jpg",
-          "description": "batman.jpg"
-        }
+        "type": "__line__",
+        "children": [
+          {
+            "type": "image",
+            "props": {
+              "url": "batman.jpg",
+              "description": "batman.jpg"
+            }
+          }
+        ]
       },
       {
         "type": "__caption__",
