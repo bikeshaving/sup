@@ -375,7 +375,7 @@ export default class Interpreter implements AbstractInterpreter {
       );
     });
     lines.push({ ...line, data });
-    if (node.newline && ["multiline", "main"].includes(rule.type)) {
+    if (node.newline && ["multiline", "begin", "main"].includes(rule.type)) {
       lines = this.addLine(rule, lines);
     }
     return lines;

@@ -9,12 +9,8 @@ export function createImplicitTag(
   /* istanbul ignore else */
   if (refNode.type === "text") {
     raw = refNode.value;
-  } else if (refNode.type === "tag" || refNode.type === "group") {
-    raw = refNode.raw;
   } else {
-    // eslint-disable-next-line
-    const neverNode: never = refNode;
-    throw new Error("Unexpected node type");
+    raw = refNode.raw;
   }
 
   return {
