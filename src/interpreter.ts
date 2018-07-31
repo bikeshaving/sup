@@ -8,6 +8,7 @@ import { parse } from "./parser";
 import {
   AbstractInterpreter,
   ContentNode,
+  GroupNode,
   Line,
   OutputBuilder,
   PartialRule,
@@ -189,7 +190,7 @@ export default class Interpreter implements AbstractInterpreter {
   public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     state = { ...state, ...this.initialState };
-    const [result] = this.interpretNodes(this.rootRule, parseResult.nodes, [
+    const [result] = this.interpretGroupNode(this.rootRule, parseResult.root, [
       state,
     ]);
     return {
@@ -254,15 +255,16 @@ export default class Interpreter implements AbstractInterpreter {
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
 
-  protected interpretNodes(
-    rule: Rule = this.rootRule,
-    nodes: ContentNode[],
+  protected interpretGroupNode(
+    rule: Rule,
+    group: GroupNode,
     scope: RuleState[],
   ): [Record<string, any>, RuleState[]] {
     let lines: Line[] = [
       { data: cloneDeep(this.initial), children: [], rawChildren: "" },
     ];
 
+    let nodes: ContentNode[] = group.children;
     let node: ContentNode;
     while (nodes.length > 0) {
       /* istanbul ignore if */
@@ -313,41 +315,6 @@ export default class Interpreter implements AbstractInterpreter {
     return [data, scope];
   }
 
-  protected textState(rule: Rule, state: RuleState, node: TextNode) {
-    state = {
-      ...state,
-      midline: (state.midline || !!node.value.trim()) && !node.newline,
-    };
-    return rule.textState(state, node);
-  }
-
-  protected nextState(rule: Rule, state: RuleState, node: TagNode) {
-    if (rule.type === "main") {
-      let truncate = {};
-      for (const outputName of Object.keys(rule.outputs)) {
-        truncate = {
-          ...truncate,
-          [outputName]: rule.outputs[outputName].truncate,
-        };
-      }
-      state = { ...state, truncate };
-    }
-    return rule.nextState(
-      { ...state, midline: ["default", "inline"].includes(rule.type) },
-      node,
-    );
-  }
-
-  protected addChildScope(rule: Rule, scope: RuleState[], node: TagNode) {
-    let state = scope[scope.length - 1];
-    state = {
-      ...state,
-      path: [...state.path, node.name],
-      midline: !["multiline", "main", "begin"].includes(rule.type),
-    };
-    return [...scope, rule.childState(state, omit(node, ["children"]))];
-  }
-
   protected interpretTextNode(
     rule: Rule,
     node: TextNode,
@@ -387,7 +354,7 @@ export default class Interpreter implements AbstractInterpreter {
     lines: Line[],
     scope: RuleState[],
   ): [Line[], RuleState[]] {
-    scope = this.addChildScope(rule, scope, node);
+    scope = this.addChildState(rule, scope, node);
     let state = scope[scope.length - 1];
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
     const initialTruncate = state.truncate;
@@ -396,7 +363,7 @@ export default class Interpreter implements AbstractInterpreter {
       children: node.children.map((group) => {
         let data;
         // NOTE: THIS REASSIGNS "state" IN ABOVE SCOPE!!!
-        [data, scope] = this.interpretNodes(rule, group.children, scope);
+        [data, scope] = this.interpretGroupNode(rule, group, scope);
         state = scope[scope.length - 1];
         return { ...group, data };
       }),
@@ -453,6 +420,41 @@ export default class Interpreter implements AbstractInterpreter {
       lines = this.addLine(rule, lines);
     }
     return [lines, scope.slice(0, -1)];
+  }
+
+  protected textState(rule: Rule, state: RuleState, node: TextNode) {
+    state = {
+      ...state,
+      midline: (state.midline || !!node.value.trim()) && !node.newline,
+    };
+    return rule.textState(state, node);
+  }
+
+  protected nextState(rule: Rule, state: RuleState, node: TagNode) {
+    if (rule.type === "main") {
+      let truncate = {};
+      for (const outputName of Object.keys(rule.outputs)) {
+        truncate = {
+          ...truncate,
+          [outputName]: rule.outputs[outputName].truncate,
+        };
+      }
+      state = { ...state, truncate };
+    }
+    return rule.nextState(
+      { ...state, midline: ["default", "inline"].includes(rule.type) },
+      node,
+    );
+  }
+
+  protected addChildState(rule: Rule, scope: RuleState[], node: TagNode) {
+    let state = scope[scope.length - 1];
+    state = {
+      ...state,
+      path: [...state.path, node.name],
+      midline: !["multiline", "main", "begin"].includes(rule.type),
+    };
+    return [...scope, rule.childState(state, omit(node, ["children"]))];
   }
 
   protected group(

@@ -49,7 +49,7 @@ export interface ParseError {
 
 export interface ParseResult {
   errors: ParseError[];
-  nodes: ContentNode[];
+  root: GroupNode;
 }
 
 export interface RuleState extends Record<string, any> {

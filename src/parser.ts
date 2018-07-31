@@ -250,7 +250,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     this.validateVisitor();
   }
 
-  protected root(ctx, params): ContentNode[] {
+  protected root(ctx, params): GroupNode {
     const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -276,7 +276,19 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     const tags: TagNode[] = ctx.tag
       ? ctx.tag.map((t) => this.visit(t, params))
       : [];
-    return [...texts, ...newlines, ...tags].sort(nodeCompare);
+    const children = [...texts, ...newlines, ...tags].sort(nodeCompare);
+    const start = getStart(children[0]);
+    const end = getEnd(children[children.length - 1]);
+    return {
+      type: "group",
+      implicit: false,
+      escape: false,
+      raw: params.input,
+      children,
+      rawChildren: params.input,
+      data: {},
+      position: { start, end },
+    };
   }
 
   protected tag(ctx, params): TagNode {
@@ -418,5 +430,5 @@ export function parse(input: string): ParseResult {
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return { errors, nodes: visitor.visit(result, { input }) };
+  return { errors, root: visitor.visit(result, { input }) };
 }
