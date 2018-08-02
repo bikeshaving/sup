@@ -502,7 +502,7 @@ export default class Interpreter implements AbstractInterpreter {
   }
 
   protected addLine(rule: Rule, lines: Line[], node?: TagNode): Line[] {
-    if (["multiline", "begin", "main"].includes(rule.type)) {
+    if (["multiline", "begin", "main", "line"].includes(rule.type)) {
       const line = lines.pop() as Line;
       lines.push({
         ...line,
@@ -510,8 +510,11 @@ export default class Interpreter implements AbstractInterpreter {
           const initial = this.initial[name];
           const builder = rule.outputs[name];
           // NOTE: we have to join to initial or data might be the wrong type for builders where join and tag/text have different return types
-          const output = builder.line.call(rule, line);
-          return builder.join.call(rule, initial, output);
+          return builder.join.call(
+            rule,
+            initial,
+            builder.line.call(rule, line),
+          );
         }),
       });
     }

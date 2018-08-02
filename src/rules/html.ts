@@ -55,12 +55,8 @@ const h1Rule: PartialRule = {
   name: "h1",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }
@@ -74,12 +70,8 @@ const h2Rule: PartialRule = {
   name: "h2",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }
@@ -93,12 +85,8 @@ const h3Rule: PartialRule = {
   name: "h3",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }
@@ -112,12 +100,8 @@ const h4Rule: PartialRule = {
   name: "h4",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }
@@ -131,12 +115,8 @@ const h5Rule: PartialRule = {
   name: "h5",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }
@@ -150,12 +130,8 @@ const h6Rule: PartialRule = {
   name: "h6",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
+      line(line) {
+        const children = line.data.html.trim();
         if (!children) {
           return "";
         }

@@ -108,12 +108,8 @@ const h1Rule: ElementRule = {
   name: "h1",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -127,12 +123,8 @@ const h2Rule: ElementRule = {
   name: "h2",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -146,12 +138,8 @@ const h3Rule: ElementRule = {
   name: "h3",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -165,12 +153,8 @@ const h4Rule: ElementRule = {
   name: "h4",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -184,12 +168,8 @@ const h5Rule: ElementRule = {
   name: "h5",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
@@ -203,12 +183,8 @@ const h6Rule: ElementRule = {
   name: "h6",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (!groups.length) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
+      line(line) {
+        const children = trim(line.data.elements);
         if (!children.length) {
           return null;
         }
