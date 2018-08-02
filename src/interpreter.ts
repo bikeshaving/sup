@@ -20,7 +20,7 @@ import {
 } from "./types";
 
 const noop = () => undefined;
-const noopOutputBuilder: OutputBuilder<void, void> = {
+const noopBuilder: OutputBuilder<void, void> = {
   tag: noop,
   text: noop,
   line: noop,
@@ -210,15 +210,15 @@ export default class Interpreter implements AbstractInterpreter {
         ? this.defaultRule
         : this.getRule(partialRule.name, state),
     );
-    for (const outputName of Object.keys(this.initial)) {
-      rule.outputs[outputName] = merge(
+    rule.outputs = mapValues(this.initial, (_, name) =>
+      merge(
         {},
-        noopOutputBuilder,
-        this.defaultRule.outputs[outputName],
-        rule.outputs[outputName],
-        partialRule.outputs && partialRule.outputs[outputName],
-      );
-    }
+        noopBuilder,
+        this.defaultRule.outputs[name],
+        rule.outputs[name],
+        partialRule.outputs && partialRule.outputs[name],
+      ),
+    );
     if (partialRule.childRules != null) {
       rule.childRules = partialRule.childRules.map((childRule) => {
         let childState = state;
@@ -295,7 +295,7 @@ export default class Interpreter implements AbstractInterpreter {
             ...state,
             truncate:
               state.truncate == null
-                ? state
+                ? state.truncate
                 : mapValues(state.truncate, (directive) => {
                     if (directive === "beforeMain") {
                       return;
@@ -336,11 +336,11 @@ export default class Interpreter implements AbstractInterpreter {
         ) {
           return output;
         }
-        const outputBuilder = rule.outputs[name];
-        return outputBuilder.join.call(
+        const builder = rule.outputs[name];
+        return builder.join.call(
           rule,
           output,
-          outputBuilder.text.call(rule, node, state),
+          builder.text.call(rule, node, state),
         );
       }),
     });
@@ -366,7 +366,6 @@ export default class Interpreter implements AbstractInterpreter {
       ...node,
       children: node.children.map((group) => {
         let data;
-        // NOTE: THIS REASSIGNS "state" ABOVE!!!
         [data, scope] = this.interpretGroupNode(rule, group, scope);
         state = scope[scope.length - 1];
         return { ...group, data };
@@ -377,28 +376,20 @@ export default class Interpreter implements AbstractInterpreter {
       lines = this.addLine(parentRule, lines, node);
     }
     const line = lines.pop() as Line;
-
     if (rule.type === "revision") {
       [node, lines] = this.revise(rule, node, lines);
     }
 
     if (state.truncate != null) {
-      lines = lines.map((prevLine) => {
-        for (const outputName of Object.keys(this.initial)) {
-          if (
-            ["beforeMain", "aroundMain"].includes(state.truncate[outputName])
-          ) {
-            prevLine = {
-              ...prevLine,
-              data: {
-                ...prevLine.data,
-                [outputName]: cloneDeep(this.initial[outputName]),
-              },
-            };
+      lines = lines.map((line) => ({
+        ...line,
+        data: mapValues(line.data, (output, name) => {
+          if (!["beforeMain", "aroundMain"].includes(state.truncate[name])) {
+            return output;
           }
-        }
-        return prevLine;
-      });
+          return cloneDeep(this.initial[name]);
+        }),
+      }));
     }
 
     lines.push({
@@ -412,11 +403,11 @@ export default class Interpreter implements AbstractInterpreter {
         ) {
           return output;
         }
-        const outputBuilder = rule.outputs[name];
-        return outputBuilder.join.call(
+        const builder = rule.outputs[name];
+        return builder.join.call(
           rule,
           output,
-          outputBuilder.tag.call(rule, node, state),
+          builder.tag.call(rule, node, state),
         );
       }),
     });
@@ -441,19 +432,13 @@ export default class Interpreter implements AbstractInterpreter {
 
   protected nextState(rule: Rule, state: RuleState, node: TagNode) {
     if (rule.type === "main") {
-      let truncate = {};
-      for (const outputName of Object.keys(rule.outputs)) {
-        truncate = {
-          ...truncate,
-          [outputName]: rule.outputs[outputName].truncate,
-        };
-      }
-      state = { ...state, truncate };
+      state = {
+        ...state,
+        truncate: mapValues(rule.outputs, (builder) => builder.truncate),
+      };
     }
-    return rule.nextState(
-      { ...state, midline: ["default", "inline"].includes(rule.type) },
-      node,
-    );
+    state = { ...state, midline: ["default", "inline"].includes(rule.type) };
+    return rule.nextState(state, node);
   }
 
   protected addChildState(rule: Rule, scope: RuleState[], node: TagNode) {
@@ -501,8 +486,8 @@ export default class Interpreter implements AbstractInterpreter {
     const prevLine = prevLines.reduce((line, line1) => {
       const data = mapValues(line.data, (output, name) => {
         const output1 = line1.data[name];
-        const outputBuilder = rule.outputs[name];
-        return outputBuilder.join.call(rule, output, output1);
+        const builder = rule.outputs[name];
+        return builder.join.call(rule, output, output1);
       });
       return {
         name: line.name,
@@ -523,10 +508,10 @@ export default class Interpreter implements AbstractInterpreter {
         ...line,
         data: mapValues(line.data, (_, name) => {
           const initial = this.initial[name];
-          const outputBuilder = rule.outputs[name];
-          // NOTE: we have to join to initial or data might be the wrong type for outputBuilders where join and tag/text have different return types
-          const output = outputBuilder.line.call(rule, line);
-          return outputBuilder.join.call(rule, initial, output);
+          const builder = rule.outputs[name];
+          // NOTE: we have to join to initial or data might be the wrong type for builders where join and tag/text have different return types
+          const output = builder.line.call(rule, line);
+          return builder.join.call(rule, initial, output);
         }),
       });
     }
@@ -540,16 +525,12 @@ export default class Interpreter implements AbstractInterpreter {
   }
 
   protected joinLines(rule: Rule, lines: Line[]): Record<string, any> {
-    const data = cloneDeep(this.initial);
+    let data = cloneDeep(this.initial);
     for (const line of lines) {
-      for (const [outputName, output] of Object.entries(line.data)) {
-        const outputBuilder = rule.outputs[outputName];
-        data[outputName] = outputBuilder.join.call(
-          rule,
-          data[outputName],
-          output,
-        );
-      }
+      data = mapValues(data, (output, name) => {
+        const builder = rule.outputs[name];
+        return builder.join.call(rule, output, line.data[name]);
+      });
     }
     return data;
   }
