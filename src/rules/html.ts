@@ -25,13 +25,13 @@ export const defaultRule: PartialRule = {
       },
       line(line) {
         if (line.name != null) {
-          return line.data.html + "\n";
+          return line.data.html;
         }
         const children = line.data.html.trim();
         if (!children) {
           return "";
         }
-        return `<p>${children}</p>\n`;
+        return `<p>${children}</p>`;
       },
       join(a, b) {
         return a + b;
@@ -373,7 +373,7 @@ const codeblockRule: PartialRule = {
           return "";
         }
         const language = groups.length > 1 ? groups[0].rawChildren.trim() : "";
-        const children = groups[groups.length - 1].rawChildren.trim() + "\n";
+        const children = groups[groups.length - 1].rawChildren.trim();
         const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
