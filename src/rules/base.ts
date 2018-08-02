@@ -5,6 +5,11 @@ const beginRule: PartialRule = {
   name: "begin",
 };
 
+const describeRule: PartialRule = {
+  type: "begin",
+  name: "describe",
+};
+
 const multilineItemRule: PartialRule = {
   type: "multiline",
   name: "-",
@@ -135,6 +140,7 @@ export const escapeRules = [
 
 export const rules = [
   beginRule,
+  describeRule,
   listRule,
   endRule,
   documentRule,
