@@ -32,7 +32,7 @@ export function getRawChildren(children: ContentNode[]): string {
       } else if (node.type === "tag") {
         return node.raw + node.children.map((group) => group.raw).join("");
       } else {
-        // eslint-disable-next-line
+        /* eslint-disable-next-line */
         const neverNode: never = node;
         throw new Error("Unexpected node type");
       }

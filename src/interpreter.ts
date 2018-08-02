@@ -291,24 +291,23 @@ export default class Interpreter implements AbstractInterpreter {
         );
         // NOTE: we have to prevent beforeMain from propagating past the root or tags after the main tag will erase the contents after the main tag and we can’t put this in nextState
         if (rule === this.rootRule) {
-          scope = scope.map((state) => {
-            let truncate = state.truncate;
-            if (truncate == null) {
-              return state;
-            }
-            truncate = mapValues(truncate, (truncateType) => {
-              if (truncateType === "beforeMain") {
-                return;
-              } else if (truncateType === "aroundMain") {
-                return "afterMain";
-              }
-              return truncateType;
-            });
-            return { ...state, truncate };
-          });
+          scope = scope.map((state) => ({
+            ...state,
+            truncate:
+              state.truncate == null
+                ? state
+                : mapValues(state.truncate, (directive) => {
+                    if (directive === "beforeMain") {
+                      return;
+                    } else if (directive === "aroundMain") {
+                      return "afterMain";
+                    }
+                    return directive;
+                  }),
+          }));
         }
       } else {
-        // eslint-disable-next-line
+        /* eslint-disable-next-line */
         const neverNode: never = node;
         throw new Error("Unexpected node type");
       }
@@ -325,8 +324,8 @@ export default class Interpreter implements AbstractInterpreter {
     scope: RuleState[],
   ): [Line[], RuleState[]] {
     const state = scope[scope.length - 1];
-    let line = lines.pop() as Line;
-    line = {
+    const line = lines.pop() as Line;
+    lines.push({
       ...line,
       children: [...line.children, node],
       rawChildren: line.rawChildren + node.value,
@@ -344,12 +343,11 @@ export default class Interpreter implements AbstractInterpreter {
           outputBuilder.text.call(rule, node, state),
         );
       }),
-    };
-    lines.push(line);
+    });
     if (node.newline) {
       lines = this.addLine(rule, lines);
     }
-    scope = scope.map((state) => this.textState(rule, state, node as TextNode));
+    scope = scope.map((state) => this.textState(rule, state, node));
     return [lines, scope];
   }
 
@@ -363,7 +361,7 @@ export default class Interpreter implements AbstractInterpreter {
     scope = this.addChildState(rule, scope, node);
     let state = scope[scope.length - 1];
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
-    const initialTruncate = state.truncate;
+    const { truncate } = state;
     node = {
       ...node,
       children: node.children.map((group) => {
@@ -378,10 +376,12 @@ export default class Interpreter implements AbstractInterpreter {
     if (!["default", "inline"].includes(rule.type)) {
       lines = this.addLine(parentRule, lines, node);
     }
-    let line = lines.pop() as Line;
+    const line = lines.pop() as Line;
+
     if (rule.type === "revision") {
       [node, lines] = this.revise(rule, node, lines);
     }
+
     if (state.truncate != null) {
       lines = lines.map((prevLine) => {
         for (const outputName of Object.keys(this.initial)) {
@@ -401,14 +401,14 @@ export default class Interpreter implements AbstractInterpreter {
       });
     }
 
-    line = {
+    lines.push({
       ...line,
       children: [...line.children, node],
       rawChildren: line.rawChildren + getRawChildren([node]),
       data: mapValues(line.data, (output, name) => {
         if (
-          initialTruncate != null &&
-          ["aroundMain", "afterMain"].includes(initialTruncate[name])
+          truncate != null &&
+          ["aroundMain", "afterMain"].includes(truncate[name])
         ) {
           return output;
         }
@@ -419,8 +419,7 @@ export default class Interpreter implements AbstractInterpreter {
           outputBuilder.tag.call(rule, node, state),
         );
       }),
-    };
-    lines.push(line);
+    });
 
     if (!["default", "inline"].includes(rule.type)) {
       lines = this.addLine(parentRule, lines);
@@ -519,8 +518,8 @@ export default class Interpreter implements AbstractInterpreter {
 
   protected addLine(rule: Rule, lines: Line[], node?: TagNode): Line[] {
     if (["multiline", "begin", "main"].includes(rule.type)) {
-      let line = lines.pop() as Line;
-      line = {
+      const line = lines.pop() as Line;
+      lines.push({
         ...line,
         data: mapValues(line.data, (_, name) => {
           const initial = this.initial[name];
@@ -529,8 +528,7 @@ export default class Interpreter implements AbstractInterpreter {
           const output = outputBuilder.line.call(rule, line);
           return outputBuilder.join.call(rule, initial, output);
         }),
-      };
-      lines.push(line);
+      });
     }
     lines.push({
       data: cloneDeep(this.initial),
