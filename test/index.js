@@ -46,11 +46,11 @@ function createFixtureTests(dirname, rootDirname) {
       try {
         tokens = fs.readFileSync(tokensPath, "utf8");
       } catch (err) {
-        tokens = omitDeep(parse(input).root.children, ["position", "data"]);
+        tokens = omitDeep(parse(input).nodes, ["position", "data"]);
         fs.writeFileSync(tokensPath, JSON.stringify(tokens, null, 2) + "\n");
       }
       tokens = typeof tokens === "string" ? JSON.parse(tokens) : tokens;
-      expect(parse(input).root.children)
+      expect(parse(input).nodes)
         .excludingEvery(["position", "data"])
         .to.deep.equal(tokens);
     });

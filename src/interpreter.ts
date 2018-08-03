@@ -8,7 +8,6 @@ import { parse } from "./parser";
 import {
   AbstractInterpreter,
   ContentNode,
-  GroupNode,
   Line,
   OutputBuilder,
   PartialRule,
@@ -190,9 +189,9 @@ export default class Interpreter implements AbstractInterpreter {
   public interpret(text: string, state?: RuleState): Record<string, any> {
     const parseResult = parse(text);
     const scope = [{ ...state, ...this.initialState }];
-    const [result] = this.interpretGroupNode(
+    const [result] = this.interpretNodes(
       this.rootRule,
-      parseResult.root,
+      parseResult.nodes,
       scope,
     );
     return {
@@ -258,16 +257,15 @@ export default class Interpreter implements AbstractInterpreter {
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
 
-  protected interpretGroupNode(
-    rule: Rule,
-    group: GroupNode,
+  protected interpretNodes(
+    rule: Rule = this.rootRule,
+    nodes: ContentNode[],
     scope: RuleState[],
   ): [Record<string, any>, RuleState[]] {
     let lines: Line[] = [
       { data: cloneDeep(this.initial), children: [], rawChildren: "" },
     ];
 
-    let nodes: ContentNode[] = group.children;
     let node: ContentNode;
     while (nodes.length > 0) {
       /* istanbul ignore if */
@@ -355,7 +353,7 @@ export default class Interpreter implements AbstractInterpreter {
     lines: Line[],
     scope: RuleState[],
   ): [Line[], RuleState[]] {
-    scope = this.addChildState(rule, scope, node);
+    scope = this.addChildScope(rule, scope, node);
     let state = scope[scope.length - 1];
     // NOTE: state is modified as we interpret each group so we need to store truncate in a variable here.
     const { truncate } = state;
@@ -363,7 +361,7 @@ export default class Interpreter implements AbstractInterpreter {
       ...node,
       children: node.children.map((group) => {
         let data;
-        [data, scope] = this.interpretGroupNode(rule, group, scope);
+        [data, scope] = this.interpretNodes(rule, group.children, scope);
         state = scope[scope.length - 1];
         return { ...group, data };
       }),
@@ -435,7 +433,7 @@ export default class Interpreter implements AbstractInterpreter {
     return rule.nextState(state, node);
   }
 
-  protected addChildState(rule: Rule, scope: RuleState[], node: TagNode) {
+  protected addChildScope(rule: Rule, scope: RuleState[], node: TagNode) {
     let state = scope[scope.length - 1];
     state = {
       ...state,
