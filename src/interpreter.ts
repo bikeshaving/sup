@@ -337,11 +337,8 @@ export default class Interpreter implements AbstractInterpreter {
           return output;
         }
         const builder = rule.outputs[name];
-        return builder.join.call(
-          rule,
-          output,
-          builder.text.call(rule, node, state),
-        );
+        const output1 = builder.text.call(rule, node, state);
+        return builder.join.call(rule, output, output1);
       }),
     });
     if (node.newline) {
@@ -404,11 +401,8 @@ export default class Interpreter implements AbstractInterpreter {
           return output;
         }
         const builder = rule.outputs[name];
-        return builder.join.call(
-          rule,
-          output,
-          builder.tag.call(rule, node, state),
-        );
+        const output1 = builder.tag.call(rule, node, state);
+        return builder.join.call(rule, output, output1);
       }),
     });
 
@@ -507,14 +501,11 @@ export default class Interpreter implements AbstractInterpreter {
       lines.push({
         ...line,
         data: mapValues(line.data, (_, name) => {
-          const initial = this.initial[name];
+          const output = this.initial[name];
           const builder = rule.outputs[name];
+          const output1 = builder.line.call(rule, line);
           // NOTE: we have to join to initial or data might be the wrong type for builders where join and tag/text have different return types
-          return builder.join.call(
-            rule,
-            initial,
-            builder.line.call(rule, line),
-          );
+          return builder.join.call(rule, output, output1);
         }),
       });
     }
