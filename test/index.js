@@ -1,26 +1,12 @@
 /* eslint-env mocha */
 import fs from "fs";
 import path from "path";
-import { cloneDeepWith } from "lodash";
-import { use, expect } from "chai";
-import chaiExclude from "chai-exclude";
-use(chaiExclude);
+import { expect } from "chai";
 import { Interpreter, parse } from "../lib/index";
 import * as baseExt from "../lib/rules/base";
 import * as errorsExt from "../lib/rules/errors";
-import * as tokensExt from "../lib/rules/tokens";
-import * as textExt from "../lib/rules/text";
 import * as htmlExt from "../lib/rules/html";
 import * as elementsExt from "../lib/rules/elements";
-
-// https://github.com/lodash/lodash/issues/723#issuecomment-194385740
-function omitDeep(coll, excludeKeys) {
-  return cloneDeepWith(coll, (value) => {
-    for (const key of excludeKeys) {
-      delete value[key];
-    }
-  });
-}
 
 function createFixtureTests(dirname, rootDirname) {
   rootDirname = rootDirname || dirname;
@@ -46,20 +32,16 @@ function createFixtureTests(dirname, rootDirname) {
       try {
         tokens = fs.readFileSync(tokensPath, "utf8");
       } catch (err) {
-        tokens = omitDeep(parse(input).nodes, ["position", "data"]);
+        tokens = parse(input).root;
         fs.writeFileSync(tokensPath, JSON.stringify(tokens, null, 2) + "\n");
       }
       tokens = typeof tokens === "string" ? JSON.parse(tokens) : tokens;
-      expect(parse(input).nodes)
-        .excludingEvery(["position", "data"])
-        .to.deep.equal(tokens);
+      expect(parse(input).root).to.deep.equal(tokens);
     });
 
     const interpreter = new Interpreter([
       baseExt,
       errorsExt,
-      tokensExt,
-      textExt,
       htmlExt,
       elementsExt,
     ]);
@@ -76,24 +58,6 @@ function createFixtureTests(dirname, rootDirname) {
       }
       errors = typeof errors === "string" ? JSON.parse(errors) : errors;
       expect(interpreter.interpret(input).errors).to.deep.equal(errors);
-    });
-
-    it(path.join(basePath, "groups.json"), () => {
-      const groupsPath = path.join(childDirname, "groups.json");
-      let groups;
-      try {
-        groups = fs.readFileSync(groupsPath, "utf8");
-      } catch (err) {
-        groups = omitDeep(interpreter.interpret(input).tokens, [
-          "position",
-          "data",
-        ]);
-        fs.writeFileSync(groupsPath, JSON.stringify(groups, null, 2) + "\n");
-      }
-      groups = typeof groups === "string" ? JSON.parse(groups) : groups;
-      expect(interpreter.interpret(input).tokens)
-        .excludingEvery(["position", "data"])
-        .to.deep.equal(groups);
     });
 
     it(path.join(basePath, "text.txt"), () => {

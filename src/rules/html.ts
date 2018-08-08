@@ -18,34 +18,26 @@ export const defaultRule: PartialRule = {
           return "";
         }
         return node.value
-          .replace("&", "&amp;")
-          .replace("<", "&lt;")
-          .replace(">", "&gt;")
-          .replace('"', "&quot;");
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       },
-      line(line) {
-        if (line.name != null) {
-          return line.data.html;
-        }
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
+        } else if (node.wrapped) {
+          return children;
         }
         return `<p>${children}</p>`;
       },
+      block(node) {
+        return node.data.html;
+      },
       join(a, b) {
         return a + b;
-      },
-    },
-  },
-};
-
-const endRule: PartialRule = {
-  name: "end",
-  outputs: {
-    html: {
-      tag() {
-        return "";
       },
     },
   },
@@ -55,8 +47,8 @@ const h1Rule: PartialRule = {
   name: "h1",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -70,8 +62,8 @@ const h2Rule: PartialRule = {
   name: "h2",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -85,8 +77,8 @@ const h3Rule: PartialRule = {
   name: "h3",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -100,8 +92,8 @@ const h4Rule: PartialRule = {
   name: "h4",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -115,8 +107,8 @@ const h5Rule: PartialRule = {
   name: "h5",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -130,8 +122,8 @@ const h6Rule: PartialRule = {
   name: "h6",
   outputs: {
     html: {
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
@@ -243,19 +235,21 @@ const captionRule: PartialRule = {
   name: "caption",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
+      line(node) {
+        const children = node.data.html.trim();
+        if (!children.length) {
+          return "";
+        } else if (node.wrapped) {
+          return children;
+        }
+        return `<figcaption>${children}</figcaption>`;
+      },
+      block(node) {
+        const children = node.data.html.trim();
+        if (!children) {
           return "";
         }
-        const figcaption =
-          groups.length > 1
-            ? `<figcaption>${groups[
-                groups.length - 1
-              ].data.html.trim()}</figcaption>`
-            : "<figcaption></figcaption>";
-        const figure = groups[0].data.html.trim();
-        return `<figure>${figure}${figcaption}</figure>`;
+        return `<figure>${children}</figure>`;
       },
     },
   },
@@ -265,20 +259,19 @@ const stepsRule: PartialRule = {
   name: "steps",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<ol>${children}</ol>`;
-      },
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
         return `<li>${children}</li>`;
+      },
+      block(node) {
+        const children = node.data.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<ol>${children}</ol>`;
       },
     },
   },
@@ -288,20 +281,19 @@ const pointsRule: PartialRule = {
   name: "points",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return "";
-        }
-        const children = groups[groups.length - 1].data.html.trim();
-        return `<ul>${children}</ul>`;
-      },
-      line(line) {
-        const children = line.data.html.trim();
+      line(node) {
+        const children = node.data.html.trim();
         if (!children) {
           return "";
         }
         return `<li>${children}</li>`;
+      },
+      block(node) {
+        const children = node.data.html.trim();
+        if (!children) {
+          return "";
+        }
+        return `<ul>${children}</ul>`;
       },
     },
   },
@@ -311,12 +303,11 @@ const blockquoteRule: PartialRule = {
   name: "blockquote",
   outputs: {
     html: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
+      block(node) {
+        const children = node.data.html.trim();
+        if (!children) {
           return "";
         }
-        const children = groups[groups.length - 1].data.html.trim();
         return `<blockquote>${children}</blockquote>`;
       },
     },
@@ -327,6 +318,12 @@ const codeRule: PartialRule = {
   name: "code",
   outputs: {
     html: {
+      text(node) {
+        return node.value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      },
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
@@ -343,18 +340,24 @@ const codeblockRule: PartialRule = {
   name: "codeblock",
   outputs: {
     html: {
+      text(node) {
+        return node.value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      },
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
           return "";
         }
-        const language = groups.length > 1 ? groups[0].rawChildren.trim() : "";
-        const children = groups[groups.length - 1].rawChildren.trim();
+        const language = groups.length > 1 ? groups[0].data.html.trim() : "";
+        const children = groups[groups.length - 1].data.html.trim();
         const className = language ? `language-${language}` : "";
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
-      line(line) {
-        return line.data.html.replace(/^\n/, "");
+      line(node) {
+        return node.data.html.replace(/^\n/, "");
       },
     },
   },
@@ -390,7 +393,6 @@ export const escapeRules: PartialRule[] = [
 ];
 
 export const rules: PartialRule[] = [
-  endRule,
   h1Rule,
   h2Rule,
   h3Rule,

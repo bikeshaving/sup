@@ -2,9 +2,11 @@ import { createToken, Lexer, Parser } from "chevrotain";
 import {
   ContentNode,
   GroupNode,
+  LineNode,
   ParseError,
   ParseResult,
   Point,
+  RootNode,
   TagNode,
   TextNode,
   Node,
@@ -116,16 +118,15 @@ const EscapeClose = createToken({
   pop_mode: true,
 });
 
-const lexer = new Lexer(
-  {
-    modes: {
-      normal: [RegularText, Newline, Tag, LeftCurly, RightCurly, EscapeOpen],
-      escape: [EscapeContents, EscapeClose],
-    },
-    defaultMode: "normal",
+const tokens = {
+  modes: {
+    normal: [RegularText, Newline, Tag, LeftCurly, RightCurly, EscapeOpen],
+    escape: [EscapeContents, EscapeClose],
   },
-  { positionTracking: "full" },
-);
+  defaultMode: "normal",
+};
+
+const lexer = new Lexer(tokens, { positionTracking: "full" });
 function tokenize(text) {
   // NOTE: we need to make sure to reset token function closure between lexes
   // Do not call lexer.tokenize directly.
@@ -138,19 +139,13 @@ class SupParser extends Parser {
     this.MANY(() => {
       this.OR([
         {
-          ALT: () => {
-            this.CONSUME(RegularText);
-          },
+          ALT: () => this.SUBRULE(this.tag),
         },
         {
-          ALT: () => {
-            this.CONSUME(Newline);
-          },
+          ALT: () => this.CONSUME(RegularText),
         },
         {
-          ALT: () => {
-            this.SUBRULE(this.tag);
-          },
+          ALT: () => this.CONSUME(Newline),
         },
       ]);
     });
@@ -158,37 +153,29 @@ class SupParser extends Parser {
 
   protected tag = this.RULE("tag", () => {
     this.CONSUME(Tag);
-    this.MANY(() => {
+    this.MANY(() =>
       this.OR([
         {
-          ALT: () => {
-            this.SUBRULE(this.group);
-          },
+          ALT: () => this.SUBRULE(this.group),
         },
         {
-          ALT: () => {
-            this.SUBRULE(this.escapeGroup);
-          },
+          ALT: () => this.SUBRULE(this.escapeGroup),
         },
-      ]);
-    });
+      ]),
+    );
   });
 
   protected groupContents = this.RULE("groupContents", () => {
-    this.MANY(() => {
+    this.MANY(() =>
       this.OR([
         {
-          ALT: () => {
-            this.CONSUME(RegularText);
-          },
+          ALT: () => this.SUBRULE(this.tag),
         },
         {
-          ALT: () => {
-            this.SUBRULE(this.tag);
-          },
+          ALT: () => this.CONSUME(RegularText),
         },
-      ]);
-    });
+      ]),
+    );
   });
 
   protected group = this.RULE("group", () => {
@@ -204,20 +191,7 @@ class SupParser extends Parser {
   });
 
   constructor(input) {
-    super(
-      input,
-      [
-        RegularText,
-        Newline,
-        Tag,
-        LeftCurly,
-        RightCurly,
-        EscapeOpen,
-        EscapeContents,
-        EscapeClose,
-      ],
-      { recoveryEnabled: true, outputCst: true },
-    );
+    super(input, tokens, { recoveryEnabled: true, outputCst: true });
     this.performSelfAnalysis();
   }
 }
@@ -250,7 +224,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     this.validateVisitor();
   }
 
-  protected root(ctx, params): ContentNode[] {
+  protected root(ctx): RootNode {
     const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -262,6 +236,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
+    const tags: TagNode[] = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
     const newlines: TextNode[] = ctx.Newline
       ? ctx.Newline.map((t) => ({
           type: "text",
@@ -273,35 +248,84 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags: TagNode[] = ctx.tag
-      ? ctx.tag.map((t) => this.visit(t, params))
-      : [];
-    return [...texts, ...newlines, ...tags].sort(nodeCompare);
+    const nodes = [...texts, ...tags, ...newlines].sort(nodeCompare);
+    const lines: LineNode[] = [];
+    let children: ContentNode[] = [];
+    for (const node of nodes) {
+      children.push(node);
+      if (node.type === "text" && node.newline) {
+        const start = children[0].position.start;
+        const end = children[children.length - 1].position.end;
+        lines.push({
+          type: "line",
+          children,
+          position: {
+            start,
+            end,
+          },
+          data: {},
+        });
+        children = [];
+      }
+    }
+    if (children.length) {
+      const start = children[0].position.start;
+      const end = children[children.length - 1].position.end;
+      lines.push({
+        type: "line",
+        children,
+        position: {
+          start,
+          end,
+        },
+        data: {},
+      });
+    }
+    if (!lines.length) {
+      return {
+        type: "root",
+        children: [],
+        position: {
+          start: { line: 1, column: 1, offset: 0 },
+          end: { line: 1, column: 1, offset: 0 },
+        },
+        data: {},
+      };
+    }
+    const start = lines[0].position.start;
+    const end = lines[lines.length - 1].position.end;
+    return {
+      type: "root",
+      children: lines,
+      position: {
+        start,
+        end,
+      },
+      data: {},
+    };
   }
 
-  protected tag(ctx, params): TagNode {
+  protected tag(ctx): TagNode {
     const tag = ctx.Tag[0];
     const start = getStart(tag);
     const end = getEnd(tag);
     const groups: GroupNode[] = ctx.group
-      ? ctx.group.map((t) => this.visit(t, params))
+      ? ctx.group.map((t) => this.visit(t))
       : [];
     const escapeGroups: GroupNode[] = ctx.escapeGroup
-      ? ctx.escapeGroup.map((t) => this.visit(t, params))
+      ? ctx.escapeGroup.map((t) => this.visit(t))
       : [];
     return {
       type: "tag",
       name: tag.image.slice(1),
-      raw: tag.image,
       children: [...groups, ...escapeGroups].sort(nodeCompare),
-      implicit: false,
       position: { start, end },
     };
   }
 
-  protected group(ctx, params): GroupNode {
+  protected group(ctx): GroupNode {
     const leftCurly = ctx.LeftCurly[0];
-    const children = this.visit(ctx.groupContents, params);
+    const children = this.visit(ctx.groupContents);
     const start = getStart(leftCurly);
     let end;
     if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
@@ -313,22 +337,14 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     }
     return {
       type: "group",
-      implicit: false,
       escape: false,
-      raw: params.input.slice(start.offset, end.offset + 1),
       children,
-      rawChildren: children.length
-        ? params.input.slice(
-            children[0].position.start.offset,
-            children[children.length - 1].position.end.offset + 1,
-          )
-        : "",
       position: { start, end },
       data: {},
     };
   }
 
-  protected groupContents(ctx, params): ContentNode[] {
+  protected groupContents(ctx): ContentNode[] {
     const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -339,13 +355,11 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
           },
         }))
       : [];
-    const tags: TagNode[] = ctx.tag
-      ? ctx.tag.map((t) => this.visit(t, params))
-      : [];
+    const tags: TagNode[] = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
     return [...texts, ...tags].sort(nodeCompare);
   }
 
-  protected escapeGroup(ctx, params): GroupNode {
+  protected escapeGroup(ctx): GroupNode {
     let children;
     if (ctx.EscapeContents) {
       children = {
@@ -368,11 +382,8 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     }
     return {
       type: "group",
-      implicit: false,
       escape: true,
-      raw: params.input.slice(start.offset, end.offset + 1),
       children: children ? [children] : [],
-      rawChildren: children ? children.value : "",
       position: { start, end },
       data: {},
     };
@@ -418,5 +429,5 @@ export function parse(input: string): ParseResult {
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return { errors, nodes: visitor.visit(result, { input }) };
+  return { errors, root: visitor.visit(result, { input }) };
 }

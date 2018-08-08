@@ -20,27 +20,36 @@ export interface TextNode extends AbstractNode {
   value: string;
 }
 
+export interface RootNode extends AbstractNode {
+  type: "root";
+  children: LineNode[];
+  data: Record<string, any>;
+}
+
+export interface LineNode extends AbstractNode {
+  type: "line";
+  children: ContentNode[];
+  data: Record<string, any>;
+  tag?: TagNode;
+  wrapped?: boolean;
+}
+
 export interface TagNode extends AbstractNode {
   type: "tag";
-  implicit: boolean;
   name: string;
-  raw: string;
   children: GroupNode[];
+}
+
+export interface GroupNode extends AbstractNode {
+  type: "group";
+  escape: boolean;
+  children: ContentNode[];
+  data: Record<string, any>;
 }
 
 export type ContentNode = TextNode | TagNode;
 
-export interface GroupNode extends AbstractNode {
-  type: "group";
-  implicit: boolean;
-  escape: boolean;
-  raw: string;
-  children: ContentNode[];
-  rawChildren: string;
-  data: Record<string, any>;
-}
-
-export type Node = ContentNode | GroupNode;
+export type Node = RootNode | LineNode | ContentNode | GroupNode;
 
 export interface ParseError {
   message: string;
@@ -49,7 +58,7 @@ export interface ParseError {
 
 export interface ParseResult {
   errors: ParseError[];
-  nodes: ContentNode[];
+  root: RootNode;
 }
 
 export interface RuleState extends Record<string, any> {
@@ -57,31 +66,13 @@ export interface RuleState extends Record<string, any> {
   path: string[];
 }
 
-export interface Line {
-  name?: string;
-  children: ContentNode[];
-  rawChildren: string;
-  data: Record<string, any>;
-}
-
 type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "children">>;
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
   defaultRule: Rule;
-  invalidRule: Rule;
   rootRule: Rule;
-  getRule(name: string, state: RuleState): Rule;
-  splitNodesWith(
-    rule: Rule,
-    nodes: ContentNode[],
-    state: RuleState,
-    predicate: (
-      prev: ContentNode | undefined,
-      next: ContentNode,
-      state: RuleState,
-    ) => boolean,
-  ): [ContentNode[], ContentNode[]];
+  getRule(name: string, path: string[]): Rule | undefined;
   interpret(text: string, state?: RuleState): Record<string, any>;
 }
 
@@ -89,15 +80,16 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(this: Rule, node: TagNode, state: RuleState): U;
   text(this: Rule, node: TextNode, state: RuleState): U;
-  line(this: Rule, line: Line): U;
+  line(this: Rule, node: LineNode): U;
+  block(this: Rule, node: RootNode | LineNode): U;
   join(this: Rule, output1: T, output2: U): T;
 }
 
 type RuleType =
   | "default"
-  | "inline"
-  | "line"
-  | "multiline"
+  | "inline" // TODO: DELETE
+  | "line" // TODO: DELETE
+  | "multiline" // TODO: DELETE
   | "revision"
   | "begin"
   | "end"
@@ -110,13 +102,7 @@ export interface PartialRule {
   aliases?: string[];
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRule[];
-  consume?(
-    this: Rule,
-    prev: ContentNode | undefined,
-    next: ContentNode,
-    state: RuleState,
-  ): boolean;
-  rearrange?(this: Rule, node: TagNode, state: RuleState): TagNode;
+  consume?(this: Rule, rule: Rule | undefined, state: any): any;
   childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
   textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
   nextState?(this: Rule, state: RuleState, node: TagNode): RuleState;
@@ -130,12 +116,7 @@ export interface Rule {
   aliases: string[];
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: Rule[];
-  consume(
-    prev: ContentNode | undefined,
-    next: ContentNode,
-    state: RuleState,
-  ): boolean;
-  rearrange(node: TagNode, state: RuleState): TagNode;
+  consume(rule: Rule | undefined, state: any): any;
   childState(state: RuleState, node: ChildStateNode): RuleState;
   textState(state: RuleState, node: TextNode): RuleState;
   nextState(state: RuleState, node: TagNode): RuleState;

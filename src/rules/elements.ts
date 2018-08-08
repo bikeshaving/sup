@@ -66,39 +66,43 @@ export const defaultRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (!groups.length) {
-          return null;
+          return;
         }
         return trim(groups[groups.length - 1].data.elements);
       },
       text(node) {
         if (node.newline) {
-          return null;
+          return;
         }
         return node.value;
       },
-      line(line) {
-        if (line.name != null) {
-          return line.data.elements;
-        }
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
+        } else if (node.wrapped) {
+          return children;
         }
         return { type: "__line__", children };
       },
-      join(a, b) {
-        return b != null ? a.concat(b) : a;
+      block(node) {
+        return node.data.elements;
       },
-    },
-  },
-};
-
-const endRule: ElementRule = {
-  name: "end",
-  outputs: {
-    elements: {
-      tag() {
-        return null;
+      join(a, b) {
+        if (b == null) {
+          return a;
+        } else if (typeof a[a.length - 1] === "string") {
+          if (typeof b === "string") {
+            return [...a.slice(0, -1), a[a.length - 1] + b];
+          } else if (Array.isArray(b) && typeof b[0] === "string") {
+            return [
+              ...a.slice(0, -1),
+              ((a[a.length - 1] as string) + b[0]) as string,
+              ...b.slice(1),
+            ];
+          }
+        }
+        return a.concat(b);
       },
     },
   },
@@ -108,10 +112,10 @@ const h1Rule: ElementRule = {
   name: "h1",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h1", children };
       },
@@ -123,10 +127,10 @@ const h2Rule: ElementRule = {
   name: "h2",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h2", children };
       },
@@ -138,10 +142,10 @@ const h3Rule: ElementRule = {
   name: "h3",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h3", children };
       },
@@ -153,10 +157,10 @@ const h4Rule: ElementRule = {
   name: "h4",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h4", children };
       },
@@ -168,10 +172,10 @@ const h5Rule: ElementRule = {
   name: "h5",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h5", children };
       },
@@ -183,10 +187,10 @@ const h6Rule: ElementRule = {
   name: "h6",
   outputs: {
     elements: {
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "h6", children };
       },
@@ -212,7 +216,7 @@ const strongRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "strong", children };
@@ -228,7 +232,7 @@ const emRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "em", children };
@@ -244,7 +248,7 @@ const strikeRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "strike", children };
@@ -260,9 +264,9 @@ const linkRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
-        const url = groups[0].rawChildren;
+        const url = groups[0].data.text.trim();
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "link", props: { url }, children };
       },
@@ -277,10 +281,10 @@ const imageRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
-        const url = groups[0].rawChildren;
-        const description = groups[groups.length - 1].rawChildren;
+        const url = groups[0].data.text.trim();
+        const description = groups[groups.length - 1].data.text.trim();
         return { type: "image", props: { url, description } };
       },
     },
@@ -291,24 +295,18 @@ const captionRule: ElementRule = {
   name: "caption",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return null;
+      line(node) {
+        const children = trim(node.data.elements);
+        if (!children.length) {
+          return;
+        } else if (node.wrapped) {
+          return children;
         }
-        const caption =
-          groups.length > 1
-            ? [
-                {
-                  type: "__caption__",
-                  children: trim(groups[groups.length - 1].data.elements),
-                },
-              ]
-            : [];
-        return {
-          type: "caption",
-          children: [...trim(groups[0].data.elements), ...caption],
-        };
+        return { type: "__caption__", children };
+      },
+      block(node) {
+        const children = trim(node.data.elements);
+        return { type: "caption", children };
       },
     },
   },
@@ -318,20 +316,16 @@ const stepsRule: ElementRule = {
   name: "steps",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
-        return { type: "steps", children };
-      },
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "__item__", children };
+      },
+      block(node) {
+        const children = trim(node.data.elements);
+        return { type: "steps", children };
       },
     },
   },
@@ -341,20 +335,16 @@ const pointsRule: ElementRule = {
   name: "points",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
-        return { type: "points", children };
-      },
-      line(line) {
-        const children = trim(line.data.elements);
+      line(node) {
+        const children = trim(node.data.elements);
         if (!children.length) {
-          return null;
+          return;
         }
         return { type: "__item__", children };
+      },
+      block(node) {
+        const children = trim(node.data.elements);
+        return { type: "points", children };
       },
     },
   },
@@ -364,13 +354,11 @@ const blockquoteRule: ElementRule = {
   name: "blockquote",
   outputs: {
     elements: {
-      tag(node) {
-        const groups = node.children;
-        if (groups.length === 0) {
-          return null;
-        }
-        const children = trim(groups[groups.length - 1].data.elements);
-        return { type: "blockquote", children };
+      block(node) {
+        return {
+          type: "blockquote",
+          children: trim(node.data.elements),
+        };
       },
     },
   },
@@ -383,7 +371,7 @@ const codeRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "code", children };
@@ -399,17 +387,17 @@ const codeblockRule: ElementRule = {
       tag(node) {
         const groups = node.children;
         if (groups.length === 0) {
-          return null;
+          return;
         }
         let language;
         if (groups.length > 1) {
-          language = groups[0].rawChildren;
+          language = groups[0].data.text.trim();
         }
         const children = trim(groups[groups.length - 1].data.elements);
         return { type: "codeblock", props: { language }, children };
       },
-      line(line) {
-        return trim(line.data.elements);
+      line(node) {
+        return trim(node.data.elements);
       },
     },
   },
@@ -435,7 +423,6 @@ export const escapeRules = [
 ];
 
 export const rules = [
-  endRule,
   h1Rule,
   h2Rule,
   h3Rule,

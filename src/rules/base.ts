@@ -13,10 +13,8 @@ const describeRule: PartialRule = {
 const multilineItemRule: PartialRule = {
   type: "multiline",
   name: "-",
-  consume(prev, next, state) {
-    return (
-      next.type !== "tag" || this.interpreter.getRule(next.name, state) !== this
-    );
+  consume(rule) {
+    return !rule || this.name !== rule.name;
   },
 };
 
@@ -124,9 +122,6 @@ const codeRule: PartialRule = {
 const codeblockRule: PartialRule = {
   type: "line",
   name: "codeblock",
-  consume() {
-    return false;
-  },
 };
 
 export const escapeRules = [

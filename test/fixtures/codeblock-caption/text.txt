@@ -1,1 +1,4 @@
+function helloWorld(person = "world") {
+  console.log(`hello ${person}`);
+}
 A simple program
