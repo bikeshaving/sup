@@ -13,8 +13,20 @@ const describeRule: PartialRule = {
 const multilineItemRule: PartialRule = {
   type: "multiline",
   name: "-",
-  consume(rule) {
-    return !rule || this.name !== rule.name;
+  consume(that, beginCount = 1) {
+    if (beginCount === 1) {
+      if (that == null) {
+        return beginCount;
+      } else if (that.type === "end" || that === this) {
+        return false;
+      }
+    }
+    if (that && that.type === "begin") {
+      beginCount += 1;
+    } else if (that && that.type === "end") {
+      beginCount = Math.max(1, beginCount - 1);
+    }
+    return beginCount;
   },
 };
 

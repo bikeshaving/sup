@@ -101,7 +101,7 @@ export interface PartialRule {
   aliases?: string[];
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRule[];
-  consume?(this: Rule, rule: Rule | undefined, state: any): any;
+  consume?(this: Rule, that: Rule | undefined, prev: any): any;
   textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
   tagState?(this: Rule, state: RuleState, node: TagNode): RuleState;
   lineState?(this: Rule, state: RuleState, node: LineNode): RuleState;
@@ -116,7 +116,7 @@ export interface Rule {
   aliases: string[];
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: Rule[];
-  consume(rule: Rule | undefined, state: any): any;
+  consume(that: Rule | undefined, prev: any): any;
   textState(state: RuleState, node: TextNode): RuleState;
   tagState(state: RuleState, node: TagNode): RuleState;
   lineState(this: Rule, state: RuleState, node: LineNode): RuleState;

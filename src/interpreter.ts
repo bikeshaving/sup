@@ -68,9 +68,9 @@ const textBuilder: OutputBuilder<string, string> = {
 const defaultRule = {
   childRules: [],
   aliases: [],
-  consume(this: Rule, rule: Rule) {
+  consume(this: Rule, that: Rule) {
     if (this.type === "begin") {
-      return !rule || rule.type !== "end";
+      return !that || that.type !== "end";
     }
     return false;
   },
@@ -193,7 +193,7 @@ export default class Interpreter implements AbstractInterpreter {
   ): Record<string, any> {
     let lines: LineNode[] = root.children;
     let scope = [state];
-    const result: LineNode[] = [];
+    let result: LineNode[] = [];
     let main: number | undefined = undefined;
     while (lines.length) {
       let line: LineNode;
@@ -204,7 +204,7 @@ export default class Interpreter implements AbstractInterpreter {
         lines = [revised, ...lines];
       }
       [line, lines, scope] = this.interpretBlockNode(line, lines, scope);
-      result.push(line);
+      result = [...result, line];
       if (scope[scope.length - 1].truncate && main == null) {
         main = result.length - 1;
       }
@@ -264,36 +264,38 @@ export default class Interpreter implements AbstractInterpreter {
     } else {
       result = [block];
     }
-    let childLines: LineNode[];
-    [childLines, lines] = this.consume(rule, lines, scope[scope.length - 1]);
     let beginRule: Rule | undefined =
       block.name == null || block.name === (block.tag && block.tag.name)
         ? undefined
         : this.getRule(block.name, scope[scope.length - 1].rulePath);
     if (beginRule) {
       scope = this.addChildState(beginRule, scope, block);
-      rule = beginRule;
     }
-    while (childLines.length) {
+    let consume: any = undefined;
+    while (lines.length) {
       let line: LineNode;
-      [line, ...childLines] = childLines;
-      if (rule.type === "revision" && result.length) {
-        const revised = result.pop() as LineNode;
+      [line, ...lines] = lines;
+      const nextRule = this.getLineRule(line, scope[scope.length - 1].rulePath);
+      consume = rule.consume(nextRule, consume);
+      if (!consume) {
+        lines = [line, ...lines];
+        break;
+      } else if (nextRule && nextRule.type === "revision" && result.length) {
+        let revised: LineNode;
+        [revised, ...result] = result;
         lines = [revised, ...lines];
       }
-      [line, childLines, scope] = this.interpretBlockNode(
-        line,
-        childLines,
-        scope,
-      );
-      result.push(line);
+      [line, lines, scope] = this.interpretBlockNode(line, lines, scope);
+      result = [...result, line];
     }
+    rule = (beginRule || rule) as Rule;
     block = {
       ...block,
       data: result.reduce(
         (data, line) =>
           mapValues(data, (output, name) => {
-            const builder = (rule as Rule).outputs[name];
+            rule = rule as Rule;
+            const builder = rule.outputs[name];
             const output1 = builder.line.call(rule, line);
             return builder.join.call(rule, output, output1);
           }),
@@ -303,7 +305,8 @@ export default class Interpreter implements AbstractInterpreter {
     block = {
       ...block,
       data: mapValues(this.initial, (output, name) => {
-        const builder = (rule as Rule).outputs[name];
+        rule = rule as Rule;
+        const builder = rule.outputs[name];
         const output1 = builder.block.call(rule, block);
         return builder.join.call(rule, output, output1);
       }),
@@ -313,37 +316,6 @@ export default class Interpreter implements AbstractInterpreter {
       return this.lineState(rule as Rule, state, block);
     });
     return [block, lines, scope];
-  }
-
-  protected consume(
-    rule: Rule,
-    lines: LineNode[],
-    state: RuleState,
-  ): [LineNode[], LineNode[]] {
-    let found = -1;
-    let beginCount = 0;
-    for (const [i, line] of lines.entries()) {
-      let result: any;
-      const childRule = this.getLineRule(line, state.rulePath);
-      if (beginCount === 0) {
-        result = rule.consume(childRule, result);
-        if (!result) {
-          found = i;
-          break;
-        }
-      }
-      if (childRule) {
-        if (childRule.type === "begin") {
-          beginCount += 1;
-        } else if (childRule.type === "end") {
-          beginCount = Math.max(0, beginCount - 1);
-        }
-      }
-    }
-    if (found === -1) {
-      return [lines, []];
-    }
-    return [lines.slice(0, found), lines.slice(found)];
   }
 
   protected interpretLineNode(
