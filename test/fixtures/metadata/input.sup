@@ -11,8 +11,8 @@
   metadata
   frontmatter
   revolutionary
+  blazing fast
 \end
-
 \begin document
 After the document starts, the data should be promoted to metadata.
 \end document

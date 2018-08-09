@@ -28,9 +28,10 @@ export interface RootNode extends AbstractNode {
 
 export interface LineNode extends AbstractNode {
   type: "line";
-  children: ContentNode[];
+  children: (TextNode | TagNode)[];
   data: Record<string, any>;
   tag?: TagNode;
+  name?: string;
   wrapped?: boolean;
 }
 
@@ -43,13 +44,11 @@ export interface TagNode extends AbstractNode {
 export interface GroupNode extends AbstractNode {
   type: "group";
   escape: boolean;
-  children: ContentNode[];
+  children: (TextNode | TagNode)[];
   data: Record<string, any>;
 }
 
-export type ContentNode = TextNode | TagNode;
-
-export type Node = RootNode | LineNode | ContentNode | GroupNode;
+export type Node = RootNode | LineNode | TextNode | TagNode | GroupNode;
 
 export interface ParseError {
   message: string;
@@ -63,7 +62,7 @@ export interface ParseResult {
 
 export interface RuleState extends Record<string, any> {
   midline: boolean;
-  path: string[];
+  rulePath: string[];
 }
 
 type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "children">>;
@@ -87,9 +86,9 @@ export interface OutputBuilder<T, U> {
 
 type RuleType =
   | "default"
-  | "inline" // TODO: DELETE
-  | "line" // TODO: DELETE
-  | "multiline" // TODO: DELETE
+  | "inline"
+  | "line"
+  | "multiline"
   | "revision"
   | "begin"
   | "end"
@@ -103,9 +102,10 @@ export interface PartialRule {
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRule[];
   consume?(this: Rule, rule: Rule | undefined, state: any): any;
-  childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
   textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
-  nextState?(this: Rule, state: RuleState, node: TagNode): RuleState;
+  tagState?(this: Rule, state: RuleState, node: TagNode): RuleState;
+  lineState?(this: Rule, state: RuleState, node: LineNode): RuleState;
+  childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
 }
 
 export interface Rule {
@@ -117,9 +117,10 @@ export interface Rule {
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: Rule[];
   consume(rule: Rule | undefined, state: any): any;
-  childState(state: RuleState, node: ChildStateNode): RuleState;
   textState(state: RuleState, node: TextNode): RuleState;
-  nextState(state: RuleState, node: TagNode): RuleState;
+  tagState(state: RuleState, node: TagNode): RuleState;
+  lineState(this: Rule, state: RuleState, node: LineNode): RuleState;
+  childState(state: RuleState, node: ChildStateNode): RuleState;
 }
 
 export interface RuleExtension extends Record<string, any> {

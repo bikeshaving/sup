@@ -1,6 +1,5 @@
 import { createToken, Lexer, Parser } from "chevrotain";
 import {
-  ContentNode,
   GroupNode,
   LineNode,
   ParseError,
@@ -250,7 +249,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
       : [];
     const nodes = [...texts, ...tags, ...newlines].sort(nodeCompare);
     const lines: LineNode[] = [];
-    let children: ContentNode[] = [];
+    let children: (TextNode | TagNode)[] = [];
     for (const node of nodes) {
       children.push(node);
       if (node.type === "text" && node.newline) {
@@ -344,7 +343,7 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
     };
   }
 
-  protected groupContents(ctx): ContentNode[] {
+  protected groupContents(ctx): (TextNode | TagNode)[] {
     const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",

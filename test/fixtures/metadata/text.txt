@@ -1,0 +1,1 @@
+After the document starts, the data should be promoted to metadata.
