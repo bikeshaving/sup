@@ -341,6 +341,9 @@ const codeblockRule: PartialRule = {
   outputs: {
     html: {
       text(node) {
+        if (node.newline) {
+          return "";
+        }
         return node.value
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
