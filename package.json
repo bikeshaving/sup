@@ -18,7 +18,7 @@
     "publish-lib": "yarn lint && yarn test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
   "dependencies": {
-    "chevrotain": "^3.7.0",
+    "chevrotain": "^3.7.4",
     "lodash": "^4"
   },
   "devDependencies": {
@@ -30,21 +30,21 @@
     "@babel/preset-env": "7.0.0-beta.51",
     "@babel/preset-typescript": "^7.0.0-beta.51",
     "@babel/register": "7.0.0-beta.51",
-    "@types/mocha": "^5.2.4",
-    "@types/node": "^10.5.1",
+    "@types/mocha": "^5.2.5",
+    "@types/node": "^10.5.7",
     "babel-plugin-chevrotain-serialize": "^0.1.2",
     "chai": "^4.1.2",
-    "chai-exclude": "^1.0.7",
-    "eslint": "^5.0.1",
+    "chai-exclude": "^1.0.9",
+    "eslint": "^5.3.0",
     "eslint-config-prettier": "^2.9.0",
     "eslint-plugin-prettier": "^2.6.0",
     "eslint-plugin-typescript": "^0.12.0",
     "mocha": "^5.2.0",
-    "nodemon": "^1.17.5",
+    "nodemon": "^1.18.3",
     "nyc": "^12.0.2",
-    "prettier": "^1.13.7",
-    "shx": "^0.3.1",
-    "typescript": "^2.9.2",
-    "typescript-eslint-parser": "^16.0.1"
+    "prettier": "^1.14.2",
+    "shx": "^0.3.2",
+    "typescript": "^3.0.1",
+    "typescript-eslint-parser": "^18.0.0"
   }
 }
