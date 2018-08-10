@@ -2,7 +2,6 @@ import { cloneDeep, cloneDeepWith, mapValues, merge, omit } from "lodash";
 import { parse } from "./parser";
 import {
   AbstractInterpreter,
-  GroupNode,
   LineNode,
   OutputBuilder,
   PartialRule,
@@ -13,6 +12,10 @@ import {
   TagNode,
   TextNode,
 } from "./types";
+// NOTE: necessary b/c of eslint false positive
+// Fixed here: github.com/nzakas/eslint-plugin-typescript/pull/153
+/* eslint-disable-next-line */
+import { GroupNode } from "./types";
 
 const noopBuilder: OutputBuilder<undefined, undefined> = {
   tag: () => undefined,
@@ -263,7 +266,7 @@ export default class Interpreter implements AbstractInterpreter {
   ): [LineNode, LineNode[], RuleState[]] {
     block = { ...block, tag: this.getLineTag(block) };
     scope = this.addChildState(rule, scope, block);
-    [block, scope] = this.interpretLineContents(rule, block, scope);
+    [block, scope] = this.interpretContents(rule, block, scope);
     block = this.interpretLineNode(rule, block, scope);
     block = {
       ...block,
@@ -313,7 +316,7 @@ export default class Interpreter implements AbstractInterpreter {
           scope,
         );
       } else {
-        [nextLine, scope] = this.interpretLineContents(
+        [nextLine, scope] = this.interpretContents(
           beginRule || rule,
           nextLine,
           scope,
@@ -370,13 +373,13 @@ export default class Interpreter implements AbstractInterpreter {
     };
   }
 
-  protected interpretLineContents(
+  protected interpretContents<N extends LineNode | GroupNode>(
     rule: Rule,
-    line: LineNode,
+    parent: N,
     scope: RuleState[],
-  ): [LineNode, RuleState[]] {
+  ): [N, RuleState[]] {
     let data = cloneDeep(this.initial);
-    for (const node of line.children) {
+    for (const node of parent.children) {
       /* istanbul ignore else */
       if (node.type === "text") {
         [data, scope] = this.interpretTextNode(rule, node, data, scope);
@@ -388,30 +391,10 @@ export default class Interpreter implements AbstractInterpreter {
         throw new Error("Unexpected node type");
       }
     }
-    line = { ...line, data };
-    return [line, scope];
-  }
-
-  protected interpretGroupNode(
-    rule: Rule,
-    group: GroupNode,
-    scope: RuleState[],
-  ): [GroupNode, RuleState[]] {
-    let data = cloneDeep(this.initial);
-    for (const node of group.children) {
-      /* istanbul ignore else */
-      if (node.type === "text") {
-        [data, scope] = this.interpretTextNode(rule, node, data, scope);
-      } else if (node.type === "tag") {
-        [data, scope] = this.interpretTagNode(rule, node, data, scope);
-      } else {
-        /* eslint-disable-next-line */
-        const neverNode: never = node;
-        throw new Error("Unexpected node type");
-      }
-      group = { ...group, data };
-    }
-    return [group, scope];
+    // NODE: need type assertions until this is fixed:
+    // https://github.com/Microsoft/TypeScript/issues/10727
+    parent = { ...(parent as object), data } as N;
+    return [parent, scope];
   }
 
   protected interpretTextNode(
@@ -444,7 +427,7 @@ export default class Interpreter implements AbstractInterpreter {
     tag = {
       ...tag,
       children: tag.children.map((group) => {
-        [group, scope] = this.interpretGroupNode(childRule, group, scope);
+        [group, scope] = this.interpretContents(childRule, group, scope);
         return group;
       }),
     };
