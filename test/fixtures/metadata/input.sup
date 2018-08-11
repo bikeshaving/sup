@@ -14,5 +14,6 @@
   blazing fast
 \end
 \begin document
-After the document starts, the data should be promoted to metadata.
+After the document starts, the data created by the tags above should be promoted to metadata.
+\h1 This shouldn’t set the data of the root scope
 \end document

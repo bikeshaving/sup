@@ -2,7 +2,13 @@
   {
     "type": "__line__",
     "children": [
-      "After the document starts, the data should be promoted to metadata."
+      "After the document starts, the data created by the tags above should be promoted to metadata."
+    ]
+  },
+  {
+    "type": "h1",
+    "children": [
+      "This shouldn’t set the data of the root scope"
     ]
   }
 ]

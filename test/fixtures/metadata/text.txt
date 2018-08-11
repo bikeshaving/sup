@@ -1,1 +1,2 @@
-After the document starts, the data should be promoted to metadata.
+After the document starts, the data created by the tags above should be promoted to metadata.
+This shouldn’t set the data of the root scope
