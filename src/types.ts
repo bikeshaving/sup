@@ -62,10 +62,13 @@ export interface ParseResult {
 
 export interface RuleState extends Record<string, any> {
   midline: boolean;
-  rulePath: string[];
+  path: string[];
 }
 
-type ChildStateNode = Pick<TagNode, Exclude<keyof TagNode, "children">>;
+type ChildStateNode = Pick<
+  LineNode | TagNode,
+  Exclude<keyof (LineNode | TagNode), "children">
+>;
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
@@ -105,6 +108,7 @@ export interface PartialRule {
   textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
   tagState?(this: Rule, state: RuleState, node: TagNode): RuleState;
   lineState?(this: Rule, state: RuleState, node: LineNode): RuleState;
+  blockState?(this: Rule, state: RuleState, node: LineNode): RuleState;
   childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
 }
 
@@ -120,6 +124,7 @@ export interface Rule {
   textState(state: RuleState, node: TextNode): RuleState;
   tagState(state: RuleState, node: TagNode): RuleState;
   lineState(this: Rule, state: RuleState, node: LineNode): RuleState;
+  blockState(this: Rule, state: RuleState, node: LineNode): RuleState;
   childState(state: RuleState, node: ChildStateNode): RuleState;
 }
 

@@ -360,7 +360,7 @@ const codeblockRule: PartialRule = {
         return `<pre><code class="${className}">${children}</code></pre>`;
       },
       line(node) {
-        return node.data.html.replace(/^\n/, "");
+        return node.data.html.trim();
       },
     },
   },

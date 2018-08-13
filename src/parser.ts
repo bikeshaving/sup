@@ -423,10 +423,10 @@ const visitor = new JSONSupVisitor();
 export function parse(input: string): ParseResult {
   const lexResult = tokenize(input);
   parser.input = lexResult.tokens;
-  const result = parser.root();
+  const cst = parser.root();
   const errors = [
     ...lexResult.errors.map(formatLexerError),
     ...parser.errors.map(formatParserError),
   ];
-  return { errors, root: visitor.visit(result, { input }) };
+  return { errors, root: visitor.visit(cst) };
 }
