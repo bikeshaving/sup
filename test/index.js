@@ -8,13 +8,17 @@ import * as errorsExt from "../lib/rules/errors";
 import * as htmlExt from "../lib/rules/html";
 import * as elementsExt from "../lib/rules/elements";
 
-function createFixtureTests(dirname, rootDirname) {
-  rootDirname = rootDirname || dirname;
+function checkOrCreateFixture(
+  dirname,
+  filename,
+  expectation,
+  rootDirname = dirname,
+) {
   const fixtures = fs.readdirSync(dirname);
   for (const fixture of fixtures) {
     const childDirname = path.join(dirname, fixture);
     if (fs.lstatSync(childDirname).isDirectory()) {
-      createFixtureTests(childDirname, rootDirname);
+      checkOrCreateFixture(childDirname, filename, expectation, rootDirname);
     }
     const inputPath = path.join(childDirname, "input.sup");
     let input;
@@ -25,79 +29,19 @@ function createFixtureTests(dirname, rootDirname) {
     }
 
     const basePath = path.relative(rootDirname, childDirname);
-
-    it(path.join(basePath, "tokens.json"), () => {
-      const tokensPath = path.join(childDirname, "tokens.json");
-      let tokens;
+    it(path.join(basePath, filename), () => {
+      const filePath = path.join(childDirname, filename);
+      let output;
       try {
-        tokens = fs.readFileSync(tokensPath, "utf8");
+        output = fs.readFileSync(filePath, "utf8");
       } catch (err) {
-        tokens = parse(input).root;
-        fs.writeFileSync(tokensPath, JSON.stringify(tokens, null, 2) + "\n");
+        /* eslint-disable-next-line no-console */
+        console.log(`creating ${filePath}`);
       }
-      tokens = typeof tokens === "string" ? JSON.parse(tokens) : tokens;
-      expect(parse(input).root).to.deep.equal(tokens);
-    });
-
-    const interpreter = new Interpreter([
-      baseExt,
-      errorsExt,
-      htmlExt,
-      elementsExt,
-    ]);
-
-    // TODO: dry this up
-    it(path.join(basePath, "errors.json"), () => {
-      const errorsPath = path.join(childDirname, "errors.json");
-      let errors;
-      try {
-        errors = fs.readFileSync(errorsPath, "utf8");
-      } catch (err) {
-        errors = interpreter.interpret(input).errors;
-        fs.writeFileSync(errorsPath, JSON.stringify(errors, null, 2) + "\n");
+      const output1 = expectation(input, output);
+      if (output == null) {
+        fs.writeFileSync(filePath, output1);
       }
-      errors = typeof errors === "string" ? JSON.parse(errors) : errors;
-      expect(interpreter.interpret(input).errors).to.deep.equal(errors);
-    });
-
-    it(path.join(basePath, "text.txt"), () => {
-      const textPath = path.join(childDirname, "text.txt");
-      let text;
-      try {
-        text = fs.readFileSync(textPath, "utf8");
-      } catch (err) {
-        text = interpreter.interpret(input).text;
-        fs.writeFileSync(textPath, text);
-      }
-      expect(interpreter.interpret(input).text).to.equal(text);
-    });
-
-    it(path.join(basePath, "html.html"), () => {
-      const htmlPath = path.join(childDirname, "html.html");
-      let html;
-      try {
-        html = fs.readFileSync(htmlPath, "utf8");
-      } catch (err) {
-        html = interpreter.interpret(input).html;
-        fs.writeFileSync(htmlPath, html);
-      }
-      expect(interpreter.interpret(input).html).to.equal(html);
-    });
-
-    it(path.join(basePath, "elements.json"), () => {
-      const elementsPath = path.join(childDirname, "elements.json");
-      let elements;
-      try {
-        elements = fs.readFileSync(elementsPath, "utf8");
-      } catch (err) {
-        elements = interpreter.interpret(input).elements;
-        fs.writeFileSync(
-          elementsPath,
-          JSON.stringify(elements, null, 2) + "\n",
-        );
-      }
-      elements = typeof elements === "string" ? JSON.parse(elements) : elements;
-      expect(interpreter.interpret(input).elements).to.deep.equal(elements);
     });
   }
 }
@@ -107,7 +51,56 @@ describe("sup", () => {
     const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
     expect(() => parse(sup)).to.not.throw();
   });
+
   describe("interpreter", () => {
-    createFixtureTests(path.join(__dirname, "fixtures"));
+    describe("fixtures", () => {
+      const fixtureDirname = path.join(__dirname, "fixtures");
+      checkOrCreateFixture(fixtureDirname, "tokens.json", (input, output) => {
+        const output1 = parse(input).root;
+        if (output) {
+          output = JSON.parse(output);
+          expect(output1).to.deep.equal(output);
+        }
+        return JSON.stringify(output1, null, 2) + "\n";
+      });
+
+      checkOrCreateFixture(fixtureDirname, "text.txt", (input, output) => {
+        const interpreter = new Interpreter([baseExt]);
+        const output1 = interpreter.interpret(input).text;
+        if (output) {
+          expect(output1).to.equal(output);
+        }
+        return output1;
+      });
+
+      checkOrCreateFixture(fixtureDirname, "errors.json", (input, output) => {
+        const interpreter = new Interpreter([baseExt, errorsExt]);
+        const output1 = interpreter.interpret(input).errors;
+        if (output) {
+          output = JSON.parse(output);
+          expect(output1).to.deep.equal(output);
+        }
+        return JSON.stringify(output1, null, 2) + "\n";
+      });
+
+      checkOrCreateFixture(fixtureDirname, "html.html", (input, output) => {
+        const interpreter = new Interpreter([baseExt, htmlExt]);
+        const output1 = interpreter.interpret(input).html;
+        if (output) {
+          expect(output1).to.equal(output);
+        }
+        return output1;
+      });
+
+      checkOrCreateFixture(fixtureDirname, "elements.json", (input, output) => {
+        const interpreter = new Interpreter([baseExt, elementsExt]);
+        const output1 = interpreter.interpret(input).elements;
+        if (output) {
+          output = JSON.parse(output);
+          expect(output1).to.deep.equal(output);
+        }
+        return JSON.stringify(output1, null, 2) + "\n";
+      });
+    });
   });
 });
