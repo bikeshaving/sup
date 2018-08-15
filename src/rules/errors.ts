@@ -8,7 +8,7 @@ export const defaultRule: PartialRule = {
       truncate: "aroundMain",
       tag(node, state) {
         const errors: ParseError[] = [];
-        if (this === this.interpreter.defaultRule) {
+        if (!this.name) {
           errors.push({
             message: `Unknown tag "${node.name}"`,
             position: node.position,
