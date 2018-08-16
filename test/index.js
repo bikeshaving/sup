@@ -7,6 +7,7 @@ import * as baseExt from "../lib/rules/base";
 import * as errorsExt from "../lib/rules/errors";
 import * as htmlExt from "../lib/rules/html";
 import * as elementsExt from "../lib/rules/elements";
+import * as metadataExt from "../lib/rules/metadata";
 
 function checkOrCreateFixture(
   dirname,
@@ -58,8 +59,7 @@ describe("sup", () => {
       checkOrCreateFixture(fixtureDirname, "tokens.json", (input, output) => {
         const output1 = parse(input).root;
         if (output) {
-          output = JSON.parse(output);
-          expect(output1).to.deep.equal(output);
+          expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
       });
@@ -77,8 +77,7 @@ describe("sup", () => {
         const interpreter = new Interpreter([baseExt, errorsExt]);
         const output1 = interpreter.interpret(input).errors;
         if (output) {
-          output = JSON.parse(output);
-          expect(output1).to.deep.equal(output);
+          expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
       });
@@ -96,11 +95,24 @@ describe("sup", () => {
         const interpreter = new Interpreter([baseExt, elementsExt]);
         const output1 = interpreter.interpret(input).elements;
         if (output) {
-          output = JSON.parse(output);
-          expect(output1).to.deep.equal(output);
+          expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
       });
+
+      const metadataDirname = path.join(fixtureDirname, "metadata");
+      checkOrCreateFixture(
+        metadataDirname,
+        "metadata.json",
+        (input, output) => {
+          const interpreter = new Interpreter([baseExt, metadataExt]);
+          const output1 = interpreter.interpret(input).metadata;
+          if (output) {
+            expect(output1).to.deep.equal(JSON.parse(output));
+          }
+          return JSON.stringify(output1, null, 2) + "\n";
+        },
+      );
     });
   });
 });

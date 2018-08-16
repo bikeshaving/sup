@@ -5,7 +5,12 @@
       {
         "type": "__item__",
         "children": [
-          "hi"
+          {
+            "type": "__line__",
+            "children": [
+              "hi"
+            ]
+          }
         ]
       },
       {

@@ -7,6 +7,7 @@ import {
   PartialRule,
   RootNode,
   Rule,
+  RuleType,
   RuleExtension,
   RuleState,
   TagNode,
@@ -14,9 +15,11 @@ import {
 } from "./types";
 // NOTE: necessary b/c of eslint false positive
 // Fixed here: github.com/nzakas/eslint-plugin-typescript/pull/153
-/* eslint-disable-next-line */
+/* eslint-disable-next-line no-unused-vars */
 import { GroupNode } from "./types";
 import Scope from "./scope";
+
+const START_TYPES: RuleType[] = ["begin", "describe", "list"];
 
 const noopBuilder: OutputBuilder<undefined, undefined> = {
   tag: () => undefined,
@@ -52,6 +55,9 @@ const textBuilder: OutputBuilder<string, string> = {
     return children;
   },
   text(node) {
+    if (node.newline) {
+      return "";
+    }
     return node.value;
   },
   line(node) {
@@ -72,17 +78,11 @@ const textBuilder: OutputBuilder<string, string> = {
 const defaultRule = {
   childRules: [],
   aliases: [],
-  consume(this: Rule, that: Rule) {
-    if (this.type === "begin") {
-      return !that || that.type !== "end";
-    }
-    return false;
+  // TODO: this type not detected by eslint
+  /* eslint-disable-next-line no-unused-vars */
+  consume(this: Rule) {
+    return START_TYPES.includes(this.type);
   },
-  textState: (state) => state,
-  tagState: (state) => state,
-  lineState: (state) => state,
-  blockState: (state) => state,
-  childState: (state) => state,
   outputs: {
     text: textBuilder,
   },
@@ -92,8 +92,8 @@ export default class Interpreter implements AbstractInterpreter {
   public initial = { text: "" };
   public defaultRule: Rule = {
     ...defaultRule,
-    interpreter: this,
     type: "default",
+    interpreter: this,
   };
   public rootRule: Rule = this.defaultRule;
   protected rules: Rule[] = [];
@@ -102,6 +102,7 @@ export default class Interpreter implements AbstractInterpreter {
     midline: false,
     path: [],
     data: {},
+    truncate: undefined,
   };
 
   constructor(ruleExtensions: Partial<RuleExtension>[] = []) {
@@ -111,11 +112,12 @@ export default class Interpreter implements AbstractInterpreter {
   public extend({
     initial = {},
     defaultRule = {},
+    rootRule = {},
     rules = [],
   }: Partial<RuleExtension>): void {
     merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
-    this.rootRule = this.completeRule({});
+    this.rootRule = this.completeRule(rootRule);
     this.updateRuleCache(rules);
   }
 
@@ -213,25 +215,23 @@ export default class Interpreter implements AbstractInterpreter {
     while (lines.length) {
       let nextLine: LineNode;
       [nextLine, ...lines] = lines;
-      const rule =
-        nextLine.tag && this.getRule(nextLine.tag.name, scope.get("path"));
+      const nextRule =
+        nextLine.name && this.getRule(nextLine.name, scope.get("path"));
       if (prevLine) {
-        if (rule && rule.type === "revision") {
+        if (nextRule && nextRule.type === "revision") {
           lines = [prevLine, ...lines];
         } else {
           prevLine = this.interpretLineNode(this.rootRule, prevLine, scope);
           lines1 = [...lines1, prevLine];
         }
       }
-      if (rule) {
+      if (nextLine.name) {
         [nextLine, lines] = this.interpretBlockNode(
-          rule,
+          nextRule || this.defaultRule,
           nextLine,
           lines,
           scope,
         );
-      } else {
-        nextLine = this.interpretContents(this.rootRule, nextLine, scope);
       }
       if (scope.get("truncate") && main == null) {
         main = lines1.length;
@@ -246,13 +246,14 @@ export default class Interpreter implements AbstractInterpreter {
       ...root,
       data: lines1.reduce((data, line, i) => {
         let data1 = line.data;
-        if (main != null) {
+        if (main != null && scope.get("truncate")) {
           data1 = mapValues(data1, (output, key) => {
-            main = main as number;
             const truncate = scope.get("truncate")[key];
             if (
-              (i < main && ["beforeMain", "aroundMain"].includes(truncate)) ||
-              (i > main && ["aroundMain", "afterMain"].includes(truncate))
+              (i < (main as number) &&
+                ["beforeMain", "aroundMain"].includes(truncate)) ||
+              (i > (main as number) &&
+                ["aroundMain", "afterMain"].includes(truncate))
             ) {
               return cloneDeep(this.initial[key]);
             }
@@ -262,12 +263,13 @@ export default class Interpreter implements AbstractInterpreter {
         return this.join(this.rootRule, data, data1);
       }, this.initial),
     };
+    const state = scope.toObject();
     return this.join(
       this.rootRule,
       this.initial,
       mapValues(this.initial, (_, key) => {
         const builder = this.rootRule.outputs[key];
-        return builder.block.call(this.rootRule, root, scope.toObject());
+        return builder.block.call(this.rootRule, root, state);
       }),
     );
   }
@@ -278,40 +280,52 @@ export default class Interpreter implements AbstractInterpreter {
     lines: LineNode[],
     scope: Scope<RuleState>,
   ): [LineNode, LineNode[]] {
-    let childScope = this.addChildState(rule, scope, block);
-    block = this.interpretContents(rule, block, childScope);
+    const childScope = scope.createChildScope((state) => ({
+      startType: undefined,
+      data: mapValues(this.initial, () => {
+        const data: any = rule.type === "list" ? [] : {};
+        data.__start__ = rule.type;
+        return data;
+      }),
+      path: rule.name ? [...state.path, rule.name] : state.path,
+    }));
     block = this.interpretLineNode(rule, block, childScope);
     let lines1: LineNode[] = [];
     if (rule.type === "revision" && lines.length) {
       let revised: LineNode;
       [revised, ...lines] = lines;
       lines1 = [revised, block];
-    } else if (!["begin", "end"].includes(rule.type)) {
+    } else if (!START_TYPES.includes(rule.type) && rule.type !== "end") {
       lines1 = [block];
     }
-    let beginRule: Rule | undefined;
-    if (rule.type === "begin") {
-      const beginName = this.getBeginName(block);
-      if (beginName) {
-        beginRule = this.getRule(beginName, childScope.get("path"));
-        block = { ...block, name: beginName };
+    const consume = rule.consume.bind(rule);
+    if (START_TYPES.includes(rule.type)) {
+      childScope.set("startType", rule.type);
+      block = { ...block, name: this.getStartName(block) || block.name };
+      const childRule = block.name
+        ? this.getRule(block.name, childScope.get("path"))
+        : undefined;
+      if (childRule && childRule.name) {
+        childScope.update("path", (path) => [
+          ...path,
+          childRule.name as string,
+        ]);
       }
-      if (beginRule) {
-        childScope = this.addChildState(beginRule, childScope, block);
-      }
+      rule = childRule || this.defaultRule;
     }
-    let consume: any;
     let prevLine: LineNode | undefined;
-    let beginCount = 0;
+    let consumeResult: any;
+    let startCount = 0;
     while (lines.length) {
       let nextLine: LineNode;
       [nextLine, ...lines] = lines;
-      const nextRule =
-        nextLine.tag && this.getRule(nextLine.tag.name, childScope.get("path"));
-      consume = rule.consume(nextRule, consume);
+      const nextRule = nextLine.name
+        ? this.getRule(nextLine.name, childScope.get("path"))
+        : undefined;
+      consumeResult = consume(nextRule, consumeResult);
       if (
-        beginCount === 0 &&
-        ((nextRule && nextRule.type === "end") || !consume)
+        startCount === 0 &&
+        ((nextRule && nextRule.type === "end") || !consumeResult)
       ) {
         lines = [nextLine, ...lines];
         break;
@@ -319,44 +333,31 @@ export default class Interpreter implements AbstractInterpreter {
         if (nextRule && nextRule.type === "revision") {
           lines = [prevLine, ...lines];
         } else {
-          prevLine = this.interpretLineNode(
-            beginRule || rule,
-            prevLine,
-            childScope,
-          );
+          prevLine = this.interpretLineNode(rule, prevLine, childScope);
           lines1 = [...lines1, prevLine];
         }
       }
-      if (nextRule) {
+      if (nextLine.name) {
         [nextLine, lines] = this.interpretBlockNode(
-          nextRule,
+          nextRule || this.defaultRule,
           nextLine,
           lines,
           childScope,
         );
-        if (nextRule.type === "begin") {
-          beginCount += 1;
+      }
+      if (nextRule) {
+        if (START_TYPES.includes(nextRule.type)) {
+          startCount += 1;
         } else if (nextRule.type === "end") {
-          beginCount = Math.max(0, beginCount - 1);
+          startCount = Math.max(0, startCount - 1);
         }
-      } else {
-        nextLine = this.interpretContents(
-          beginRule || rule,
-          nextLine,
-          childScope,
-        );
       }
       prevLine = nextLine;
     }
     if (prevLine != null) {
-      prevLine = this.interpretLineNode(
-        beginRule || rule,
-        prevLine,
-        childScope,
-      );
+      prevLine = this.interpretLineNode(rule, prevLine, childScope);
       lines1 = [...lines1, prevLine];
     }
-    rule = (beginRule || rule) as Rule;
     block = {
       ...block,
       data: lines1.reduce(
@@ -364,6 +365,9 @@ export default class Interpreter implements AbstractInterpreter {
         this.initial,
       ),
     };
+    const localData = childScope.get("data");
+    scope.set("localData", localData);
+    const state = scope.toObject();
     block = {
       ...block,
       data: this.join(
@@ -371,11 +375,24 @@ export default class Interpreter implements AbstractInterpreter {
         this.initial,
         mapValues(this.initial, (_, key) => {
           const builder = rule.outputs[key];
-          return builder.block.call(rule, block, childScope.toObject());
+          return builder.block.call(rule, block, state);
         }),
       ),
     };
-    this.blockState(rule, scope, block);
+
+    const data = ["describe", "list"].includes(childScope.get("startType"))
+      ? localData
+      : block.data;
+    scope.set({
+      truncate:
+        rule.type === "main" && !state.truncate
+          ? mapValues(rule.outputs, (builder) => builder.truncate)
+          : state.truncate,
+      data:
+        rule.type !== "end"
+          ? this.updateData(block, state.data, data)
+          : state.data,
+    });
     return [block, lines];
   }
 
@@ -384,6 +401,16 @@ export default class Interpreter implements AbstractInterpreter {
     line: LineNode,
     scope: Scope<RuleState>,
   ): LineNode {
+    const childScope = scope.createChildScope((state) => ({
+      midline: false,
+      localData: undefined,
+      startType: undefined,
+      path: rule.name ? [...state.path, rule.name] : state.path,
+    }));
+    if (!line.wrapped) {
+      line = this.interpretContents(rule, line, childScope);
+    }
+    const state = scope.toObject();
     line = {
       ...line,
       data: this.join(
@@ -391,13 +418,21 @@ export default class Interpreter implements AbstractInterpreter {
         this.initial,
         mapValues(this.initial, (_, key) => {
           const builder = rule.outputs[key];
-          return builder.line.call(rule, line, scope.toObject());
+          return builder.line.call(rule, line, state);
         }),
       ),
     };
-    this.lineState(rule, scope.parent || scope, line);
-    line = { ...line, wrapped: true };
-    return line;
+    if (
+      !START_TYPES.includes(rule.type) &&
+      rule.type !== "end" &&
+      !line.wrapped
+    ) {
+      scope.set({
+        midline: false,
+        data: this.updateData(line, state.data, line.data),
+      });
+    }
+    return { ...line, wrapped: true };
   }
 
   protected interpretContents<N extends LineNode | GroupNode>(
@@ -429,15 +464,18 @@ export default class Interpreter implements AbstractInterpreter {
     data: Record<string, any>,
     scope: Scope<RuleState>,
   ): Record<string, any> {
+    const state = scope.toObject();
     data = this.join(
       rule,
       data,
       mapValues(this.initial, (_, key) => {
         const builder = rule.outputs[key];
-        return builder.text.call(rule, text, scope.toObject());
+        return builder.text.call(rule, text, state);
       }),
     );
-    this.textState(rule, scope, text);
+    scope.update("midline", (midline) => {
+      return (midline || !!text.value.trim()) && !text.newline;
+    });
     return data;
   }
 
@@ -449,7 +487,10 @@ export default class Interpreter implements AbstractInterpreter {
   ): Record<string, any> {
     const childRule: Rule =
       this.getRule(tag.name, scope.get("path")) || this.defaultRule;
-    const childScope = this.addChildState(rule, scope, tag);
+    const childScope = scope.createChildScope((state) => ({
+      midline: true,
+      path: rule.name != null ? [...state.path, rule.name] : state.path,
+    }));
     tag = {
       ...tag,
       children: tag.children.map((group) => {
@@ -457,22 +498,23 @@ export default class Interpreter implements AbstractInterpreter {
         return group;
       }),
     };
+    const state = scope.toObject();
     data = this.join(
       childRule,
       data,
       mapValues(this.initial, (_, key) => {
         const builder = childRule.outputs[key];
-        return builder.tag.call(childRule, tag, scope.toObject());
+        return builder.tag.call(childRule, tag, state);
       }),
     );
-    this.tagState(rule, scope);
+    scope.set({ midline: true });
     return data;
   }
 
-  protected getBeginName(block: LineNode): string | undefined {
+  protected getStartName(line: LineNode): string | undefined {
     const name =
-      (block.tag && block.tag.children[0] && block.tag.children[0].data.text) ||
-      block.data.text;
+      (line.tag && line.tag.children[0] && line.tag.children[0].data.text) ||
+      line.data.text;
     return name.trim() || undefined;
   }
 
@@ -494,70 +536,24 @@ export default class Interpreter implements AbstractInterpreter {
     return;
   }
 
-  protected textState(
-    rule: Rule,
-    scope: Scope<RuleState>,
-    node: TextNode,
-  ): void {
-    const midline = scope.get("midline");
-    scope.set({
-      midline: (midline || !!node.value.trim()) && !node.newline,
-    });
-  }
-
-  protected tagState(rule: Rule, scope: Scope<RuleState>): void {
-    scope.set({ midline: true });
-  }
-
-  protected lineState(
-    rule: Rule,
-    scope: Scope<RuleState>,
-    node: LineNode,
-  ): void {
-    if (node.wrapped) {
-      return;
-    }
-    const state = scope.toObject();
-    scope.set({
-      midline: false,
-      data: node.name
-        ? mapValues(state.data, (data, key) => ({
-            ...data,
-            [node.name as string]: node.data[key],
-          }))
-        : state.data,
-    });
-  }
-
-  protected blockState(
-    rule: Rule,
-    scope: Scope<RuleState>,
-    node: LineNode,
-  ): void {
-    const state = scope.toObject();
-    scope.set({
-      truncate:
-        rule.type === "main" && !state.truncate
-          ? mapValues(rule.outputs, (builder) => builder.truncate)
-          : state.truncate,
-      data: node.name
-        ? mapValues(state.data, (data, key) => ({
-            ...data,
-            [node.name as string]: node.data[key],
-          }))
-        : state.data,
-    });
-  }
-
-  protected addChildState(
-    rule: Rule,
-    scope: Scope<RuleState>,
-    node: LineNode | TagNode,
+  protected updateData(
+    line: LineNode,
+    data: Record<string, any>,
+    localData: Record<string, any>,
   ) {
-    const path = scope.get("path");
-    return scope.createChildScope({
-      midline: node.type !== "line",
-      path: rule.name != null ? [...path, rule.name] : path,
+    return mapValues(data, (output, key) => {
+      if (Array.isArray(output)) {
+        const pair = line.name ? [localData[key], line.name] : [localData[key]];
+        const output1: any = [...output, pair];
+        output1.__start__ = (output as any).__start__;
+        return output1;
+      } else if (!line.name) {
+        return output;
+      }
+      return {
+        ...output,
+        [line.name]: localData[key],
+      };
     });
   }
 }

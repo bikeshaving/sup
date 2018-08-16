@@ -1,0 +1,14 @@
+{
+  "title": "Sup with Metadata",
+  "author": {
+    "name": "Brian Kim",
+    "email": "brian@example.com"
+  },
+  "description": "This is a description.\nThis description has multiple lines.",
+  "tags": [
+    "metadata",
+    "frontmatter",
+    "revolutionary",
+    "blazing fast"
+  ]
+}

@@ -48,7 +48,7 @@ export interface GroupNode extends AbstractNode {
   data: Record<string, any>;
 }
 
-export type Node = RootNode | LineNode | TextNode | TagNode | GroupNode;
+export type Node = TextNode | RootNode | LineNode | TagNode | GroupNode;
 
 export interface ParseError {
   message: string;
@@ -64,11 +64,6 @@ export interface RuleState extends Record<string, any> {
   midline: boolean;
   path: string[];
 }
-
-type ChildStateNode = Pick<
-  LineNode | TagNode,
-  Exclude<keyof (LineNode | TagNode), "children">
->;
 
 export interface AbstractInterpreter {
   initial: Record<string, any>;
@@ -87,13 +82,15 @@ export interface OutputBuilder<T, U> {
   join(this: Rule, output1: T, output2: U): T;
 }
 
-type RuleType =
+export type RuleType =
   | "default"
   | "inline"
   | "line"
   | "multiline"
   | "revision"
   | "begin"
+  | "describe"
+  | "list"
   | "end"
   | "main";
 
@@ -105,11 +102,6 @@ export interface PartialRule {
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
   childRules?: PartialRule[];
   consume?(this: Rule, that: Rule | undefined, prev: any): any;
-  textState?(this: Rule, state: RuleState, node: TextNode): RuleState;
-  tagState?(this: Rule, state: RuleState, node: TagNode): RuleState;
-  lineState?(this: Rule, state: RuleState, node: LineNode): RuleState;
-  blockState?(this: Rule, state: RuleState, node: LineNode): RuleState;
-  childState?(this: Rule, state: RuleState, node: ChildStateNode): RuleState;
 }
 
 export interface Rule {
@@ -121,15 +113,11 @@ export interface Rule {
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: Rule[];
   consume(that: Rule | undefined, prev: any): any;
-  textState(state: RuleState, node: TextNode): RuleState;
-  tagState(state: RuleState, node: TagNode): RuleState;
-  lineState(this: Rule, state: RuleState, node: LineNode): RuleState;
-  blockState(this: Rule, state: RuleState, node: LineNode): RuleState;
-  childState(state: RuleState, node: ChildStateNode): RuleState;
 }
 
 export interface RuleExtension extends Record<string, any> {
   initial: Record<string, any>;
   defaultRule: PartialRule;
+  rootRule: PartialRule;
   rules: PartialRule[];
 }

@@ -6,7 +6,7 @@ const beginRule: PartialRule = {
 };
 
 const describeRule: PartialRule = {
-  type: "begin",
+  type: "describe",
   name: "describe",
 };
 
@@ -19,7 +19,7 @@ const multilineItemRule: PartialRule = {
 };
 
 const listRule: PartialRule = {
-  type: "begin",
+  type: "list",
   name: "list",
   childRules: [multilineItemRule],
 };
