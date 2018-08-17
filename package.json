@@ -1,7 +1,7 @@
 {
   "name": "@brainkim/sup",
   "private": true,
-  "version": "0.1.0-alpha.15",
+  "version": "0.1.0-alpha.16",
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
