@@ -20,10 +20,12 @@ export interface TextNode extends AbstractNode {
   value: string;
 }
 
-export interface RootNode extends AbstractNode {
-  type: "root";
+export interface BlockNode extends AbstractNode {
+  type: "block";
   children: LineNode[];
   data: Record<string, any>;
+  line?: LineNode;
+  name?: string;
 }
 
 export interface LineNode extends AbstractNode {
@@ -48,7 +50,7 @@ export interface GroupNode extends AbstractNode {
   data: Record<string, any>;
 }
 
-export type Node = TextNode | RootNode | LineNode | TagNode | GroupNode;
+export type Node = TextNode | BlockNode | LineNode | TagNode | GroupNode;
 
 export interface ParseError {
   message: string;
@@ -57,7 +59,7 @@ export interface ParseError {
 
 export interface ParseResult {
   errors: ParseError[];
-  root: RootNode;
+  root: BlockNode;
 }
 
 export interface RuleState extends Record<string, any> {
@@ -78,7 +80,7 @@ export interface OutputBuilder<T, U> {
   tag(this: Rule, node: TagNode, state: RuleState): U;
   text(this: Rule, node: TextNode, state: RuleState): U;
   line(this: Rule, node: LineNode, state: RuleState): U;
-  block(this: Rule, node: RootNode | LineNode, state: RuleState): U;
+  block(this: Rule, node: BlockNode, state: RuleState): U;
   join(this: Rule, output1: T, output2: U): T;
 }
 

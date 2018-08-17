@@ -1,11 +1,11 @@
 import { createToken, Lexer, Parser } from "chevrotain";
 import {
+  BlockNode,
   GroupNode,
   LineNode,
   ParseError,
   ParseResult,
   Point,
-  RootNode,
   TagNode,
   TextNode,
   Node,
@@ -217,13 +217,15 @@ function nodeCompare(a: Node, b: Node): number {
   return a.position.start.offset - b.position.start.offset;
 }
 
+const fileStart: Point = { line: 1, column: 1, offset: 0 };
+
 class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
   constructor() {
     super();
     this.validateVisitor();
   }
 
-  protected root(ctx): RootNode {
+  protected root(ctx): BlockNode {
     const texts: TextNode[] = ctx.RegularText
       ? ctx.RegularText.map((t) => ({
           type: "text",
@@ -280,26 +282,16 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
         data: {},
       });
     }
-    if (!lines.length) {
-      return {
-        type: "root",
-        children: [],
-        position: {
-          start: { line: 1, column: 1, offset: 0 },
-          end: { line: 1, column: 1, offset: 0 },
-        },
-        data: {},
-      };
-    }
-    const start = lines[0].position.start;
-    const end = lines[lines.length - 1].position.end;
+    const position = lines.length
+      ? {
+          start: lines[0].position.start,
+          end: lines[lines.length - 1].position.end,
+        }
+      : { start: fileStart, end: fileStart };
     return {
-      type: "root",
+      type: "block",
       children: lines,
-      position: {
-        start,
-        end,
-      },
+      position,
       data: {},
     };
   }
