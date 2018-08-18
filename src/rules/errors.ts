@@ -5,7 +5,6 @@ export const initial: { errors: ParseError[] } = { errors: [] };
 export const defaultRule: PartialRule = {
   outputs: {
     errors: {
-      truncate: "aroundMain",
       tag(node, state) {
         const errors: ParseError[] = [];
         if (!this.name) {
