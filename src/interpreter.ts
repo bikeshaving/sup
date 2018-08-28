@@ -191,9 +191,11 @@ export default class Interpreter implements AbstractInterpreter {
   }
 
   protected updateRuleCache(rules: PartialRule[]): void {
-    this.rules = [...this.rules, ...rules].map((rule) =>
-      this.completeRule(rule),
-    );
+    const names = new Set(rules.map((rule) => rule.name));
+    this.rules = this.rules
+      .filter((rule) => !names.has(rule.name))
+      .concat(rules as Rule[])
+      .map((rule) => this.completeRule(rule));
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
 
