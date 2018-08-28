@@ -1,6 +1,6 @@
 [
   {
-    "message": "Expecting token of type --> EOF <-- but found --> '|' <--",
+    "message": "Expecting token of type --> EOF <-- but found --> '{{' <--",
     "position": {
       "start": {
         "offset": 6,
@@ -8,9 +8,9 @@
         "column": 7
       },
       "end": {
-        "offset": 16,
+        "offset": 18,
         "line": 2,
-        "column": 9
+        "column": 10
       }
     }
   }

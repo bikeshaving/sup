@@ -5,7 +5,7 @@
       "language": "javascript"
     },
     "children": [
-      "console.log('hi')"
+      "console.log('hi');"
     ]
   }
 ]

@@ -1,0 +1,18 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          {
+            "type": "code",
+            "children": [
+              "console.log(\"\\n\");"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
