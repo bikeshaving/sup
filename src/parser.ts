@@ -13,7 +13,7 @@ import {
 
 const RegularText = createToken({
   name: "RegularText",
-  pattern: /[^\\{}\r\n]+/,
+  pattern: /[^\\{}|\r\n]+/,
 });
 
 const Newline = createToken({
@@ -22,7 +22,7 @@ const Newline = createToken({
   line_breaks: true,
 });
 
-export const tagRegex = /\\([\s\\{}]|[^\s\\{}]+)/;
+export const tagRegex = /\\([\s\\{}|]|[^\s\\{}|]+)/;
 
 const Tag = createToken({
   name: "Tag",
@@ -32,15 +32,18 @@ const Tag = createToken({
 
 const LeftCurly = createToken({
   name: "LeftCurly",
-  pattern: "{",
+  pattern: /{/,
 });
 
 const RightCurly = createToken({
   name: "RightCurly",
-  pattern: "}",
+  pattern: /}/,
 });
 
-let escapeLength: number | null = null;
+// equivalent regex for escape group
+export const escapeGroupRegex = /(\|+)([^|]+)?(\1\|*)?/;
+
+let prevFence: string | null = null;
 
 const EscapeOpen = createToken({
   name: "EscapeOpen",
@@ -48,19 +51,19 @@ const EscapeOpen = createToken({
     exec(text, startOffset) {
       let fence = "";
       let offset = startOffset;
-      while (text[offset] === "{") {
+      while (text[offset] === "|") {
         fence += text[offset];
         offset += 1;
       }
-      if (fence.length <= 1) {
+      if (fence === "") {
         return null as any;
       }
-      escapeLength = fence.length;
+      prevFence = fence;
       return [fence] as any;
     },
   },
   line_breaks: false,
-  start_chars_hint: ["{"],
+  start_chars_hint: ["|"],
   push_mode: "escape",
 });
 
@@ -72,11 +75,11 @@ const EscapeContents = createToken({
       let contents = "";
       let offset = startOffset;
       while (
-        escapeLength != null &&
+        prevFence != null &&
         text[offset] != null &&
-        (nextFence.length < escapeLength || text[offset] === "}")
+        (nextFence.length < prevFence.length || text[offset] === "|")
       ) {
-        nextFence = text[offset] === "}" ? nextFence + text[offset] : "";
+        nextFence = text[offset] === "|" ? nextFence + text[offset] : "";
         contents += text[offset];
         offset += 1;
       }
@@ -98,29 +101,25 @@ const EscapeClose = createToken({
     exec(text, startOffset) {
       let fence = "";
       let offset = startOffset;
-      while (
-        escapeLength &&
-        text[offset] === "}" &&
-        fence.length < escapeLength
-      ) {
+      while (text[offset] === "|") {
         fence += text[offset];
         offset += 1;
       }
-      if (escapeLength == null || fence.length < escapeLength) {
+      if (prevFence == null || fence.length < prevFence.length) {
         return null as any;
       }
-      escapeLength = null;
+      prevFence = null;
       return [fence] as any;
     },
   },
   line_breaks: false,
-  start_chars_hint: ["}"],
+  start_chars_hint: ["|"],
   pop_mode: true,
 });
 
 const tokens = {
   modes: {
-    normal: [RegularText, Newline, Tag, EscapeOpen, LeftCurly, RightCurly],
+    normal: [RegularText, Newline, Tag, LeftCurly, RightCurly, EscapeOpen],
     escape: [EscapeContents, EscapeClose],
   },
   defaultMode: "normal",
@@ -130,7 +129,7 @@ const lexer = new Lexer(tokens, { positionTracking: "full" });
 function tokenize(text) {
   // NOTE: we need to make sure to reset token function closure between lexes
   // Do not call lexer.tokenize directly.
-  escapeLength = null;
+  prevFence = null;
   return lexer.tokenize(text);
 }
 

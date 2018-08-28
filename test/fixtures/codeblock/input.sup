@@ -1,5 +1,4 @@
-\codeblock{javascript}{{
+\codeblock{javascript}|
+console.log('hi')
 
-console.log('hi');
-
-}}
+|
