@@ -298,21 +298,18 @@ class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
 
   protected tag(ctx): TagNode {
     const tag = ctx.Tag[0];
+    const start = getStart(tag);
+    const end = getEnd(tag);
     const groups: GroupNode[] = ctx.group
       ? ctx.group.map((t) => this.visit(t))
       : [];
     const escapeGroups: GroupNode[] = ctx.escapeGroup
       ? ctx.escapeGroup.map((t) => this.visit(t))
       : [];
-    const children = [...groups, ...escapeGroups].sort(nodeCompare);
-    const start = getStart(tag);
-    const end = children.length
-      ? children[children.length - 1].position.end
-      : getEnd(tag);
     return {
       type: "tag",
       name: tag.image.slice(1),
-      children,
+      children: [...groups, ...escapeGroups].sort(nodeCompare),
       position: { start, end },
     };
   }
