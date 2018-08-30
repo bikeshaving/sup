@@ -1,6 +1,6 @@
 [
   {
-    "message": "Expecting token of type --> EOF <-- but found --> '|' <--",
+    "message": "Unexpected \"|\"",
     "position": {
       "start": {
         "offset": 6,
@@ -8,9 +8,24 @@
         "column": 7
       },
       "end": {
-        "offset": 16,
+        "offset": 7,
+        "line": 1,
+        "column": 8
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"|\"",
+    "position": {
+      "start": {
+        "offset": 15,
         "line": 2,
-        "column": 9
+        "column": 8
+      },
+      "end": {
+        "offset": 17,
+        "line": 2,
+        "column": 10
       }
     }
   }

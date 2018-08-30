@@ -8,6 +8,12 @@
   {
     "type": "__line__",
     "children": [
+      "World."
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
       "Hmmm"
     ]
   }

@@ -1,4 +1,4 @@
-import { createToken, Lexer, Parser } from "chevrotain";
+import { clone, cloneDeep } from "lodash";
 import {
   BlockNode,
   GroupNode,
@@ -8,417 +8,274 @@ import {
   Point,
   TagNode,
   TextNode,
-  Node,
 } from "./types";
 
-const RegularText = createToken({
-  name: "RegularText",
-  pattern: /[^\\{}|\r\n]+/,
-});
-
-const Newline = createToken({
-  name: "Newline",
-  pattern: /(\r\n|\r|\n)/,
-  line_breaks: true,
-});
-
-export const tagRegex = /\\([\s\\{}|]|[^\s\\{}|]+)/;
-
-const Tag = createToken({
-  name: "Tag",
-  pattern: tagRegex,
-  line_breaks: true,
-});
-
-const LeftCurly = createToken({
-  name: "LeftCurly",
-  pattern: /{/,
-});
-
-const RightCurly = createToken({
-  name: "RightCurly",
-  pattern: /}/,
-});
-
-// equivalent regex for escape group
-export const escapeGroupRegex = /(\|+)([^|]+)?(\1\|*)?/;
-
-let prevFence: string | null = null;
-
-const EscapeOpen = createToken({
-  name: "EscapeOpen",
-  pattern: {
-    exec(text, startOffset) {
-      let fence = "";
-      let offset = startOffset;
-      while (text[offset] === "|") {
-        fence += text[offset];
-        offset += 1;
-      }
-      if (fence === "") {
-        return null as any;
-      }
-      prevFence = fence;
-      return [fence] as any;
-    },
-  },
-  line_breaks: false,
-  start_chars_hint: ["|"],
-  push_mode: "escape",
-});
-
-const EscapeContents = createToken({
-  name: "EscapeContents",
-  pattern: {
-    exec(text, startOffset) {
-      let nextFence = "";
-      let contents = "";
-      let offset = startOffset;
-      while (
-        prevFence != null &&
-        text[offset] != null &&
-        (nextFence.length < prevFence.length || text[offset] === "|")
-      ) {
-        nextFence = text[offset] === "|" ? nextFence + text[offset] : "";
-        contents += text[offset];
-        offset += 1;
-      }
-      if (nextFence.length) {
-        contents = contents.slice(0, -nextFence.length);
-      }
-      if (contents === "") {
-        return null as any;
-      }
-      return [contents] as any;
-    },
-  },
-  line_breaks: true,
-});
-
-const EscapeClose = createToken({
-  name: "EscapeClose",
-  pattern: {
-    exec(text, startOffset) {
-      let fence = "";
-      let offset = startOffset;
-      while (text[offset] === "|") {
-        fence += text[offset];
-        offset += 1;
-      }
-      if (prevFence == null || fence.length < prevFence.length) {
-        return null as any;
-      }
-      prevFence = null;
-      return [fence] as any;
-    },
-  },
-  line_breaks: false,
-  start_chars_hint: ["|"],
-  pop_mode: true,
-});
-
-const tokens = {
-  modes: {
-    normal: [RegularText, Newline, Tag, LeftCurly, RightCurly, EscapeOpen],
-    escape: [EscapeContents, EscapeClose],
-  },
-  defaultMode: "normal",
+const initialPoint: Point = {
+  offset: 0,
+  line: 1,
+  column: 1,
 };
 
-const lexer = new Lexer(tokens, { positionTracking: "full" });
-function tokenize(text) {
-  // NOTE: we need to make sure to reset token function closure between lexes
-  // Do not call lexer.tokenize directly.
-  prevFence = null;
-  return lexer.tokenize(text);
-}
+const initialLine: LineNode = {
+  type: "line",
+  children: [],
+  position: {
+    start: initialPoint,
+    end: initialPoint,
+  },
+  data: {},
+};
 
-class SupParser extends Parser {
-  public root = this.RULE("root", () => {
-    this.MANY(() => {
-      this.OR([
-        {
-          ALT: () => this.SUBRULE(this.tag),
-        },
-        {
-          ALT: () => this.CONSUME(RegularText),
-        },
-        {
-          ALT: () => this.CONSUME(Newline),
-        },
-      ]);
-    });
-  });
-
-  protected tag = this.RULE("tag", () => {
-    this.CONSUME(Tag);
-    this.MANY(() =>
-      this.OR([
-        {
-          ALT: () => this.SUBRULE(this.group),
-        },
-        {
-          ALT: () => this.SUBRULE(this.escapeGroup),
-        },
-      ]),
-    );
-  });
-
-  protected groupContents = this.RULE("groupContents", () => {
-    this.MANY(() =>
-      this.OR([
-        {
-          ALT: () => this.SUBRULE(this.tag),
-        },
-        {
-          ALT: () => this.CONSUME(RegularText),
-        },
-      ]),
-    );
-  });
-
-  protected group = this.RULE("group", () => {
-    this.CONSUME(LeftCurly);
-    this.SUBRULE(this.groupContents);
-    this.CONSUME(RightCurly);
-  });
-
-  protected escapeGroup = this.RULE("escapeGroup", () => {
-    this.CONSUME(EscapeOpen);
-    this.CONSUME(EscapeContents);
-    this.CONSUME(EscapeClose);
-  });
-
-  constructor(input) {
-    super(input, tokens, { recoveryEnabled: true, outputCst: true });
-    this.performSelfAnalysis();
-  }
-}
-
-const parser = new SupParser([]);
-
-function getStart(token): Point {
-  return {
-    offset: token.startOffset,
-    line: token.startLine,
-    column: token.startColumn,
-  };
-}
-
-function getEnd(token): Point {
-  return {
-    offset: token.endOffset,
-    line: token.endLine,
-    column: token.endColumn,
-  };
-}
-
-function nodeCompare(a: Node, b: Node): number {
-  return a.position.start.offset - b.position.start.offset;
-}
-
-const fileStart: Point = { line: 1, column: 1, offset: 0 };
-
-class JSONSupVisitor extends parser.getBaseCstVisitorConstructor() {
-  constructor() {
-    super();
-    this.validateVisitor();
-  }
-
-  protected root(ctx): BlockNode {
-    const texts: TextNode[] = ctx.RegularText
-      ? ctx.RegularText.map((t) => ({
-          type: "text",
-          value: t.image,
-          newline: false,
-          position: {
-            start: getStart(t),
-            end: getEnd(t),
-          },
-        }))
-      : [];
-    const tags: TagNode[] = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
-    const newlines: TextNode[] = ctx.Newline
-      ? ctx.Newline.map((t) => ({
-          type: "text",
-          value: t.image,
-          newline: true,
-          position: {
-            start: getStart(t),
-            end: getEnd(t),
-          },
-        }))
-      : [];
-    const nodes = [...texts, ...tags, ...newlines].sort(nodeCompare);
-    const lines: LineNode[] = [];
-    let children: (TextNode | TagNode)[] = [];
-    for (const node of nodes) {
-      children.push(node);
-      if (node.type === "text" && node.newline) {
-        const start = children[0].position.start;
-        const end = children[children.length - 1].position.end;
-        lines.push({
-          type: "line",
-          children,
-          position: {
-            start,
-            end,
-          },
-          data: {},
-        });
-        children = [];
-      }
-    }
-    if (children.length) {
-      const start = children[0].position.start;
-      const end = children[children.length - 1].position.end;
-      lines.push({
-        type: "line",
-        children,
-        position: {
-          start,
-          end,
-        },
-        data: {},
-      });
-    }
-    const position = lines.length
-      ? {
-          start: lines[0].position.start,
-          end: lines[lines.length - 1].position.end,
-        }
-      : { start: fileStart, end: fileStart };
-    return {
-      type: "block",
-      children: lines,
-      position,
-      data: {},
-    };
-  }
-
-  protected tag(ctx): TagNode {
-    const tag = ctx.Tag[0];
-    const start = getStart(tag);
-    const end = getEnd(tag);
-    const groups: GroupNode[] = ctx.group
-      ? ctx.group.map((t) => this.visit(t))
-      : [];
-    const escapeGroups: GroupNode[] = ctx.escapeGroup
-      ? ctx.escapeGroup.map((t) => this.visit(t))
-      : [];
-    return {
-      type: "tag",
-      name: tag.image.slice(1),
-      children: [...groups, ...escapeGroups].sort(nodeCompare),
-      position: { start, end },
-    };
-  }
-
-  protected group(ctx): GroupNode {
-    const leftCurly = ctx.LeftCurly[0];
-    const children = this.visit(ctx.groupContents);
-    const start = getStart(leftCurly);
-    let end;
-    if (ctx.RightCurly && !ctx.RightCurly[0].isInsertedInRecovery) {
-      end = getEnd(ctx.RightCurly[0]);
-    } else if (children.length) {
-      end = children[children.length - 1].position.end;
-    } else {
-      end = getEnd(leftCurly);
-    }
-    return {
-      type: "group",
-      escape: false,
-      children,
-      position: { start, end },
-      data: {},
-    };
-  }
-
-  protected groupContents(ctx): (TextNode | TagNode)[] {
-    const texts: TextNode[] = ctx.RegularText
-      ? ctx.RegularText.map((t) => ({
-          type: "text",
-          value: t.image,
-          position: {
-            start: getStart(t),
-            end: getEnd(t),
-          },
-        }))
-      : [];
-    const tags: TagNode[] = ctx.tag ? ctx.tag.map((t) => this.visit(t)) : [];
-    return [...texts, ...tags].sort(nodeCompare);
-  }
-
-  protected escapeGroup(ctx): GroupNode {
-    let children;
-    if (ctx.EscapeContents) {
-      children = {
-        type: "text",
-        value: ctx.EscapeContents[0].image,
-        position: {
-          start: getStart(ctx.EscapeContents[0]),
-          end: getEnd(ctx.EscapeContents[0]),
-        },
-      };
-    }
-    const start = getStart(ctx.EscapeOpen[0]);
-    let end;
-    if (ctx.EscapeClose && !ctx.EscapeClose[0].isInsertedInRecovery) {
-      end = getEnd(ctx.EscapeClose[0]);
-    } else if (children) {
-      end = children.position.end;
-    } else {
-      end = getEnd(ctx.EscapeOpen[0]);
-    }
-    return {
-      type: "group",
-      escape: true,
-      children: children ? [children] : [],
-      position: { start, end },
-      data: {},
-    };
-  }
-}
-
-function formatLexerError(error): ParseError {
-  const start = {
-    offset: error.offset,
-    line: error.line,
-    column: error.column,
-  };
-  const end = {
-    offset: error.offset + error.length,
-    // TODO: figure out if lexer errors can span multiple lines.
-    line: error.line,
-    column: error.column + error.length,
-  };
-  return {
-    message: error.message,
-    position: { start, end },
-  };
-}
-
-function formatParserError(error): ParseError {
-  const start = getStart(error.token);
-  const end = error.resyncedTokens.length
-    ? getEnd(error.resyncedTokens[error.resyncedTokens.length - 1])
-    : getEnd(error.token);
-  return {
-    message: error.message,
-    position: { start, end },
-  };
-}
-
-const visitor = new JSONSupVisitor();
+const validNameChars = /[^\s\\{}|]/;
 
 export function parse(input: string): ParseResult {
-  const lexResult = tokenize(input);
-  parser.input = lexResult.tokens;
-  const cst = parser.root();
-  const errors = [
-    ...lexResult.errors.map(formatLexerError),
-    ...parser.errors.map(formatParserError),
-  ];
-  return { errors, root: visitor.visit(cst) };
+  const point: Point = clone(initialPoint);
+  const root: BlockNode = {
+    type: "block",
+    position: {
+      start: clone(point),
+      end: clone(point),
+    },
+    data: {},
+    children: [],
+  };
+  const errors: ParseError[] = [];
+  let buffer: TagNode | TextNode | undefined;
+  let escape: string = "";
+  let line: LineNode = cloneDeep(initialLine);
+  line.position.start = clone(point);
+  let current: LineNode | GroupNode = line;
+  let stack: TagNode[] = [];
+  while (point.offset < input.length) {
+    const ch = input[point.offset];
+    if (escape) {
+      if (!buffer || buffer.type === "tag") {
+        throw new Error("Buffer not set to text in escape sequence");
+      }
+      point.offset += 1;
+      point.column += 1;
+      switch (ch) {
+        case "|": {
+          let escape1 = "|";
+          while (input[point.offset] === "|") {
+            point.offset += 1;
+            point.column += 1;
+            escape1 += "|";
+          }
+          if (escape1.length >= escape.length) {
+            escape = "";
+            current.children.push(buffer);
+            current.position.end = clone(point);
+            buffer = stack.pop();
+            current =
+              stack.length && stack[stack.length - 1].children.length
+                ? stack[stack.length - 1].children[
+                    stack[stack.length - 1].children.length - 1
+                  ]
+                : line;
+          }
+          break;
+        }
+        case "\r": {
+          if (input[point.offset] === "\n") {
+            point.offset += 1;
+            point.column += 1;
+          }
+        }
+        // fallthrough
+        case "\n": {
+          point.column = 1;
+          point.line += 1;
+        }
+        // fallthrough
+        default: {
+          buffer.value += ch;
+          buffer.position.end.offset = point.offset;
+          buffer.position.end.column = point.column;
+          buffer.position.end.line = point.line;
+        }
+      }
+      continue;
+    }
+    const start = clone(point);
+    switch (ch) {
+      case "\\": {
+        if (buffer != null) {
+          current.children.push(buffer);
+        }
+        do {
+          point.offset += 1;
+          point.column += 1;
+        } while (validNameChars.test(input[point.offset]));
+        const end = clone(point);
+        buffer = {
+          type: "tag",
+          position: { start, end },
+          name: input.slice(start.offset + 1, end.offset),
+          children: [],
+        };
+        break;
+      }
+      case "{": {
+        point.offset += 1;
+        point.column += 1;
+        if (buffer == null || buffer.type === "text") {
+          const end = clone(point);
+          errors.push({
+            message: 'Unexpected "{"',
+            position: { start, end },
+          });
+        } else {
+          const group: GroupNode = {
+            type: "group",
+            escape: false,
+            children: [],
+            position: { start, end: start },
+            data: {},
+          };
+          current = group;
+          buffer.children.push(group);
+          stack.push(buffer);
+          buffer = undefined;
+        }
+        break;
+      }
+      case "|": {
+        while (input[point.offset] === "|") {
+          point.offset += 1;
+          point.column += 1;
+        }
+        if (buffer == null || buffer.type === "text") {
+          const end = clone(point);
+          errors.push({
+            message: 'Unexpected "|"',
+            position: { start, end },
+          });
+        } else {
+          escape = input.slice(start.offset, point.offset);
+          const group: GroupNode = {
+            type: "group",
+            escape: true,
+            children: [],
+            position: { start, end: start },
+            data: {},
+          };
+          current = group;
+          buffer.children.push(group);
+          stack.push(buffer);
+          buffer = {
+            type: "text",
+            value: "",
+            newline: false,
+            position: { start: clone(point), end: clone(point) },
+          };
+        }
+        break;
+      }
+      case "}": {
+        if (buffer != null) {
+          current.children.push(buffer);
+          buffer = undefined;
+        }
+        point.offset += 1;
+        point.column += 1;
+        if (stack.length) {
+          buffer = stack.pop();
+          current.position.end = clone(point);
+          current =
+            stack.length && stack[stack.length - 1].children.length
+              ? stack[stack.length - 1].children[
+                  stack[stack.length - 1].children.length - 1
+                ]
+              : line;
+        } else {
+          errors.push({
+            message: 'Unexpected "}"',
+            position: { start: clone(point), end: clone(point) },
+          });
+        }
+        break;
+      }
+      case "\r": {
+        if (buffer != null) {
+          current.children.push(buffer);
+          buffer = undefined;
+        }
+        let value = "\r";
+        point.offset += 1;
+        if (input[point.offset] === "\n") {
+          value += "\n";
+          point.offset += 1;
+        }
+        point.column = 1;
+        point.line += 1;
+        current.children.push({
+          type: "text",
+          newline: true,
+          value,
+          position: { start, end: clone(point) },
+        });
+        current.position.end = clone(point);
+        stack = [];
+        root.children.push(line);
+        line = cloneDeep(initialLine);
+        line.position.start = clone(point);
+        current = line;
+        break;
+      }
+      case "\n": {
+        if (buffer != null) {
+          current.children.push(buffer);
+          buffer = undefined;
+        }
+        point.offset += 1;
+        point.column = 1;
+        point.line += 1;
+        const end = clone(point);
+        current.children.push({
+          type: "text",
+          newline: true,
+          value: ch,
+          position: { start, end },
+        });
+        current.position.end = clone(point);
+        stack = [];
+        root.children.push(line);
+        line = cloneDeep(initialLine);
+        line.position.start = clone(point);
+        current = line;
+        break;
+      }
+      default: {
+        if (buffer != null && buffer.type === "tag") {
+          current.children.push(buffer);
+          buffer = undefined;
+        }
+        point.offset += 1;
+        point.column += 1;
+        const end = clone(point);
+        if (buffer == null) {
+          buffer = {
+            type: "text",
+            value: ch,
+            newline: false,
+            position: { start, end },
+          };
+        } else {
+          buffer.value += ch;
+          buffer.position.end = end;
+        }
+        break;
+      }
+    }
+  }
+  if (buffer) {
+    current.children.push(buffer);
+    current.position.end = clone(point);
+  }
+  if (input.length && !/(\r\n|\r|\n)$/.test(input)) {
+    root.children.push(line);
+  }
+  root.position.end = clone(point);
+  return { root, errors };
 }

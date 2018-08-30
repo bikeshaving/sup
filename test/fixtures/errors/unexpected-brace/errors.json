@@ -1,6 +1,6 @@
 [
   {
-    "message": "Expecting token of type --> EOF <-- but found --> '{' <--",
+    "message": "Unexpected \"{\"",
     "position": {
       "start": {
         "offset": 6,
@@ -8,24 +8,24 @@
         "column": 7
       },
       "end": {
-        "offset": 6,
+        "offset": 7,
         "line": 1,
-        "column": 7
+        "column": 8
       }
     }
   },
   {
-    "message": "Expecting token of type --> EOF <-- but found --> '}' <--",
+    "message": "Unexpected \"}\"",
     "position": {
       "start": {
-        "offset": 14,
+        "offset": 15,
         "line": 1,
-        "column": 15
+        "column": 16
       },
       "end": {
-        "offset": 14,
+        "offset": 15,
         "line": 1,
-        "column": 15
+        "column": 16
       }
     }
   }
