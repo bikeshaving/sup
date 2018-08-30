@@ -5,10 +5,9 @@
     "moduleResolution": "node",
     "lib": ["ES2017"],
     "declaration": true,
-    "emitDeclarationOnly": true,
     "strictNullChecks": true,
     "noImplicitThis": true,
     "downlevelIteration": true
   },
-  "include": ["src/**/*", "test/**/*"]
+  "include": ["src/**/*"]
 }

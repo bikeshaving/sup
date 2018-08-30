@@ -7,13 +7,11 @@
   "scripts": {
     "watch": "nodemon --ignore ./lib --delay 1 --ext js,ts,tsx,json,sup,txt,html --exec",
     "clean": "shx rm -rf ./lib",
-    "typecheck": "tsc",
-    "build": "babel src --out-dir ./lib --source-maps inline --extensions .js,.ts",
+    "build": "tsc",
     "develop": "yarn watch yarn test",
     "readme": "node bin/markup.js README.sup > README.md",
     "coverage": "nyc yarn test",
-    "pretest": "yarn typecheck && yarn build",
-    "test": "mocha --require @babel/register",
+    "test": "mocha --require ts-node/register test/**/*.ts",
     "lint": "eslint --ext js,ts src test",
     "publish-lib": "yarn lint && yarn test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
   },
@@ -21,14 +19,6 @@
     "lodash": "^4"
   },
   "devDependencies": {
-    "@babel/cli": "7.0.0-rc.2",
-    "@babel/core": "7.0.0-rc.2",
-    "@babel/plugin-proposal-class-properties": "^7.0.0-rc.2",
-    "@babel/plugin-proposal-numeric-separator": "^7.0.0-rc.2",
-    "@babel/polyfill": "7.0.0-rc.2",
-    "@babel/preset-env": "7.0.0-rc.2",
-    "@babel/preset-typescript": "^7.0.0-rc.2",
-    "@babel/register": "7.0.0-rc.2",
     "@types/mocha": "^5.2.5",
     "@types/node": "^10.7.1",
     "chai": "^4.1.2",
@@ -42,6 +32,7 @@
     "nyc": "^12.0.2",
     "prettier": "^1.14.2",
     "shx": "^0.3.2",
+    "ts-node": "^7.0.1",
     "typescript": "^3.0.1",
     "typescript-eslint-parser": "^18.0.0"
   }

@@ -8,7 +8,6 @@ import {
   PartialRule,
   Rule,
   RuleType,
-  RuleExtension,
   RuleState,
   TagNode,
   TextNode,
@@ -101,7 +100,7 @@ export default class Interpreter implements AbstractInterpreter {
     truncate: undefined,
   };
 
-  constructor(ruleExtensions: Partial<RuleExtension>[] = []) {
+  constructor(ruleExtensions: any[] = []) {
     ruleExtensions.forEach((re) => this.extend(re));
   }
 
@@ -110,7 +109,7 @@ export default class Interpreter implements AbstractInterpreter {
     defaultRule = {},
     rootRule = {},
     rules = [],
-  }: Partial<RuleExtension>): void {
+  }: any): void {
     merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.rootRule = this.completeRule(rootRule);

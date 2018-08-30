@@ -116,10 +116,3 @@ export interface Rule {
   childRules: Rule[];
   consume(that: Rule | undefined, prev: any): any;
 }
-
-export interface RuleExtension extends Record<string, any> {
-  initial: Record<string, any>;
-  defaultRule: PartialRule;
-  rootRule: PartialRule;
-  rules: PartialRule[];
-}

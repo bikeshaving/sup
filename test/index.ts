@@ -1,13 +1,13 @@
 /* eslint-env mocha */
-import fs from "fs";
-import path from "path";
+import * as fs from "fs";
+import * as path from "path";
 import { expect } from "chai";
-import { Interpreter, parse } from "../lib/index";
-import * as baseExt from "../lib/rules/base";
-import * as errorsExt from "../lib/rules/errors";
-import * as htmlExt from "../lib/rules/html";
-import * as elementsExt from "../lib/rules/elements";
-import * as metadataExt from "../lib/rules/metadata";
+import { Interpreter, parse } from "../src/index";
+import * as baseExt from "../src/rules/base";
+import * as errorsExt from "../src/rules/errors";
+import * as htmlExt from "../src/rules/html";
+import * as elementsExt from "../src/rules/elements";
+import * as metadataExt from "../src/rules/metadata";
 
 function checkOrCreateFixture(
   dirname,
