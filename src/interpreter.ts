@@ -10,7 +10,7 @@ import {
   RuleType,
   RuleState,
   TagNode,
-  TextNode,
+  LiteralNode,
 } from "./types";
 // NOTE: necessary b/c of eslint false positive
 // Fixed here: github.com/nzakas/eslint-plugin-typescript/pull/153
@@ -54,7 +54,7 @@ const textBuilder: OutputBuilder<string, string> = {
     return children;
   },
   text(node) {
-    if (node.newline) {
+    if (node.type !== "text") {
       return "";
     }
     return node.value;
@@ -466,7 +466,11 @@ export default class Interpreter implements AbstractInterpreter {
     let data = cloneDeep(this.initial);
     for (const node of parent.children) {
       /* istanbul ignore else */
-      if (node.type === "text") {
+      if (
+        node.type === "text" ||
+        node.type === "newline" ||
+        node.type === "error"
+      ) {
         data = this.interpretText(rule, node, data, scope);
       } else if (node.type === "tag") {
         data = this.interpretTag(rule, node, data, scope);
@@ -481,7 +485,7 @@ export default class Interpreter implements AbstractInterpreter {
 
   protected interpretText(
     rule: Rule,
-    text: TextNode,
+    text: LiteralNode,
     data: Record<string, any>,
     scope: Scope<RuleState>,
   ): Record<string, any> {
@@ -494,9 +498,10 @@ export default class Interpreter implements AbstractInterpreter {
         return builder.text.call(rule, text, state);
       }),
     );
-    scope.update("midline", (midline) => {
-      return (midline || !!text.value.trim()) && !text.newline;
-    });
+    scope.update(
+      "midline",
+      (midline) => (midline || !!text.value.trim()) && text.type !== "newline",
+    );
     return data;
   }
 
@@ -542,7 +547,11 @@ export default class Interpreter implements AbstractInterpreter {
   protected getLineTag(line: LineNode): TagNode | undefined {
     for (const node of line.children) {
       /* istanbul ignore else */
-      if (node.type === "text") {
+      if (
+        node.type === "text" ||
+        node.type === "newline" ||
+        node.type === "error"
+      ) {
         if (node.value.trim()) {
           return;
         }

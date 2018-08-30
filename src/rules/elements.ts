@@ -71,7 +71,7 @@ export const defaultRule: ElementRule = {
         return trim(groups[groups.length - 1].data.elements);
       },
       text(node) {
-        if (node.newline) {
+        if (node.type !== "text") {
           return;
         }
         return node.value;

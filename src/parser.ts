@@ -1,6 +1,7 @@
 import { clone, cloneDeep, last } from "lodash";
 import {
   BlockNode,
+  ErrorNode,
   GroupNode,
   LineNode,
   ParseError,
@@ -160,10 +161,19 @@ export function parse(input: string): ParseResult {
       }
       case "{": {
         if (state.buffer == null || state.buffer.type === "text") {
-          const end = clone(point);
+          if (state.buffer != null) {
+            state.parent.children.push(state.buffer);
+            state.buffer = undefined;
+          }
+          const error: ErrorNode = {
+            type: "error",
+            value: ch,
+            position: { start, end: clone(point) },
+          };
+          state.parent.children.push(error);
           errors.push({
             message: 'Unexpected "{"',
-            position: { start, end },
+            position: { start, end: clone(point) },
           });
         } else {
           const group: GroupNode = {
@@ -183,10 +193,19 @@ export function parse(input: string): ParseResult {
       case "|": {
         const escape1 = ch + cursor.consumeWhile("|");
         if (state.buffer == null || state.buffer.type === "text") {
-          const end = clone(point);
+          if (state.buffer != null) {
+            state.parent.children.push(state.buffer);
+            state.buffer = undefined;
+          }
+          const error: ErrorNode = {
+            type: "error",
+            value: ch,
+            position: { start, end: clone(point) },
+          };
+          state.parent.children.push(error);
           errors.push({
             message: 'Unexpected "|"',
-            position: { start, end },
+            position: { start, end: clone(point) },
           });
         } else {
           escape = escape1;
@@ -203,7 +222,6 @@ export function parse(input: string): ParseResult {
           state.buffer = {
             type: "text",
             value: "",
-            newline: false,
             position: { start: clone(point), end: clone(point) },
           };
         }
@@ -222,6 +240,12 @@ export function parse(input: string): ParseResult {
               ? last(last(state.tagStack).children)
               : line;
         } else {
+          const error: ErrorNode = {
+            type: "error",
+            value: ch,
+            position: { start, end: clone(point) },
+          };
+          state.parent.children.push(error);
           errors.push({
             message: 'Unexpected "}"',
             position: { start, end: clone(point) },
@@ -239,8 +263,7 @@ export function parse(input: string): ParseResult {
           value += cursor.next();
         }
         state.parent.children.push({
-          type: "text",
-          newline: true,
+          type: "newline",
           value,
           position: { start, end: clone(point) },
         });
@@ -259,8 +282,7 @@ export function parse(input: string): ParseResult {
         }
         const end = clone(point);
         state.parent.children.push({
-          type: "text",
-          newline: true,
+          type: "newline",
           value: ch,
           position: { start, end },
         });
@@ -282,7 +304,6 @@ export function parse(input: string): ParseResult {
           state.buffer = {
             type: "text",
             value: ch,
-            newline: false,
             position: { start, end },
           };
         } else {

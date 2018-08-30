@@ -14,7 +14,7 @@ export const defaultRule: PartialRule = {
         return groups[groups.length - 1].data.html.trim();
       },
       text(node) {
-        if (node.newline) {
+        if (node.type !== "text") {
           return "";
         }
         return node.value
@@ -341,7 +341,7 @@ const codeblockRule: PartialRule = {
   outputs: {
     html: {
       text(node) {
-        if (node.newline) {
+        if (node.type !== "text") {
           return "";
         }
         return node.value

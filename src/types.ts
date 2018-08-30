@@ -14,11 +14,23 @@ export interface AbstractNode {
   position: Position;
 }
 
-export interface TextNode extends AbstractNode {
-  type: "text";
-  newline: boolean;
+export interface AbstractLiteralNode extends AbstractNode {
   value: string;
 }
+
+export interface TextNode extends AbstractLiteralNode {
+  type: "text";
+}
+
+export interface NewlineNode extends AbstractLiteralNode {
+  type: "newline";
+}
+
+export interface ErrorNode extends AbstractLiteralNode {
+  type: "error";
+}
+
+export type LiteralNode = TextNode | NewlineNode | ErrorNode;
 
 export interface BlockNode extends AbstractNode {
   type: "block";
@@ -30,7 +42,7 @@ export interface BlockNode extends AbstractNode {
 
 export interface LineNode extends AbstractNode {
   type: "line";
-  children: (TextNode | TagNode)[];
+  children: (LiteralNode | TagNode)[];
   data: Record<string, any>;
   tag?: TagNode;
   name?: string;
@@ -46,11 +58,13 @@ export interface TagNode extends AbstractNode {
 export interface GroupNode extends AbstractNode {
   type: "group";
   escape: boolean;
-  children: (TextNode | TagNode)[];
+  children: (LiteralNode | TagNode)[];
   data: Record<string, any>;
 }
 
-export type Node = TextNode | BlockNode | LineNode | TagNode | GroupNode;
+export type ParentNode = BlockNode | LineNode | TagNode | GroupNode;
+
+export type Node = LiteralNode | ParentNode;
 
 export interface ParseError {
   message: string;
@@ -78,7 +92,7 @@ export interface AbstractInterpreter {
 export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   tag(this: Rule, node: TagNode, state: RuleState): U;
-  text(this: Rule, node: TextNode, state: RuleState): U;
+  text(this: Rule, node: LiteralNode, state: RuleState): U;
   line(this: Rule, node: LineNode, state: RuleState): U;
   block(this: Rule, node: BlockNode, state: RuleState): U;
   join(this: Rule, output1: T, output2: U): T;
