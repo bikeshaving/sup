@@ -26,10 +26,73 @@ const initialLine: LineNode = {
   data: {},
 };
 
-const validNameChars = /[^\s\\{}|]/;
+class Cursor {
+  /* eslint-disable-next-line no-unused-vars */
+  constructor(public readonly input: string, public point: Point) {}
+
+  *[Symbol.iterator]() {
+    const { input, point } = this;
+    while (point.offset < input.length) {
+      yield this.next();
+    }
+  }
+
+  next(): string | undefined {
+    const { input, point } = this;
+    const ch = input[point.offset];
+    point.offset += 1;
+    point.column += 1;
+    if ((ch === "\r" && input[point.offset] !== "\n") || ch === "\n") {
+      point.column = 1;
+      point.line += 1;
+    }
+    return ch;
+  }
+
+  peek(): string | undefined {
+    const { input, point } = this;
+    return input[point.offset];
+  }
+
+  consumeWhile(test: string | RegExp): string {
+    let result = "";
+    if (typeof test === "string") {
+      while (this.peek() != null && this.peek() === test) {
+        result += this.next();
+      }
+    } else {
+      if (test.multiline) {
+        throw new Error("Multline RegExps not supported");
+      } else if (!test.global) {
+        throw new Error("Non-global RegExps not supported");
+      } else if (this.peek() == null) {
+        return result;
+      }
+      const { input, point } = this;
+      test.lastIndex = point.offset;
+      const match = test.exec(input);
+      if (match != null && match.index === point.offset) {
+        result = input.slice(point.offset, test.lastIndex);
+        point.column = point.column + test.lastIndex - point.offset;
+        point.offset = test.lastIndex;
+      }
+    }
+    return result;
+  }
+
+  consumeUntil(test: string): string {
+    let result = "";
+    while (this.peek() != null && this.peek() !== test) {
+      result += this.next();
+    }
+    return result;
+  }
+}
 
 export function parse(input: string): ParseResult {
   const point: Point = clone(initialPoint);
+  const cursor = new Cursor(input, point);
+  const nameRegExp = /([^\s\\{}|]+)/g;
   const root: BlockNode = {
     type: "block",
     position: {
@@ -47,78 +110,48 @@ export function parse(input: string): ParseResult {
   let current: LineNode | GroupNode = line;
   let stack: TagNode[] = [];
   while (point.offset < input.length) {
-    const ch = input[point.offset];
     if (escape) {
       if (!buffer || buffer.type === "tag") {
         throw new Error("Buffer not set to text in escape sequence");
       }
-      point.offset += 1;
-      point.column += 1;
-      switch (ch) {
-        case "|": {
-          let escape1 = "|";
-          while (input[point.offset] === "|") {
-            point.offset += 1;
-            point.column += 1;
-            escape1 += "|";
-          }
-          if (escape1.length >= escape.length) {
-            escape = "";
-            current.children.push(buffer);
-            current.position.end = clone(point);
-            buffer = stack.pop();
-            current =
-              stack.length && stack[stack.length - 1].children.length
-                ? stack[stack.length - 1].children[
-                    stack[stack.length - 1].children.length - 1
-                  ]
-                : line;
-          }
-          break;
-        }
-        case "\r": {
-          if (input[point.offset] === "\n") {
-            point.offset += 1;
-            point.column += 1;
-          }
-        }
-        // fallthrough
-        case "\n": {
-          point.column = 1;
-          point.line += 1;
-        }
-        // fallthrough
-        default: {
-          buffer.value += ch;
-          buffer.position.end.offset = point.offset;
-          buffer.position.end.column = point.column;
-          buffer.position.end.line = point.line;
-        }
+      buffer.value += cursor.consumeUntil("|");
+      buffer.position.end = clone(point);
+      const escape1 = cursor.consumeWhile("|");
+      if (escape1.length >= escape.length) {
+        escape = "";
+        current.children.push(buffer);
+        current.position.end = clone(point);
+        buffer = stack.pop();
+        current =
+          stack.length && stack[stack.length - 1].children.length
+            ? stack[stack.length - 1].children[
+                stack[stack.length - 1].children.length - 1
+              ]
+            : line;
+      } else {
+        buffer.value += escape1;
+        buffer.position.end = clone(point);
       }
       continue;
     }
     const start = clone(point);
+    const ch = cursor.next() as string;
     switch (ch) {
       case "\\": {
         if (buffer != null) {
           current.children.push(buffer);
         }
-        do {
-          point.offset += 1;
-          point.column += 1;
-        } while (validNameChars.test(input[point.offset]));
+        const name = cursor.consumeWhile(nameRegExp);
         const end = clone(point);
         buffer = {
           type: "tag",
           position: { start, end },
-          name: input.slice(start.offset + 1, end.offset),
+          name,
           children: [],
         };
         break;
       }
       case "{": {
-        point.offset += 1;
-        point.column += 1;
         if (buffer == null || buffer.type === "text") {
           const end = clone(point);
           errors.push({
@@ -141,10 +174,7 @@ export function parse(input: string): ParseResult {
         break;
       }
       case "|": {
-        while (input[point.offset] === "|") {
-          point.offset += 1;
-          point.column += 1;
-        }
+        const escape1 = ch + cursor.consumeWhile("|");
         if (buffer == null || buffer.type === "text") {
           const end = clone(point);
           errors.push({
@@ -152,7 +182,7 @@ export function parse(input: string): ParseResult {
             position: { start, end },
           });
         } else {
-          escape = input.slice(start.offset, point.offset);
+          escape = escape1;
           const group: GroupNode = {
             type: "group",
             escape: true,
@@ -177,8 +207,6 @@ export function parse(input: string): ParseResult {
           current.children.push(buffer);
           buffer = undefined;
         }
-        point.offset += 1;
-        point.column += 1;
         if (stack.length) {
           buffer = stack.pop();
           current.position.end = clone(point);
@@ -191,7 +219,7 @@ export function parse(input: string): ParseResult {
         } else {
           errors.push({
             message: 'Unexpected "}"',
-            position: { start: clone(point), end: clone(point) },
+            position: { start, end: clone(point) },
           });
         }
         break;
@@ -202,13 +230,9 @@ export function parse(input: string): ParseResult {
           buffer = undefined;
         }
         let value = "\r";
-        point.offset += 1;
-        if (input[point.offset] === "\n") {
-          value += "\n";
-          point.offset += 1;
+        if (cursor.peek() === "\n") {
+          value += cursor.next();
         }
-        point.column = 1;
-        point.line += 1;
         current.children.push({
           type: "text",
           newline: true,
@@ -228,9 +252,6 @@ export function parse(input: string): ParseResult {
           current.children.push(buffer);
           buffer = undefined;
         }
-        point.offset += 1;
-        point.column = 1;
-        point.line += 1;
         const end = clone(point);
         current.children.push({
           type: "text",
@@ -251,8 +272,6 @@ export function parse(input: string): ParseResult {
           current.children.push(buffer);
           buffer = undefined;
         }
-        point.offset += 1;
-        point.column += 1;
         const end = clone(point);
         if (buffer == null) {
           buffer = {

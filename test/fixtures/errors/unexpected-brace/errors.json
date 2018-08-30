@@ -18,9 +18,9 @@
     "message": "Unexpected \"}\"",
     "position": {
       "start": {
-        "offset": 15,
+        "offset": 14,
         "line": 1,
-        "column": 16
+        "column": 15
       },
       "end": {
         "offset": 15,
