@@ -1,4 +1,4 @@
-import { clone, cloneDeep } from "lodash";
+import { clone, cloneDeep, last } from "lodash";
 import {
   BlockNode,
   GroupNode,
@@ -9,22 +9,6 @@ import {
   TagNode,
   TextNode,
 } from "./types";
-
-const initialPoint: Point = {
-  offset: 0,
-  line: 1,
-  column: 1,
-};
-
-const initialLine: LineNode = {
-  type: "line",
-  children: [],
-  position: {
-    start: initialPoint,
-    end: initialPoint,
-  },
-  data: {},
-};
 
 class Cursor {
   /* eslint-disable-next-line no-unused-vars */
@@ -89,48 +73,71 @@ class Cursor {
   }
 }
 
+interface ParseState {
+  buffer?: TagNode | TextNode;
+  parent: LineNode | GroupNode;
+  tagStack: TagNode[];
+}
+
+const initialPoint: Point = {
+  offset: 0,
+  line: 1,
+  column: 1,
+};
+
+const initialLine: LineNode = {
+  type: "line",
+  children: [],
+  position: {
+    start: initialPoint,
+    end: initialPoint,
+  },
+  data: {},
+};
+
+const initialRoot: BlockNode = {
+  type: "block",
+  position: {
+    start: clone(initialPoint),
+    end: clone(initialPoint),
+  },
+  data: {},
+  children: [],
+};
+
 export function parse(input: string): ParseResult {
   const point: Point = clone(initialPoint);
   const cursor = new Cursor(input, point);
   const nameRegExp = /([^\s\\{}|]+)/g;
-  const root: BlockNode = {
-    type: "block",
-    position: {
-      start: clone(point),
-      end: clone(point),
-    },
-    data: {},
-    children: [],
-  };
   const errors: ParseError[] = [];
-  let buffer: TagNode | TextNode | undefined;
+  const root = cloneDeep(initialRoot);
   let escape: string = "";
   let line: LineNode = cloneDeep(initialLine);
-  line.position.start = clone(point);
-  let current: LineNode | GroupNode = line;
-  let stack: TagNode[] = [];
+  const state: ParseState = {
+    buffer: undefined,
+    parent: line,
+    tagStack: [],
+  };
   while (point.offset < input.length) {
     if (escape) {
-      if (!buffer || buffer.type === "tag") {
+      if (!state.buffer || state.buffer.type === "tag") {
         throw new Error("Buffer not set to text in escape sequence");
       }
-      buffer.value += cursor.consumeUntil("|");
-      buffer.position.end = clone(point);
+      state.buffer.value += cursor.consumeUntil("|");
+      state.buffer.position.end = clone(point);
       const escape1 = cursor.consumeWhile("|");
       if (escape1.length >= escape.length) {
         escape = "";
-        current.children.push(buffer);
-        current.position.end = clone(point);
-        buffer = stack.pop();
-        current =
-          stack.length && stack[stack.length - 1].children.length
-            ? stack[stack.length - 1].children[
-                stack[stack.length - 1].children.length - 1
-              ]
+        state.parent.children.push(state.buffer);
+        state.parent.position.end = clone(point);
+        state.buffer = state.tagStack.pop();
+        state.parent =
+          state.tagStack.length && last(state.tagStack).children.length
+            ? last(last(state.tagStack).children)
             : line;
       } else {
-        buffer.value += escape1;
-        buffer.position.end = clone(point);
+        state.buffer.value += escape1;
+        state.buffer.position.end = clone(point);
       }
       continue;
     }
@@ -138,12 +145,12 @@ export function parse(input: string): ParseResult {
     const ch = cursor.next() as string;
     switch (ch) {
       case "\\": {
-        if (buffer != null) {
-          current.children.push(buffer);
+        if (state.buffer != null) {
+          state.parent.children.push(state.buffer);
         }
         const name = cursor.consumeWhile(nameRegExp);
         const end = clone(point);
-        buffer = {
+        state.buffer = {
           type: "tag",
           position: { start, end },
           name,
@@ -152,7 +159,7 @@ export function parse(input: string): ParseResult {
         break;
       }
       case "{": {
-        if (buffer == null || buffer.type === "text") {
+        if (state.buffer == null || state.buffer.type === "text") {
           const end = clone(point);
           errors.push({
             message: 'Unexpected "{"',
@@ -166,16 +173,16 @@ export function parse(input: string): ParseResult {
             position: { start, end: start },
             data: {},
           };
-          current = group;
-          buffer.children.push(group);
-          stack.push(buffer);
-          buffer = undefined;
+          state.parent = group;
+          state.buffer.children.push(group);
+          state.tagStack.push(state.buffer);
+          state.buffer = undefined;
         }
         break;
       }
       case "|": {
         const escape1 = ch + cursor.consumeWhile("|");
-        if (buffer == null || buffer.type === "text") {
+        if (state.buffer == null || state.buffer.type === "text") {
           const end = clone(point);
           errors.push({
             message: 'Unexpected "|"',
@@ -190,10 +197,10 @@ export function parse(input: string): ParseResult {
             position: { start, end: start },
             data: {},
           };
-          current = group;
-          buffer.children.push(group);
-          stack.push(buffer);
-          buffer = {
+          state.parent = group;
+          state.buffer.children.push(group);
+          state.tagStack.push(state.buffer);
+          state.buffer = {
             type: "text",
             value: "",
             newline: false,
@@ -203,18 +210,16 @@ export function parse(input: string): ParseResult {
         break;
       }
       case "}": {
-        if (buffer != null) {
-          current.children.push(buffer);
-          buffer = undefined;
+        if (state.buffer != null) {
+          state.parent.children.push(state.buffer);
+          state.buffer = undefined;
         }
-        if (stack.length) {
-          buffer = stack.pop();
-          current.position.end = clone(point);
-          current =
-            stack.length && stack[stack.length - 1].children.length
-              ? stack[stack.length - 1].children[
-                  stack[stack.length - 1].children.length - 1
-                ]
+        if (state.tagStack.length) {
+          state.buffer = state.tagStack.pop();
+          state.parent.position.end = clone(point);
+          state.parent =
+            state.tagStack.length && last(state.tagStack).children.length
+              ? last(last(state.tagStack).children)
               : line;
         } else {
           errors.push({
@@ -225,72 +230,72 @@ export function parse(input: string): ParseResult {
         break;
       }
       case "\r": {
-        if (buffer != null) {
-          current.children.push(buffer);
-          buffer = undefined;
+        if (state.buffer != null) {
+          state.parent.children.push(state.buffer);
+          state.buffer = undefined;
         }
         let value = "\r";
         if (cursor.peek() === "\n") {
           value += cursor.next();
         }
-        current.children.push({
+        state.parent.children.push({
           type: "text",
           newline: true,
           value,
           position: { start, end: clone(point) },
         });
-        current.position.end = clone(point);
-        stack = [];
+        state.parent.position.end = clone(point);
+        state.tagStack = [];
         root.children.push(line);
         line = cloneDeep(initialLine);
         line.position.start = clone(point);
-        current = line;
+        state.parent = line;
         break;
       }
       case "\n": {
-        if (buffer != null) {
-          current.children.push(buffer);
-          buffer = undefined;
+        if (state.buffer != null) {
+          state.parent.children.push(state.buffer);
+          state.buffer = undefined;
         }
         const end = clone(point);
-        current.children.push({
+        state.parent.children.push({
           type: "text",
           newline: true,
           value: ch,
           position: { start, end },
         });
-        current.position.end = clone(point);
-        stack = [];
+        state.parent.position.end = clone(point);
+        state.tagStack = [];
         root.children.push(line);
         line = cloneDeep(initialLine);
         line.position.start = clone(point);
-        current = line;
+        state.parent = line;
         break;
       }
       default: {
-        if (buffer != null && buffer.type === "tag") {
-          current.children.push(buffer);
-          buffer = undefined;
+        if (state.buffer != null && state.buffer.type === "tag") {
+          state.parent.children.push(state.buffer);
+          state.buffer = undefined;
         }
         const end = clone(point);
-        if (buffer == null) {
-          buffer = {
+        if (state.buffer == null) {
+          state.buffer = {
             type: "text",
             value: ch,
             newline: false,
             position: { start, end },
           };
         } else {
-          buffer.value += ch;
-          buffer.position.end = end;
+          state.buffer.value += ch;
+          state.buffer.position.end = end;
         }
         break;
       }
     }
   }
-  if (buffer) {
-    current.children.push(buffer);
-    current.position.end = clone(point);
+  if (state.buffer) {
+    state.parent.children.push(state.buffer);
+    state.parent.position.end = clone(point);
   }
   if (input.length && !/(\r\n|\r|\n)$/.test(input)) {
     root.children.push(line);
