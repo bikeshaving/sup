@@ -71,7 +71,7 @@ export interface ParseError {
   position: Position;
 }
 
-export interface ParseResult {
+export interface ParseResult extends Record<string, any> {
   errors: ParseError[];
   root: BlockNode;
 }

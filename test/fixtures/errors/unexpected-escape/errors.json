@@ -15,7 +15,7 @@
     }
   },
   {
-    "message": "Unexpected \"|\"",
+    "message": "Unexpected \"||\"",
     "position": {
       "start": {
         "offset": 15,

@@ -58,7 +58,7 @@ describe("sup", () => {
       const fixtureDirname = path.join(__dirname, "fixtures");
       checkOrCreateFixture(fixtureDirname, "tokens.json", (input, output) => {
         const output1 = parse(input).root;
-        if (output) {
+        if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
@@ -67,7 +67,7 @@ describe("sup", () => {
       checkOrCreateFixture(fixtureDirname, "text.txt", (input, output) => {
         const interpreter = new Interpreter([baseExt]);
         const output1 = interpreter.interpret(input).text;
-        if (output) {
+        if (output != null) {
           expect(output1).to.equal(output);
         }
         return output1;
@@ -76,7 +76,7 @@ describe("sup", () => {
       checkOrCreateFixture(fixtureDirname, "errors.json", (input, output) => {
         const interpreter = new Interpreter([baseExt, errorsExt]);
         const output1 = interpreter.interpret(input).errors;
-        if (output) {
+        if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
@@ -85,7 +85,7 @@ describe("sup", () => {
       checkOrCreateFixture(fixtureDirname, "html.html", (input, output) => {
         const interpreter = new Interpreter([baseExt, htmlExt]);
         const output1 = interpreter.interpret(input).html;
-        if (output) {
+        if (output != null) {
           expect(output1).to.equal(output);
         }
         return output1;
@@ -94,7 +94,7 @@ describe("sup", () => {
       checkOrCreateFixture(fixtureDirname, "elements.json", (input, output) => {
         const interpreter = new Interpreter([baseExt, elementsExt]);
         const output1 = interpreter.interpret(input).elements;
-        if (output) {
+        if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
         }
         return JSON.stringify(output1, null, 2) + "\n";
@@ -107,7 +107,7 @@ describe("sup", () => {
         (input, output) => {
           const interpreter = new Interpreter([baseExt, metadataExt]);
           const output1 = interpreter.interpret(input).metadata;
-          if (output) {
+          if (output != null) {
             expect(output1).to.deep.equal(JSON.parse(output));
           }
           return JSON.stringify(output1, null, 2) + "\n";
