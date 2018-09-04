@@ -5,7 +5,7 @@
   "main": "index.js",
   "license": "UNLICENSED",
   "scripts": {
-    "watch": "nodemon --ignore ./lib --delay 1 --ext js,ts,tsx,json,sup,txt,html --exec",
+    "watch": "nodemon --ignore ./lib --delay 3 --ext js,ts,tsx,json,sup,txt,html --exec",
     "clean": "shx rm -rf ./lib",
     "prebuild": "yarn clean",
     "build": "tsc",
