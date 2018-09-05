@@ -132,7 +132,7 @@ export default class Interpreter implements AbstractInterpreter {
       ...this.initialState,
       data: mapValues(this.initial, () => ({})),
     };
-    const scope = new Scope({ data: state });
+    const scope = new Scope(state);
     const data = this.interpretRoot(parseResult.root, scope);
     return {
       ...data,

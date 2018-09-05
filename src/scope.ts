@@ -1,13 +1,12 @@
-import { cloneDeepWith } from "lodash";
+import { cloneDeep, cloneDeepWith } from "lodash";
 
 export default class Scope<T extends Record<string, any>> {
-  public readonly parent: Scope<T> | undefined;
-  protected data: T;
-
-  constructor({ data, parent }: { data: T; parent?: Scope<T> }) {
-    this.data = data;
-    this.parent = parent;
-  }
+  constructor(
+    /* eslint-disable-next-line no-unused-vars */
+    protected data: T,
+    /* eslint-disable-next-line no-unused-vars */
+    public readonly parent?: Scope<T> | undefined,
+  ) {}
 
   public get(key: string) {
     let current: Scope<T> | undefined = this;
@@ -16,16 +15,26 @@ export default class Scope<T extends Record<string, any>> {
         return current.data[key];
       }
       current = current.parent;
-    } while (current);
+    } while (current != null);
   }
 
   public toObject(): T {
-    let current: Scope<T> | undefined = this;
+    let current: Scope<T> = this;
     let result: T = current.data;
     while (current.parent) {
       current = current.parent;
       result = Object.assign({}, current.data, result);
     }
+    return result;
+  }
+
+  public toArray(): T[] {
+    const result: T[] = [];
+    let current: Scope<T> | undefined = this;
+    do {
+      result.push(cloneDeep(current.data));
+      current = current.parent;
+    } while (current != null);
     return result;
   }
 
@@ -61,7 +70,7 @@ export default class Scope<T extends Record<string, any>> {
   public createChildScope(dataOrFn: T | ((T) => Partial<T>)): ChildScope<T> {
     const data =
       typeof dataOrFn === "function" ? dataOrFn(this.toObject()) : dataOrFn;
-    return new Scope({ data, parent: this }) as ChildScope<T>;
+    return new Scope(data, this) as ChildScope<T>;
   }
 
   public clone(): Scope<T> {

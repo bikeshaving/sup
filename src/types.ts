@@ -52,12 +52,13 @@ export interface LineNode extends AbstractNode {
 export interface TagNode extends AbstractNode {
   type: "tag";
   name: string;
+  escape?: boolean;
   children: GroupNode[];
 }
 
 export interface GroupNode extends AbstractNode {
   type: "group";
-  escape: boolean;
+  escape?: boolean;
   children: (LiteralNode | TagNode)[];
   data: Record<string, any>;
 }
