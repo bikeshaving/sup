@@ -21,8 +21,8 @@ import Scope from "./scope";
 const START_TYPES: RuleType[] = ["begin", "describe", "list"];
 
 const noopBuilder: OutputBuilder<undefined, undefined> = {
-  tag: () => undefined,
   text: () => undefined,
+  tag: () => undefined,
   line: () => undefined,
   block: () => undefined,
   join: () => undefined,
@@ -202,10 +202,7 @@ export default class Interpreter implements AbstractInterpreter {
     root: BlockNode,
     scope: Scope<RuleState>,
   ): Record<string, any> {
-    let lines: LineNode[] = root.children.map((line) => {
-      const tag = this.getLineTag(line);
-      return { ...line, tag, name: tag && tag.name };
-    });
+    let lines = root.children;
     let lines1: LineNode[] = [];
     let main: number | undefined;
     let prevLine: LineNode | undefined;
@@ -542,28 +539,6 @@ export default class Interpreter implements AbstractInterpreter {
       (line.tag && line.tag.children[0] && line.tag.children[0].data.text) ||
       line.data.text;
     return name.trim() || undefined;
-  }
-
-  protected getLineTag(line: LineNode): TagNode | undefined {
-    for (const node of line.children) {
-      /* istanbul ignore else */
-      if (
-        node.type === "text" ||
-        node.type === "newline" ||
-        node.type === "error"
-      ) {
-        if (node.value.trim()) {
-          return;
-        }
-      } else if (node.type === "tag") {
-        return node;
-      } else {
-        /* eslint-disable-next-line */
-        const neverNode: never = node;
-        throw new Error("Unexpected node type");
-      }
-    }
-    return;
   }
 
   protected updateData(

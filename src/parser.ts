@@ -1,4 +1,4 @@
-import { clone, cloneDeep, last } from "lodash";
+import { clone, cloneDeep, last, merge } from "lodash";
 import {
   BlockNode,
   ErrorNode,
@@ -86,8 +86,9 @@ interface ParseState {
   point: Point;
   tagStack: TagNode[];
   parentStack: (LineNode | GroupNode)[];
-  escape: string;
   errors: ParseError[];
+  escape: string;
+  midline: boolean;
 }
 
 const initialPoint: Point = {
@@ -124,6 +125,7 @@ const initialState: ParseState = {
   parentStack: [cloneDeep(initialLine)],
   errors: [],
   escape: "",
+  midline: false,
 };
 
 function flushBuffer(state) {
@@ -140,12 +142,18 @@ function readTag(cursor: Cursor, state: ParseState) {
   cursor.next();
   const name = cursor.consumeWhile(nameRegExp);
   const end = clone(cursor.point);
-  state.buffer = {
+  const tag: TagNode = {
     type: "tag",
     position: { start, end },
     name,
     children: [],
   };
+  state.buffer = tag;
+  if (!state.midline) {
+    const line = state.parentStack[0] as LineNode;
+    line.name = name;
+    line.tag = tag;
+  }
 }
 
 function readGroupStart(cursor: Cursor, state: ParseState) {
@@ -305,50 +313,61 @@ function readText(cursor: Cursor, state: ParseState) {
   }
 }
 
+const parseOptions = { eof: true };
 export function parse(
   input: string,
-  state: ParseState = cloneDeep(initialState),
+  state: ParseState = initialState,
+  options?,
 ): ParseResult {
+  state = cloneDeep(state);
   const cursor = new Cursor(input, state.point);
+  options = merge({}, parseOptions, options);
   while (!cursor.done()) {
-    const ch = cursor.peek();
+    const ch = cursor.peek() as string;
     switch (ch) {
       case "\\": {
         readTag(cursor, state);
+        state.midline = true;
         break;
       }
       case "{": {
         readGroupStart(cursor, state);
+        state.midline = true;
         break;
       }
       case "}": {
         readGroupEnd(cursor, state);
+        state.midline = true;
         break;
       }
       case "|": {
         readEscape(cursor, state);
+        state.midline = true;
         break;
       }
       case "\r":
       case "\n": {
         readNewline(cursor, state);
+        state.midline = false;
         break;
       }
       default: {
         readText(cursor, state);
+        state.midline = state.midline || !!ch.trim();
         break;
       }
     }
   }
-  // TODO: handle incomplete parse
-  const line = state.parentStack.pop() as LineNode;
-  if (state.buffer) {
-    line.children.push(state.buffer);
-    line.position.end = clone(cursor.point);
+  if (options.eof) {
+    const line = state.parentStack.pop() as LineNode;
+    if (state.buffer) {
+      line.children.push(state.buffer);
+      line.position.end = clone(cursor.point);
+    }
+    if (input.length && !/(\r\n|\r|\n)$/.test(input)) {
+      state.root.children.push(line);
+    }
+    state.root.position.end = clone(cursor.point);
   }
-  if (input.length && !/(\r\n|\r|\n)$/.test(input)) {
-    state.root.children.push(line);
-  }
-  state.root.position.end = clone(cursor.point);
   return state;
 }
