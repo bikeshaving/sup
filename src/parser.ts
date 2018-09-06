@@ -139,7 +139,7 @@ function readGroupEnd(cursor: Cursor, state: ParseState) {
   const start = clone(cursor.point);
   const value = cursor.next();
   flushBuffer(state);
-  if (state.scope.get("tag") != null) {
+  if (state.scope.get("tag") != null && state.scope.parent != null) {
     state.scope.get("current").position.end = clone(cursor.point);
     state.scope.delete("current");
     state.buffer = state.scope.get("tag");
@@ -157,7 +157,7 @@ function readGroupEnd(cursor: Cursor, state: ParseState) {
   }
 }
 
-function readEscape(cursor: Cursor, state: ParseState) {
+function readEscapeStart(cursor: Cursor, state: ParseState) {
   state.midline = true;
   const start = clone(cursor.point);
   const escape = cursor.consumeWhile("|");
@@ -173,7 +173,6 @@ function readEscape(cursor: Cursor, state: ParseState) {
       message: `Unexpected "${escape}"`,
       position: { start, end: clone(cursor.point) },
     });
-    return;
   } else {
     state.escape = escape;
     const group: GroupNode = {
@@ -191,22 +190,27 @@ function readEscape(cursor: Cursor, state: ParseState) {
       position: { start: clone(cursor.point), end: clone(cursor.point) },
     };
   }
+}
+
+function readEscape(cursor: Cursor, state: ParseState) {
+  if (state.buffer == null || state.buffer.type !== "text") {
+    throw new Error("Buffer not set to text in escape mode");
+  }
   while (!cursor.done()) {
-    const buffer = state.buffer as TextNode;
-    buffer.value += cursor.consumeUntil("|");
-    buffer.position.end = clone(cursor.point);
+    state.buffer.value += cursor.consumeUntil("|");
+    state.buffer.position.end = clone(cursor.point);
     const escape1 = cursor.consumeWhile("|");
     if (escape1.length >= state.escape.length) {
       state.escape = "";
       const group = state.scope.get("current");
       state.scope.delete("current");
+      group.children.push(state.buffer);
       state.buffer = state.scope.get("tag");
-      group.children.push(buffer);
       group.position.end = clone(cursor.point);
       break;
     } else {
-      buffer.value += escape1;
-      buffer.position.end = clone(cursor.point);
+      state.buffer.value += escape1;
+      state.buffer.position.end = clone(cursor.point);
     }
   }
 }
@@ -243,10 +247,9 @@ function readText(cursor: Cursor, state: ParseState) {
   if (state.buffer != null && state.buffer.type === "tag") {
     flushBuffer(state);
   }
-  let value;
+  const start = clone(cursor.point);
+  const value = cursor.next();
   if (state.buffer == null) {
-    const start = clone(cursor.point);
-    value = cursor.next();
     const end = clone(cursor.point);
     state.buffer = {
       type: "text",
@@ -255,7 +258,6 @@ function readText(cursor: Cursor, state: ParseState) {
     };
   } else {
     const buffer = state.buffer as TextNode;
-    value = cursor.next();
     buffer.value += value;
     const end = clone(cursor.point);
     buffer.position.end = end;
@@ -273,6 +275,10 @@ export function parse(
   const cursor = new Cursor(input, state.point);
   options = Object.assign({}, parseDefaultOptions, options);
   while (!cursor.done()) {
+    if (state.escape) {
+      readEscape(cursor, state);
+      continue;
+    }
     const ch = cursor.peek() as string;
     switch (ch) {
       case "\\": {
@@ -288,7 +294,7 @@ export function parse(
         break;
       }
       case "|": {
-        readEscape(cursor, state);
+        readEscapeStart(cursor, state);
         break;
       }
       case "\r":
