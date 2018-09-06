@@ -3,6 +3,7 @@ import { parse } from "./parser";
 import {
   AbstractInterpreter,
   BlockNode,
+  GroupNode,
   LineNode,
   OutputBuilder,
   PartialRule,
@@ -12,10 +13,6 @@ import {
   TagNode,
   LiteralNode,
 } from "./types";
-// NOTE: necessary b/c of eslint false positive
-// Fixed here: github.com/nzakas/eslint-plugin-typescript/pull/153
-/* eslint-disable-next-line no-unused-vars */
-import { GroupNode } from "./types";
 import Scope from "./scope";
 
 const START_TYPES: RuleType[] = ["begin", "describe", "list"];
