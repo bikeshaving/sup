@@ -1,6 +1,8 @@
 import { cloneDeep, cloneDeepWith } from "lodash";
 
-export default class Scope<T extends Record<string, any>> {
+export default class Scope<
+  T extends Record<string, any> = Record<string, any>
+> {
   constructor(
     /* eslint-disable-next-line no-unused-vars */
     protected data: T,
@@ -16,6 +18,10 @@ export default class Scope<T extends Record<string, any>> {
       }
       current = current.parent;
     } while (current != null);
+  }
+
+  public delete(key: string): void {
+    delete this.data[key];
   }
 
   public toObject(): T {
@@ -35,7 +41,7 @@ export default class Scope<T extends Record<string, any>> {
       result.push(cloneDeep(current.data));
       current = current.parent;
     } while (current != null);
-    return result;
+    return result.reverse();
   }
 
   // TODO: fix eslint-plugin-typescript false positive for overloads
@@ -67,7 +73,9 @@ export default class Scope<T extends Record<string, any>> {
     }
   }
 
-  public createChildScope(dataOrFn: T | ((T) => Partial<T>)): ChildScope<T> {
+  public createChildScope(
+    dataOrFn: Partial<T> | ((T) => Partial<T>),
+  ): ChildScope<T> {
     const data =
       typeof dataOrFn === "function" ? dataOrFn(this.toObject()) : dataOrFn;
     return new Scope(data, this) as ChildScope<T>;
