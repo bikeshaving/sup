@@ -79,6 +79,7 @@ function readTag(cursor: Cursor, state: ParseState) {
   flushBuffer(state);
   const start = clone(cursor.point);
   cursor.next();
+  // TODO: handle input ending in the middle of a name
   let name = cursor.consumeWhile(nameRegExp);
   let escape = false;
   if (!name) {
@@ -160,6 +161,7 @@ function readGroupEnd(cursor: Cursor, state: ParseState) {
 function readEscapeStart(cursor: Cursor, state: ParseState) {
   state.midline = true;
   const start = clone(cursor.point);
+  // TODO: handle input ending in the middle of an escape fence
   const escape = cursor.consumeWhile("|");
   if (state.buffer == null || state.buffer.type === "text") {
     flushBuffer(state);
@@ -199,6 +201,7 @@ function readEscape(cursor: Cursor, state: ParseState) {
   while (!cursor.done()) {
     state.buffer.value += cursor.consumeUntil("|");
     state.buffer.position.end = clone(cursor.point);
+    // TODO: handle input ending in the middle of an escape fence
     const escape1 = cursor.consumeWhile("|");
     if (escape1.length >= state.escape.length) {
       state.escape = "";
