@@ -217,7 +217,7 @@ function readNewline(cursor: Cursor, state: ParseState) {
   flushBuffer(state);
   while (state.scope.parent != null) {
     state.scope.get("current").position.end = clone(cursor.point);
-    const tag = state.scope.get("tag");
+    const tag = state.scope.get("tag") as TagNode;
     state.scope = state.scope.parent;
     state.scope.get("current").children.push(tag);
   }

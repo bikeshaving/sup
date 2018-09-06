@@ -1,8 +1,6 @@
 import { cloneDeep, cloneDeepWith } from "lodash";
 
-export default class Scope<
-  T extends Record<string, any> = Record<string, any>
-> {
+export default class Scope<T extends Record<string, any>> {
   constructor(
     /* eslint-disable-next-line no-unused-vars */
     protected data: T,
@@ -10,14 +8,15 @@ export default class Scope<
     public readonly parent?: Scope<T> | undefined,
   ) {}
 
-  public get(key: string) {
+  public get<K extends string>(key: K): T[K] {
     let current: Scope<T> | undefined = this;
-    do {
+    while (current.parent) {
       if (key in current.data) {
         return current.data[key];
       }
       current = current.parent;
-    } while (current != null);
+    }
+    return current.data[key];
   }
 
   public delete(key: string): void {
