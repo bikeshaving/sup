@@ -1,4 +1,4 @@
-import { clone, cloneDeep, last } from "lodash";
+import { clone, cloneDeep } from "lodash";
 import {
   BlockNode,
   ErrorNode,
@@ -11,14 +11,18 @@ import {
   TextNode,
 } from "./types";
 import Cursor from "./cursor";
-// import Scope from "./scope";
+import Scope from "./scope";
+
+interface ParseScopeData {
+  tag?: TagNode;
+  current: LineNode | GroupNode;
+}
 
 interface ParseState {
   buffer?: TagNode | TextNode;
   root: BlockNode;
   point: Point;
-  tagStack: TagNode[];
-  parentStack: (LineNode | GroupNode)[];
+  scope: Scope<ParseScopeData>;
   errors: ParseError[];
   escape: string;
   midline: boolean;
@@ -54,8 +58,7 @@ const initialState: ParseState = {
   buffer: undefined,
   point: cloneDeep(initialPoint),
   root: cloneDeep(initialRoot),
-  tagStack: [],
-  parentStack: [cloneDeep(initialLine)],
+  scope: new Scope({ current: cloneDeep(initialLine) }),
   errors: [],
   escape: "",
   midline: false,
@@ -63,7 +66,10 @@ const initialState: ParseState = {
 
 function flushBuffer(state) {
   if (state.buffer != null) {
-    last(state.parentStack).children.push(state.buffer);
+    state.scope.get("current").children.push(state.buffer);
+    if (state.buffer.type === "tag" && state.scope.parent != null) {
+      state.scope = state.scope.parent;
+    }
     state.buffer = undefined;
   }
 }
@@ -91,11 +97,12 @@ function readTag(cursor: Cursor, state: ParseState) {
   }
   state.buffer = tag;
   if (!state.midline) {
-    const line = state.parentStack[0] as LineNode;
+    const line = state.scope.get("current") as LineNode;
     line.name = name;
     line.tag = tag;
   }
   state.midline = true;
+  state.scope = state.scope.createChildScope({ tag });
 }
 
 function readGroupStart(cursor: Cursor, state: ParseState) {
@@ -109,7 +116,7 @@ function readGroupStart(cursor: Cursor, state: ParseState) {
       value,
       position: { start, end: clone(cursor.point) },
     };
-    last(state.parentStack).children.push(error);
+    state.scope.get("current").children.push(error);
     state.errors.push({
       message: 'Unexpected "{"',
       position: { start, end: clone(cursor.point) },
@@ -122,8 +129,7 @@ function readGroupStart(cursor: Cursor, state: ParseState) {
       data: {},
     };
     state.buffer.children.push(group);
-    state.tagStack.push(state.buffer);
-    state.parentStack.push(group);
+    state.scope.set("current", group);
     state.buffer = undefined;
   }
 }
@@ -133,17 +139,17 @@ function readGroupEnd(cursor: Cursor, state: ParseState) {
   const start = clone(cursor.point);
   const value = cursor.next();
   flushBuffer(state);
-  if (state.tagStack.length) {
-    state.buffer = state.tagStack.pop();
-    const parent = state.parentStack.pop() as GroupNode;
-    parent.position.end = clone(cursor.point);
+  if (state.scope.get("tag") != null) {
+    state.scope.get("current").position.end = clone(cursor.point);
+    state.scope.delete("current");
+    state.buffer = state.scope.get("tag");
   } else {
     const error: ErrorNode = {
       type: "error",
       value,
       position: { start, end: clone(cursor.point) },
     };
-    last(state.parentStack).children.push(error);
+    state.scope.get("current").children.push(error);
     state.errors.push({
       message: 'Unexpected "}"',
       position: { start, end: clone(cursor.point) },
@@ -162,7 +168,7 @@ function readEscape(cursor: Cursor, state: ParseState) {
       value: escape,
       position: { start, end: clone(cursor.point) },
     };
-    last(state.parentStack).children.push(error);
+    state.scope.get("current").children.push(error);
     state.errors.push({
       message: `Unexpected "${escape}"`,
       position: { start, end: clone(cursor.point) },
@@ -178,25 +184,25 @@ function readEscape(cursor: Cursor, state: ParseState) {
       data: {},
     };
     state.buffer.children.push(group);
-    state.tagStack.push(state.buffer);
-    state.parentStack.push(group);
+    state.scope.set("current", group);
+    state.buffer = {
+      type: "text",
+      value: "",
+      position: { start: clone(cursor.point), end: clone(cursor.point) },
+    };
   }
-  const buffer: TextNode = {
-    type: "text",
-    value: "",
-    position: { start: clone(cursor.point), end: clone(cursor.point) },
-  };
-  state.buffer = buffer;
   while (!cursor.done()) {
+    const buffer = state.buffer as TextNode;
     buffer.value += cursor.consumeUntil("|");
     buffer.position.end = clone(cursor.point);
     const escape1 = cursor.consumeWhile("|");
     if (escape1.length >= state.escape.length) {
       state.escape = "";
-      const parent = state.parentStack.pop() as GroupNode;
-      parent.children.push(buffer);
-      parent.position.end = clone(cursor.point);
-      state.buffer = state.tagStack.pop();
+      const group = state.scope.get("current");
+      state.scope.delete("current");
+      state.buffer = state.scope.get("tag");
+      group.children.push(buffer);
+      group.position.end = clone(cursor.point);
       break;
     } else {
       buffer.value += escape1;
@@ -208,17 +214,14 @@ function readEscape(cursor: Cursor, state: ParseState) {
 function readNewline(cursor: Cursor, state: ParseState) {
   const start = clone(cursor.point);
   let value = cursor.next();
-  while (state.tagStack.length) {
-    flushBuffer(state);
-    const parent = state.parentStack.pop() as GroupNode;
-    parent.position.end = clone(cursor.point);
-    state.buffer = state.tagStack.pop();
+  flushBuffer(state);
+  while (state.scope.parent != null) {
+    state.scope.get("current").position.end = clone(cursor.point);
+    const tag = state.scope.get("tag");
+    state.scope = state.scope.parent;
+    state.scope.get("current").children.push(tag);
   }
-  const line = state.parentStack.pop() as LineNode;
-  if (state.buffer != null) {
-    line.children.push(state.buffer);
-    state.buffer = undefined;
-  }
+  const line = state.scope.get("current") as LineNode;
   if (value === "\r" && cursor.peek() === "\n") {
     value += cursor.next();
   }
@@ -232,7 +235,7 @@ function readNewline(cursor: Cursor, state: ParseState) {
   const line1 = cloneDeep(initialLine);
   line1.position.start = clone(cursor.point);
   line1.position.end = clone(cursor.point);
-  state.parentStack.push(line1);
+  state.scope.set("current", line1);
   state.midline = false;
 }
 
@@ -253,8 +256,8 @@ function readText(cursor: Cursor, state: ParseState) {
   } else {
     const buffer = state.buffer as TextNode;
     value = cursor.next();
-    const end = clone(cursor.point);
     buffer.value += value;
+    const end = clone(cursor.point);
     buffer.position.end = end;
   }
   state.midline = state.midline || !!value.trim();
@@ -300,7 +303,7 @@ export function parse(
     }
   }
   if (options.eof) {
-    const line = state.parentStack.pop() as LineNode;
+    const line = state.scope.get("current") as LineNode;
     if (state.buffer) {
       line.children.push(state.buffer);
       line.position.end = clone(cursor.point);
