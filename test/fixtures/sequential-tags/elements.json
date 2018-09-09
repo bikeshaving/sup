@@ -1,0 +1,27 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          "a"
+        ]
+      },
+      " ",
+      {
+        "type": "em",
+        "children": [
+          "b"
+        ]
+      },
+      " ",
+      {
+        "type": "strike",
+        "children": [
+          "c"
+        ]
+      }
+    ]
+  }
+]
