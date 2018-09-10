@@ -163,11 +163,11 @@ function readGroupStart(cursor: Cursor, state: ParseState): void {
 }
 
 function readGroupEnd(cursor: Cursor, state: ParseState): void {
+  state.midline = true;
   if (state.scope.get("type") === "tag") {
     state.scope = state.scope.parent as Scope<ParseScope>;
     // TODO: call rule for tag and append to output
   }
-  state.midline = true;
   const start = clone(cursor.point);
   const value = cursor.next();
   if (state.scope.get("type") === "group") {
