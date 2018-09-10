@@ -6,26 +6,36 @@ import {
   LineNode,
   Node,
   ParseError,
-  ParseResult,
   Point,
   TagNode,
 } from "./types";
 import Cursor from "./cursor";
 import Scope from "./scope";
 
-interface ParseScope {
+export interface ParseScope {
   path: number[];
   type: Node["type"];
 }
 
-interface ParseState {
+export interface PartialParse {
+  type: "tag" | "escape";
+  start: Point;
+  value: string;
+}
+
+export interface ParseState {
   root: BlockNode;
   point: Point;
   scope: Scope<ParseScope>;
   errors: ParseError[];
+  partial?: PartialParse;
   escape: string;
   sol: boolean;
   midline: boolean;
+}
+
+export interface ParseOptions {
+  eof: boolean;
 }
 
 const initialPoint: Point = {
@@ -65,6 +75,7 @@ const initialState: ParseState = {
   escape: "",
   sol: true,
   midline: false,
+  partial: undefined,
 };
 
 function getNode(root: BlockNode, path: number[]): Node {
@@ -92,16 +103,29 @@ function startLine(cursor: Cursor, state: ParseState): void {
 
 const nameRegExp = /([^\s\\{}|]+)/g;
 function readTag(cursor: Cursor, state: ParseState): void {
-  if (state.scope.get("type") === "tag") {
-    state.scope = state.scope.parent as Scope<ParseScope>;
-    // TODO: call rule for tag and append to output
+  let start = clone(cursor.point);
+  let name = "";
+  if (state.partial) {
+    start = state.partial.start;
+    name = state.partial.value;
+    state.partial = undefined;
+  } else {
+    if (state.scope.get("type") === "tag") {
+      state.scope = state.scope.parent as Scope<ParseScope>;
+      // TODO: call rule for tag and append to output
+    }
+    cursor.next();
   }
-  const start = clone(cursor.point);
-  cursor.next();
-  // TODO: handle input ending in the middle of a name
-  let name = cursor.consumeWhile(nameRegExp);
+  name += cursor.consumeWhile(nameRegExp);
+  if (cursor.done()) {
+    state.partial = {
+      type: "tag",
+      start,
+      value: name,
+    };
+    return;
+  }
   const escape = !name;
-  // TODO: guard against end of input throwing exception
   name = name || cursor.next();
   const end = clone(cursor.point);
   const tag: TagNode = {
@@ -193,9 +217,22 @@ function readGroupEnd(cursor: Cursor, state: ParseState): void {
 
 function readEscapeStart(cursor: Cursor, state: ParseState): void {
   state.midline = true;
-  const start = clone(cursor.point);
-  // TODO: handle input ending in the middle of an escape fence
-  const escape = cursor.consumeWhile("|");
+  let start = clone(cursor.point);
+  let escape = "";
+  if (state.partial) {
+    start = state.partial.start;
+    escape = state.partial.value;
+    state.partial = undefined;
+  }
+  escape += cursor.consumeWhile("|");
+  if (cursor.done()) {
+    state.partial = {
+      type: "escape",
+      start,
+      value: escape,
+    };
+    return;
+  }
   if (state.scope.get("type") === "tag") {
     state.escape = escape;
     const group: GroupNode = {
@@ -243,11 +280,22 @@ function readEscape(cursor: Cursor, state: ParseState): void {
   if (!buffer || buffer.type !== "text") {
     throw new Error("In escape mode but buffer is not text");
   }
+  let escape1 = "";
+  if (state.partial) {
+    escape1 = state.partial.value;
+    state.partial = undefined;
+  }
   while (!cursor.done()) {
-    buffer.value += cursor.consumeUntil("|");
-    buffer.position.end = clone(cursor.point);
-    // TODO: handle input ending in the middle of an escape fence
-    const escape1 = cursor.consumeWhile("|");
+    escape1 += cursor.consumeWhile("|");
+    if (cursor.done()) {
+      state.partial = {
+        type: "escape",
+        // NOTE: unused but included for typechecking
+        start: clone(cursor.point),
+        value: escape1,
+      };
+      break;
+    }
     if (escape1.length >= state.escape.length) {
       state.escape = "";
       group.position.end = clone(cursor.point);
@@ -257,6 +305,9 @@ function readEscape(cursor: Cursor, state: ParseState): void {
       buffer.value += escape1;
       buffer.position.end = clone(cursor.point);
     }
+    buffer.value += cursor.consumeUntil("|");
+    buffer.position.end = clone(cursor.point);
+    escape1 = "";
   }
 }
 
@@ -321,15 +372,31 @@ function readText(cursor: Cursor, state: ParseState): void {
   state.midline = state.midline || !!value.trim();
 }
 
-const parseDefaultOptions = { eof: true };
+const parseDefaultOptions: ParseOptions = { eof: true };
 export function parse(
   input: string,
   state: ParseState = initialState,
-  options?,
-): ParseResult {
+  options?: Partial<ParseOptions>,
+): ParseState {
   state = cloneDeep(state);
   const cursor = new Cursor(input, state.point);
-  options = Object.assign({}, parseDefaultOptions, options);
+  options = Object.assign({}, parseDefaultOptions, options) as ParseOptions;
+  if (state.partial) {
+    switch (state.partial.type) {
+      case "tag": {
+        readTag(cursor, state);
+        break;
+      }
+      case "escape": {
+        if (state.escape) {
+          readEscape(cursor, state);
+        } else {
+          readEscapeStart(cursor, state);
+        }
+        break;
+      }
+    }
+  }
   while (!cursor.done()) {
     if (state.escape) {
       readEscape(cursor, state);
@@ -371,7 +438,7 @@ export function parse(
       if (state.scope.get("type") !== "tag") {
         const current = getNode(state.root, state.scope.get("path"));
         current.position.end = clone(cursor.point);
-      } else {
+        // } else {
         // TODO: call rule for tag and append to output
       }
       state.scope = state.scope.parent;

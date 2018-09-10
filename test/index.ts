@@ -2,13 +2,16 @@
 import * as fs from "fs";
 import * as path from "path";
 import { expect } from "chai";
+import * as testcheck from "mocha-testcheck";
+import { check, gen } from "mocha-testcheck";
+testcheck.install();
+
 import { Interpreter, parse } from "../src/index";
 import * as baseExt from "../src/rules/base";
 import * as errorsExt from "../src/rules/errors";
 import * as htmlExt from "../src/rules/html";
 import * as elementsExt from "../src/rules/elements";
 import * as metadataExt from "../src/rules/metadata";
-
 function checkOrCreateFixture(
   dirname,
   filename,
@@ -48,10 +51,23 @@ function checkOrCreateFixture(
 }
 
 describe("sup", () => {
+  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
   it("should parse the README without throwing", () => {
-    const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
     expect(() => parse(sup)).to.not.throw();
   });
+
+  check.it(
+    "two partial parses should produce the same result as a single parse",
+    gen.intWithin(0, sup.length - 1),
+    (i) => {
+      const a = sup.slice(0, i);
+      const partial = parse(a, undefined, { eof: false });
+      const b = sup.slice(i);
+      const result = parse(b, partial);
+      const result1 = parse(sup);
+      expect(result.root).to.deep.equal(result1.root);
+    },
+  );
 
   describe("interpreter", () => {
     describe("fixtures", () => {
