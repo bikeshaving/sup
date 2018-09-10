@@ -331,11 +331,11 @@ export function parse(
   const cursor = new Cursor(input, state.point);
   options = Object.assign({}, parseDefaultOptions, options);
   while (!cursor.done()) {
-    if (state.sol) {
-      startLine(cursor, state);
-    } else if (state.escape) {
+    if (state.escape) {
       readEscape(cursor, state);
       continue;
+    } else if (state.sol) {
+      startLine(cursor, state);
     }
     const ch = cursor.peek() as string;
     switch (ch) {
