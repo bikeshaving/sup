@@ -1,8 +1,8 @@
-\list steps
+\begin steps
   \- Item 1
   \- Item 2
   \- Item 3
-  \list points
+  \begin points
     \- Sub-item 1
     \- Sub-item 2
   \end

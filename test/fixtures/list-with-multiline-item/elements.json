@@ -1,0 +1,37 @@
+[
+  {
+    "type": "points",
+    "children": [
+      {
+        "type": "__item__",
+        "children": [
+          {
+            "type": "__line__",
+            "children": [
+              "hi"
+            ]
+          },
+          {
+            "type": "__line__",
+            "children": [
+              "this is a ",
+              {
+                "type": "strong",
+                "children": [
+                  "loose"
+                ]
+              },
+              " list"
+            ]
+          },
+          {
+            "type": "__line__",
+            "children": [
+              "this is okay"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

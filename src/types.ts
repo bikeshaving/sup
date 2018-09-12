@@ -105,14 +105,13 @@ export type RuleType =
   | "multiline"
   | "revision"
   | "begin"
-  | "describe"
-  | "list"
   | "end"
   | "main";
 
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
   type?: RuleType;
+  dataType?: "object" | "array";
   name?: string;
   aliases?: string[];
   outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
@@ -123,7 +122,8 @@ export interface PartialRule {
 export interface Rule {
   interpreter: AbstractInterpreter;
   type: RuleType;
-  // default rule doesn’t have a name
+  dataType?: "object" | "array";
+  // TODO: fix types b/c default rule doesn’t have a name
   name?: string;
   aliases: string[];
   outputs: Record<string, OutputBuilder<any, any>>;

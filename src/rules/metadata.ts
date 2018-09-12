@@ -5,9 +5,11 @@ export const initial = { metadata: {} };
 
 export function prepareMetadata(metadata) {
   return cloneDeepWith(metadata, (value) => {
-    if (typeof value === "string") {
+    if (value == null) {
+      return value;
+    } else if (typeof value === "string") {
       return value.trim();
-    } else if (value.__start__ === "list") {
+    } else if (value.__start__ === "array") {
       let list: any[] = [];
       if (value[0] && value[0][1]) {
         let current = {};

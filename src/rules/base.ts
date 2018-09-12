@@ -5,25 +5,6 @@ const beginRule: PartialRule = {
   name: "begin",
 };
 
-const describeRule: PartialRule = {
-  type: "describe",
-  name: "describe",
-};
-
-const multilineItemRule: PartialRule = {
-  type: "multiline",
-  name: "-",
-  consume(that) {
-    return !(that && that === this);
-  },
-};
-
-const listRule: PartialRule = {
-  type: "list",
-  name: "list",
-  childRules: [multilineItemRule],
-};
-
 const endRule: PartialRule = {
   type: "end",
   name: "end",
@@ -99,14 +80,24 @@ const captionRule: PartialRule = {
   name: "caption",
 };
 
+const multilineItemRule: PartialRule = {
+  type: "multiline",
+  name: "-",
+  consume(that) {
+    return !(that && that === this);
+  },
+};
+
 const stepsRule: PartialRule = {
   type: "multiline",
   name: "steps",
+  childRules: [multilineItemRule],
 };
 
 const pointsRule: PartialRule = {
   type: "multiline",
   name: "points",
+  childRules: [multilineItemRule],
 };
 
 const blockquoteRule: PartialRule = {
@@ -135,8 +126,6 @@ export const escapeRules = [
 
 export const rules = [
   beginRule,
-  describeRule,
-  listRule,
   endRule,
   documentRule,
   h1Rule,

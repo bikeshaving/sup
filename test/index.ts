@@ -12,6 +12,55 @@ import * as errorsExt from "../src/rules/errors";
 import * as htmlExt from "../src/rules/html";
 import * as elementsExt from "../src/rules/elements";
 import * as metadataExt from "../src/rules/metadata";
+
+const metadataTestExt = {
+  rules: [
+    {
+      type: "line",
+      name: "title",
+    },
+    {
+      type: "multiline",
+      name: "author",
+      dataType: "object",
+      childRules: [
+        {
+          type: "line",
+          name: "name",
+        },
+        {
+          type: "line",
+          name: "email",
+        },
+      ],
+    },
+    {
+      type: "multiline",
+      name: "description",
+    },
+    {
+      type: "multiline",
+      name: "tags",
+      dataType: "array",
+    },
+    {
+      type: "multiline",
+      name: "images",
+      dataType: "array",
+      childRules: [
+        {
+          type: "line",
+          name: "name",
+        },
+        {
+          type: "line",
+          name: "url",
+        },
+      ],
+    },
+  ],
+};
+
 function checkOrCreateFixture(
   dirname,
   filename,
@@ -71,6 +120,14 @@ describe("sup", () => {
 
   describe("interpreter", () => {
     describe("fixtures", () => {
+      const interpreter = new Interpreter([
+        baseExt,
+        errorsExt,
+        htmlExt,
+        elementsExt,
+        metadataExt,
+        metadataTestExt,
+      ]);
       const fixtureDirname = path.join(__dirname, "fixtures");
       checkOrCreateFixture(fixtureDirname, "tokens.json", (input, output) => {
         const output1 = parse(input).root;
@@ -81,7 +138,6 @@ describe("sup", () => {
       });
 
       checkOrCreateFixture(fixtureDirname, "text.txt", (input, output) => {
-        const interpreter = new Interpreter([baseExt]);
         const output1 = interpreter.interpret(input).text;
         if (output != null) {
           expect(output1).to.equal(output);
@@ -90,7 +146,6 @@ describe("sup", () => {
       });
 
       checkOrCreateFixture(fixtureDirname, "errors.json", (input, output) => {
-        const interpreter = new Interpreter([baseExt, errorsExt]);
         const output1 = interpreter.interpret(input).errors;
         if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
@@ -99,7 +154,6 @@ describe("sup", () => {
       });
 
       checkOrCreateFixture(fixtureDirname, "html.html", (input, output) => {
-        const interpreter = new Interpreter([baseExt, htmlExt]);
         const output1 = interpreter.interpret(input).html;
         if (output != null) {
           expect(output1).to.equal(output);
@@ -108,7 +162,6 @@ describe("sup", () => {
       });
 
       checkOrCreateFixture(fixtureDirname, "elements.json", (input, output) => {
-        const interpreter = new Interpreter([baseExt, elementsExt]);
         const output1 = interpreter.interpret(input).elements;
         if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
@@ -121,13 +174,13 @@ describe("sup", () => {
         metadataDirname,
         "metadata.json",
         (input, output) => {
-          const interpreter = new Interpreter([baseExt, metadataExt]);
           const output1 = interpreter.interpret(input).metadata;
           if (output != null) {
             expect(output1).to.deep.equal(JSON.parse(output));
           }
           return JSON.stringify(output1, null, 2) + "\n";
         },
+        fixtureDirname,
       );
     });
   });

@@ -1,5 +1,5 @@
 \title Sup with Metadata
-\describe author
+\begin author
   \name Brian Kim
   \email brian@example.com
 \end
@@ -7,7 +7,7 @@
   This is a description.
   This description has multiple lines.
 \end
-\list tags
+\begin tags
   metadata
   frontmatter
   revolutionary

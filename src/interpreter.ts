@@ -8,14 +8,11 @@ import {
   OutputBuilder,
   PartialRule,
   Rule,
-  RuleType,
   RuleState,
   TagNode,
   LiteralNode,
 } from "./types";
 import Scope from "./scope";
-
-const START_TYPES: RuleType[] = ["begin", "describe", "list"];
 
 const noopBuilder: OutputBuilder<undefined, undefined> = {
   text: () => undefined,
@@ -80,7 +77,7 @@ export default class Interpreter implements AbstractInterpreter {
     // TODO: this type not detected by eslint
     /* eslint-disable-next-line no-unused-vars */
     consume(this: Rule) {
-      return START_TYPES.includes(this.type);
+      return this.type === "begin";
     },
     outputs: {
       text: textBuilder,
@@ -158,14 +155,21 @@ export default class Interpreter implements AbstractInterpreter {
         partialRule.outputs && partialRule.outputs[key],
       ),
     );
-    if (partialRule.childRules != null) {
-      rule.childRules = partialRule.childRules.map((childRule) => {
+
+    const names = new Set(
+      partialRule.childRules
+        ? partialRule.childRules.map((rule) => rule.name)
+        : [],
+    );
+    rule.childRules = rule.childRules
+      .filter((rule) => !names.has(rule.name))
+      .concat((partialRule.childRules || []) as Rule[])
+      .map((childRule) => {
         return this.completeRule(
           childRule,
           partialRule.name != null ? [...path, partialRule.name] : path,
         );
       });
-    }
     return merge(rule, omit(partialRule, ["outputs", "childRules"]));
   }
 
@@ -282,13 +286,8 @@ export default class Interpreter implements AbstractInterpreter {
     scope: Scope<RuleState>,
   ): [Record<string, any>, LineNode[]] {
     const childScope = scope.createChildScope((state) => ({
-      startType: START_TYPES.includes(rule.type) ? rule.type : undefined,
-      data: mapValues(this.initial, () => {
-        const data: any = rule.type === "list" ? [] : {};
-        data.__start__ = rule.type;
-        return data;
-      }),
       path: rule.name ? [...state.path, rule.name] : state.path,
+      data: undefined,
     }));
     line = {
       ...line,
@@ -300,12 +299,12 @@ export default class Interpreter implements AbstractInterpreter {
       let revised: LineNode;
       [revised, ...lines] = lines;
       lines1 = [revised, line];
-    } else if (!START_TYPES.includes(rule.type) && rule.type !== "end") {
+    } else if (rule.type !== "begin" && rule.type !== "end") {
       lines1 = [line];
     }
     const consume = rule.consume.bind(rule);
     let blockName = line.name;
-    if (START_TYPES.includes(rule.type)) {
+    if (rule.type === "begin") {
       blockName = this.getStartName(line);
       const rule1 = blockName
         ? this.getRule(blockName, childScope.get("path"))
@@ -315,6 +314,25 @@ export default class Interpreter implements AbstractInterpreter {
       }
       rule = rule1 || this.defaultRule;
     }
+    childScope.set(
+      "data",
+      mapValues(this.initial, () => {
+        let data: any;
+        if (rule.dataType != null) {
+          if (rule.dataType === "array") {
+            data = [];
+          } else if (rule.dataType === "object") {
+            data = {};
+          } else {
+            throw new Error(
+              `Unexpected datatype on rule "${rule.name}" of ${rule.dataType}`,
+            );
+          }
+          data.__start__ = rule.dataType;
+        }
+        return data;
+      }),
+    );
     let prevLine: LineNode | undefined;
     let consumeResult: any;
     let startCount = 0;
@@ -354,7 +372,7 @@ export default class Interpreter implements AbstractInterpreter {
         nextLine = { ...nextLine, data: nextData, wrapped: true };
       }
       if (nextRule) {
-        if (START_TYPES.includes(nextRule.type)) {
+        if (nextRule.type === "begin") {
           startCount += 1;
         } else if (nextRule.type === "end") {
           startCount = Math.max(0, startCount - 1);
@@ -398,9 +416,7 @@ export default class Interpreter implements AbstractInterpreter {
         return builder.block.call(rule, block, state);
       }),
     );
-    localData = ["describe", "list"].includes(childScope.get("startType"))
-      ? localData
-      : data;
+    localData = rule.dataType ? localData : data;
     scope.set({
       truncate:
         rule.type === "main" && !state.truncate
@@ -421,8 +437,8 @@ export default class Interpreter implements AbstractInterpreter {
   ): Record<string, any> {
     const childScope = scope.createChildScope((state) => ({
       midline: false,
+      data: undefined,
       localData: undefined,
-      startType: undefined,
       path: rule.name ? [...state.path, rule.name] : state.path,
     }));
     if (!line.wrapped) {
@@ -440,11 +456,7 @@ export default class Interpreter implements AbstractInterpreter {
         return builder.line.call(rule, line, state);
       }),
     );
-    if (
-      !START_TYPES.includes(rule.type) &&
-      rule.type !== "end" &&
-      !line.wrapped
-    ) {
+    if (rule.type !== "begin" && rule.type !== "end" && !line.wrapped) {
       scope.set({
         data: this.updateData(line.name, state.data, data),
       });
@@ -549,7 +561,7 @@ export default class Interpreter implements AbstractInterpreter {
         const output1: any = [...output, pair];
         output1.__start__ = (output as any).__start__;
         return output1;
-      } else if (!name) {
+      } else if (output == null || !name) {
         return output;
       }
       return {
