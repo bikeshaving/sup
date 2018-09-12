@@ -9,7 +9,7 @@ export function prepareMetadata(metadata) {
       return value;
     } else if (typeof value === "string") {
       return value.trim();
-    } else if (value.__start__ === "array") {
+    } else if (value.__type__ === "array") {
       let list: any[] = [];
       if (value[0] && value[0][1]) {
         let current = {};
@@ -29,9 +29,9 @@ export function prepareMetadata(metadata) {
         list = value.map((pair) => pair[0]);
       }
       return prepareMetadata(list);
-    } else if (value.__start__) {
+    } else if (value.__type__) {
       /* eslint-disable-next-line no-unused-vars */
-      const { __start__, ...value1 } = value;
+      const { __type__, ...value1 } = value;
       return prepareMetadata(value1);
     }
   });

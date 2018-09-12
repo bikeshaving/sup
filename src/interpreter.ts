@@ -328,7 +328,7 @@ export default class Interpreter implements AbstractInterpreter {
               `Unexpected datatype on rule "${rule.name}" of ${rule.dataType}`,
             );
           }
-          data.__start__ = rule.dataType;
+          data.__type__ = rule.dataType;
         }
         return data;
       }),
@@ -559,7 +559,7 @@ export default class Interpreter implements AbstractInterpreter {
       if (Array.isArray(output)) {
         const pair = name ? [localData[key], name] : [localData[key]];
         const output1: any = [...output, pair];
-        output1.__start__ = (output as any).__start__;
+        output1.__type__ = (output as any).__type__;
         return output1;
       } else if (output == null || !name) {
         return output;
