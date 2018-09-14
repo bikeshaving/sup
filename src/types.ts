@@ -72,13 +72,17 @@ export interface ParseError {
   position: Position;
 }
 
-export interface ParseResult extends Record<string, any> {
-  errors: ParseError[];
-  root: BlockNode;
-}
-
 export interface RuleState extends Record<string, any> {
   path: string[];
+}
+
+export interface OutputBuilder<T, U> {
+  truncate?: "beforeMain" | "afterMain" | "aroundMain";
+  text(this: Rule, node: LiteralNode, state: RuleState): U;
+  tag(this: Rule, node: TagNode, state: RuleState): U;
+  line(this: Rule, node: LineNode | BlockNode, state: RuleState): U;
+  block(this: Rule, node: BlockNode, state: RuleState): U;
+  join(this: Rule, output1: T, output2: U): T;
 }
 
 export interface AbstractInterpreter {
@@ -87,15 +91,6 @@ export interface AbstractInterpreter {
   rootRule: Rule;
   getRule(name: string, path: string[]): Rule | undefined;
   interpret(text: string, state?: RuleState): Record<string, any>;
-}
-
-export interface OutputBuilder<T, U> {
-  truncate?: "beforeMain" | "afterMain" | "aroundMain";
-  text(this: Rule, node: LiteralNode, state: RuleState): U;
-  tag(this: Rule, node: TagNode, state: RuleState): U;
-  line(this: Rule, node: LineNode, state: RuleState): U;
-  block(this: Rule, node: BlockNode, state: RuleState): U;
-  join(this: Rule, output1: T, output2: U): T;
 }
 
 export type RuleType =
@@ -129,4 +124,31 @@ export interface Rule {
   outputs: Record<string, OutputBuilder<any, any>>;
   childRules: Rule[];
   consume(that: Rule | undefined, prev: any): any;
+}
+
+export interface ParseScope {
+  path: number[];
+  type: Node["type"];
+}
+
+export interface PartialParse {
+  type: "tag" | "escape";
+  start: Point;
+  value: string;
+}
+
+export interface ParseState {
+  point: Point;
+  root: BlockNode;
+  errors: ParseError[];
+  partial?: PartialParse;
+  lineTagPath?: number[];
+  escape: string;
+  sol: boolean;
+  midline: boolean;
+  scope: Scope<ParseScope>;
+}
+
+export interface ParseOptions {
+  eof: boolean;
 }
