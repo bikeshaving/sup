@@ -1,6 +1,6 @@
 import { cloneDeep, cloneDeepWith } from "lodash";
 
-export default class Scope<T extends Record<string, any>> {
+export default class Scope<T extends object> {
   constructor(
     /* eslint-disable-next-line no-unused-vars */
     protected data: T,
@@ -8,7 +8,7 @@ export default class Scope<T extends Record<string, any>> {
     public readonly parent?: Scope<T> | undefined,
   ) {}
 
-  public get<K extends string>(key: K): T[K] {
+  public get<K extends keyof T>(key: K): T[K] {
     let current: Scope<T> | undefined = this;
     while (current.parent) {
       if (key in current.data) {
@@ -46,7 +46,7 @@ export default class Scope<T extends Record<string, any>> {
   // TODO: fix eslint-plugin-typescript false positive for overloads
   set(data: Partial<T>): void;
   /* eslint-disable-next-line no-dupe-class-members */
-  set<K extends string>(key: K, value: T[K]): void;
+  set<K extends keyof T>(key: K, value: T[K]): void;
   /* eslint-disable-next-line no-dupe-class-members */
   public set(...args): void {
     if (args.length === 1) {
@@ -60,7 +60,7 @@ export default class Scope<T extends Record<string, any>> {
 
   update(fn: (data: T) => Partial<T>): void;
   /* eslint-disable-next-line no-dupe-class-members */
-  update<K extends string>(key: K, fn: (value: T[K]) => T[K]): void;
+  update<K extends keyof T>(key: K, fn: (value: T[K]) => T[K]): void;
   /* eslint-disable-next-line no-dupe-class-members */
   public update(...args): void {
     if (args.length === 1) {
@@ -89,6 +89,6 @@ export default class Scope<T extends Record<string, any>> {
   }
 }
 
-export interface ChildScope<T> extends Scope<T> {
+export interface ChildScope<T extends object> extends Scope<T> {
   parent: Scope<T>;
 }
