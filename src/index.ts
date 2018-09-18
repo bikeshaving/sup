@@ -23,9 +23,11 @@ import {
   TagNode,
   LiteralNode,
 } from "./types";
+export * from "./types";
 
 import Scope from "./scope";
 import Cursor from "./cursor";
+
 const initialPoint: Point = {
   offset: 0,
   line: 1,
