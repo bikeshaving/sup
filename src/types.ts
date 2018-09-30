@@ -31,14 +31,34 @@ export interface ErrorNode extends AbstractLiteralNode {
   type: "error";
 }
 
-export type LiteralNode = TextNode | NewlineNode | ErrorNode;
+export interface BraceNode extends AbstractLiteralNode {
+  type: "brace";
+}
 
-export interface BlockNode extends AbstractNode {
-  type: "block";
-  children: LineNode[];
+export interface EscapeFenceNode extends AbstractLiteralNode {
+  type: "escapeFence";
+}
+
+export type LiteralNode =
+  | TextNode
+  | NewlineNode
+  | ErrorNode
+  | BraceNode
+  | EscapeFenceNode;
+
+export interface TagNode extends AbstractNode {
+  type: "tag";
+  children: GroupNode[];
+  name: string;
+  escape?: boolean;
+}
+
+// TODO: add group start and end as literal nodes
+export interface GroupNode extends AbstractNode {
+  type: "group";
+  children: (LiteralNode | TagNode)[];
   data: Record<string, any>;
-  line?: LineNode;
-  name?: string;
+  escape?: boolean;
 }
 
 export interface LineNode extends AbstractNode {
@@ -50,21 +70,15 @@ export interface LineNode extends AbstractNode {
   wrapped?: boolean;
 }
 
-export interface TagNode extends AbstractNode {
-  type: "tag";
-  name: string;
-  escape?: boolean;
-  children: GroupNode[];
-}
-
-export interface GroupNode extends AbstractNode {
-  type: "group";
-  escape?: boolean;
-  children: (LiteralNode | TagNode)[];
+export interface BlockNode extends AbstractNode {
+  type: "block";
+  children: LineNode[];
   data: Record<string, any>;
+  line?: LineNode;
+  name?: string;
 }
 
-export type ParentNode = BlockNode | LineNode | TagNode | GroupNode;
+export type ParentNode = TagNode | GroupNode | LineNode | BlockNode;
 
 export type Node = LiteralNode | ParentNode;
 
@@ -73,16 +87,13 @@ export interface ParseError {
   position: Position;
 }
 
-export interface RuleState extends Record<string, any> {
-  path: string[];
-}
-
 export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
-  text(this: Rule, node: LiteralNode, state: RuleState): U;
-  tag(this: Rule, node: TagNode, state: RuleState): U;
-  line(this: Rule, node: LineNode, state: RuleState): U;
-  block(this: Rule, node: BlockNode, state: RuleState): U;
+  // TODO: rename to literal?
+  text(this: Rule, node: LiteralNode, state: ParseState): U;
+  tag(this: Rule, node: TagNode, state: ParseState): U;
+  line(this: Rule, node: LineNode, state: ParseState): U;
+  block(this: Rule, node: BlockNode, state: ParseState): U;
   join(this: Rule, output1: T, output2: U): T;
 }
 
@@ -91,7 +102,7 @@ export interface AbstractInterpreter {
   defaultRule: Rule;
   rootRule: Rule;
   getRule(name: string, path: string[]): Rule | undefined;
-  interpret(text: string, state?: RuleState): Record<string, any>;
+  interpret(text: string): Record<string, any>;
 }
 
 export type RuleType =
@@ -127,29 +138,47 @@ export interface Rule {
   consume(that: Rule | undefined, prev: any): any;
 }
 
-export interface ParseScope {
-  path: number[];
-  type: Node["type"];
-}
-
 export interface PartialParse {
   type: "tag" | "escape";
   start: Point;
   value: string;
 }
 
-export interface ParseState {
-  point: Point;
-  root: BlockNode;
-  errors: ParseError[];
-  partial?: PartialParse;
-  lineTagPath?: number[];
-  escape: string;
-  sol: boolean;
-  midline: boolean;
-  scope: Scope<ParseScope>;
+export interface ParseOptions {
+  partial: boolean;
+  interpret: boolean;
 }
 
-export interface ParseOptions {
-  eof: boolean;
+export interface AbstractScope<T> {
+  parent?: AbstractScope<T>;
+  get<K extends keyof T>(key: K): T[K];
+  delete<K extends keyof T>(key: string): void;
+  set(data: Partial<T>): void;
+  set<K extends keyof T>(key: K, value: T[K]): void;
+  update(fn: (data: T) => Partial<T>): void;
+  update<K extends keyof T>(key: K, fn: (value: T[K]) => T[K]): void;
+  childScope(dataOrFn: Partial<T> | ((T) => Partial<T>)): AbstractScope<T>;
+  toObject(): T;
+}
+
+export interface ParseScope {
+  type: string;
+  nodePath: number[];
+  rulePath: string[];
+  name: string | undefined;
+  tagPath: number[] | undefined;
+  data: Record<string, any>;
+  consumeResult: any;
+  begin: boolean;
+}
+
+export interface ParseState {
+  start: Point;
+  root: BlockNode;
+  errors: ParseError[];
+  escape: string;
+  lineStarted: boolean;
+  lineTaggable: boolean;
+  scope: AbstractScope<ParseScope>;
+  partial?: PartialParse;
 }

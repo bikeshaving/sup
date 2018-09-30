@@ -1,4 +1,4 @@
-import { cloneDeep, cloneDeepWith } from "lodash";
+import { cloneDeep } from "lodash";
 
 export default class Scope<T extends object> {
   constructor(
@@ -19,7 +19,7 @@ export default class Scope<T extends object> {
     return current.data[key];
   }
 
-  public delete(key: string): void {
+  public delete<K extends keyof T>(key: K): void {
     delete this.data[key];
   }
 
@@ -33,8 +33,8 @@ export default class Scope<T extends object> {
     return result;
   }
 
-  public toArray(): T[] {
-    const result: T[] = [];
+  public toArray(): Partial<T>[] {
+    const result: Partial<T>[] = [];
     let current: Scope<T> | undefined = this;
     do {
       result.push(cloneDeep(current.data));
@@ -72,20 +72,10 @@ export default class Scope<T extends object> {
     }
   }
 
-  public createChildScope(
-    dataOrFn: Partial<T> | ((T) => Partial<T>),
-  ): ChildScope<T> {
+  public childScope(dataOrFn: Partial<T> | ((T) => Partial<T>)): ChildScope<T> {
     const data =
       typeof dataOrFn === "function" ? dataOrFn(this.toObject()) : dataOrFn;
     return new Scope(data, this) as ChildScope<T>;
-  }
-
-  public clone(): Scope<T> {
-    return cloneDeepWith(this, (value) => {
-      if (value instanceof Scope) {
-        return value;
-      }
-    });
   }
 }
 

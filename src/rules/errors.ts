@@ -13,7 +13,7 @@ export const defaultRule: PartialRule = {
             position: node.position,
           });
         } else if (
-          state.midline &&
+          state.lineTaggable &&
           !["default", "inline"].includes(this.type)
         ) {
           errors.push({
