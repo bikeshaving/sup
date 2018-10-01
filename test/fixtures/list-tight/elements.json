@@ -1,0 +1,25 @@
+[
+  {
+    "type": "points",
+    "children": [
+      {
+        "type": "__item__",
+        "children": [
+          "point 1"
+        ]
+      },
+      {
+        "type": "__item__",
+        "children": [
+          "point 2"
+        ]
+      },
+      {
+        "type": "__item__",
+        "children": [
+          "point 3"
+        ]
+      }
+    ]
+  }
+]
