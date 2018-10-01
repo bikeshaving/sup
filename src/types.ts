@@ -1,3 +1,4 @@
+import Scope from "./scope";
 export interface Point {
   offset: number;
   line: number;
@@ -80,7 +81,7 @@ export interface OutputBuilder<T, U> {
   truncate?: "beforeMain" | "afterMain" | "aroundMain";
   text(this: Rule, node: LiteralNode, state: RuleState): U;
   tag(this: Rule, node: TagNode, state: RuleState): U;
-  line(this: Rule, node: LineNode | BlockNode, state: RuleState): U;
+  line(this: Rule, node: LineNode, state: RuleState): U;
   block(this: Rule, node: BlockNode, state: RuleState): U;
   join(this: Rule, output1: T, output2: U): T;
 }
