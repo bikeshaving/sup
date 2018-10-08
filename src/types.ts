@@ -1,4 +1,3 @@
-import Scope from "./scope";
 export interface Point {
   offset: number;
   line: number;
@@ -161,13 +160,14 @@ export interface AbstractScope<T> {
   toObject(): T;
 }
 
-export interface ParseScope {
+export interface ParseScopeData {
   type: string;
   nodePath: number[];
   rulePath: string[];
   name: string | undefined;
   tagPath: number[] | undefined;
   data: Record<string, any>;
+  revisionData: Record<string, any> | undefined;
   consumeResult: any;
   begin: boolean;
 }
@@ -179,6 +179,6 @@ export interface ParseState {
   escape: string;
   lineStarted: boolean;
   lineTaggable: boolean;
-  scope: AbstractScope<ParseScope>;
+  scope: AbstractScope<ParseScopeData>;
   partial?: PartialParse;
 }
