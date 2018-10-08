@@ -61,17 +61,12 @@ const metadataTestExt = {
   ],
 };
 
-function checkOrCreateFixture(
-  dirname,
-  filename,
-  expectation,
-  rootDirname = dirname,
-) {
+function fixture(dirname, filename, expectation, rootDirname = dirname) {
   const fixtures = fs.readdirSync(dirname);
-  for (const fixture of fixtures) {
-    const childDirname = path.join(dirname, fixture);
+  for (const fix of fixtures) {
+    const childDirname = path.join(dirname, fix);
     if (fs.lstatSync(childDirname).isDirectory()) {
-      checkOrCreateFixture(childDirname, filename, expectation, rootDirname);
+      fixture(childDirname, filename, expectation, rootDirname);
     }
     const inputPath = path.join(childDirname, "input.sup");
     let input;
@@ -129,7 +124,7 @@ describe("sup", () => {
         metadataTestExt,
       ]);
       const fixtureDirname = path.join(__dirname, "fixtures");
-      checkOrCreateFixture(fixtureDirname, "tokens.json", (input, output) => {
+      fixture(fixtureDirname, "tokens.json", (input, output) => {
         const output1 = parse(input).root;
         if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
@@ -137,7 +132,7 @@ describe("sup", () => {
         return JSON.stringify(output1, null, 2) + "\n";
       });
 
-      checkOrCreateFixture(fixtureDirname, "text.txt", (input, output) => {
+      fixture(fixtureDirname, "text.txt", (input, output) => {
         const output1 = interpreter.interpret(input).text;
         if (output != null) {
           expect(output1).to.equal(output);
@@ -146,7 +141,7 @@ describe("sup", () => {
       });
 
       /*
-      checkOrCreateFixture(fixtureDirname, "errors.json", (input, output) => {
+      fixture(fixtureDirname, "errors.json", (input, output) => {
         const output1 = interpreter.interpret(input).errors;
         if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
@@ -155,7 +150,7 @@ describe("sup", () => {
       });
        */
 
-      checkOrCreateFixture(fixtureDirname, "html.html", (input, output) => {
+      fixture(fixtureDirname, "html.html", (input, output) => {
         const output1 = interpreter.interpret(input).html;
         if (output != null) {
           expect(output1).to.equal(output);
@@ -164,7 +159,7 @@ describe("sup", () => {
       });
 
       /*
-      checkOrCreateFixture(fixtureDirname, "elements.json", (input, output) => {
+      fixture(fixtureDirname, "elements.json", (input, output) => {
         const output1 = interpreter.interpret(input).elements;
         if (output != null) {
           expect(output1).to.deep.equal(JSON.parse(output));
@@ -173,7 +168,7 @@ describe("sup", () => {
       });
 
       const metadataDirname = path.join(fixtureDirname, "metadata");
-      checkOrCreateFixture(
+      fixture(
         metadataDirname,
         "metadata.json",
         (input, output) => {
