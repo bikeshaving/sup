@@ -418,7 +418,6 @@ export class Interpreter implements AbstractInterpreter {
       | GroupNode;
     current.children.push(tag);
     if (state.lineTaggable) {
-      (current as LineNode).name = tag.name;
       state.scope.set(
         "tagPath",
         state.scope.get("nodePath").concat(current.children.length - 1),

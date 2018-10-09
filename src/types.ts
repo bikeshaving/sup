@@ -64,8 +64,6 @@ export interface LineNode extends AbstractNode {
   type: "line";
   children: (LiteralNode | TagNode)[];
   data: Record<string, any>;
-  tag?: TagNode;
-  name?: string;
   wrapped?: boolean;
 }
 
