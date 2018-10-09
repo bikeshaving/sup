@@ -313,7 +313,6 @@ export class Interpreter implements AbstractInterpreter {
             state.root,
             state.scope.get("nodePath"),
           ) as LineNode;
-          current.data = this.interpretLine(current, state);
           current.data = this.interpretBlock(current, state);
           const parent = getNode(
             state.root,
@@ -709,11 +708,6 @@ export class Interpreter implements AbstractInterpreter {
         lineName != null
           ? this.getRule(lineName, state.scope.get("rulePath"))
           : undefined;
-      const current = getNode(
-        state.root,
-        state.scope.get("nodePath"),
-      ) as LineNode;
-      current.data = this.interpretLine(current, state);
       let revisionData: Record<string, any> | undefined;
       while (state.scope.parent != null) {
         const parent = getNode(
@@ -770,26 +764,36 @@ export class Interpreter implements AbstractInterpreter {
           }
         }
       }
-      state.scope = state.scope.childScope(({ name, rulePath }) => ({
-        type: "block",
-        nodePath: [state.root.children.length - 1],
-        rulePath: name ? rulePath.concat(name) : rulePath,
-        tagPath,
-        name: lineName,
-        begin: false,
-        revisionData,
-      }));
-      if (lineRule && lineRule.type === "begin") {
-        const blockName = this.getBlockName(state);
-        if (blockName != null) {
-          state.scope.update(({ name, rulePath }) => ({
-            name: blockName,
-            rulePath: name ? rulePath.concat(name) : rulePath,
-            begin: true,
-          }));
+      const line = state.root.children[state.root.children.length - 1];
+      if (lineName != null) {
+        state.scope = state.scope.childScope(({ name, rulePath }) => ({
+          type: "block",
+          nodePath: [state.root.children.length - 1],
+          rulePath: name ? rulePath.concat(name) : rulePath,
+          tagPath,
+          name: lineName,
+          begin: false,
+          revisionData,
+        }));
+        if (lineRule && lineRule.type === "begin") {
+          const blockName = this.getBlockName(state);
+          if (blockName != null) {
+            state.scope.update(({ name, rulePath }) => ({
+              name: blockName,
+              rulePath: name ? rulePath.concat(name) : rulePath,
+              begin: true,
+            }));
+          }
+          line.data = cloneDeep(this.initial);
+        } else {
+          line.data = this.interpretLine(line, state);
         }
-        const line = state.root.children[state.root.children.length - 1];
-        line.data = cloneDeep(this.initial);
+      } else {
+        const current = getNode(
+          state.root,
+          state.scope.get("nodePath"),
+        ) as LineNode;
+        current.data = this.interpretLine(line, state, current.data);
       }
     }
     state.lineStarted = false;
@@ -867,17 +871,6 @@ export class Interpreter implements AbstractInterpreter {
     return merge(rule, omit(partialRule, ["outputs", "childRules"]));
   }
 
-  protected getRuleFromState(state: ParseState): Rule {
-    const name = state.scope.get("name");
-    let rule: Rule = this.defaultRule;
-    if (name) {
-      rule = this.getRule(name, state.scope.get("rulePath")) || rule;
-    } else if (!state.scope.parent) {
-      rule = this.rootRule;
-    }
-    return rule;
-  }
-
   protected createRuleCache(rules: Rule[]): RuleCache {
     let ruleCache: RuleCache = {};
     for (const rule of rules) {
@@ -933,7 +926,13 @@ export class Interpreter implements AbstractInterpreter {
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
-    const rule = this.getRuleFromState(state);
+    const name = state.scope.get("name");
+    let rule: Rule = this.defaultRule;
+    if (name) {
+      rule = this.getRule(name, state.scope.get("rulePath")) || rule;
+    } else if (!state.scope.parent) {
+      rule = this.rootRule;
+    }
     if (rule.type === "revision") {
       const revisionData = state.scope.get("revisionData");
       node.data = this.join(rule, revisionData, node.data);
@@ -975,7 +974,11 @@ export class Interpreter implements AbstractInterpreter {
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
-    const rule = this.getRuleFromState(state);
+    const name = state.scope.get("name");
+    let rule: Rule = this.defaultRule;
+    if (name) {
+      rule = this.getRule(name, state.scope.get("rulePath")) || rule;
+    }
     const data1 = mapValues(this.initial, (_, key) => {
       const builder = rule.outputs[key];
       return builder.tag.call(rule, node, state);
@@ -988,7 +991,19 @@ export class Interpreter implements AbstractInterpreter {
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
-    const rule = this.getRuleFromState(state);
+    let scope: AbstractScope<ParseScopeData> | undefined = state.scope;
+    let rule: Rule = this.defaultRule;
+    while (scope != null) {
+      const name = scope.get("name");
+      if (name) {
+        const rule1 = this.getRule(name, scope.get("rulePath"));
+        rule = rule1 || rule;
+        if (rule1) {
+          break;
+        }
+      }
+      scope = scope.parent;
+    }
     const data1 = mapValues(this.initial, (_, key) => {
       const builder = rule.outputs[key];
       return builder.text.call(rule, node, state);
