@@ -153,6 +153,7 @@ export class Interpreter implements AbstractInterpreter {
     escape: "",
     lineStarted: false,
     lineTaggable: true,
+    truncate: undefined,
     scope: new Scope({
       type: "block" as "block",
       nodePath: [],
@@ -163,6 +164,7 @@ export class Interpreter implements AbstractInterpreter {
       revisionData: undefined,
       consumeResult: undefined,
       begin: false,
+      main: false,
     }),
   };
 
@@ -825,6 +827,29 @@ export class Interpreter implements AbstractInterpreter {
       } else {
         line.data = this.interpretLine(line, state);
       }
+      const name = state.scope.get("name");
+      if (name != null) {
+        const blockRule = this.getRule(name, state.scope.get("rulePath"));
+        if (
+          blockRule &&
+          blockRule.type === "main" &&
+          state.truncate == null &&
+          (state.scope.parent as AbstractScope<ParseScopeData>).parent == null
+        ) {
+          state.truncate = mapValues(blockRule.outputs, (b) => b.truncate);
+          state.scope.set("main", true);
+          state.root.data = mapValues(state.root.data, (value, key) => {
+            if (
+              ["beforeMain", "aroundMain"].includes(
+                (state.truncate as any)[key],
+              )
+            ) {
+              return cloneDeep(this.initial[key]);
+            }
+            return value;
+          });
+        }
+      }
     }
     state.lineStarted = false;
     state.lineTaggable = true;
@@ -993,8 +1018,18 @@ export class Interpreter implements AbstractInterpreter {
       }
       scope = scope.parent;
     }
-    const data1 = mapValues(this.initial, (_, key) => {
+    const afterMain =
+      state.truncate != null &&
+      !state.scope.get("main") &&
+      state.scope.parent != null;
+    const data1 = mapValues(this.initial, (value, key) => {
       const builder = rule.outputs[key];
+      if (
+        afterMain &&
+        ["aroundMain", "afterMain"].includes((state.truncate as any)[key])
+      ) {
+        return cloneDeep(this.initial[key]);
+      }
       return builder.line.call(rule, node, state);
     });
     return this.join(rule, data, data1);

@@ -84,8 +84,10 @@ export interface ParseError {
   position: Position;
 }
 
+export type TruncateStrategy = "beforeMain" | "afterMain" | "aroundMain";
+
 export interface OutputBuilder<T, U> {
-  truncate?: "beforeMain" | "afterMain" | "aroundMain";
+  truncate?: TruncateStrategy;
   // TODO: rename to literal?
   text(this: Rule, node: LiteralNode, state: ParseState): U;
   tag(this: Rule, node: TagNode, state: ParseState): U;
@@ -168,6 +170,7 @@ export interface ParseScopeData {
   revisionData: Record<string, any> | undefined;
   consumeResult: any;
   begin: boolean;
+  main: boolean;
 }
 
 export interface ParseState {
@@ -177,6 +180,7 @@ export interface ParseState {
   escape: string;
   lineStarted: boolean;
   lineTaggable: boolean;
+  truncate?: Record<string, TruncateStrategy | undefined>;
   scope: AbstractScope<ParseScopeData>;
   partial?: PartialParse;
 }
