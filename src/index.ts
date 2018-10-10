@@ -160,7 +160,7 @@ export class Interpreter implements AbstractInterpreter {
       rulePath: [],
       name: undefined,
       tagPath: undefined,
-      data: {},
+      data: undefined,
       revisionData: undefined,
       consumeResult: undefined,
       begin: false,
@@ -205,6 +205,7 @@ export class Interpreter implements AbstractInterpreter {
     state = cloneDeep(state);
     if (this.parseOptions.interpret) {
       state.root.data = cloneDeep(this.initial);
+      state.scope.set("data", mapValues(this.initial, () => ({})));
     }
     const cursor = new Cursor(input, state.start);
     if (state.partial) {
@@ -315,6 +316,7 @@ export class Interpreter implements AbstractInterpreter {
             state.root,
             state.scope.get("nodePath"),
           ) as LineNode;
+          this.updateData(state, current.data);
           const parent = getNode(
             state.root,
             state.scope.parent.get("nodePath"),
@@ -739,6 +741,7 @@ export class Interpreter implements AbstractInterpreter {
           state.scope.get("nodePath"),
         ) as LineNode;
         if (!state.scope.get("name")) {
+          this.updateData(state, current.data);
           state.scope = state.scope.parent;
           if (lineRule && lineRule.type === "revision") {
             revisionData = current.data;
@@ -761,6 +764,8 @@ export class Interpreter implements AbstractInterpreter {
         } else if (state.scope.get("begin")) {
           if (lineRule != null && lineRule.type === "end") {
             current.data = this.interpretBlock(current, state);
+            this.updateData(state, current.data);
+            // TODO: defer merging with parent in case next line is revision?
             state.scope = state.scope.parent;
             parent.data = this.interpretLine(
               { ...current, wrapped: true },
@@ -771,6 +776,7 @@ export class Interpreter implements AbstractInterpreter {
           break;
         } else if (lineRule && lineRule.type === "end") {
           current.data = this.interpretBlock(current, state);
+          this.updateData(state, current.data);
           state.scope = state.scope.parent;
           parent.data = this.interpretLine(
             { ...current, wrapped: true },
@@ -787,20 +793,23 @@ export class Interpreter implements AbstractInterpreter {
               blockRule.consume(lineRule, consumeResult),
             );
           }
-          if (!state.scope.get("consumeResult")) {
+          if (state.scope.get("consumeResult")) {
+            break;
+          } else {
             current.data = this.interpretBlock(current, state);
-            state.scope = state.scope.parent;
             if (lineRule && lineRule.type === "revision") {
               revisionData = current.data;
+              state.scope = state.scope.parent;
             } else {
+              this.updateData(state, current.data);
+              state.scope = state.scope.parent;
+              // TODO: update scope data
               parent.data = this.interpretLine(
                 { ...current, wrapped: true },
                 state,
                 parent.data,
               );
             }
-          } else {
-            break;
           }
         }
       }
@@ -810,6 +819,7 @@ export class Interpreter implements AbstractInterpreter {
         nodePath: [state.root.children.length - 1],
         rulePath: name ? rulePath.concat(name) : rulePath,
         tagPath,
+        data: undefined,
         name: lineName,
         begin: false,
         revisionData,
@@ -830,24 +840,46 @@ export class Interpreter implements AbstractInterpreter {
       const name = state.scope.get("name");
       if (name != null) {
         const blockRule = this.getRule(name, state.scope.get("rulePath"));
-        if (
-          blockRule &&
-          blockRule.type === "main" &&
-          state.truncate == null &&
-          (state.scope.parent as AbstractScope<ParseScopeData>).parent == null
-        ) {
-          state.truncate = mapValues(blockRule.outputs, (b) => b.truncate);
-          state.scope.set("main", true);
-          state.root.data = mapValues(state.root.data, (value, key) => {
-            if (
-              ["beforeMain", "aroundMain"].includes(
-                (state.truncate as any)[key],
-              )
-            ) {
-              return cloneDeep(this.initial[key]);
-            }
-            return value;
-          });
+        if (blockRule) {
+          if (
+            blockRule.type === "main" &&
+            state.truncate == null &&
+            (state.scope.parent as AbstractScope<ParseScopeData>).parent == null
+          ) {
+            state.truncate = mapValues(blockRule.outputs, (b) => b.truncate);
+            state.scope.set("main", true);
+            state.root.data = mapValues(state.root.data, (value, key) => {
+              if (
+                ["beforeMain", "aroundMain"].includes(
+                  (state.truncate as any)[key],
+                )
+              ) {
+                return cloneDeep(this.initial[key]);
+              }
+              return value;
+            });
+          }
+          state.scope.set(
+            "data",
+            mapValues(this.initial, () => {
+              let data: any;
+              if (blockRule.dataType != null) {
+                if (blockRule.dataType === "array") {
+                  data = [];
+                } else if (blockRule.dataType === "object") {
+                  data = {};
+                } else {
+                  throw new Error(
+                    `Unexpected dataType on rule "${blockRule.name}" (${
+                      blockRule.dataType
+                    })`,
+                  );
+                }
+                data.__type__ = blockRule.dataType;
+              }
+              return data;
+            }),
+          );
         }
       }
     }
@@ -975,6 +1007,39 @@ export class Interpreter implements AbstractInterpreter {
     );
   }
 
+  protected updateData(state: ParseState, data: Record<string, any>): void {
+    if (state.scope.parent == null) {
+      throw new Error("Can't update data of root scope");
+    }
+    const name = state.scope.get("name");
+    const rule = name
+      ? this.getRule(name, state.scope.get("rulePath"))
+      : undefined;
+    if (rule) {
+      if (rule.type === "end") {
+        return;
+      } else if (rule.dataType != null) {
+        data = state.scope.get("data") || data;
+      }
+    }
+    state.scope.parent.update("data", (parentData) =>
+      mapValues(parentData, (output, key) => {
+        if (Array.isArray(output)) {
+          const pair = name ? [data[key], name] : [data[key]];
+          const output1: any = [...output, pair];
+          output1.__type__ = (output as any).__type__;
+          return output1;
+        } else if (output == null || name == null) {
+          return output;
+        }
+        return {
+          ...output,
+          [name]: data[key],
+        };
+      }),
+    );
+  }
+
   // TODO: dry this up
   protected interpretBlock(
     node: LineNode,
@@ -1018,20 +1083,24 @@ export class Interpreter implements AbstractInterpreter {
       }
       scope = scope.parent;
     }
-    const afterMain =
-      state.truncate != null &&
-      !state.scope.get("main") &&
-      state.scope.parent != null;
-    const data1 = mapValues(this.initial, (value, key) => {
+    let data1 = mapValues(this.initial, (value, key) => {
       const builder = rule.outputs[key];
-      if (
-        afterMain &&
-        ["aroundMain", "afterMain"].includes((state.truncate as any)[key])
-      ) {
-        return cloneDeep(this.initial[key]);
-      }
       return builder.line.call(rule, node, state);
     });
+    if (
+      state.truncate != null &&
+      !state.scope.get("main") &&
+      state.scope.parent != null
+    ) {
+      data1 = mapValues(data1, (value, key) => {
+        if (
+          ["aroundMain", "afterMain"].includes((state.truncate as any)[key])
+        ) {
+          return cloneDeep(this.initial[key]);
+        }
+        return value;
+      });
+    }
     return this.join(rule, data, data1);
   }
 

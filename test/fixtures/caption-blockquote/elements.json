@@ -1,0 +1,24 @@
+[
+  {
+    "type": "blockquote",
+    "children": [
+      {
+        "type": "__line__",
+        "children": [
+          "Life is what happens when you’re busy making other plans."
+        ]
+      }
+    ]
+  },
+  {
+    "type": "caption",
+    "children": [
+      {
+        "type": "__caption__",
+        "children": [
+          "A quote."
+        ]
+      }
+    ]
+  }
+]

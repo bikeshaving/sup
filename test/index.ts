@@ -158,7 +158,6 @@ describe("sup", () => {
         return output1;
       });
 
-      /*
       fixture(fixtureDirname, "elements.json", (input, output) => {
         const output1 = interpreter.interpret(input).elements;
         if (output != null) {
@@ -180,7 +179,6 @@ describe("sup", () => {
         },
         fixtureDirname,
       );
-       */
     });
   });
 });

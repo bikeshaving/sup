@@ -1,0 +1,19 @@
+[
+  {
+    "type": "caption",
+    "children": [
+      {
+        "type": "__line__",
+        "children": [
+          "Hello world."
+        ]
+      },
+      {
+        "type": "__caption__",
+        "children": [
+          "This is a normal line."
+        ]
+      }
+    ]
+  }
+]

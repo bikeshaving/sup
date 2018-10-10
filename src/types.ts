@@ -166,7 +166,8 @@ export interface ParseScopeData {
   rulePath: string[];
   name: string | undefined;
   tagPath: number[] | undefined;
-  data: Record<string, any>;
+  // TODO: clarify type
+  data: Record<string, any> | undefined;
   revisionData: Record<string, any> | undefined;
   consumeResult: any;
   begin: boolean;
