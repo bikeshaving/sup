@@ -140,7 +140,6 @@ describe("sup", () => {
         return output1;
       });
 
-      /*
       fixture(fixtureDirname, "errors.json", (input, output) => {
         const output1 = interpreter.interpret(input).errors;
         if (output != null) {
@@ -148,7 +147,6 @@ describe("sup", () => {
         }
         return JSON.stringify(output1, null, 2) + "\n";
       });
-       */
 
       fixture(fixtureDirname, "html.html", (input, output) => {
         const output1 = interpreter.interpret(input).html;

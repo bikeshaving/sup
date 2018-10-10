@@ -158,8 +158,8 @@ export class Interpreter implements AbstractInterpreter {
       type: "block" as "block",
       nodePath: [],
       rulePath: [],
-      name: undefined,
       tagPath: undefined,
+      name: undefined,
       data: undefined,
       revisionData: undefined,
       consumeResult: undefined,
@@ -180,7 +180,7 @@ export class Interpreter implements AbstractInterpreter {
   }): void {
     merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
-    this.rootRule = this.completeRule(rootRule);
+    this.rootRule = this.completeRule(rootRule, { isRoot: true });
     this.updateRuleCache(rules);
   }
 
@@ -347,6 +347,7 @@ export class Interpreter implements AbstractInterpreter {
             );
           }
         }
+        state.root.data = this.interpretBlock(state.root, state);
       }
       state.root.position.end = clone(cursor.point);
     }
@@ -367,14 +368,16 @@ export class Interpreter implements AbstractInterpreter {
     line.position.start = clone(cursor.point);
     line.position.end = clone(cursor.point);
     state.root.children.push(line);
-    state.scope = state.scope.childScope({
+    state.scope = state.scope.childScope(({ name, rulePath }) => ({
       type: "line",
       nodePath: [state.root.children.length - 1],
+      rulePath: name ? rulePath.concat(name) : rulePath,
       tagPath: undefined,
       name: undefined,
       begin: false,
-    });
+    }));
     state.lineStarted = true;
+    state.lineTaggable = true;
   }
 
   private readonly nameRegExp = /([^\s\\{}|]+)/g;
@@ -438,7 +441,7 @@ export class Interpreter implements AbstractInterpreter {
       | LineNode
       | GroupNode;
     current.children.push(tag);
-    if (state.lineTaggable) {
+    if (this.parseOptions.interpret && state.lineTaggable) {
       state.scope.set(
         "tagPath",
         state.scope.get("nodePath").concat(current.children.length - 1),
@@ -448,16 +451,14 @@ export class Interpreter implements AbstractInterpreter {
     state.scope = state.scope.childScope(({ name, nodePath, rulePath }) => ({
       type: "inline",
       nodePath: nodePath.concat(current.children.length - 1),
-      rulePath: rulePath.concat(name),
+      rulePath: name ? rulePath.concat(name) : rulePath,
       name: tag.name,
       tagPath: undefined,
       begin: false,
     }));
-    state.lineTaggable = false;
   }
 
   protected readGroupStart(cursor: Cursor, state: ParseState): void {
-    state.lineTaggable = false;
     const start = clone(cursor.point);
     const value = cursor.next();
     if (state.scope.get("type") === "inline") {
@@ -500,7 +501,6 @@ export class Interpreter implements AbstractInterpreter {
   }
 
   protected readGroupEnd(cursor: Cursor, state: ParseState): void {
-    state.lineTaggable = false;
     if (state.scope.get("type") === "inline") {
       if (state.scope.parent == null) {
         throw new Error("Invalid scope");
@@ -558,7 +558,6 @@ export class Interpreter implements AbstractInterpreter {
   }
 
   protected readEscapeStart(cursor: Cursor, state: ParseState): void {
-    state.lineTaggable = false;
     let start = clone(cursor.point);
     let escape = "";
     if (state.partial) {
@@ -884,7 +883,6 @@ export class Interpreter implements AbstractInterpreter {
       }
     }
     state.lineStarted = false;
-    state.lineTaggable = true;
   }
 
   protected readText(cursor: Cursor, state: ParseState): void {
@@ -923,14 +921,25 @@ export class Interpreter implements AbstractInterpreter {
       buffer.value += value;
       buffer.position.end = end;
     }
-    state.lineTaggable = state.lineTaggable && !value.trim();
   }
 
-  protected completeRule(partialRule: PartialRule, path: string[] = []): Rule {
-    const rule = cloneRule(
-      (partialRule.name && this.getRule(partialRule.name, path)) ||
-        this.defaultRule,
+  defaultCompleteRuleOptions = {
+    path: [],
+    isRoot: false,
+  };
+  protected completeRule(partialRule: PartialRule, options?): Rule {
+    const { path, isRoot } = Object.assign(
+      {},
+      this.defaultCompleteRuleOptions,
+      options,
     );
+    let rule = this.defaultRule;
+    rule =
+      partialRule.name != null
+        ? this.getRule(partialRule.name, path) || this.defaultRule
+        : this.defaultRule;
+    rule = isRoot ? this.rootRule : rule;
+    rule = cloneRule(rule);
     rule.outputs = mapValues(this.initial, (_, key) =>
       merge(
         {},
@@ -950,10 +959,10 @@ export class Interpreter implements AbstractInterpreter {
       .filter((rule) => !names.has(rule.name))
       .concat((partialRule.childRules || []) as Rule[])
       .map((childRule) => {
-        return this.completeRule(
-          childRule,
-          partialRule.name != null ? [...path, partialRule.name] : path,
-        );
+        return this.completeRule(childRule, {
+          ...options,
+          path: partialRule.name != null ? [...path, partialRule.name] : path,
+        });
       });
     return merge(rule, omit(partialRule, ["outputs", "childRules"]));
   }
@@ -1042,7 +1051,7 @@ export class Interpreter implements AbstractInterpreter {
 
   // TODO: dry this up
   protected interpretBlock(
-    node: LineNode,
+    node: LineNode | BlockNode,
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
@@ -1118,6 +1127,7 @@ export class Interpreter implements AbstractInterpreter {
       const builder = rule.outputs[key];
       return builder.tag.call(rule, node, state);
     });
+    state.lineTaggable = false;
     return this.join(rule, data, data1);
   }
 
@@ -1143,6 +1153,7 @@ export class Interpreter implements AbstractInterpreter {
       const builder = rule.outputs[key];
       return builder.text.call(rule, node, state);
     });
+    state.lineTaggable = state.lineTaggable && !node.value.trim();
     return this.join(rule, data, data1);
   }
 }

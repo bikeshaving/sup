@@ -104,15 +104,7 @@ export interface AbstractInterpreter {
   interpret(text: string): Record<string, any>;
 }
 
-export type RuleType =
-  | "default"
-  | "inline"
-  | "line"
-  | "multiline"
-  | "revision"
-  | "begin"
-  | "end"
-  | "main";
+export type RuleType = "default" | "revision" | "begin" | "end" | "main";
 
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
