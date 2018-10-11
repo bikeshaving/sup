@@ -8,16 +8,16 @@ import {
 } from "lodash";
 
 import {
-  BlockNode,
   ErrorNode,
   GroupNode,
+  InlineNode,
   LineNode,
   LiteralNode,
   NewlineNode,
   Node,
   Point,
   Position,
-  TagNode,
+  RootNode,
 } from "./syntax-tree";
 export * from "./syntax-tree";
 
@@ -46,8 +46,8 @@ const initialLine: LineNode = {
   },
 };
 
-const initialRoot: BlockNode = {
-  type: "block",
+const initialRoot: RootNode = {
+  type: "root",
   children: [],
   data: {},
   position: {
@@ -56,7 +56,7 @@ const initialRoot: BlockNode = {
   },
 };
 
-function getNode(root: BlockNode, path: number[]): Node {
+function getNode(root: RootNode, path: number[]): Node {
   let node: Node | undefined = root;
   for (const p of path) {
     node = node.children && node.children[p];
@@ -78,9 +78,10 @@ export interface OutputBuilder<T, U> {
   truncate?: TruncateStrategy;
   // TODO: rename to literal?
   text(this: Rule, node: LiteralNode, state: ParseState): U;
-  tag(this: Rule, node: TagNode, state: ParseState): U;
+  // TODO: rename to inline
+  tag(this: Rule, node: InlineNode, state: ParseState): U;
   line(this: Rule, node: LineNode, state: ParseState): U;
-  block(this: Rule, node: BlockNode, state: ParseState): U;
+  block(this: Rule, node: LineNode | RootNode, state: ParseState): U;
   join(this: Rule, output1: T, output2: U): T;
 }
 
@@ -136,7 +137,7 @@ export interface ParseScopeData {
 
 export interface ParseState {
   start: Point;
-  root: BlockNode;
+  root: RootNode;
   errors: ParseError[];
   escape: string;
   lineStarted: boolean;
@@ -229,7 +230,7 @@ export class Interpreter {
     lineTaggable: true,
     truncate: undefined,
     scope: new Scope({
-      type: "block" as "block",
+      type: "block",
       nodePath: [],
       rulePath: [],
       tagPath: undefined,
@@ -340,7 +341,7 @@ export class Interpreter {
           throw new Error("Invalid scope");
         }
         const current = getNode(state.root, state.scope.get("nodePath"));
-        if (current.type !== "tag") {
+        if (current.type !== "inline") {
           current.position.end = clone(cursor.point);
         }
         if (this.parseOptions.interpret) {
@@ -356,12 +357,12 @@ export class Interpreter {
               }
               break;
             }
-            case "tag": {
+            case "inline": {
               const parent = getNode(
                 state.root,
                 state.scope.parent.get("nodePath"),
               ) as GroupNode | LineNode;
-              parent.data = this.interpretTag(current, state, parent.data);
+              parent.data = this.interpretInline(current, state, parent.data);
               break;
             }
             case "line": {
@@ -376,7 +377,7 @@ export class Interpreter {
               const parent = getNode(
                 state.root,
                 state.scope.parent.get("nodePath"),
-              ) as LineNode | BlockNode;
+              ) as LineNode | RootNode;
               parent.data = this.interpretLine(current, state, parent.data);
               break;
             }
@@ -394,7 +395,7 @@ export class Interpreter {
           const parent = getNode(
             state.root,
             state.scope.parent.get("nodePath"),
-          ) as LineNode | BlockNode;
+          ) as LineNode | RootNode;
           if (!state.scope.get("name")) {
             state.scope = state.scope.parent;
             let scope: Scope<ParseScopeData> | undefined = state.scope;
@@ -471,12 +472,12 @@ export class Interpreter {
           const tag = getNode(
             state.root,
             state.scope.get("nodePath"),
-          ) as TagNode;
+          ) as InlineNode;
           const current = getNode(
             state.root,
             state.scope.parent.get("nodePath"),
           ) as GroupNode | LineNode;
-          current.data = this.interpretTag(tag, state, current.data);
+          current.data = this.interpretInline(tag, state, current.data);
         }
         state.scope = state.scope.parent;
       } else if (this.parseOptions.interpret) {
@@ -502,8 +503,8 @@ export class Interpreter {
     const escape = !name;
     name = name || cursor.next();
     const end = clone(cursor.point);
-    const tag: TagNode = {
-      type: "tag",
+    const tag: InlineNode = {
+      type: "inline",
       position: { start, end },
       name,
       children: [],
@@ -539,7 +540,7 @@ export class Interpreter {
       const group: GroupNode = cloneDeep(initialGroup);
       group.position.start = clone(start);
       group.position.end = clone(cursor.point);
-      const tag = getNode(state.root, state.scope.get("nodePath")) as TagNode;
+      const tag = getNode(state.root, state.scope.get("nodePath")) as InlineNode;
       tag.children.push(group);
       if (this.parseOptions.interpret) {
         group.data = cloneDeep(this.initial);
@@ -580,12 +581,12 @@ export class Interpreter {
         throw new Error("Invalid scope");
       }
       if (this.parseOptions.interpret) {
-        const tag = getNode(state.root, state.scope.get("nodePath")) as TagNode;
+        const tag = getNode(state.root, state.scope.get("nodePath")) as InlineNode;
         const current = getNode(
           state.root,
           state.scope.parent.get("nodePath"),
         ) as LineNode | GroupNode;
-        current.data = this.interpretTag(tag, state, current.data);
+        current.data = this.interpretInline(tag, state, current.data);
       }
       state.scope = state.scope.parent;
     }
@@ -662,7 +663,7 @@ export class Interpreter {
       if (this.parseOptions.interpret) {
         group.data = cloneDeep(this.initial);
       }
-      const tag = getNode(state.root, state.scope.get("nodePath")) as TagNode;
+      const tag = getNode(state.root, state.scope.get("nodePath")) as InlineNode;
       tag.children.push(group);
       state.scope = state.scope.childScope(({ nodePath }) => ({
         type: "group",
@@ -763,13 +764,13 @@ export class Interpreter {
           state.scope = state.scope.parent;
           break;
         }
-        case "tag": {
+        case "inline": {
           if (this.parseOptions.interpret) {
             const parent = getNode(
               state.root,
               state.scope.parent.get("nodePath"),
             ) as GroupNode | LineNode;
-            parent.data = this.interpretTag(current, state, parent.data);
+            parent.data = this.interpretInline(current, state, parent.data);
           }
           state.scope = state.scope.parent;
           break;
@@ -808,7 +809,7 @@ export class Interpreter {
         const parent = getNode(
           state.root,
           state.scope.parent.get("nodePath"),
-        ) as LineNode | BlockNode;
+        ) as LineNode | RootNode;
         const current = getNode(
           state.root,
           state.scope.get("nodePath"),
@@ -968,12 +969,12 @@ export class Interpreter {
         throw new Error("Invalid scope");
       }
       if (this.parseOptions.interpret) {
-        const tag = getNode(state.root, state.scope.get("nodePath")) as TagNode;
+        const tag = getNode(state.root, state.scope.get("nodePath")) as InlineNode;
         const current = getNode(
           state.root,
           state.scope.parent.get("nodePath"),
         ) as GroupNode | LineNode;
-        current.data = this.interpretTag(tag, state, current.data);
+        current.data = this.interpretInline(tag, state, current.data);
       }
       state.scope = state.scope.parent;
     }
@@ -1079,7 +1080,7 @@ export class Interpreter {
     if (!tagPath) {
       return;
     }
-    const tag = getNode(state.root, tagPath) as TagNode;
+    const tag = getNode(state.root, tagPath) as InlineNode;
     const line = getNode(state.root, state.scope.get("nodePath")) as LineNode;
     if (line.type !== "line") {
       throw new Error("Called getBlockName with invalid current node");
@@ -1125,7 +1126,7 @@ export class Interpreter {
 
   // TODO: dry this up
   protected interpretBlock(
-    node: LineNode | BlockNode,
+    node: LineNode | RootNode,
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
@@ -1187,8 +1188,8 @@ export class Interpreter {
     return this.join(rule, data, data1);
   }
 
-  protected interpretTag(
-    node: TagNode,
+  protected interpretInline(
+    node: InlineNode,
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {

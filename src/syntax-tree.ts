@@ -19,48 +19,62 @@ export interface TextNode extends AbstractNode {
   value: string;
 }
 
+export interface TagNode extends AbstractNode {
+  type: "tag";
+  value: string;
+  name: string;
+}
+
 export interface NewlineNode extends AbstractNode {
   type: "newline";
   value: string;
 }
 
+// TODO: rename to unexpected?
 export interface ErrorNode extends AbstractNode {
   type: "error";
   value: string;
 }
 
+export interface BoundaryNode extends AbstractNode {
+  type: "boundary";
+}
+
+// TODO:
+// export type LiteralNode = TextNode | TagNode | NewlineNode | ErrorNode | BoundaryNode;
 export type LiteralNode = TextNode | NewlineNode | ErrorNode;
 
-export interface TagNode extends AbstractNode {
-  type: "tag";
+export interface InlineNode extends AbstractNode {
+  type: "inline";
   children: GroupNode[];
   name: string;
   escape?: boolean;
 }
 
-// TODO: add group start and end as literal nodes
+// TODO: delete data
 export interface GroupNode extends AbstractNode {
   type: "group";
-  children: (LiteralNode | TagNode)[];
+  // TODO: add these
+  // open: BoundaryNode;
+  // close?: BoundaryNode;
+  children: (LiteralNode | InlineNode)[];
   data: Record<string, any>;
   escape?: boolean;
 }
 
 export interface LineNode extends AbstractNode {
   type: "line";
-  children: (LiteralNode | TagNode)[];
+  children: (LiteralNode | InlineNode)[];
   data: Record<string, any>;
   wrapped?: boolean;
 }
 
-export interface BlockNode extends AbstractNode {
-  type: "block";
+export interface RootNode extends AbstractNode {
+  type: "root";
   children: LineNode[];
   data: Record<string, any>;
-  line?: LineNode;
-  name?: string;
 }
 
-export type ParentNode = TagNode | GroupNode | LineNode | BlockNode;
+export type ParentNode = GroupNode | InlineNode | LineNode | RootNode;
 
 export type Node = LiteralNode | ParentNode;
