@@ -6,9 +6,8 @@ import {
   merge,
   omit,
 } from "lodash";
+
 import {
-  AbstractInterpreter,
-  AbstractScope,
   BlockNode,
   ErrorNode,
   GroupNode,
@@ -16,16 +15,12 @@ import {
   LiteralNode,
   NewlineNode,
   Node,
-  OutputBuilder,
-  ParseOptions,
-  ParseScopeData,
-  ParseState,
-  PartialRule,
   Point,
-  Rule,
+  Position,
   TagNode,
-} from "./types";
-export * from "./types";
+} from "./syntax-tree";
+export * from "./syntax-tree";
+
 import Scope from "./scope";
 import Cursor from "./cursor";
 
@@ -70,6 +65,85 @@ function getNode(root: BlockNode, path: number[]): Node {
     }
   }
   return node;
+}
+
+export interface ParseError {
+  message: string;
+  position: Position;
+}
+
+export type TruncateStrategy = "beforeMain" | "afterMain" | "aroundMain";
+
+export interface OutputBuilder<T, U> {
+  truncate?: TruncateStrategy;
+  // TODO: rename to literal?
+  text(this: Rule, node: LiteralNode, state: ParseState): U;
+  tag(this: Rule, node: TagNode, state: ParseState): U;
+  line(this: Rule, node: LineNode, state: ParseState): U;
+  block(this: Rule, node: BlockNode, state: ParseState): U;
+  join(this: Rule, output1: T, output2: U): T;
+}
+
+export type RuleType = "default" | "revision" | "begin" | "end" | "main";
+
+// TODO: maybe implement and use DeepPartial or something
+export interface PartialRule {
+  type?: RuleType;
+  dataType?: "object" | "array";
+  name?: string;
+  aliases?: string[];
+  outputs?: Record<string, Partial<OutputBuilder<any, any>>>;
+  childRules?: PartialRule[];
+  consume?(this: Rule, that: Rule | undefined, prev: any): any;
+}
+
+export interface Rule {
+  interpreter: Interpreter;
+  type: RuleType;
+  dataType?: "object" | "array";
+  // TODO: fix types b/c default rule doesn’t have a name
+  name?: string;
+  aliases: string[];
+  outputs: Record<string, OutputBuilder<any, any>>;
+  childRules: Rule[];
+  consume(that: Rule | undefined, prev: any): any;
+}
+
+export interface PartialParse {
+  type: "tag" | "escape";
+  start: Point;
+  value: string;
+}
+
+export interface ParseOptions {
+  partial: boolean;
+  interpret: boolean;
+}
+
+export interface ParseScopeData {
+  type: string;
+  nodePath: number[];
+  rulePath: string[];
+  name: string | undefined;
+  tagPath: number[] | undefined;
+  // TODO: clarify type
+  data: Record<string, any> | undefined;
+  revisionData: Record<string, any> | undefined;
+  consumeResult: any;
+  begin: boolean;
+  main: boolean;
+}
+
+export interface ParseState {
+  start: Point;
+  root: BlockNode;
+  errors: ParseError[];
+  escape: string;
+  lineStarted: boolean;
+  lineTaggable: boolean;
+  truncate?: Record<string, TruncateStrategy | undefined>;
+  scope: Scope<ParseScopeData>;
+  partial?: PartialParse;
 }
 
 function cloneRule(rule: Rule): Rule {
@@ -121,7 +195,7 @@ const textBuilder: OutputBuilder<string, string> = {
   },
 };
 
-export class Interpreter implements AbstractInterpreter {
+export class Interpreter {
   public initial = { text: "" };
   public defaultRule: Rule = {
     interpreter: this,
@@ -323,7 +397,7 @@ export class Interpreter implements AbstractInterpreter {
           ) as LineNode | BlockNode;
           if (!state.scope.get("name")) {
             state.scope = state.scope.parent;
-            let scope: AbstractScope<ParseScopeData> | undefined = state.scope;
+            let scope: Scope<ParseScopeData> | undefined = state.scope;
             let rule: Rule = this.defaultRule;
             while (scope != null) {
               const name = scope.get("name");
@@ -745,7 +819,7 @@ export class Interpreter implements AbstractInterpreter {
           if (lineRule && lineRule.type === "revision") {
             revisionData = current.data;
           } else {
-            let scope: AbstractScope<ParseScopeData> | undefined = state.scope;
+            let scope: Scope<ParseScopeData> | undefined = state.scope;
             let rule: Rule = this.defaultRule;
             while (scope != null) {
               const name = scope.get("name");
@@ -843,7 +917,7 @@ export class Interpreter implements AbstractInterpreter {
           if (
             blockRule.type === "main" &&
             state.truncate == null &&
-            (state.scope.parent as AbstractScope<ParseScopeData>).parent == null
+            (state.scope.parent as Scope<ParseScopeData>).parent == null
           ) {
             state.truncate = mapValues(blockRule.outputs, (b) => b.truncate);
             state.scope.set("main", true);
@@ -1079,7 +1153,7 @@ export class Interpreter implements AbstractInterpreter {
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
-    let scope: AbstractScope<ParseScopeData> | undefined = state.scope;
+    let scope: Scope<ParseScopeData> | undefined = state.scope;
     let rule: Rule = this.defaultRule;
     while (scope != null) {
       const name = scope.get("name");
@@ -1136,7 +1210,7 @@ export class Interpreter implements AbstractInterpreter {
     state: ParseState,
     data: Record<string, any> = cloneDeep(this.initial),
   ): Record<string, any> {
-    let scope: AbstractScope<ParseScopeData> | undefined = state.scope;
+    let scope: Scope<ParseScopeData> | undefined = state.scope;
     let rule: Rule = this.defaultRule;
     while (scope != null) {
       const name = scope.get("name");

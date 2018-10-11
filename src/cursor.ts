@@ -1,4 +1,4 @@
-import { Point } from "./types";
+import { Point } from "./syntax-tree";
 export default class Cursor {
   public index: number = 0;
   /* eslint-disable-next-line no-unused-vars */
