@@ -51,28 +51,23 @@ export interface InlineNode extends AbstractNode {
   escape?: boolean;
 }
 
-// TODO: delete data
 export interface GroupNode extends AbstractNode {
   type: "group";
   // TODO: add these
   // open: BoundaryNode;
   // close?: BoundaryNode;
   children: (LiteralNode | InlineNode)[];
-  data: Record<string, any>;
   escape?: boolean;
 }
 
 export interface LineNode extends AbstractNode {
   type: "line";
   children: (LiteralNode | InlineNode)[];
-  data: Record<string, any>;
-  wrapped?: boolean;
 }
 
 export interface RootNode extends AbstractNode {
   type: "root";
   children: LineNode[];
-  data: Record<string, any>;
 }
 
 export type ParentNode = GroupNode | InlineNode | LineNode | RootNode;
