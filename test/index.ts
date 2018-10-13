@@ -94,9 +94,9 @@ function fixture(dirname, filename, expectation, rootDirname = dirname) {
   }
 }
 
-describe("sup", () => {
-  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
+describe("parser", () => {
   it("should parse the README without throwing", () => {
+    const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
     expect(() => parse(sup)).to.not.throw();
   });
 
@@ -104,6 +104,7 @@ describe("sup", () => {
     "two partial parses should produce the same result as a single parse",
     gen.intWithin(0, sup.length - 1),
     (i) => {
+      const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
       const a = sup.slice(0, i);
       const partial = parse(a, undefined, { partial: true });
       const b = sup.slice(i);
@@ -112,71 +113,69 @@ describe("sup", () => {
       expect(result.root).to.deep.equal(result1.root);
     },
   );
+});
 
-  describe("interpreter", () => {
-    describe("fixtures", () => {
-      const interpreter = new Interpreter([
-        baseExt,
-        errorsExt,
-        htmlExt,
-        elementsExt,
-        metadataExt,
-        metadataTestExt,
-      ]);
-      const fixtureDirname = path.join(__dirname, "fixtures");
-      fixture(fixtureDirname, "tokens.json", (input, output) => {
-        const output1 = parse(input).root;
-        if (output != null) {
-          expect(output1).to.deep.equal(JSON.parse(output));
-        }
-        return JSON.stringify(output1, null, 2) + "\n";
-      });
-
-      fixture(fixtureDirname, "text.txt", (input, output) => {
-        const output1 = interpreter.interpret(input).text;
-        if (output != null) {
-          expect(output1).to.equal(output);
-        }
-        return output1;
-      });
-
-      fixture(fixtureDirname, "errors.json", (input, output) => {
-        const output1 = interpreter.interpret(input).errors;
-        if (output != null) {
-          expect(output1).to.deep.equal(JSON.parse(output));
-        }
-        return JSON.stringify(output1, null, 2) + "\n";
-      });
-
-      fixture(fixtureDirname, "html.html", (input, output) => {
-        const output1 = interpreter.interpret(input).html;
-        if (output != null) {
-          expect(output1).to.equal(output);
-        }
-        return output1;
-      });
-
-      fixture(fixtureDirname, "elements.json", (input, output) => {
-        const output1 = interpreter.interpret(input).elements;
-        if (output != null) {
-          expect(output1).to.deep.equal(JSON.parse(output));
-        }
-        return JSON.stringify(output1, null, 2) + "\n";
-      });
-
-      const metadataDirname = path.join(fixtureDirname, "metadata");
-      fixture(
-        metadataDirname,
-        "metadata.json",
-        (input, output) => {
-          const output1 = interpreter.interpret(input).metadata;
-          if (output != null) {
-            expect(output1).to.deep.equal(JSON.parse(output));
-          }
-          return JSON.stringify(output1, null, 2) + "\n";
-        },
-        fixtureDirname,
-      );
-    });
+describe("fixtures", () => {
+  const interpreter = new Interpreter([
+    baseExt,
+    errorsExt,
+    htmlExt,
+    elementsExt,
+    metadataExt,
+    metadataTestExt,
+  ]);
+  const fixtureDirname = path.join(__dirname, "fixtures");
+  fixture(fixtureDirname, "cst.json", (input, output) => {
+    const output1 = parse(input).root;
+    if (output != null) {
+      expect(output1).to.deep.equal(JSON.parse(output));
+    }
+    return JSON.stringify(output1, null, 2) + "\n";
   });
+
+  fixture(fixtureDirname, "text.txt", (input, output) => {
+    const output1 = interpreter.interpret(input).text;
+    if (output != null) {
+      expect(output1).to.equal(output);
+    }
+    return output1;
+  });
+
+  fixture(fixtureDirname, "errors.json", (input, output) => {
+    const output1 = interpreter.interpret(input).errors;
+    if (output != null) {
+      expect(output1).to.deep.equal(JSON.parse(output));
+    }
+    return JSON.stringify(output1, null, 2) + "\n";
+  });
+
+  fixture(fixtureDirname, "html.html", (input, output) => {
+    const output1 = interpreter.interpret(input).html;
+    if (output != null) {
+      expect(output1).to.equal(output);
+    }
+    return output1;
+  });
+
+  fixture(fixtureDirname, "elements.json", (input, output) => {
+    const output1 = interpreter.interpret(input).elements;
+    if (output != null) {
+      expect(output1).to.deep.equal(JSON.parse(output));
+    }
+    return JSON.stringify(output1, null, 2) + "\n";
+  });
+
+  const metadataDirname = path.join(fixtureDirname, "metadata");
+  fixture(
+    metadataDirname,
+    "metadata.json",
+    (input, output) => {
+      const output1 = interpreter.interpret(input).metadata;
+      if (output != null) {
+        expect(output1).to.deep.equal(JSON.parse(output));
+      }
+      return JSON.stringify(output1, null, 2) + "\n";
+    },
+    fixtureDirname,
+  );
 });
