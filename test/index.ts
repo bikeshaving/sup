@@ -6,7 +6,7 @@ import * as testcheck from "mocha-testcheck";
 import { check, gen } from "mocha-testcheck";
 testcheck.install();
 
-import { Interpreter, parse } from "../src/index";
+import { Interpreter, Lexer, parse } from "../src/index";
 import * as baseExt from "../src/rules/base";
 import * as errorsExt from "../src/rules/errors";
 import * as htmlExt from "../src/rules/html";
@@ -95,8 +95,8 @@ function fixture(dirname, filename, expectation, rootDirname = dirname) {
 }
 
 describe("parser", () => {
+  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
   it("should parse the README without throwing", () => {
-    const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
     expect(() => parse(sup)).to.not.throw();
   });
 
@@ -104,7 +104,10 @@ describe("parser", () => {
     "two partial parses should produce the same result as a single parse",
     gen.intWithin(0, sup.length - 1),
     (i) => {
-      const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
+      const sup = fs.readFileSync(
+        path.join(__dirname, "../README.sup"),
+        "utf8",
+      );
       const a = sup.slice(0, i);
       const partial = parse(a, undefined, { partial: true });
       const b = sup.slice(i);
@@ -116,15 +119,16 @@ describe("parser", () => {
 });
 
 describe("fixtures", () => {
-  const interpreter = new Interpreter([
-    baseExt,
-    errorsExt,
-    htmlExt,
-    elementsExt,
-    metadataExt,
-    metadataTestExt,
-  ]);
   const fixtureDirname = path.join(__dirname, "fixtures");
+
+  fixture(fixtureDirname, "tokens.json", (input, output) => {
+    const output1 = Array.from(new Lexer(input));
+    if (output != null) {
+      expect(output1).to.deep.equal(JSON.parse(output));
+    }
+    return JSON.stringify(output1, null, 2) + "\n";
+  });
+
   fixture(fixtureDirname, "cst.json", (input, output) => {
     const output1 = parse(input).root;
     if (output != null) {
@@ -133,6 +137,14 @@ describe("fixtures", () => {
     return JSON.stringify(output1, null, 2) + "\n";
   });
 
+  const interpreter = new Interpreter([
+    baseExt,
+    errorsExt,
+    htmlExt,
+    elementsExt,
+    metadataExt,
+    metadataTestExt,
+  ]);
   fixture(fixtureDirname, "text.txt", (input, output) => {
     const output1 = interpreter.interpret(input).text;
     if (output != null) {

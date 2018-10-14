@@ -38,18 +38,15 @@ export interface ErrorNode extends AbstractNode {
 
 export interface BoundaryNode extends AbstractNode {
   type: "boundary";
+  value: string;
 }
 
-// TODO:
-// export type LiteralNode = TextNode | TagNode | NewlineNode | ErrorNode | BoundaryNode;
-export type LiteralNode = TextNode | NewlineNode | ErrorNode;
-
-export interface InlineNode extends AbstractNode {
-  type: "inline";
-  children: GroupNode[];
-  name: string;
-  escape?: boolean;
-}
+export type LiteralNode =
+  | TextNode
+  | TagNode
+  | NewlineNode
+  | ErrorNode
+  | BoundaryNode;
 
 export interface GroupNode extends AbstractNode {
   type: "group";
@@ -57,6 +54,15 @@ export interface GroupNode extends AbstractNode {
   // open: BoundaryNode;
   // close?: BoundaryNode;
   children: (LiteralNode | InlineNode)[];
+  escape?: boolean;
+}
+
+export interface InlineNode extends AbstractNode {
+  type: "inline";
+  children: GroupNode[];
+  // TODO: add tag and remove "name"
+  // tag: TagNode;
+  name: string;
   escape?: boolean;
 }
 

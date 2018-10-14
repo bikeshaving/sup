@@ -21,9 +21,9 @@ import {
 } from "./syntax-tree";
 import Scope from "./scope";
 import Cursor from "./cursor";
+import Lexer from "./lexer";
 export * from "./syntax-tree";
-export { Scope, Cursor };
-
+export { Scope, Cursor, Lexer };
 const initialPoint: Point = { offset: 0, line: 1, column: 1 };
 
 const initialGroup: GroupNode = {

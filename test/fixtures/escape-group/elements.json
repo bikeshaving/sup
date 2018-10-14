@@ -1,0 +1,15 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      "abc",
+      {
+        "type": "code",
+        "children": [
+          "def\nghi"
+        ]
+      },
+      "jkl"
+    ]
+  }
+]

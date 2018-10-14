@@ -1,0 +1,134 @@
+{
+  "type": "root",
+  "children": [
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "text",
+          "value": "abc",
+          "position": {
+            "start": {
+              "offset": 0,
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "offset": 3,
+              "line": 1,
+              "column": 4
+            }
+          }
+        },
+        {
+          "type": "inline",
+          "position": {
+            "start": {
+              "offset": 3,
+              "line": 1,
+              "column": 4
+            },
+            "end": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            }
+          },
+          "name": "code",
+          "children": [
+            {
+              "type": "group",
+              "children": [
+                {
+                  "type": "text",
+                  "value": "def\nghi\n",
+                  "position": {
+                    "start": {
+                      "offset": 9,
+                      "line": 1,
+                      "column": 10
+                    },
+                    "end": {
+                      "offset": 17,
+                      "line": 3,
+                      "column": 1
+                    }
+                  }
+                }
+              ],
+              "position": {
+                "start": {
+                  "offset": 8,
+                  "line": 1,
+                  "column": 9
+                },
+                "end": {
+                  "offset": 20,
+                  "line": 3,
+                  "column": 4
+                }
+              },
+              "escape": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "value": "jkl",
+          "position": {
+            "start": {
+              "offset": 20,
+              "line": 3,
+              "column": 4
+            },
+            "end": {
+              "offset": 23,
+              "line": 3,
+              "column": 7
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 23,
+              "line": 3,
+              "column": 7
+            },
+            "end": {
+              "offset": 24,
+              "line": 4,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "offset": 24,
+          "line": 4,
+          "column": 1
+        }
+      }
+    }
+  ],
+  "position": {
+    "start": {
+      "offset": 0,
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "offset": 24,
+      "line": 4,
+      "column": 1
+    }
+  }
+}
