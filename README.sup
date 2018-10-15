@@ -32,6 +32,6 @@ This is a second line within the blockquote.
 
 \code{javascript}|||
 console.log("testing github markup codeblocks");
-|||
+|||||
 
 \end

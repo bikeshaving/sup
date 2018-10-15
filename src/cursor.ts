@@ -16,6 +16,7 @@ export default class Cursor implements Iterable<string> {
   constructor(
     /* eslint-disable-next-line no-unused-vars */
     public readonly input: string,
+    // TODO: protect point
     public point: Point = clone(start),
   ) {
     this.prevPoint = clone(point);
@@ -112,12 +113,19 @@ export default class Cursor implements Iterable<string> {
       start: this.prevPoint,
       end: clone(this.point),
     };
-    this.prevIndex = this.index;
-    this.prevPoint = clone(this.point);
+    this.reset();
     return {
       type,
       value,
       position,
     };
+  }
+
+  reset(): void {
+    if (this.prevIndex === this.index) {
+      return;
+    }
+    this.prevIndex = this.index;
+    this.prevPoint = clone(this.point);
   }
 }

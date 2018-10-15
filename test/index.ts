@@ -94,6 +94,24 @@ function fixture(dirname, filename, expectation, rootDirname = dirname) {
   }
 }
 
+describe("lexer", () => {
+  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
+  check.it(
+    "two partial lexes should produce the same result as a single lex",
+    gen.intWithin(0, sup.length - 1),
+    (i) => {
+      const tokens = Array.from(new Lexer(sup));
+      const sup1 = sup.slice(0, i);
+      const sup2 = sup.slice(i);
+      const lexer1 = new Lexer(sup1);
+      const tokens1 = Array.from(lexer1);
+      const lexer2 = new Lexer(sup2, lexer1.state);
+      const tokens2 = Array.from(lexer2);
+      expect(tokens).to.deep.equal(tokens1.concat(tokens2));
+    },
+  );
+});
+
 describe("parser", () => {
   const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
   it("should parse the README without throwing", () => {
@@ -104,10 +122,6 @@ describe("parser", () => {
     "two partial parses should produce the same result as a single parse",
     gen.intWithin(0, sup.length - 1),
     (i) => {
-      const sup = fs.readFileSync(
-        path.join(__dirname, "../README.sup"),
-        "utf8",
-      );
       const a = sup.slice(0, i);
       const partial = parse(a, undefined, { partial: true });
       const b = sup.slice(i);

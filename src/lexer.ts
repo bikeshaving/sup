@@ -17,8 +17,10 @@ export interface LexerState {
   partial?: LiteralNode;
 }
 
+// NOTE: typescript doesn't (yet) allow defining a separate return type for iterators so you might see a "(undefined as any) as LiteralNode" hacks. Remove them when this is fixed.
+// https://github.com/Microsoft/TypeScript/issues/11375#issuecomment-399196169
 export default class Lexer implements Iterable<LiteralNode> {
-  protected state: LexerState;
+  public state: LexerState;
   protected cursor: Cursor;
   constructor(public input: string, state?: LexerState) {
     this.cursor = new Cursor(input, state && state.start);
@@ -29,16 +31,48 @@ export default class Lexer implements Iterable<LiteralNode> {
     };
   }
 
-  // TODO: pick up from partial parse
+  public point() {
+    return clone(this.cursor.point);
+  }
+
   *[Symbol.iterator]() {
+    let partial: LiteralNode | undefined = this.state.partial;
+    if (partial) {
+      switch (partial.type) {
+        case "text": {
+          break;
+        }
+        case "tag": {
+          partial = this.completeTag(partial);
+          this.state.partial = undefined;
+          break;
+        }
+        case "boundary": {
+          if (!/\|/.test(partial.value)) {
+            throw new Error("Invalid partial boundary node value");
+          }
+          partial = this.completeEscape(partial);
+          this.state.escape = this.state.escape ? partial.value : "";
+          this.state.partial = undefined;
+          break;
+        }
+        default: {
+          throw new Error("Invalid partial node type");
+        }
+      }
+    }
     let ch = this.cursor.peek();
     while (ch) {
+      if (partial && partial.type !== "text") {
+        yield partial;
+        partial = undefined;
+      }
       if (this.state.escape) {
-        yield* this.readEscape();
+        partial = yield* this.readEscape();
       } else {
         switch (ch) {
           case "\\": {
-            yield* this.readTag();
+            partial = yield* this.readTag();
             break;
           }
           case "{": {
@@ -50,7 +84,7 @@ export default class Lexer implements Iterable<LiteralNode> {
             break;
           }
           case "|": {
-            yield* this.readEscapeOpen();
+            partial = yield* this.readEscapeOpen();
             break;
           }
           case "\r":
@@ -65,27 +99,65 @@ export default class Lexer implements Iterable<LiteralNode> {
       }
       ch = this.cursor.peek();
     }
-    // NOTE: typescript doesn't (yet) allow defining a separate return type for iterators
-    // https://github.com/Microsoft/TypeScript/issues/11375#issuecomment-399196169
+    if (partial) {
+      this.state.partial = partial;
+    } else {
+      this.state.partial = this.cursor.token("text");
+    }
+    this.state.start = clone(this.cursor.point);
     return (this.state as any) as LiteralNode;
   }
 
-  protected *flushText(): IterableIterator<TextNode> {
-    const node = this.cursor.token("text");
+  protected flushText(): TextNode | undefined {
+    const partial = this.state.partial;
+    if (partial && partial.type !== "text") {
+      throw new Error("Flushing text when partial type is not text");
+    }
+    this.state.partial = undefined;
+    let node = this.cursor.token("text");
     if (node) {
-      yield node;
+      if (partial) {
+        partial.value += node.value;
+        partial.position.end = node.position.end;
+        return partial;
+      } else {
+        return node;
+      }
+    } else if (partial) {
+      return partial;
     }
   }
 
   private readonly nameRegExp = /([^\s\\{}|]+)/g;
+
+  protected completeTag(partial: TagNode) {
+    const name = this.cursor.consumeWhile(this.nameRegExp);
+    partial.value += name;
+    partial.name += name;
+    partial.position.end = clone(this.cursor.point);
+    this.cursor.reset();
+    return partial;
+  }
+
+  protected completeEscape(partial: BoundaryNode) {
+    const fence = this.cursor.consumeWhile("|");
+    partial.value += fence;
+    partial.position.end = clone(this.cursor.point);
+    this.cursor.reset();
+    return partial;
+  }
+
   protected *readTag() {
-    yield* this.flushText();
+    const text = this.flushText();
+    if (text) {
+      yield text;
+    }
     this.cursor.next();
     this.cursor.consumeWhile(this.nameRegExp);
     this.state.stack.push("tag");
     const node = this.cursor.token("tag") as TagNode;
     node.name = node.value.slice(1);
-    yield node;
+    return node;
   }
 
   protected *readGroupOpen() {
@@ -95,17 +167,23 @@ export default class Lexer implements Iterable<LiteralNode> {
       this.cursor.next();
       yield this.cursor.token("boundary") as BoundaryNode;
     } else {
-      yield* this.flushText();
+      const text = this.flushText();
+      if (text) {
+        yield text;
+      }
       this.cursor.next();
       yield this.cursor.token("error") as ErrorNode;
     }
   }
 
   protected *readGroupClose() {
-    yield* this.flushText();
+    const text = this.flushText();
+    if (text) {
+      yield text;
+    }
     this.cursor.next();
     let mode = this.state.stack.pop();
-    // example string which would trigger this condition: "\\a{\\b}}"
+    // NOTE: example string which would trigger this condition: "\\a{\\b}}"
     if (mode === "tag") {
       mode = this.state.stack.pop();
     }
@@ -123,27 +201,63 @@ export default class Lexer implements Iterable<LiteralNode> {
     const mode = this.state.stack[this.state.stack.length - 1];
     if (mode === "tag") {
       this.state.escape = this.cursor.consumeWhile("|");
-      yield this.cursor.token("boundary") as BoundaryNode;
+      return this.cursor.token("boundary") as BoundaryNode;
     } else {
-      yield* this.flushText();
+      const text = this.flushText();
+      if (text) {
+        yield text;
+      }
       this.cursor.consumeWhile("|");
       yield this.cursor.token("error") as ErrorNode;
     }
+    return (undefined as any) as LiteralNode;
   }
 
   protected *readEscape() {
-    this.cursor.consumeUntil(this.state.escape);
-    yield* this.flushText();
+    let fence = "";
+    if (this.state.partial) {
+      if (this.state.partial.type !== "text") {
+        throw new Error("Reading escape when partial type is not text");
+      }
+      const match = /\|+$/.exec(this.state.partial.value);
+      if (match) {
+        fence = match[0];
+        const len = fence.length;
+        this.state.partial.value = this.state.partial.value.slice(0, -len);
+        this.state.partial.position.end.offset -= len;
+        this.state.partial.position.end.column -= len;
+      }
+    }
+    this.cursor.consumeUntil(this.state.escape.slice(fence.length));
+    const start =
+      this.state.partial && fence
+        ? this.state.partial.position.end
+        : clone(this.cursor.point);
+    const text = this.flushText();
+    if (!text) {
+      throw new Error("Reading escape when cursor is exhausted");
+    }
+    if (this.cursor.peek() != null) {
+      yield text;
+    } else {
+      return text;
+    }
     this.cursor.consumeWhile("|");
     const node = this.cursor.token("boundary");
     if (node) {
+      node.position.start = start;
+      node.value = fence + node.value;
       this.state.escape = "";
-      yield node;
+      return node;
     }
+    return (undefined as any) as LiteralNode;
   }
 
   protected *readNewline(ch: string) {
-    yield* this.flushText();
+    const text = this.flushText();
+    if (text) {
+      yield text;
+    }
     this.cursor.next();
     this.state.stack = [];
     if (ch === "\r" && this.cursor.peek() === "\n") {
