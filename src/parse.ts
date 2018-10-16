@@ -106,7 +106,7 @@ export default function parse(
       }
       case "boundary": {
         if (parent.type === "group") {
-          // parent.close = node;
+          parent.close = node;
           parent.position.end = clone(node.position.end);
           path.pop();
         } else {
@@ -120,13 +120,13 @@ export default function parse(
             parent.position.end = clone(node.position.start);
             path.pop();
             parent = getNode(root, path) as GroupNode;
-            // parent.close = node;
+            parent.close = node;
             parent.position.end = clone(node.position.end);
             path.pop();
           } else {
             const group: GroupNode = {
               type: "group",
-              // open: node,
+              open: node,
               children: [],
               position: cloneDeep(node.position),
             };

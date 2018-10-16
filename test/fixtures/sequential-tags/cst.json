@@ -9,6 +9,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 2,
+                    "line": 1,
+                    "column": 3
+                  },
+                  "end": {
+                    "offset": 3,
+                    "line": 1,
+                    "column": 4
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -37,6 +53,22 @@
                   "offset": 5,
                   "line": 1,
                   "column": 6
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 4,
+                    "line": 1,
+                    "column": 5
+                  },
+                  "end": {
+                    "offset": 5,
+                    "line": 1,
+                    "column": 6
+                  }
                 }
               }
             }
@@ -92,6 +124,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 8,
+                    "line": 1,
+                    "column": 9
+                  },
+                  "end": {
+                    "offset": 9,
+                    "line": 1,
+                    "column": 10
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -120,6 +168,22 @@
                   "offset": 11,
                   "line": 1,
                   "column": 12
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 10,
+                    "line": 1,
+                    "column": 11
+                  },
+                  "end": {
+                    "offset": 11,
+                    "line": 1,
+                    "column": 12
+                  }
                 }
               }
             }
@@ -175,6 +239,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 19,
+                    "line": 1,
+                    "column": 20
+                  },
+                  "end": {
+                    "offset": 20,
+                    "line": 1,
+                    "column": 21
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -203,6 +283,22 @@
                   "offset": 22,
                   "line": 1,
                   "column": 23
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 21,
+                    "line": 1,
+                    "column": 22
+                  },
+                  "end": {
+                    "offset": 22,
+                    "line": 1,
+                    "column": 23
+                  }
                 }
               }
             }

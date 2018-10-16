@@ -156,6 +156,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 25,
+                    "line": 2,
+                    "column": 13
+                  },
+                  "end": {
+                    "offset": 26,
+                    "line": 2,
+                    "column": 14
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -184,6 +200,22 @@
                   "offset": 28,
                   "line": 2,
                   "column": 16
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 27,
+                    "line": 2,
+                    "column": 15
+                  },
+                  "end": {
+                    "offset": 28,
+                    "line": 2,
+                    "column": 16
+                  }
                 }
               }
             }

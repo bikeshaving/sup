@@ -25,6 +25,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "|",
+                "position": {
+                  "start": {
+                    "offset": 9,
+                    "line": 1,
+                    "column": 10
+                  },
+                  "end": {
+                    "offset": 10,
+                    "line": 1,
+                    "column": 11
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -55,7 +71,23 @@
                   "column": 15
                 }
               },
-              "escape": true
+              "escape": true,
+              "close": {
+                "type": "boundary",
+                "value": "|",
+                "position": {
+                  "start": {
+                    "offset": 13,
+                    "line": 1,
+                    "column": 14
+                  },
+                  "end": {
+                    "offset": 14,
+                    "line": 1,
+                    "column": 15
+                  }
+                }
+              }
             }
           ],
           "tag": {

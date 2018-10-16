@@ -238,6 +238,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 85,
+                    "line": 4,
+                    "column": 13
+                  },
+                  "end": {
+                    "offset": 86,
+                    "line": 4,
+                    "column": 14
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -266,6 +282,22 @@
                   "offset": 93,
                   "line": 4,
                   "column": 21
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 92,
+                    "line": 4,
+                    "column": 20
+                  },
+                  "end": {
+                    "offset": 93,
+                    "line": 4,
+                    "column": 21
+                  }
                 }
               }
             }
@@ -518,6 +550,22 @@
           "children": [
             {
               "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 140,
+                    "line": 7,
+                    "column": 18
+                  },
+                  "end": {
+                    "offset": 141,
+                    "line": 7,
+                    "column": 19
+                  }
+                }
+              },
               "children": [
                 {
                   "type": "text",
@@ -546,6 +594,22 @@
                   "offset": 145,
                   "line": 7,
                   "column": 23
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 144,
+                    "line": 7,
+                    "column": 22
+                  },
+                  "end": {
+                    "offset": 145,
+                    "line": 7,
+                    "column": 23
+                  }
                 }
               }
             }
