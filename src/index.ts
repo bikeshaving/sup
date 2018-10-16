@@ -22,8 +22,9 @@ import {
 import Scope from "./scope";
 import Cursor from "./cursor";
 import Lexer from "./lexer";
+import parse from "./parse";
 export * from "./syntax-tree";
-export { Scope, Cursor, Lexer };
+export { Cursor, Lexer, parse, Scope };
 const initialPoint: Point = { offset: 0, line: 1, column: 1 };
 
 const initialGroup: GroupNode = {
@@ -1413,14 +1414,4 @@ export class Interpreter {
     state.lineTaggable = state.lineTaggable && !node.value.trim();
     return this.join(rule, data, data1);
   }
-}
-
-const interpreter = new Interpreter();
-
-export function parse(
-  input: string,
-  state?: ParseState,
-  options?: Partial<ParseOptions>,
-): ParseState {
-  return interpreter.parse(input, state, options);
 }

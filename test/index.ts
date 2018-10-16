@@ -103,7 +103,7 @@ describe("lexer", () => {
       const tokens = Array.from(new Lexer(sup));
       const sup1 = sup.slice(0, i);
       const sup2 = sup.slice(i);
-      const lexer1 = new Lexer(sup1);
+      const lexer1 = new Lexer(sup1, undefined, { endOfInput: false });
       const tokens1 = Array.from(lexer1);
       const lexer2 = new Lexer(sup2, lexer1.state);
       const tokens2 = Array.from(lexer2);
@@ -123,7 +123,7 @@ describe("parser", () => {
     gen.intWithin(0, sup.length - 1),
     (i) => {
       const a = sup.slice(0, i);
-      const partial = parse(a, undefined, { partial: true });
+      const partial = parse(a, undefined, { endOfInput: false });
       const b = sup.slice(i);
       const result = parse(b, partial);
       const result1 = parse(sup);

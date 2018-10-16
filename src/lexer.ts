@@ -10,19 +10,31 @@ import {
 } from "./syntax-tree";
 import Cursor from "./cursor";
 
+export type PartialNode = TextNode | TagNode | BoundaryNode;
+
 export interface LexerState {
   start: Point;
   escape: string;
   stack: string[];
-  partial?: LiteralNode;
+  partial?: PartialNode;
+}
+
+export interface LexerOptions {
+  endOfInput: boolean;
 }
 
 // NOTE: typescript doesn't (yet) allow defining a separate return type for iterators so you might see a "(undefined as any) as LiteralNode" hacks. Remove them when this is fixed.
 // https://github.com/Microsoft/TypeScript/issues/11375#issuecomment-399196169
 export default class Lexer implements Iterable<LiteralNode> {
   public state: LexerState;
+  protected options: LexerOptions;
   protected cursor: Cursor;
-  constructor(public input: string, state?: LexerState) {
+  constructor(
+    public input: string,
+    state?: LexerState,
+    { endOfInput = true }: Partial<LexerOptions> = {},
+  ) {
+    this.options = { endOfInput };
     this.cursor = new Cursor(input, state && state.start);
     this.state = state || {
       start: clone(this.cursor.point),
@@ -36,7 +48,7 @@ export default class Lexer implements Iterable<LiteralNode> {
   }
 
   *[Symbol.iterator]() {
-    let partial: LiteralNode | undefined = this.state.partial;
+    let partial: PartialNode | undefined = this.state.partial;
     if (partial) {
       switch (partial.type) {
         case "text": {
@@ -99,10 +111,13 @@ export default class Lexer implements Iterable<LiteralNode> {
       }
       ch = this.cursor.peek();
     }
+    partial = partial || this.cursor.token("text");
     if (partial) {
-      this.state.partial = partial;
-    } else {
-      this.state.partial = this.cursor.token("text");
+      if (this.options.endOfInput) {
+        yield partial;
+      } else {
+        this.state.partial = partial;
+      }
     }
     this.state.start = clone(this.cursor.point);
     return (this.state as any) as LiteralNode;
@@ -183,7 +198,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     }
     this.cursor.next();
     let mode = this.state.stack.pop();
-    // NOTE: example string which would trigger this condition: "\\a{\\b}}"
+    // NOTE: example string which would trigger this condition: "\\a{\\b}"
     if (mode === "tag") {
       mode = this.state.stack.pop();
     }
