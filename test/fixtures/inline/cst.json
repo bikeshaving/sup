@@ -81,9 +81,9 @@
               "column": 3
             },
             "end": {
-              "offset": 4,
+              "offset": 7,
               "line": 1,
-              "column": 5
+              "column": 8
             }
           }
         },
@@ -164,9 +164,9 @@
               "column": 9
             },
             "end": {
-              "offset": 10,
+              "offset": 13,
               "line": 1,
-              "column": 11
+              "column": 14
             }
           }
         },

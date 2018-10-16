@@ -198,7 +198,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     }
     this.cursor.next();
     let mode = this.state.stack.pop();
-    // NOTE: example string which would trigger this condition: "\\a{\\b}"
+    // "\\a{\\b}"
     if (mode === "tag") {
       mode = this.state.stack.pop();
     }

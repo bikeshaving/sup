@@ -114,9 +114,9 @@
               "column": 7
             },
             "end": {
-              "offset": 11,
+              "offset": 38,
               "line": 1,
-              "column": 12
+              "column": 39
             }
           }
         },
@@ -246,9 +246,9 @@
               "column": 9
             },
             "end": {
-              "offset": 89,
+              "offset": 108,
               "line": 2,
-              "column": 14
+              "column": 33
             }
           }
         },

@@ -294,9 +294,9 @@
               "column": 11
             },
             "end": {
-              "offset": 85,
+              "offset": 93,
               "line": 4,
-              "column": 13
+              "column": 21
             }
           }
         },
@@ -574,9 +574,9 @@
               "column": 16
             },
             "end": {
-              "offset": 140,
+              "offset": 145,
               "line": 7,
-              "column": 18
+              "column": 23
             }
           }
         },

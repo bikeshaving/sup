@@ -82,9 +82,9 @@
               "column": 4
             },
             "end": {
-              "offset": 8,
-              "line": 1,
-              "column": 9
+              "offset": 20,
+              "line": 3,
+              "column": 4
             }
           }
         },

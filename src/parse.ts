@@ -42,8 +42,7 @@ export default function parse(
           end: lexer.point(),
         },
       };
-  let node;
-  for (node of lexer) {
+  for (const node of lexer) {
     let parent = getNode(root, path);
     if (parent == null) {
       parent = {
@@ -59,10 +58,11 @@ export default function parse(
     switch (node.type) {
       case "text":
       case "error": {
+        // "\\a "
         if (parent.type === "inline") {
+          parent.position.end = clone(node.position.start);
           path.pop();
-          parent = getNode(root, path);
-          //parent.position.end = node.position.end;
+          parent = getNode(root, path) as LineNode | GroupNode;
         }
         if (parent == null) {
           throw new Error("Parent node not found");
@@ -78,7 +78,9 @@ export default function parse(
         break;
       }
       case "tag": {
+        // "\\a\\b"
         if (parent.type === "inline") {
+          parent.position.end = clone(node.position.start);
           path.pop();
           parent = getNode(root, path);
         }
@@ -113,11 +115,12 @@ export default function parse(
               `Expected node type to be "inline" but found "${parent.type}"`,
             );
           }
+          // "\\a{\\b{}}"
           if (node.value === "}") {
-            // parent.close = node;
-            // parent.position.end = clone(node.position.end);
+            parent.position.end = clone(node.position.start);
             path.pop();
             parent = getNode(root, path) as GroupNode;
+            // parent.close = node;
             parent.position.end = clone(node.position.end);
             path.pop();
           } else {
@@ -131,6 +134,7 @@ export default function parse(
               group.escape = true;
             }
             parent.children.push(group);
+            parent.position.end = clone(node.position.end);
             path.push(parent.children.length - 1);
           }
         }
@@ -138,11 +142,9 @@ export default function parse(
       }
       case "newline": {
         while (path.length > 1) {
-          if (parent && parent.type !== "inline") {
-            parent.position.end = clone(node.position.start);
-          }
+          parent = getNode(root, path) as ParentNode;
+          parent.position.end = clone(node.position.start);
           path.pop();
-          parent = getNode(root, path);
         }
         const line: LineNode = root.children[root.children.length - 1];
         line.children.push(node);
