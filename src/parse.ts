@@ -139,8 +139,7 @@ export default function parse(
       case "newline": {
         while (path.length > 1) {
           if (parent && parent.type !== "inline") {
-            // TODO: change this to start:
-            parent.position.end = clone(node.position.end);
+            parent.position.end = clone(node.position.start);
           }
           path.pop();
           parent = getNode(root, path);

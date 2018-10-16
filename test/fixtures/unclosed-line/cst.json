@@ -46,9 +46,9 @@
                                   "column": 14
                                 },
                                 "end": {
-                                  "offset": 23,
-                                  "line": 2,
-                                  "column": 1
+                                  "offset": 22,
+                                  "line": 1,
+                                  "column": 23
                                 }
                               }
                             }
@@ -91,9 +91,9 @@
                           "column": 6
                         },
                         "end": {
-                          "offset": 23,
-                          "line": 2,
-                          "column": 1
+                          "offset": 22,
+                          "line": 1,
+                          "column": 23
                         }
                       }
                     }
@@ -136,9 +136,9 @@
                   "column": 3
                 },
                 "end": {
-                  "offset": 23,
-                  "line": 2,
-                  "column": 1
+                  "offset": 22,
+                  "line": 1,
+                  "column": 23
                 }
               }
             }
