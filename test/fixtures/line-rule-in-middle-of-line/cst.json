@@ -57,7 +57,23 @@
               }
             }
           ],
-          "name": "h1",
+          "tag": {
+            "type": "tag",
+            "value": "\\h1",
+            "position": {
+              "start": {
+                "offset": 4,
+                "line": 1,
+                "column": 5
+              },
+              "end": {
+                "offset": 7,
+                "line": 1,
+                "column": 8
+              }
+            },
+            "name": "h1"
+          },
           "position": {
             "start": {
               "offset": 4,

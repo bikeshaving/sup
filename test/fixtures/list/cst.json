@@ -7,7 +7,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "begin",
+          "tag": {
+            "type": "tag",
+            "value": "\\begin",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 6,
+                "line": 1,
+                "column": 7
+              }
+            },
+            "name": "begin"
+          },
           "position": {
             "start": {
               "offset": 0,
@@ -89,7 +105,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "-",
+          "tag": {
+            "type": "tag",
+            "value": "\\-",
+            "position": {
+              "start": {
+                "offset": 15,
+                "line": 2,
+                "column": 3
+              },
+              "end": {
+                "offset": 17,
+                "line": 2,
+                "column": 5
+              }
+            },
+            "name": "-"
+          },
           "position": {
             "start": {
               "offset": 15,
@@ -156,7 +188,23 @@
               }
             }
           ],
-          "name": "b",
+          "tag": {
+            "type": "tag",
+            "value": "\\b",
+            "position": {
+              "start": {
+                "offset": 23,
+                "line": 2,
+                "column": 11
+              },
+              "end": {
+                "offset": 25,
+                "line": 2,
+                "column": 13
+              }
+            },
+            "name": "b"
+          },
           "position": {
             "start": {
               "offset": 23,
@@ -222,7 +270,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "-",
+          "tag": {
+            "type": "tag",
+            "value": "\\-",
+            "position": {
+              "start": {
+                "offset": 31,
+                "line": 3,
+                "column": 3
+              },
+              "end": {
+                "offset": 33,
+                "line": 3,
+                "column": 5
+              }
+            },
+            "name": "-"
+          },
           "position": {
             "start": {
               "offset": 31,
@@ -288,7 +352,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "end",
+          "tag": {
+            "type": "tag",
+            "value": "\\end",
+            "position": {
+              "start": {
+                "offset": 41,
+                "line": 4,
+                "column": 1
+              },
+              "end": {
+                "offset": 45,
+                "line": 4,
+                "column": 5
+              }
+            },
+            "name": "end"
+          },
           "position": {
             "start": {
               "offset": 41,

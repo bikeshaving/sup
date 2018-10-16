@@ -75,7 +75,23 @@
               "escape": true
             }
           ],
-          "name": "codeblock",
+          "tag": {
+            "type": "tag",
+            "value": "\\codeblock",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 10,
+                "line": 1,
+                "column": 11
+              }
+            },
+            "name": "codeblock"
+          },
           "position": {
             "start": {
               "offset": 0,
@@ -125,7 +141,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "caption",
+          "tag": {
+            "type": "tag",
+            "value": "\\caption",
+            "position": {
+              "start": {
+                "offset": 108,
+                "line": 8,
+                "column": 1
+              },
+              "end": {
+                "offset": 116,
+                "line": 8,
+                "column": 9
+              }
+            },
+            "name": "caption"
+          },
           "position": {
             "start": {
               "offset": 108,

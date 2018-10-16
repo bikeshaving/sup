@@ -572,19 +572,28 @@ export class Interpreter {
     const escape = !name;
     name = name || cursor.next();
     const end = clone(cursor.point);
-    const tag: InlineNode = {
+    const tag: TagNode = {
+      type: "tag",
+      value: "\\" + name,
+      name,
+      position: {
+        start,
+        end,
+      },
+    };
+    const inline: InlineNode = {
       type: "inline",
       position: { start, end },
-      name,
+      tag,
       children: [],
     };
     if (escape) {
-      tag.escape = true;
+      inline.escape = true;
     }
     const current = getNode(state.root, state.scope.get("nodePath")) as
       | LineNode
       | GroupNode;
-    current.children.push(tag);
+    current.children.push(inline);
     if (this.parseOptions.interpret && state.lineTaggable) {
       state.scope.set(
         "tagPath",
@@ -592,15 +601,17 @@ export class Interpreter {
       );
       state.scope.set("name", name);
     }
-    state.scope = state.scope.childScope(({ name, nodePath, rulePath }) => ({
-      type: "inline",
-      nodePath: nodePath.concat(current.children.length - 1),
-      rulePath: name ? rulePath.concat(name) : rulePath,
-      output: [],
-      name: tag.name,
-      tagPath: undefined,
-      begin: false,
-    }));
+    state.scope = state.scope.childScope(
+      ({ name: name1, nodePath, rulePath }) => ({
+        type: "inline",
+        nodePath: nodePath.concat(current.children.length - 1),
+        rulePath: name1 ? rulePath.concat(name1) : rulePath,
+        output: [],
+        name,
+        tagPath: undefined,
+        begin: false,
+      }),
+    );
   }
 
   protected readGroupStart(cursor: Cursor, state: ParseState): void {

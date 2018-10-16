@@ -94,9 +94,7 @@ export default function parse(
         const inline: InlineNode = {
           type: "inline",
           children: [],
-          // tag: node,
-          // TODO: delete
-          name: node.name,
+          tag: node,
           position: cloneDeep(node.position),
         };
         parent.children.push(inline);

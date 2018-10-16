@@ -7,7 +7,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "title",
+          "tag": {
+            "type": "tag",
+            "value": "\\title",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 6,
+                "line": 1,
+                "column": 7
+              }
+            },
+            "name": "title"
+          },
           "position": {
             "start": {
               "offset": 0,
@@ -73,7 +89,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "begin",
+          "tag": {
+            "type": "tag",
+            "value": "\\begin",
+            "position": {
+              "start": {
+                "offset": 25,
+                "line": 2,
+                "column": 1
+              },
+              "end": {
+                "offset": 31,
+                "line": 2,
+                "column": 7
+              }
+            },
+            "name": "begin"
+          },
           "position": {
             "start": {
               "offset": 25,
@@ -155,7 +187,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "name",
+          "tag": {
+            "type": "tag",
+            "value": "\\name",
+            "position": {
+              "start": {
+                "offset": 41,
+                "line": 3,
+                "column": 3
+              },
+              "end": {
+                "offset": 46,
+                "line": 3,
+                "column": 8
+              }
+            },
+            "name": "name"
+          },
           "position": {
             "start": {
               "offset": 41,
@@ -237,7 +285,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "email",
+          "tag": {
+            "type": "tag",
+            "value": "\\email",
+            "position": {
+              "start": {
+                "offset": 59,
+                "line": 4,
+                "column": 3
+              },
+              "end": {
+                "offset": 65,
+                "line": 4,
+                "column": 9
+              }
+            },
+            "name": "email"
+          },
           "position": {
             "start": {
               "offset": 59,
@@ -303,7 +367,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "end",
+          "tag": {
+            "type": "tag",
+            "value": "\\end",
+            "position": {
+              "start": {
+                "offset": 84,
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "offset": 88,
+                "line": 5,
+                "column": 5
+              }
+            },
+            "name": "end"
+          },
           "position": {
             "start": {
               "offset": 84,
@@ -353,7 +433,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "begin",
+          "tag": {
+            "type": "tag",
+            "value": "\\begin",
+            "position": {
+              "start": {
+                "offset": 89,
+                "line": 6,
+                "column": 1
+              },
+              "end": {
+                "offset": 95,
+                "line": 6,
+                "column": 7
+              }
+            },
+            "name": "begin"
+          },
           "position": {
             "start": {
               "offset": 89,
@@ -517,7 +613,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "end",
+          "tag": {
+            "type": "tag",
+            "value": "\\end",
+            "position": {
+              "start": {
+                "offset": 172,
+                "line": 9,
+                "column": 1
+              },
+              "end": {
+                "offset": 176,
+                "line": 9,
+                "column": 5
+              }
+            },
+            "name": "end"
+          },
           "position": {
             "start": {
               "offset": 172,
@@ -567,7 +679,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "begin",
+          "tag": {
+            "type": "tag",
+            "value": "\\begin",
+            "position": {
+              "start": {
+                "offset": 177,
+                "line": 10,
+                "column": 1
+              },
+              "end": {
+                "offset": 183,
+                "line": 10,
+                "column": 7
+              }
+            },
+            "name": "begin"
+          },
           "position": {
             "start": {
               "offset": 177,
@@ -829,7 +957,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "end",
+          "tag": {
+            "type": "tag",
+            "value": "\\end",
+            "position": {
+              "start": {
+                "offset": 245,
+                "line": 15,
+                "column": 1
+              },
+              "end": {
+                "offset": 249,
+                "line": 15,
+                "column": 5
+              }
+            },
+            "name": "end"
+          },
           "position": {
             "start": {
               "offset": 245,
@@ -879,7 +1023,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "begin",
+          "tag": {
+            "type": "tag",
+            "value": "\\begin",
+            "position": {
+              "start": {
+                "offset": 250,
+                "line": 16,
+                "column": 1
+              },
+              "end": {
+                "offset": 256,
+                "line": 16,
+                "column": 7
+              }
+            },
+            "name": "begin"
+          },
           "position": {
             "start": {
               "offset": 250,
@@ -994,7 +1154,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "h1",
+          "tag": {
+            "type": "tag",
+            "value": "\\h1",
+            "position": {
+              "start": {
+                "offset": 360,
+                "line": 18,
+                "column": 1
+              },
+              "end": {
+                "offset": 363,
+                "line": 18,
+                "column": 4
+              }
+            },
+            "name": "h1"
+          },
           "position": {
             "start": {
               "offset": 360,
@@ -1060,7 +1236,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "end",
+          "tag": {
+            "type": "tag",
+            "value": "\\end",
+            "position": {
+              "start": {
+                "offset": 410,
+                "line": 19,
+                "column": 1
+              },
+              "end": {
+                "offset": 414,
+                "line": 19,
+                "column": 5
+              }
+            },
+            "name": "end"
+          },
           "position": {
             "start": {
               "offset": 410,

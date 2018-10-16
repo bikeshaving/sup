@@ -60,9 +60,7 @@ export interface GroupNode extends AbstractNode {
 export interface InlineNode extends AbstractNode {
   type: "inline";
   children: GroupNode[];
-  // TODO: make tag required and remove "name"
-  tag?: TagNode;
-  name: string;
+  tag: TagNode;
   escape?: boolean;
 }
 

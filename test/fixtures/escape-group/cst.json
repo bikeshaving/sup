@@ -58,7 +58,23 @@
               "escape": true
             }
           ],
-          "name": "code",
+          "tag": {
+            "type": "tag",
+            "value": "\\code",
+            "position": {
+              "start": {
+                "offset": 3,
+                "line": 1,
+                "column": 4
+              },
+              "end": {
+                "offset": 8,
+                "line": 1,
+                "column": 9
+              }
+            },
+            "name": "code"
+          },
           "position": {
             "start": {
               "offset": 3,

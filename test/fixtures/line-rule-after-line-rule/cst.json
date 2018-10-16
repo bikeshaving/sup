@@ -7,7 +7,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "h1",
+          "tag": {
+            "type": "tag",
+            "value": "\\h1",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 3,
+                "line": 1,
+                "column": 4
+              }
+            },
+            "name": "h1"
+          },
           "position": {
             "start": {
               "offset": 0,
@@ -24,7 +40,23 @@
         {
           "type": "inline",
           "children": [],
-          "name": "h2",
+          "tag": {
+            "type": "tag",
+            "value": "\\h2",
+            "position": {
+              "start": {
+                "offset": 3,
+                "line": 1,
+                "column": 4
+              },
+              "end": {
+                "offset": 6,
+                "line": 1,
+                "column": 7
+              }
+            },
+            "name": "h2"
+          },
           "position": {
             "start": {
               "offset": 3,

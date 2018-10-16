@@ -41,7 +41,23 @@
               }
             }
           ],
-          "name": "b",
+          "tag": {
+            "type": "tag",
+            "value": "\\b",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 2,
+                "line": 1,
+                "column": 3
+              }
+            },
+            "name": "b"
+          },
           "position": {
             "start": {
               "offset": 0,
@@ -108,7 +124,23 @@
               }
             }
           ],
-          "name": "i",
+          "tag": {
+            "type": "tag",
+            "value": "\\i",
+            "position": {
+              "start": {
+                "offset": 6,
+                "line": 1,
+                "column": 7
+              },
+              "end": {
+                "offset": 8,
+                "line": 1,
+                "column": 9
+              }
+            },
+            "name": "i"
+          },
           "position": {
             "start": {
               "offset": 6,
@@ -175,7 +207,23 @@
               }
             }
           ],
-          "name": "strike",
+          "tag": {
+            "type": "tag",
+            "value": "\\strike",
+            "position": {
+              "start": {
+                "offset": 12,
+                "line": 1,
+                "column": 13
+              },
+              "end": {
+                "offset": 19,
+                "line": 1,
+                "column": 20
+              }
+            },
+            "name": "strike"
+          },
           "position": {
             "start": {
               "offset": 12,

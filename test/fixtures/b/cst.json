@@ -57,7 +57,23 @@
               }
             }
           ],
-          "name": "b",
+          "tag": {
+            "type": "tag",
+            "value": "\\b",
+            "position": {
+              "start": {
+                "offset": 8,
+                "line": 1,
+                "column": 9
+              },
+              "end": {
+                "offset": 10,
+                "line": 1,
+                "column": 11
+              }
+            },
+            "name": "b"
+          },
           "position": {
             "start": {
               "offset": 8,
