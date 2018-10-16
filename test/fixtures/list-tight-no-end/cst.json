@@ -6,6 +6,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "begin",
           "position": {
             "start": {
               "offset": 0,
@@ -17,9 +19,7 @@
               "line": 1,
               "column": 7
             }
-          },
-          "name": "begin",
-          "children": []
+          }
         },
         {
           "type": "text",

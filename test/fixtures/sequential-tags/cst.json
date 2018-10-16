@@ -6,19 +6,6 @@
       "children": [
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 0,
-              "line": 1,
-              "column": 1
-            },
-            "end": {
-              "offset": 2,
-              "line": 1,
-              "column": 3
-            }
-          },
-          "name": "b",
           "children": [
             {
               "type": "group",
@@ -53,7 +40,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "b",
+          "position": {
+            "start": {
+              "offset": 0,
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "offset": 2,
+              "line": 1,
+              "column": 3
+            }
+          }
         },
         {
           "type": "text",
@@ -73,19 +73,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 6,
-              "line": 1,
-              "column": 7
-            },
-            "end": {
-              "offset": 8,
-              "line": 1,
-              "column": 9
-            }
-          },
-          "name": "i",
           "children": [
             {
               "type": "group",
@@ -120,7 +107,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "i",
+          "position": {
+            "start": {
+              "offset": 6,
+              "line": 1,
+              "column": 7
+            },
+            "end": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            }
+          }
         },
         {
           "type": "text",
@@ -140,19 +140,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 12,
-              "line": 1,
-              "column": 13
-            },
-            "end": {
-              "offset": 19,
-              "line": 1,
-              "column": 20
-            }
-          },
-          "name": "strike",
           "children": [
             {
               "type": "group",
@@ -187,7 +174,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "strike",
+          "position": {
+            "start": {
+              "offset": 12,
+              "line": 1,
+              "column": 13
+            },
+            "end": {
+              "offset": 19,
+              "line": 1,
+              "column": 20
+            }
+          }
         },
         {
           "type": "newline",

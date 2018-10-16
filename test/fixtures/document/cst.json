@@ -55,6 +55,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "begin",
           "position": {
             "start": {
               "offset": 38,
@@ -66,9 +68,7 @@
               "line": 2,
               "column": 7
             }
-          },
-          "name": "begin",
-          "children": []
+          }
         },
         {
           "type": "text",
@@ -121,6 +121,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "h1",
           "position": {
             "start": {
               "offset": 54,
@@ -132,9 +134,7 @@
               "line": 3,
               "column": 4
             }
-          },
-          "name": "h1",
-          "children": []
+          }
         },
         {
           "type": "text",
@@ -203,19 +203,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 83,
-              "line": 4,
-              "column": 11
-            },
-            "end": {
-              "offset": 85,
-              "line": 4,
-              "column": 13
-            }
-          },
-          "name": "b",
           "children": [
             {
               "type": "group",
@@ -250,7 +237,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "b",
+          "position": {
+            "start": {
+              "offset": 83,
+              "line": 4,
+              "column": 11
+            },
+            "end": {
+              "offset": 85,
+              "line": 4,
+              "column": 13
+            }
+          }
         },
         {
           "type": "text",
@@ -303,6 +303,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "h2",
           "position": {
             "start": {
               "offset": 103,
@@ -314,9 +316,7 @@
               "line": 5,
               "column": 4
             }
-          },
-          "name": "h2",
-          "children": []
+          }
         },
         {
           "type": "text",
@@ -369,6 +369,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "end",
           "position": {
             "start": {
               "offset": 118,
@@ -380,9 +382,7 @@
               "line": 6,
               "column": 5
             }
-          },
-          "name": "end",
-          "children": []
+          }
         },
         {
           "type": "newline",
@@ -435,19 +435,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 138,
-              "line": 7,
-              "column": 16
-            },
-            "end": {
-              "offset": 140,
-              "line": 7,
-              "column": 18
-            }
-          },
-          "name": "b",
           "children": [
             {
               "type": "group",
@@ -482,7 +469,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "b",
+          "position": {
+            "start": {
+              "offset": 138,
+              "line": 7,
+              "column": 16
+            },
+            "end": {
+              "offset": 140,
+              "line": 7,
+              "column": 18
+            }
+          }
         },
         {
           "type": "text",

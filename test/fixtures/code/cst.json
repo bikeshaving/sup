@@ -22,19 +22,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 4,
-              "line": 1,
-              "column": 5
-            },
-            "end": {
-              "offset": 9,
-              "line": 1,
-              "column": 10
-            }
-          },
-          "name": "code",
           "children": [
             {
               "type": "group",
@@ -70,7 +57,20 @@
               },
               "escape": true
             }
-          ]
+          ],
+          "name": "code",
+          "position": {
+            "start": {
+              "offset": 4,
+              "line": 1,
+              "column": 5
+            },
+            "end": {
+              "offset": 9,
+              "line": 1,
+              "column": 10
+            }
+          }
         },
         {
           "type": "text",

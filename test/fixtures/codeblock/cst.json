@@ -6,19 +6,6 @@
       "children": [
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 0,
-              "line": 1,
-              "column": 1
-            },
-            "end": {
-              "offset": 10,
-              "line": 1,
-              "column": 11
-            }
-          },
-          "name": "codeblock",
           "children": [
             {
               "type": "group",
@@ -87,7 +74,20 @@
               },
               "escape": true
             }
-          ]
+          ],
+          "name": "codeblock",
+          "position": {
+            "start": {
+              "offset": 0,
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "offset": 10,
+              "line": 1,
+              "column": 11
+            }
+          }
         },
         {
           "type": "newline",

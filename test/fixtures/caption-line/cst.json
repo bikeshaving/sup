@@ -55,6 +55,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "caption",
           "position": {
             "start": {
               "offset": 13,
@@ -66,9 +68,7 @@
               "line": 2,
               "column": 9
             }
-          },
-          "name": "caption",
-          "children": []
+          }
         },
         {
           "type": "text",

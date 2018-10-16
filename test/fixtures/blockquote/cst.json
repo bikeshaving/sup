@@ -6,6 +6,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "begin",
           "position": {
             "start": {
               "offset": 0,
@@ -17,9 +19,7 @@
               "line": 1,
               "column": 7
             }
-          },
-          "name": "begin",
-          "children": []
+          }
         },
         {
           "type": "text",
@@ -88,19 +88,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 33,
-              "line": 2,
-              "column": 16
-            },
-            "end": {
-              "offset": 35,
-              "line": 2,
-              "column": 18
-            }
-          },
-          "name": "b",
           "children": [
             {
               "type": "group",
@@ -135,7 +122,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "b",
+          "position": {
+            "start": {
+              "offset": 33,
+              "line": 2,
+              "column": 16
+            },
+            "end": {
+              "offset": 35,
+              "line": 2,
+              "column": 18
+            }
+          }
         },
         {
           "type": "text",
@@ -188,6 +188,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "h2",
           "position": {
             "start": {
               "offset": 54,
@@ -199,9 +201,7 @@
               "line": 3,
               "column": 4
             }
-          },
-          "name": "h2",
-          "children": []
+          }
         },
         {
           "type": "text",
@@ -254,6 +254,8 @@
       "children": [
         {
           "type": "inline",
+          "children": [],
+          "name": "end",
           "position": {
             "start": {
               "offset": 81,
@@ -265,9 +267,7 @@
               "line": 4,
               "column": 5
             }
-          },
-          "name": "end",
-          "children": []
+          }
         },
         {
           "type": "newline",

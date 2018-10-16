@@ -22,19 +22,6 @@
         },
         {
           "type": "inline",
-          "position": {
-            "start": {
-              "offset": 8,
-              "line": 1,
-              "column": 9
-            },
-            "end": {
-              "offset": 10,
-              "line": 1,
-              "column": 11
-            }
-          },
-          "name": "b",
           "children": [
             {
               "type": "group",
@@ -69,7 +56,20 @@
                 }
               }
             }
-          ]
+          ],
+          "name": "b",
+          "position": {
+            "start": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            },
+            "end": {
+              "offset": 10,
+              "line": 1,
+              "column": 11
+            }
+          }
         },
         {
           "type": "text",
