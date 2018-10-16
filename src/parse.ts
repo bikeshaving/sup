@@ -1,4 +1,3 @@
-import { clone, cloneDeep } from "lodash";
 import Lexer, { LexerState } from "./lexer";
 import {
   GroupNode,
@@ -49,8 +48,8 @@ export default function parse(
         type: "line",
         children: [],
         position: {
-          start: clone(node.position.start),
-          end: lexer.point(),
+          start: node.position.start,
+          end: node.position.end,
         },
       };
       root.children.push(parent);
@@ -60,7 +59,7 @@ export default function parse(
       case "error": {
         // "\\a "
         if (parent.type === "inline") {
-          parent.position.end = clone(node.position.start);
+          parent.position.end = node.position.start;
           path.pop();
           parent = getNode(root, path) as LineNode | GroupNode;
         }
@@ -74,13 +73,13 @@ export default function parse(
           );
         }
         parent.children.push(node);
-        parent.position.end = clone(node.position.end);
+        parent.position.end = node.position.end;
         break;
       }
       case "tag": {
         // "\\a\\b"
         if (parent.type === "inline") {
-          parent.position.end = clone(node.position.start);
+          parent.position.end = node.position.start;
           path.pop();
           parent = getNode(root, path);
         }
@@ -97,17 +96,20 @@ export default function parse(
           type: "inline",
           children: [],
           tag: node,
-          position: cloneDeep(node.position),
+          position: {
+            start: node.position.start,
+            end: node.position.end,
+          },
         };
         parent.children.push(inline);
-        parent.position.end = clone(node.position.end);
+        parent.position.end = node.position.end;
         path.push(parent.children.length - 1);
         break;
       }
       case "boundary": {
         if (parent.type === "group") {
           parent.close = node;
-          parent.position.end = clone(node.position.end);
+          parent.position.end = node.position.end;
           path.pop();
         } else {
           if (parent.type !== "inline") {
@@ -117,24 +119,27 @@ export default function parse(
           }
           // "\\a{\\b{}}"
           if (node.value === "}") {
-            parent.position.end = clone(node.position.start);
+            parent.position.end = node.position.start;
             path.pop();
             parent = getNode(root, path) as GroupNode;
             parent.close = node;
-            parent.position.end = clone(node.position.end);
+            parent.position.end = node.position.end;
             path.pop();
           } else {
             const group: GroupNode = {
               type: "group",
               open: node,
               children: [],
-              position: cloneDeep(node.position),
+              position: {
+                start: node.position.start,
+                end: node.position.end,
+              },
             };
             if (/\|+/.test(node.value)) {
               group.escape = true;
             }
             parent.children.push(group);
-            parent.position.end = clone(node.position.end);
+            parent.position.end = node.position.end;
             path.push(parent.children.length - 1);
           }
         }
@@ -143,21 +148,20 @@ export default function parse(
       case "newline": {
         while (path.length > 1) {
           parent = getNode(root, path) as ParentNode;
-          parent.position.end = clone(node.position.start);
+          parent.position.end = node.position.start;
           path.pop();
         }
         const line: LineNode = root.children[root.children.length - 1];
         line.children.push(node);
-        line.position.end = clone(node.position.end);
+        line.position.end = node.position.end;
         path[0] += 1;
         break;
       }
     }
   }
   if (root.children.length) {
-    root.position.end = clone(
-      root.children[root.children.length - 1].position.end,
-    );
+    const line = root.children[root.children.length - 1];
+    root.position.end = line.position.end;
   }
   return { ...lexer.state, root, path };
 }
