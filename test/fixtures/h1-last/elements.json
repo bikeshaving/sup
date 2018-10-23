@@ -1,0 +1,14 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      "Hello"
+    ]
+  },
+  {
+    "type": "h1",
+    "children": [
+      "World"
+    ]
+  }
+]

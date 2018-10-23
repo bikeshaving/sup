@@ -1,0 +1,13 @@
+[
+  {
+    "type": "blockquote",
+    "children": [
+      {
+        "type": "__line__",
+        "children": [
+          "This is a quote"
+        ]
+      }
+    ]
+  }
+]
