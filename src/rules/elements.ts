@@ -80,7 +80,7 @@ export const defaultRule: ElementRule = {
         const children = trim(node.data.elements);
         if (!children.length) {
           return;
-        } else if (node.wrapped) {
+        } else if (node.type === "block") {
           return children;
         }
         return { type: "__line__", children };
@@ -299,7 +299,7 @@ const captionRule: ElementRule = {
         const children = trim(node.data.elements);
         if (!children.length) {
           return;
-        } else if (node.wrapped) {
+        } else if (node.type === "block") {
           return children;
         }
         return { type: "__caption__", children };

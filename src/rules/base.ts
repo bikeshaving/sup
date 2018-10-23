@@ -22,8 +22,8 @@ const captionRule: PartialRule = {
 
 const multilineItemRule: PartialRule = {
   name: "-",
-  consume(that) {
-    return !(that && that === this);
+  consume(name) {
+    return name == null || name !== this.name;
   },
 };
 

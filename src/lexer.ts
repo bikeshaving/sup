@@ -43,7 +43,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     };
   }
 
-  public point() {
+  public point(): Point {
     return clone(this.cursor.point);
   }
 

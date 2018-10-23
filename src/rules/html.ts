@@ -28,7 +28,7 @@ export const defaultRule: PartialRule = {
         const children = node.data.html.trim();
         if (!children) {
           return "";
-        } else if (node.wrapped) {
+        } else if (node.type === "block") {
           return children;
         }
         return `<p>${children}</p>`;
@@ -239,7 +239,7 @@ const captionRule: PartialRule = {
         const children = node.data.html.trim();
         if (!children.length) {
           return "";
-        } else if (node.wrapped) {
+        } else if (node.type === "block") {
           return children;
         }
         return `<figcaption>${children}</figcaption>`;

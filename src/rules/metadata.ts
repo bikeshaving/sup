@@ -43,17 +43,17 @@ export const defaultRule: PartialRule = {
       line(node) {
         return node.data.metadata;
       },
-      block(node, state) {
-        if (this.type === "main") {
-          if (state.scope.parent) {
-            const data = state.scope.parent.get("data");
-            if (data) {
-              return prepareMetadata(data.text);
-            }
-          }
-          return {};
-        }
-        return node.data.metadata;
+      block() {
+        // TODO: reimplement this
+        return {};
+        // if (this.type === "main") {
+        //   const data = context.blockData;
+        //   if (data) {
+        //     return prepareMetadata(data.text);
+        //   }
+        //   return {};
+        // }
+        // return node.data.metadata;
       },
       join(a, b) {
         return { ...a, ...b };

@@ -9,29 +9,28 @@ export interface TypedNode<T extends string> extends Record<string, any> {
 
 const start: Point = { offset: 0, line: 1, column: 1 };
 
-export default class Cursor implements Iterable<string> {
+export default class Cursor implements IterableIterator<string> {
   protected index: number = 0;
   protected prevIndex: number = 0;
+  public point: Point;
   protected prevPoint: Point;
+
   constructor(
     /* eslint-disable-next-line no-unused-vars */
     public readonly input: string,
-    // TODO: protect point
-    public point: Point = clone(start),
+    point: Point = start,
   ) {
+    this.point = clone(point);
     this.prevPoint = clone(point);
   }
 
-  *[Symbol.iterator]() {
-    while (this.index < this.input.length) {
-      yield this.next();
-    }
+  [Symbol.iterator]() {
+    return this;
   }
 
-  // TODO: change next method to be in line with iterator
-  next(): string {
+  next() {
     if (this.index >= this.input.length) {
-      return "";
+      return ({ done: true } as any) as IteratorResult<string>;
     }
     const ch = this.input[this.index];
     this.index += 1;
@@ -41,19 +40,15 @@ export default class Cursor implements Iterable<string> {
       this.point.column = 1;
       this.point.line += 1;
     }
-    return ch;
-  }
-
-  // TODO: delete this
-  done(): boolean {
-    return this.index >= this.input.length;
+    return { value: ch, done: false };
   }
 
   peek(): string | undefined {
     return this.input[this.index];
   }
 
-  // TODO: string with multiple characters
+  // TODO: deal with matches that extend beyond a single line
+  // TODO: use sticky flag instead of global for regexes
   consumeWhile(test: string | RegExp): string {
     let result = "";
     if (typeof test === "string") {
@@ -61,17 +56,17 @@ export default class Cursor implements Iterable<string> {
       while (ch) {
         if (
           ch !== test[0] ||
-          this.input.substr(this.index, test.length) !== test
+          (test.length > 1 &&
+            test !== this.input.substr(this.index, test.length))
         ) {
           break;
         }
-        result += this.next();
+        result += ch;
+        this.next();
         ch = this.peek();
       }
     } else if (test.exec != null) {
-      if (test.multiline) {
-        throw new Error("Multiline regular expressions not supported");
-      } else if (!test.global) {
+      if (!test.global) {
         throw new Error("Non-global regular expressions not supported");
       } else if (this.peek() == null) {
         return result;
@@ -88,17 +83,20 @@ export default class Cursor implements Iterable<string> {
     return result;
   }
 
+  // TODO: deal with matches that extend beyond a single line
   consumeUntil(test: string): string {
     let result = "";
     let ch = this.peek();
     while (ch) {
       if (
         ch === test[0] &&
-        this.input.substr(this.index, test.length) === test
+        (test.length <= 1 ||
+          test === this.input.substr(this.index, test.length))
       ) {
         break;
       }
-      result += this.next();
+      result += ch;
+      this.next();
       ch = this.peek();
     }
     return result;
