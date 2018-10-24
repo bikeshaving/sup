@@ -41,7 +41,7 @@ export const defaultRule: PartialRule = {
   outputs: {
     metadata: {
       line(node) {
-        return node.data.metadata;
+        return node.contents.metadata;
       },
       block() {
         // TODO: reimplement this
@@ -55,6 +55,7 @@ export const defaultRule: PartialRule = {
         // }
         // return node.data.metadata;
       },
+      // TODO: move this
       join(a, b) {
         return { ...a, ...b };
       },

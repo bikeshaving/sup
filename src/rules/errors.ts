@@ -5,7 +5,10 @@ export const initial: { errors: ParseError[] } = { errors: [] };
 export const defaultRule: PartialRule = {
   outputs: {
     errors: {
-      tag(node) {
+      literal() {
+        return;
+      },
+      inline(node) {
         const errors: ParseError[] = [];
         if (!this.name) {
           errors.push({
@@ -13,20 +16,18 @@ export const defaultRule: PartialRule = {
             position: node.position,
           });
         }
-        return node.children.reduce(
-          (errors1, group) => errors1.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (errors1, group) => errors1.concat(group.contents.errors || []),
           errors,
         );
       },
-      text() {
-        return;
-      },
       line(node) {
-        return node.data.errors;
+        return node.contents.errors;
       },
       block(node) {
-        return node.data.errors;
+        return node.contents.errors;
       },
+      // TODO: move this
       join(a, b) {
         return b != null ? a.concat(b) : a;
       },
@@ -60,10 +61,10 @@ const h1Rule: PartialRule = {
   name: "h1",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
@@ -75,10 +76,10 @@ const h2Rule: PartialRule = {
   name: "h2",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
@@ -90,10 +91,10 @@ const h3Rule: PartialRule = {
   name: "h3",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
@@ -105,10 +106,10 @@ const h4Rule: PartialRule = {
   name: "h4",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
@@ -120,10 +121,10 @@ const h5Rule: PartialRule = {
   name: "h5",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
@@ -135,10 +136,10 @@ const h6Rule: PartialRule = {
   name: "h6",
   outputs: {
     errors: {
-      tag(node) {
+      inline(node) {
         const errors = [];
-        return node.children.reduce(
-          (newErrors, group) => newErrors.concat(group.data.errors || []),
+        return node.contents.reduce(
+          (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
         );
       },
