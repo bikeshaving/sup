@@ -33,11 +33,11 @@ export interface LineScope {
   contents: Record<string, any>;
   position: Position;
   path: string[];
-  taggable: boolean;
   name?: string;
   tag?: TagNode;
   inline?: InlineScope;
   buffer?: LiteralNode;
+  taggable: boolean;
 }
 
 export interface BlockScope {
@@ -50,6 +50,7 @@ export interface BlockScope {
   inline: InlineScope;
   line: LineScope;
   buffer?: Record<string, any>;
+  data?: Record<string, any>;
   consumeResult?: any;
   begin: boolean;
 }
@@ -60,8 +61,9 @@ export interface RootScope {
   type: "root";
   contents: Record<string, any>;
   position: Position;
-  buffer?: Record<string, any>;
   path: [];
+  buffer?: Record<string, any>;
+  data: Record<string, any>;
   truncate?: Record<string, TruncateStrategy | undefined>;
 }
 
@@ -73,12 +75,13 @@ export type Scope =
   | RootScope;
 
 export interface OutputBuilder<T, U> {
-  literal(this: Rule, node: LiteralNode): U;
-  inline(this: Rule, content: InlineScope): U;
-  line(this: Rule, content: LineScope | BlockScope): U;
-  block(this: Rule, content: BlockScope): U;
-  // TODO: move join and truncate strategy to their own objects in interpreter
+  literal(this: Rule, node: LiteralNode, scope: GroupScope | LineScope): U;
+  inline(this: Rule, scope: InlineScope, parent: GroupScope | LineScope): U;
+  line(this: Rule, scope: LineScope | BlockScope, parent: BlockScope): U;
+  block(this: Rule, scope: BlockScope, parent: BlockScope): U;
+  // TODO: move this
   join(this: Rule, output1: T, output2: U): T;
+  // TODO: move this
   truncate?: TruncateStrategy;
 }
 
@@ -228,6 +231,7 @@ export default class Interpreter {
         contents: cloneDeep(this.initial),
         position: { start, end: start },
         path: [],
+        data: mapValues(this.initial, () => ({})),
       },
     ];
     for (const node of lexer) {
@@ -348,9 +352,11 @@ export default class Interpreter {
           }
 
           if (scope.name) {
-            const rule = this.getRule(scope.name, scope.path);
+            const lineRule = this.getRule(scope.name, scope.path);
             const name =
-              rule && rule.type === "begin" && this.getBlockName(scope);
+              lineRule && lineRule.type === "begin" && this.getBlockName(scope);
+            const blockRule =
+              (name && this.getRule(name, scope.path.concat(name))) || lineRule;
             stack.push({
               type: "block",
               contents: cloneDeep(this.initial),
@@ -363,7 +369,24 @@ export default class Interpreter {
               tag: scope.tag!,
               inline: scope.inline!,
               line: scope,
-              begin: !!rule && rule.type === "begin",
+              data:
+                blockRule && blockRule.dataType
+                  ? mapValues(this.initial, () => {
+                      let data: any;
+                      if (blockRule.dataType != null) {
+                        if (blockRule.dataType === "array") {
+                          data = [];
+                        } else if (blockRule.dataType === "object") {
+                          data = {};
+                        } else {
+                          throw new Error("Unexpected dataType on rule");
+                        }
+                        data.__type__ = blockRule.dataType;
+                      }
+                      return data;
+                    })
+                  : undefined,
+              begin: !!lineRule && lineRule.type === "begin",
             });
           }
           const parent = stack.pop()!;
@@ -403,7 +426,11 @@ export default class Interpreter {
     return scope.contents;
   }
 
-  protected updateBlockStack(line: LineScope, stack: Scope[], tag?: TagNode) {
+  protected updateBlockStack(
+    line: LineScope,
+    stack: Scope[],
+    tag?: TagNode,
+  ): LineScope {
     let scope = stack.pop()!;
     while (stack.length) {
       if (scope.type !== "block") {
@@ -589,7 +616,7 @@ export default class Interpreter {
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
     const contents = mapValues(this.initial, (_, key) => {
       const builder = rule.outputs[key];
-      return builder.inline.call(rule, scope);
+      return builder.inline.call(rule, scope, parent);
     });
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false };
@@ -611,6 +638,7 @@ export default class Interpreter {
     if (parent.type !== "root" && parent.type !== "block") {
       throw new Error("Invalid scope");
     }
+    const lineRule = this.getRule(scope.name, scope.path);
     const rule =
       (scope.type === "line" && this.getRule(scope.name, scope.path)) ||
       (parent.type === "root" && this.rootRule) ||
@@ -620,6 +648,13 @@ export default class Interpreter {
       const builder = rule.outputs[key];
       return builder.join.call(rule, value, builder.line.call(rule, scope));
     });
+    if (!lineRule || (lineRule.type !== "begin" && lineRule.type !== "end")) {
+      parent = this.updateData(
+        parent,
+        (scope.type === "block" && scope.data) || buffer,
+        scope.name,
+      );
+    }
     if (
       parent.type === "block" &&
       parent.begin &&
@@ -632,8 +667,7 @@ export default class Interpreter {
     }
 
     if (parent.type === "root" && !parent.truncate && scope.type === "block") {
-      const rule1 = this.getRule(scope.name, scope.path);
-      if (rule1 && rule1.type === "main") {
+      if (lineRule && lineRule.type === "main") {
         const truncate = mapValues(rule.outputs, (b) => b.truncate);
         parent = {
           ...parent,
@@ -706,7 +740,11 @@ export default class Interpreter {
       ...scope,
       contents: mapValues(this.initial, (value, key) => {
         const builder = rule.outputs[key];
-        return builder.join.call(rule, value, builder.block.call(rule, scope));
+        return builder.join.call(
+          rule,
+          value,
+          builder.block.call(rule, scope, parent),
+        );
       }),
     };
     return this.interpretLine(scope, parent);
@@ -725,7 +763,11 @@ export default class Interpreter {
       ...scope,
       contents: mapValues(this.initial, (value, key) => {
         const builder = rule.outputs[key];
-        return builder.join.call(rule, value, builder.block.call(rule, scope));
+        return builder.join.call(
+          rule,
+          value,
+          builder.block.call(rule, scope, scope),
+        );
       }),
     };
   }
@@ -751,40 +793,26 @@ export default class Interpreter {
     }
   }
 
-  // TODO: fix now that old scope class is deprecated
-  // protected updateData(
-  //   state: InterpreterState,
-  //   contents: Record<string, any>,
-  // ): void {
-  //   if (state.scope.parent == null) {
-  //     throw new Error("Can't update contents from root scope");
-  //   }
-  //   const name = state.scope.get("name");
-  //   const rule = name
-  //     ? this.getRule(name, state.scope.get("rulePath"))
-  //     : undefined;
-  //   if (rule) {
-  //     if (rule.type === "end") {
-  //       return;
-  //     } else if (rule.dataType != null) {
-  //       contents = state.scope.get("contents") || contents;
-  //     }
-  //   }
-  //   state.scope.parent.update("contents", (parentData) =>
-  //     mapValues(parentData, (output, key) => {
-  //       if (Array.isArray(output)) {
-  //         const pair = name ? [contents[key], name] : [contents[key]];
-  //         const output1: any = [...output, pair];
-  //         output1.__type__ = (output as any).__type__;
-  //         return output1;
-  //       } else if (output == null || name == null) {
-  //         return output;
-  //       }
-  //       return {
-  //         ...output,
-  //         [name]: contents[key],
-  //       };
-  //     }),
-  //   );
-  // }
+  protected updateData(
+    parent: BlockScope | RootScope,
+    data: Record<string, any>,
+    name: string | undefined,
+  ): BlockScope | RootScope {
+    return {
+      ...parent,
+      data:
+        parent.data &&
+        mapValues(parent.data, (value, key) => {
+          if (Array.isArray(value)) {
+            const pair = name ? [data[key], name] : [data[key]];
+            const value1: any = [...value, pair];
+            value1.__type__ = (value as any).__type__;
+            return value1;
+          } else if (value == null || name == null) {
+            return value;
+          }
+          return { ...value, [name]: data[key] };
+        }),
+    };
+  }
 }

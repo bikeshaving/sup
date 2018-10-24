@@ -24,7 +24,6 @@ export interface NewlineNode extends AbstractNode {
   value: string;
 }
 
-// TODO: rename to unexpected?
 export interface ErrorNode extends AbstractNode {
   type: "error";
   value: string;
@@ -52,8 +51,7 @@ export type LiteralNode =
 
 export interface GroupNode extends AbstractNode {
   type: "group";
-  // TODO: make open required
-  open?: BoundaryNode;
+  open: BoundaryNode;
   close?: BoundaryNode;
   children: ChildNode[];
   escape?: boolean;

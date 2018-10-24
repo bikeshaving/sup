@@ -43,17 +43,15 @@ export const defaultRule: PartialRule = {
       line(node) {
         return node.contents.metadata;
       },
-      block() {
-        // TODO: reimplement this
-        return {};
-        // if (this.type === "main") {
-        //   const data = context.blockData;
-        //   if (data) {
-        //     return prepareMetadata(data.text);
-        //   }
-        //   return {};
-        // }
-        // return node.data.metadata;
+      block(node, parent) {
+        if (this.type === "main") {
+          const data = parent.data;
+          if (data) {
+            return prepareMetadata(data.text);
+          }
+          return {};
+        }
+        return node.contents.metadata;
       },
       // TODO: move this
       join(a, b) {

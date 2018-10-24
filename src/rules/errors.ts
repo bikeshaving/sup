@@ -1,11 +1,17 @@
-import { ParseError, PartialRule } from "../index";
+import { ParseError, PartialRule, Scope, InlineScope } from "../index";
 
 export const initial: { errors: ParseError[] } = { errors: [] };
 
 export const defaultRule: PartialRule = {
   outputs: {
     errors: {
-      literal() {
+      literal(node) {
+        if (node.type === "error") {
+          return {
+            message: `Unexpected "${node.value}"`,
+            position: node.position,
+          };
+        }
         return;
       },
       inline(node) {
@@ -44,25 +50,27 @@ const beginRule: PartialRule = {
   },
 };
 
-// TODO: reimplement this
-// export function checkLineTaggable(node): ParseError[] {
-//   if (!state.lineTaggable) {
-//     return [
-//       {
-//         message: `"${node.name}" cannot appear here`,
-//         position: node.position,
-//       },
-//     ];
-//   }
-//   return [];
-// }
+export function checkLineTaggable(
+  scope: InlineScope,
+  parent: Scope,
+): ParseError[] {
+  if (parent.type !== "line" || !parent.taggable) {
+    return [
+      {
+        message: `"${scope.name}" cannot appear here`,
+        position: scope.tag.position,
+      },
+    ];
+  }
+  return [];
+}
 
 const h1Rule: PartialRule = {
   name: "h1",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
@@ -76,8 +84,8 @@ const h2Rule: PartialRule = {
   name: "h2",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
@@ -91,8 +99,8 @@ const h3Rule: PartialRule = {
   name: "h3",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
@@ -106,8 +114,8 @@ const h4Rule: PartialRule = {
   name: "h4",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
@@ -121,8 +129,8 @@ const h5Rule: PartialRule = {
   name: "h5",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,
@@ -136,8 +144,8 @@ const h6Rule: PartialRule = {
   name: "h6",
   outputs: {
     errors: {
-      inline(node) {
-        const errors = [];
+      inline(node, parent) {
+        const errors = checkLineTaggable(node, parent);
         return node.contents.reduce(
           (newErrors, group) => newErrors.concat(group.contents.errors || []),
           errors,

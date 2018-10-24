@@ -15,45 +15,32 @@ import * as metadataExt from "../src/rules/metadata";
 
 const metadataTestExt = {
   rules: [
+    { name: "title" },
     {
-      type: "line",
-      name: "title",
-    },
-    {
-      type: "multiline",
       name: "author",
       dataType: "object",
       childRules: [
         {
-          type: "line",
           name: "name",
         },
         {
-          type: "line",
           name: "email",
         },
       ],
     },
+    { name: "description" },
     {
-      type: "multiline",
-      name: "description",
-    },
-    {
-      type: "multiline",
       name: "tags",
       dataType: "array",
     },
     {
-      type: "multiline",
       name: "images",
       dataType: "array",
       childRules: [
         {
-          type: "line",
           name: "name",
         },
         {
-          type: "line",
           name: "url",
         },
       ],
