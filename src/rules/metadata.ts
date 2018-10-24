@@ -3,7 +3,7 @@ import { PartialRule } from "../index";
 
 export const initial = { metadata: {} };
 
-export function prepareMetadata(metadata) {
+export function prepareMetadata(metadata: any): any {
   return cloneDeepWith(metadata, (value) => {
     if (value == null) {
       return value;
@@ -26,11 +26,10 @@ export function prepareMetadata(metadata) {
         }
         list.push(current);
       } else {
-        list = value.map((pair) => pair[0]);
+        list = value.map((pair: any) => pair[0]);
       }
       return prepareMetadata(list);
     } else if (value.__type__) {
-      /* eslint-disable-next-line no-unused-vars */
       const { __type__, ...value1 } = value;
       return prepareMetadata(value1);
     }

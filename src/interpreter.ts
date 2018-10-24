@@ -1,5 +1,6 @@
 import { cloneDeep, cloneDeepWith, mapValues, merge, omit } from "lodash";
 import { BoundaryNode, LiteralNode, Position, TagNode } from "./syntax-tree";
+
 import Lexer from "./lexer";
 
 export interface GroupScope {
@@ -175,13 +176,11 @@ interface CompleteRuleOptions {
 }
 
 export default class Interpreter {
-  public initial = { text: "" };
+  public initial: Record<string, any> = { text: "" };
   public defaultRule: Rule = {
     interpreter: this,
     childRules: [],
     aliases: [],
-    // TODO: this type not detected by eslint
-    /* eslint-disable-next-line no-unused-vars */
     consume(this: Rule) {
       return this.type === "begin";
     },
@@ -565,9 +564,13 @@ export default class Interpreter {
       .map((rule) => this.completeRule(rule));
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
-  protected join(contents, contents1) {
+
+  protected join(
+    contents: Record<string, any>,
+    contents1: Record<string, any>,
+  ): Record<string, any> {
     const rule = this.defaultRule;
-    return mapValues(contents, (output, key) => {
+    return mapValues(contents, (_, key) => {
       const builder = rule.outputs[key];
       return builder.join.call(rule, contents[key], contents1[key]);
     });
@@ -677,7 +680,7 @@ export default class Interpreter {
   protected truncateBefore(
     contents: Record<string, any>,
     truncate: Record<string, TruncateStrategy | undefined>,
-  ) {
+  ): Record<string, any> {
     return mapValues(contents, (value, key) => {
       if (truncate[key] === "beforeMain" || truncate[key] === "aroundMain") {
         return cloneDeep(this.initial[key]);
@@ -689,13 +692,16 @@ export default class Interpreter {
   protected truncateAfter(
     contents: Record<string, any>,
     truncate: Record<string, TruncateStrategy | undefined>,
-  ) {
-    return mapValues(contents, (value, key) => {
-      if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
-        return cloneDeep(this.initial[key]);
-      }
-      return value;
-    });
+  ): Record<string, any> {
+    return mapValues(
+      contents,
+      (value, key): any => {
+        if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
+          return cloneDeep(this.initial[key]);
+        }
+        return value;
+      },
+    );
   }
 
   protected interpretLine(

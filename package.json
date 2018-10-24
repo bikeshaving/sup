@@ -15,7 +15,7 @@
     "readme": "node bin/markup.js README.sup > README.md",
     "coverage": "nyc yarn test",
     "pretest": "tsc --noEmit",
-    "test": "TS_NODE_PRETTY=1 TS_NODE_COMPILER_OPTIONS='{ \"target\": \"ESNext\" }' mocha --require ts-node/register test/**/*.ts",
+    "test": "TS_NODE_PRETTY=1 TS_NODE_COMPILER_OPTIONS='{ \"target\": \"ESNext\", \"noImplicitAny\": false }' mocha --require ts-node/register test/**/*.ts",
     "lint": "eslint --ext js,ts src test bench",
     "publish-lib": "yarn clean && yarn lint && yarn test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
   },

@@ -15,11 +15,7 @@ export default class Cursor implements IterableIterator<string> {
   public point: Point;
   protected prevPoint: Point;
 
-  constructor(
-    /* eslint-disable-next-line no-unused-vars */
-    public readonly input: string,
-    point: Point = start,
-  ) {
+  constructor(public readonly input: string, point: Point = start) {
     this.point = clone(point);
     this.prevPoint = clone(point);
   }
