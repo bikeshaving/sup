@@ -426,6 +426,19 @@ export default class Interpreter {
     return scope.contents;
   }
 
+  protected getBlockName(line: LineScope): string | undefined {
+    if (line.inline && line.inline.contents[0]) {
+      const name = line.inline.contents[0].contents.text.trim();
+      if (name) {
+        return name;
+      }
+    }
+    const name = line.contents.text.trim();
+    if (name) {
+      return name;
+    }
+  }
+
   protected updateBlockStack(
     line: LineScope,
     stack: Scope[],
@@ -552,6 +565,13 @@ export default class Interpreter {
       .map((rule) => this.completeRule(rule));
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
+  protected join(contents, contents1) {
+    const rule = this.defaultRule;
+    return mapValues(contents, (output, key) => {
+      const builder = rule.outputs[key];
+      return builder.join.call(rule, contents[key], contents1[key]);
+    });
+  }
 
   protected interpretLiteral(
     node: LiteralNode,
@@ -631,6 +651,53 @@ export default class Interpreter {
     };
   }
 
+  protected updateData(
+    parent: BlockScope | RootScope,
+    data: Record<string, any>,
+    name: string | undefined,
+  ): BlockScope | RootScope {
+    return {
+      ...parent,
+      data:
+        parent.data &&
+        mapValues(parent.data, (value, key) => {
+          if (Array.isArray(value)) {
+            const pair = name ? [data[key], name] : [data[key]];
+            const value1: any = [...value, pair];
+            value1.__type__ = (value as any).__type__;
+            return value1;
+          } else if (value == null || name == null) {
+            return value;
+          }
+          return { ...value, [name]: data[key] };
+        }),
+    } as BlockScope | RootScope;
+  }
+
+  protected truncateBefore(
+    contents: Record<string, any>,
+    truncate: Record<string, TruncateStrategy | undefined>,
+  ) {
+    return mapValues(contents, (value, key) => {
+      if (truncate[key] === "beforeMain" || truncate[key] === "aroundMain") {
+        return cloneDeep(this.initial[key]);
+      }
+      return value;
+    });
+  }
+
+  protected truncateAfter(
+    contents: Record<string, any>,
+    truncate: Record<string, TruncateStrategy | undefined>,
+  ) {
+    return mapValues(contents, (value, key) => {
+      if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
+        return cloneDeep(this.initial[key]);
+      }
+      return value;
+    });
+  }
+
   protected interpretLine(
     scope: LineScope | BlockScope,
     parent: Scope,
@@ -690,30 +757,6 @@ export default class Interpreter {
     };
   }
 
-  protected truncateBefore(
-    contents: Record<string, any>,
-    truncate: Record<string, TruncateStrategy | undefined>,
-  ) {
-    return mapValues(contents, (value, key) => {
-      if (truncate[key] === "beforeMain" || truncate[key] === "aroundMain") {
-        return cloneDeep(this.initial[key]);
-      }
-      return value;
-    });
-  }
-
-  protected truncateAfter(
-    contents: Record<string, any>,
-    truncate: Record<string, TruncateStrategy | undefined>,
-  ) {
-    return mapValues(contents, (value, key) => {
-      if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
-        return cloneDeep(this.initial[key]);
-      }
-      return value;
-    });
-  }
-
   protected interpretBlock(
     scope: BlockScope,
     parent: Scope,
@@ -770,47 +813,5 @@ export default class Interpreter {
         );
       }),
     };
-  }
-
-  protected join(contents, contents1) {
-    const rule = this.defaultRule;
-    return mapValues(contents, (output, key) => {
-      const builder = rule.outputs[key];
-      return builder.join.call(rule, contents[key], contents1[key]);
-    });
-  }
-
-  protected getBlockName(line: LineScope): string | undefined {
-    if (line.inline && line.inline.contents[0]) {
-      const name = line.inline.contents[0].contents.text.trim();
-      if (name) {
-        return name;
-      }
-    }
-    const name = line.contents.text.trim();
-    if (name) {
-      return name;
-    }
-  }
-
-  protected updateData(
-    parent: BlockScope | RootScope,
-    data: Record<string, any>,
-    name: string | undefined,
-  ): BlockScope | RootScope {
-    return {
-      ...parent,
-      data: parent.data && mapValues(parent.data, (value, key) => {
-        if (Array.isArray(value)) {
-          const pair = name ? [data[key], name] : [data[key]];
-          const value1: any = [...value, pair];
-          value1.__type__ = (value as any).__type__;
-          return value1;
-        } else if (value == null || name == null) {
-          return value;
-        }
-        return { ...value, [name]: data[key] };
-      }),
-    } as BlockScope | RootScope;
   }
 }
