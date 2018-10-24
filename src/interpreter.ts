@@ -1,5 +1,12 @@
 import { cloneDeep, cloneDeepWith, mapValues, merge, omit } from "lodash";
-import { BoundaryNode, LiteralNode, Position, TagNode } from "./syntax-tree";
+import {
+  BoundaryNode,
+  LiteralNode,
+  Position,
+  TagNode,
+  TextNode,
+  ErrorNode,
+} from "./syntax-tree";
 
 import Lexer from "./lexer";
 
@@ -37,7 +44,7 @@ export interface LineScope {
   name?: string;
   tag?: TagNode;
   inline?: InlineScope;
-  buffer?: LiteralNode;
+  buffer?: TextNode | ErrorNode;
   taggable: boolean;
 }
 
@@ -115,10 +122,6 @@ export interface Rule {
 export interface ParseError {
   message: string;
   position: Position;
-}
-
-export interface InterpreterState {
-  stack: Scope[];
 }
 
 function cloneRule(rule: Rule): Rule {
