@@ -800,19 +800,17 @@ export default class Interpreter {
   ): BlockScope | RootScope {
     return {
       ...parent,
-      data:
-        parent.data &&
-        mapValues(parent.data, (value, key) => {
-          if (Array.isArray(value)) {
-            const pair = name ? [data[key], name] : [data[key]];
-            const value1: any = [...value, pair];
-            value1.__type__ = (value as any).__type__;
-            return value1;
-          } else if (value == null || name == null) {
-            return value;
-          }
-          return { ...value, [name]: data[key] };
-        }),
-    };
+      data: parent.data && mapValues(parent.data, (value, key) => {
+        if (Array.isArray(value)) {
+          const pair = name ? [data[key], name] : [data[key]];
+          const value1: any = [...value, pair];
+          value1.__type__ = (value as any).__type__;
+          return value1;
+        } else if (value == null || name == null) {
+          return value;
+        }
+        return { ...value, [name]: data[key] };
+      }),
+    } as BlockScope | RootScope;
   }
 }
