@@ -81,46 +81,24 @@ function fixture(dirname, filename, expectation, rootDirname = dirname) {
   }
 }
 
+const fixtureDirname = path.join(__dirname, "fixtures");
+const README = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
+
 describe("lexer", () => {
-  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
   check.it(
     "two partial lexes should produce the same result as a single lex",
-    gen.intWithin(0, sup.length - 1),
+    gen.intWithin(0, README.length - 1),
     (i) => {
-      const tokens = Array.from(new Lexer(sup));
-      const sup1 = sup.slice(0, i);
-      const sup2 = sup.slice(i);
-      const lexer1 = new Lexer(sup1, undefined, { endOfInput: false });
+      const tokens = Array.from(new Lexer(README));
+      const r1 = README.slice(0, i);
+      const r2 = README.slice(i);
+      const lexer1 = new Lexer(r1, undefined, { endOfInput: false });
       const tokens1 = Array.from(lexer1);
-      const lexer2 = new Lexer(sup2, lexer1.state);
+      const lexer2 = new Lexer(r2, lexer1.state);
       const tokens2 = Array.from(lexer2);
       expect(tokens).to.deep.equal(tokens1.concat(tokens2));
     },
   );
-});
-
-describe("parser", () => {
-  const sup = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
-  it("should parse the README without throwing", () => {
-    expect(() => parse(sup)).to.not.throw();
-  });
-
-  check.it(
-    "two partial parses should produce the same result as a single parse",
-    gen.intWithin(0, sup.length - 1),
-    (i) => {
-      const a = sup.slice(0, i);
-      const partial = parse(a, undefined, { endOfInput: false });
-      const b = sup.slice(i);
-      const result = parse(b, partial);
-      const result1 = parse(sup);
-      expect(result.root).to.deep.equal(result1.root);
-    },
-  );
-});
-
-describe("fixtures", () => {
-  const fixtureDirname = path.join(__dirname, "fixtures");
 
   fixture(fixtureDirname, "tokens.json", (input, output) => {
     const output1 = Array.from(new Lexer(input));
@@ -129,6 +107,25 @@ describe("fixtures", () => {
     }
     return JSON.stringify(output1, null, 2) + "\n";
   });
+});
+
+describe("parser", () => {
+  it("should parse the README without throwing", () => {
+    expect(() => parse(README)).to.not.throw();
+  });
+
+  check.it(
+    "two partial parses should produce the same result as a single parse",
+    gen.intWithin(0, README.length - 1),
+    (i) => {
+      const r1 = README.slice(0, i);
+      const partial = parse(r1, undefined, { endOfInput: false });
+      const r2 = README.slice(i);
+      const result = parse(r2, partial);
+      const result1 = parse(README);
+      expect(result.root).to.deep.equal(result1.root);
+    },
+  );
 
   fixture(fixtureDirname, "cst.json", (input, output) => {
     const output1 = parse(input).root;
@@ -137,7 +134,9 @@ describe("fixtures", () => {
     }
     return JSON.stringify(output1, null, 2) + "\n";
   });
+});
 
+describe("interpreter", () => {
   const interpreter = new Interpreter([
     baseExt,
     errorsExt,
@@ -146,6 +145,7 @@ describe("fixtures", () => {
     metadataExt,
     metadataTestExt,
   ]);
+
   fixture(fixtureDirname, "text.txt", (input, output) => {
     const output1 = interpreter.interpret(input).text;
     if (output != null) {
