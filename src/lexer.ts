@@ -1,4 +1,5 @@
 import { clone } from "lodash";
+
 import {
   BoundaryNode,
   ErrorNode,
@@ -37,14 +38,17 @@ export default class Lexer implements Iterable<LiteralNode> {
     this.options = { endOfInput };
     this.cursor = new Cursor(input, state && state.start);
     this.state = state || {
-      start: clone(this.cursor.point),
+      start: this.cursor.point(),
       escape: "",
       stack: [],
     };
+    if (this.state.partial) {
+      this.state.partial = clone(this.state.partial);
+    }
   }
 
   public point(): Point {
-    return clone(this.cursor.point);
+    return this.cursor.point();
   }
 
   *[Symbol.iterator]() {
@@ -119,7 +123,7 @@ export default class Lexer implements Iterable<LiteralNode> {
         this.state.partial = partial;
       }
     }
-    this.state.start = clone(this.cursor.point);
+    this.state.start = this.cursor.point();
     return (this.state as any) as LiteralNode;
   }
 
@@ -149,7 +153,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     const name = this.cursor.consumeWhile(this.nameRegExp);
     partial.value += name;
     partial.name += name;
-    partial.position.end = clone(this.cursor.point);
+    partial.position.end = this.cursor.point();
     this.cursor.reset();
     return partial;
   }
@@ -157,7 +161,7 @@ export default class Lexer implements Iterable<LiteralNode> {
   protected completeEscape(partial: BoundaryNode) {
     const fence = this.cursor.consumeWhile("|");
     partial.value += fence;
-    partial.position.end = clone(this.cursor.point);
+    partial.position.end = this.cursor.point();
     this.cursor.reset();
     return partial;
   }
@@ -247,7 +251,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     const start =
       this.state.partial && fence
         ? this.state.partial.position.end
-        : clone(this.cursor.point);
+        : this.cursor.point();
     const text = this.flushText();
     if (!text) {
       throw new Error("Reading escape when cursor is exhausted");

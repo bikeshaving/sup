@@ -1,14 +1,14 @@
-import { cloneDeep, cloneDeepWith, mapValues, merge, omit } from "lodash";
+import { clone, cloneDeepWith, mapValues, merge, omit } from "lodash";
+
+import Lexer from "./lexer";
 import {
   BoundaryNode,
+  ErrorNode,
   LiteralNode,
   Position,
   TagNode,
   TextNode,
-  ErrorNode,
 } from "./syntax-tree";
-
-import Lexer from "./lexer";
 
 export interface GroupScope {
   type: "group";
@@ -149,17 +149,17 @@ const noopBuilder: OutputBuilder<undefined, undefined> = {
 
 const textBuilder: OutputBuilder<string, string> = {
   truncate: "aroundMain",
-  inline(node) {
-    if (node.contents.length === 0) {
-      return "";
-    }
-    return node.contents[node.contents.length - 1].contents.text.trim();
-  },
   literal(node) {
     if (node.type !== "text") {
       return "";
     }
     return node.value;
+  },
+  inline(node) {
+    if (node.contents.length === 0) {
+      return "";
+    }
+    return node.contents[node.contents.length - 1].contents.text.trim();
   },
   line(node) {
     const text = node.contents.text.trim();
@@ -230,7 +230,7 @@ export default class Interpreter {
     const stack: Scope[] = [
       {
         type: "root",
-        contents: cloneDeep(this.initial),
+        contents: clone(this.initial),
         position: { start, end: start },
         path: [],
         data: mapValues(this.initial, () => ({})),
@@ -238,11 +238,11 @@ export default class Interpreter {
     ];
     for (const node of lexer) {
       let scope: Scope = stack.pop()!;
-      if (scope.type === "root" || scope.type === "block") {
+      if (scope.type === "block" || scope.type === "root") {
         stack.push(scope);
         scope = {
           type: "line",
-          contents: cloneDeep(this.initial),
+          contents: clone(this.initial),
           position: {
             start: node.position.start,
             end: node.position.end,
@@ -256,10 +256,7 @@ export default class Interpreter {
         case "error": {
           // "\\a "
           if (scope.type === "line" && scope.taggable) {
-            scope = {
-              ...scope,
-              taggable: !node.value.trim(),
-            } as LineScope;
+            scope = { ...scope, taggable: !node.value.trim() } as LineScope;
             if (!scope.taggable) {
               scope = this.updateBlockStack(scope, stack);
             }
@@ -319,7 +316,7 @@ export default class Interpreter {
             stack.push(scope);
             scope = {
               type: "group",
-              contents: cloneDeep(this.initial),
+              contents: clone(this.initial),
               position: {
                 start: node.position.start,
                 end: node.position.end,
@@ -359,9 +356,26 @@ export default class Interpreter {
               lineRule && lineRule.type === "begin" && this.getBlockName(scope);
             const blockRule =
               (name && this.getRule(name, scope.path.concat(name))) || lineRule;
+            const data =
+              blockRule &&
+              blockRule.dataType &&
+              mapValues(this.initial, () => {
+                let data: any;
+                if (blockRule.dataType != null) {
+                  if (blockRule.dataType === "array") {
+                    data = [];
+                  } else if (blockRule.dataType === "object") {
+                    data = {};
+                  } else {
+                    throw new Error("Unexpected dataType on rule");
+                  }
+                  data.__type__ = blockRule.dataType;
+                }
+                return data;
+              });
             stack.push({
               type: "block",
-              contents: cloneDeep(this.initial),
+              contents: clone(this.initial),
               position: {
                 start: scope.position.start,
                 end: scope.position.end,
@@ -371,23 +385,7 @@ export default class Interpreter {
               tag: scope.tag!,
               inline: scope.inline!,
               line: scope,
-              data:
-                blockRule && blockRule.dataType
-                  ? mapValues(this.initial, () => {
-                      let data: any;
-                      if (blockRule.dataType != null) {
-                        if (blockRule.dataType === "array") {
-                          data = [];
-                        } else if (blockRule.dataType === "object") {
-                          data = {};
-                        } else {
-                          throw new Error("Unexpected dataType on rule");
-                        }
-                        data.__type__ = blockRule.dataType;
-                      }
-                      return data;
-                    })
-                  : undefined,
+              data,
               begin: !!lineRule && lineRule.type === "begin",
             });
           }
@@ -582,19 +580,17 @@ export default class Interpreter {
   protected interpretLiteral(
     node: LiteralNode,
     scope: Scope,
-  ): LineScope | GroupScope {
-    if (scope.type !== "line" && scope.type !== "group") {
+  ): GroupScope | LineScope {
+    if (scope.type !== "group" && scope.type !== "line") {
       throw new Error("Invalid scope");
     }
-    const { name, path, contents } = scope;
-    const rule = this.getRule(name, path) || this.defaultRule;
-    const contents1 = mapValues(this.initial, (_, key) => {
-      const builder = rule.outputs[key];
-      return builder.literal.call(rule, node, scope);
-    });
+    const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
     return {
       ...scope,
-      contents: this.join(contents, contents1),
+      contents: mapValues(scope.contents, (value, key) => {
+        const builder = rule.outputs[key];
+        return builder.join.call(rule, value, builder.literal.call(rule, node, scope));
+      }),
       position: {
         ...scope.position,
         end: node.position.end,
@@ -635,21 +631,21 @@ export default class Interpreter {
   protected interpretInline(
     scope: InlineScope,
     parent: Scope,
-  ): LineScope | GroupScope {
-    if (parent.type !== "line" && parent.type !== "group") {
+  ): GroupScope | LineScope {
+    if (parent.type !== "group" && parent.type !== "line") {
       throw new Error("Invalid scope");
     }
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
-    const contents = mapValues(this.initial, (_, key) => {
+    const contents = mapValues(parent.contents, (value, key) => {
       const builder = rule.outputs[key];
-      return builder.inline.call(rule, scope, parent);
+      return builder.join.call(rule, value, builder.inline.call(rule, scope, parent));
     });
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false };
     }
     return {
       ...parent,
-      contents: this.join(parent.contents, contents),
+      contents,
       position: {
         ...parent.position,
         end: scope.position.end,
@@ -686,7 +682,7 @@ export default class Interpreter {
   ): Record<string, any> {
     return mapValues(contents, (value, key) => {
       if (truncate[key] === "beforeMain" || truncate[key] === "aroundMain") {
-        return cloneDeep(this.initial[key]);
+        return this.initial[key];
       }
       return value;
     });
@@ -696,29 +692,26 @@ export default class Interpreter {
     contents: Record<string, any>,
     truncate: Record<string, TruncateStrategy | undefined>,
   ): Record<string, any> {
-    return mapValues(
-      contents,
-      (value, key): any => {
-        if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
-          return cloneDeep(this.initial[key]);
-        }
-        return value;
-      },
-    );
+    return mapValues(contents, (value, key) => {
+      if (truncate[key] === "afterMain" || truncate[key] === "aroundMain") {
+        return this.initial[key];
+      }
+      return value;
+    });
   }
 
   protected interpretLine(
     scope: LineScope | BlockScope,
     parent: Scope,
-  ): RootScope | BlockScope {
-    if (parent.type !== "root" && parent.type !== "block") {
+  ): BlockScope | RootScope {
+    if (parent.type !== "block" && parent.type !== "root") {
       throw new Error("Invalid scope");
     }
     const lineRule = this.getRule(scope.name, scope.path);
     const rule =
       (scope.type === "line" && this.getRule(scope.name, scope.path)) ||
+      (parent.type === "block" && this.getRule(parent.name, parent.path)) ||
       (parent.type === "root" && this.rootRule) ||
-      (parent.type !== "root" && this.getRule(parent.name, parent.path)) ||
       this.defaultRule;
     let buffer = mapValues(this.initial, (value, key) => {
       const builder = rule.outputs[key];
@@ -737,7 +730,7 @@ export default class Interpreter {
       scope.type === "line" &&
       scope.position.start === parent.position.start
     ) {
-      buffer = cloneDeep(this.initial);
+      buffer = clone(this.initial);
     } else if (parent.type === "root" && parent.truncate) {
       buffer = this.truncateAfter(buffer, parent.truncate);
     }
@@ -769,8 +762,8 @@ export default class Interpreter {
   protected interpretBlock(
     scope: BlockScope,
     parent: Scope,
-  ): RootScope | BlockScope {
-    if (parent.type !== "root" && parent.type !== "block") {
+  ): BlockScope | RootScope {
+    if (parent.type !== "block" && parent.type !== "root") {
       throw new Error("Invalid scope");
     }
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
