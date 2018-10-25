@@ -1,2 +1,11 @@
+Sup with Metadata
+Brian Kim
+brian@example.com
+This is a description.
+This description has multiple lines.
+metadata
+frontmatter
+revolutionary
+blazing fast
 After the document starts, the data created by the tags above should be promoted to metadata.
 This shouldn’t set the data of the root scope

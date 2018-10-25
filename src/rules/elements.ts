@@ -14,31 +14,44 @@ export interface AbstractElement<T> {
 
 export interface ElementRule extends PartialRule {
   outputs?: {
-    elements: Partial<
-      OutputBuilder<
-        (Element | string)[],
-        Element | string | null | undefined | (Element | string)[]
-      >
-    >;
-    [name: string]: Partial<OutputBuilder<any, any>>;
+    elements: Partial<OutputBuilder<(Element | string)[]>>;
+    [name: string]: Partial<OutputBuilder<any>>;
   };
 }
 
-export function trim(arr: (Element | string)[]): (Element | string)[] {
-  if (!arr.length) {
-    return arr;
+export function trim(els: (Element | string)[]): (Element | string)[] {
+  if (!els.length) {
+    return els;
   }
-  let arrStart = arr[0];
-  if (typeof arrStart === "string") {
-    arrStart = arrStart.trimLeft();
+  let start = els[0];
+  if (typeof start === "string") {
+    start = start.trimLeft();
   }
-  arr = [arrStart, ...arr.slice(1)];
-  let arrEnd = arr[arr.length - 1];
-  if (typeof arrEnd === "string") {
-    arrEnd = arrEnd.trimRight();
+  els = [start, ...els.slice(1)];
+  let end = els[els.length - 1];
+  if (typeof end === "string") {
+    end = end.trimRight();
   }
-  arr = [...arr.slice(0, -1), arrEnd];
-  return arr.filter((el) => el);
+  els = [...els.slice(0, -1), end];
+  return els.filter((el) => el);
+}
+
+export function concat(
+  els: (Element | string)[],
+  els1: Element | string | (Element | string)[],
+): (Element | string)[] {
+  if (typeof els[els.length - 1] === "string") {
+    if (typeof els1 === "string") {
+      return [...els.slice(0, -1), els[els.length - 1] + els1];
+    } else if (Array.isArray(els1) && typeof els1[0] === "string") {
+      return [
+        ...els.slice(0, -1),
+        ((els[els.length - 1] as string) + els1[0]) as string,
+        ...els1.slice(1),
+      ];
+    }
+  }
+  return els.concat(els1);
 }
 
 export function walk<T>(
@@ -62,49 +75,49 @@ export const initial = { elements: [] };
 export const defaultRule: ElementRule = {
   outputs: {
     elements: {
-      literal(node) {
+      literal(node, parent) {
         if (node.type !== "text") {
-          return;
+          return parent.contents.elements;
         }
-        return node.value;
+        return concat(parent.contents.elements, node.value);
       },
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (!groups.length) {
-          return;
+          return parent.contents.elements;
         }
-        return trim(groups[groups.length - 1].contents.elements);
+        const children = trim(groups[groups.length - 1].contents.elements);
+        return concat(parent.contents.elements, children);
       },
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
-        } else if (node.type === "block") {
+          return parent.contents.elements;
+        } else if (scope.type === "block") {
+          return concat(parent.contents.elements, children);
+        }
+        return concat(parent.contents.elements, { type: "__line__", children });
+      },
+      block(scope) {
+        return scope.contents.elements;
+      },
+    },
+  },
+};
+
+export const rootRule: ElementRule = {
+  outputs: {
+    elements: {
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
+        if (scope.name === "document") {
           return children;
+        } else if (!children.length) {
+          return parent.contents.elements;
+        } else if (scope.type === "block") {
+          return concat(parent.contents.elements, children);
         }
-        return { type: "__line__", children };
-      },
-      block(node) {
-        return node.contents.elements;
-      },
-      // TODO: move this
-      truncate: "aroundMain",
-      // TODO: move this
-      join(a, b) {
-        if (b == null) {
-          return a;
-        } else if (typeof a[a.length - 1] === "string") {
-          if (typeof b === "string") {
-            return [...a.slice(0, -1), a[a.length - 1] + b];
-          } else if (Array.isArray(b) && typeof b[0] === "string") {
-            return [
-              ...a.slice(0, -1),
-              ((a[a.length - 1] as string) + b[0]) as string,
-              ...b.slice(1),
-            ];
-          }
-        }
-        return a.concat(b);
+        return concat(parent.contents.elements, { type: "__line__", children });
       },
     },
   },
@@ -114,12 +127,12 @@ const h1Rule: ElementRule = {
   name: "h1",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h1", children };
+        return concat(parent.contents.elements, { type: "h1", children });
       },
     },
   },
@@ -129,12 +142,12 @@ const h2Rule: ElementRule = {
   name: "h2",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h2", children };
+        return concat(parent.contents.elements, { type: "h2", children });
       },
     },
   },
@@ -144,12 +157,12 @@ const h3Rule: ElementRule = {
   name: "h3",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h3", children };
+        return concat(parent.contents.elements, { type: "h3", children });
       },
     },
   },
@@ -159,12 +172,12 @@ const h4Rule: ElementRule = {
   name: "h4",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h4", children };
+        return concat(parent.contents.elements, { type: "h4", children });
       },
     },
   },
@@ -174,12 +187,12 @@ const h5Rule: ElementRule = {
   name: "h5",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h5", children };
+        return concat(parent.contents.elements, { type: "h5", children });
       },
     },
   },
@@ -189,12 +202,12 @@ const h6Rule: ElementRule = {
   name: "h6",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "h6", children };
+        return concat(parent.contents.elements, { type: "h6", children });
       },
     },
   },
@@ -204,8 +217,8 @@ const hrRule: ElementRule = {
   name: "hr",
   outputs: {
     elements: {
-      inline() {
-        return { type: "hr" };
+      inline(_scope, parent) {
+        return concat(parent.contents.elements, { type: "hr" });
       },
     },
   },
@@ -215,13 +228,13 @@ const strongRule: ElementRule = {
   name: "b",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "strong", children };
+        return concat(parent.contents.elements, { type: "strong", children });
       },
     },
   },
@@ -231,13 +244,13 @@ const emRule: ElementRule = {
   name: "i",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "em", children };
+        return concat(parent.contents.elements, { type: "em", children });
       },
     },
   },
@@ -247,13 +260,13 @@ const strikeRule: ElementRule = {
   name: "strike",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "strike", children };
+        return concat(parent.contents.elements, { type: "strike", children });
       },
     },
   },
@@ -263,14 +276,18 @@ const linkRule: ElementRule = {
   name: "link",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const url = groups[0].contents.text.trim();
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "link", props: { url }, children };
+        return concat(parent.contents.elements, {
+          type: "link",
+          props: { url },
+          children,
+        });
       },
     },
   },
@@ -280,14 +297,17 @@ const imageRule: ElementRule = {
   name: "image",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const url = groups[0].contents.text.trim();
         const description = groups[groups.length - 1].contents.text.trim();
-        return { type: "image", props: { url, description } };
+        return concat(parent.contents.elements, {
+          type: "image",
+          props: { url, description },
+        });
       },
     },
   },
@@ -297,18 +317,25 @@ const captionRule: ElementRule = {
   name: "caption",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
-        } else if (node.type === "block") {
-          return children;
+          return parent.contents.elements;
+        } else if (scope.type === "block") {
+          return concat(parent.contents.elements, children);
+        } else if (scope.revision) {
+          return concat(parent.contents.elements, {
+            type: "__line__",
+            children,
+          });
         }
-        return { type: "__caption__", children };
+        return concat(parent.contents.elements, {
+          type: "__caption__",
+          children,
+        });
       },
-      block(node) {
-        const children = trim(node.contents.elements);
-        return { type: "caption", children };
+      block(scope) {
+        return [{ type: "caption", children: trim(scope.contents.elements) }];
       },
     },
   },
@@ -318,16 +345,15 @@ const stepsRule: ElementRule = {
   name: "steps",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "__item__", children };
+        return concat(parent.contents.elements, { type: "__item__", children });
       },
-      block(node) {
-        const children = trim(node.contents.elements);
-        return { type: "steps", children };
+      block(scope) {
+        return [{ type: "steps", children: trim(scope.contents.elements) }];
       },
     },
   },
@@ -337,16 +363,15 @@ const pointsRule: ElementRule = {
   name: "points",
   outputs: {
     elements: {
-      line(node) {
-        const children = trim(node.contents.elements);
+      line(scope, parent) {
+        const children = trim(scope.contents.elements);
         if (!children.length) {
-          return;
+          return parent.contents.elements;
         }
-        return { type: "__item__", children };
+        return concat(parent.contents.elements, { type: "__item__", children });
       },
-      block(node) {
-        const children = trim(node.contents.elements);
-        return { type: "points", children };
+      block(scope) {
+        return [{ type: "points", children: trim(scope.contents.elements) }];
       },
     },
   },
@@ -356,11 +381,10 @@ const blockquoteRule: ElementRule = {
   name: "blockquote",
   outputs: {
     elements: {
-      block(node) {
-        return {
-          type: "blockquote",
-          children: trim(node.contents.elements),
-        };
+      block(scope) {
+        return [
+          { type: "blockquote", children: trim(scope.contents.elements) },
+        ];
       },
     },
   },
@@ -370,13 +394,13 @@ const codeRule: ElementRule = {
   name: "code",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "code", children };
+        return concat(parent.contents.elements, { type: "code", children });
       },
     },
   },
@@ -386,20 +410,24 @@ const codeblockRule: ElementRule = {
   name: "codeblock",
   outputs: {
     elements: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return;
+          return parent.contents.elements;
         }
         let language;
         if (groups.length > 1) {
           language = groups[0].contents.text.trim();
         }
         const children = trim(groups[groups.length - 1].contents.elements);
-        return { type: "codeblock", props: { language }, children };
+        return concat(parent.contents.elements, {
+          type: "codeblock",
+          props: { language },
+          children,
+        });
       },
-      line(node) {
-        return trim(node.contents.elements);
+      line(scope, parent) {
+        return concat(parent.contents.elements, trim(scope.contents.elements));
       },
     },
   },
@@ -408,8 +436,8 @@ const codeblockRule: ElementRule = {
 const escapeRule: ElementRule = {
   outputs: {
     elements: {
-      inline() {
-        return { type: (this as any).name };
+      inline(_scope, parent) {
+        return concat(parent.contents.elements, { type: (this as any).name });
       },
     },
   },

@@ -39,23 +39,26 @@ export function prepareMetadata(metadata: any): any {
 export const defaultRule: PartialRule = {
   outputs: {
     metadata: {
-      line(node) {
-        return node.contents.metadata;
+      line() {
+        return {};
       },
-      block(node, parent) {
-        if (this.type === "main") {
-          const data = parent.data;
-          if (data) {
-            return prepareMetadata(data.text);
-          }
-          return {};
-        }
-        return node.contents.metadata;
-      },
-      // TODO: move this
-      join(a, b) {
-        return { ...a, ...b };
+      block() {
+        return {};
       },
     },
   },
 };
+
+const documentRule: PartialRule = {
+  name: "document",
+  outputs: {
+    metadata: {
+      block() {
+        // TODO: reimplement
+        return {};
+      },
+    },
+  },
+};
+
+export const rules = [documentRule];

@@ -202,18 +202,18 @@ describe("interpreter", () => {
       return JSON.stringify(output1, null, 2) + "\n";
     });
 
-    const metadataDirname = path.join(fixtureDirname, "metadata");
-    fixture(
-      metadataDirname,
-      "metadata.json",
-      (input, output) => {
-        const output1 = interpreter.interpret(input).metadata;
-        if (output != null) {
-          expect(output1).to.deep.equal(JSON.parse(output));
-        }
-        return JSON.stringify(output1, null, 2) + "\n";
-      },
-      fixtureDirname,
-    );
+    // const metadataDirname = path.join(fixtureDirname, "metadata");
+    // fixture(
+    //   metadataDirname,
+    //   "metadata.json",
+    //   (input, output) => {
+    //     const output1 = interpreter.interpret(input).metadata;
+    //     if (output != null) {
+    //       expect(output1).to.deep.equal(JSON.parse(output));
+    //     }
+    //     return JSON.stringify(output1, null, 2) + "\n";
+    //   },
+    //   fixtureDirname,
+    // );
   });
 });

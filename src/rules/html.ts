@@ -5,41 +5,56 @@ export const initial = { html: "" };
 export const defaultRule: PartialRule = {
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
-        if (groups.length === 0) {
-          return "";
-        }
-        return groups[groups.length - 1].contents.html.trim();
-      },
-      literal(node) {
+      literal(node, parent) {
         if (node.type !== "text") {
-          return "";
+          return parent.contents.html;
         }
-        return node.value
+        // TODO: better/faster escaping
+        const html = node.value
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+        return parent.contents.html + html;
       },
-      line(node) {
-        const children = node.contents.html.trim();
-        if (!children) {
-          return "";
-        } else if (node.type === "block") {
-          return children;
+      inline(scope, parent) {
+        const groups = scope.groups;
+        if (groups.length === 0) {
+          return parent.contents.html;
         }
-        return `<p>${children}</p>`;
+        const children = groups[groups.length - 1].contents.html.trim();
+        return parent.contents.html + children;
       },
-      block(node) {
-        return node.contents.html;
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
+        if (!children) {
+          return parent.contents.html;
+        } else if (scope.type === "block") {
+          return parent.contents.html + children;
+        }
+        return parent.contents.html + `<p>${children}</p>`;
       },
-      // TODO: move this
-      truncate: "aroundMain",
-      // TODO: move this
-      join(a, b) {
-        return a + b;
+      block(scope) {
+        return scope.contents.html;
+      },
+    },
+  },
+};
+
+export const rootRule: PartialRule = {
+  outputs: {
+    html: {
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
+        if (scope.name === "document") {
+          return children;
+        } else if (!children) {
+          return parent.contents.html;
+        } else if (scope.type === "block") {
+          return parent.contents.html + children;
+        }
+        return parent.contents.html + `<p>${children}</p>`;
       },
     },
   },
@@ -49,12 +64,12 @@ const h1Rule: PartialRule = {
   name: "h1",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h1>${children}</h1>`;
+        return parent.contents.html + `<h1>${children}</h1>`;
       },
     },
   },
@@ -64,12 +79,12 @@ const h2Rule: PartialRule = {
   name: "h2",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h2>${children}</h2>`;
+        return parent.contents.html + `<h2>${children}</h2>`;
       },
     },
   },
@@ -79,12 +94,12 @@ const h3Rule: PartialRule = {
   name: "h3",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h3>${children}</h3>`;
+        return parent.contents.html + `<h3>${children}</h3>`;
       },
     },
   },
@@ -94,12 +109,12 @@ const h4Rule: PartialRule = {
   name: "h4",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h4>${children}</h4>`;
+        return parent.contents.html + `<h4>${children}</h4>`;
       },
     },
   },
@@ -109,12 +124,12 @@ const h5Rule: PartialRule = {
   name: "h5",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h5>${children}</h5>`;
+        return parent.contents.html + `<h5>${children}</h5>`;
       },
     },
   },
@@ -124,12 +139,12 @@ const h6Rule: PartialRule = {
   name: "h6",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<h6>${children}</h6>`;
+        return parent.contents.html + `<h6>${children}</h6>`;
       },
     },
   },
@@ -139,8 +154,8 @@ const hrRule: PartialRule = {
   name: "hr",
   outputs: {
     html: {
-      inline() {
-        return "<hr>";
+      inline(_scope, parent) {
+        return parent.contents.html + "<hr>";
       },
     },
   },
@@ -150,13 +165,13 @@ const strongRule: PartialRule = {
   name: "b",
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const children = groups[groups.length - 1].contents.html.trim();
-        return `<strong>${children}</strong>`;
+        return parent.contents.html + `<strong>${children}</strong>`;
       },
     },
   },
@@ -166,13 +181,13 @@ const emRule: PartialRule = {
   name: "i",
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const children = groups[groups.length - 1].contents.html.trim();
-        return `<em>${children}</em>`;
+        return parent.contents.html + `<em>${children}</em>`;
       },
     },
   },
@@ -182,13 +197,13 @@ const strikeRule: PartialRule = {
   name: "strike",
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const children = groups[groups.length - 1].contents.html.trim();
-        return `<strike>${children}</strike>`;
+        return parent.contents.html + `<strike>${children}</strike>`;
       },
     },
   },
@@ -198,14 +213,17 @@ const linkRule: PartialRule = {
   name: "link",
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const href = groups[0].contents.html.trim();
         const children = groups[groups.length - 1].contents.html.trim();
-        return `<a${href ? ` href="${href}"` : ""}>${children}</a>`;
+        return (
+          parent.contents.html +
+          `<a${href ? ` href="${href}"` : ""}>${children}</a>`
+        );
       },
     },
   },
@@ -215,19 +233,20 @@ const imageRule: PartialRule = {
   name: "image",
   outputs: {
     html: {
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const src = groups[0].contents.html.trim();
         let alt;
         if (groups[1]) {
           alt = groups[1].contents.html.trim();
         }
-        return `<img${src ? ` src="${src}"` : ""}${
-          alt ? ` alt="${alt}"` : ""
-        }>`;
+        return (
+          parent.contents.html +
+          `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`
+        );
       },
     },
   },
@@ -237,17 +256,19 @@ const captionRule: PartialRule = {
   name: "caption",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children.length) {
-          return "";
-        } else if (node.type === "block") {
-          return children;
+          return parent.contents.html;
+        } else if (scope.type === "block") {
+          return parent.contents.html + children;
+        } else if (scope.revision) {
+          return parent.contents.html + `<p>${children}</p>`;
         }
-        return `<figcaption>${children}</figcaption>`;
+        return parent.contents.html + `<figcaption>${children}</figcaption>`;
       },
-      block(node) {
-        const children = node.contents.html.trim();
+      block(scope) {
+        const children = scope.contents.html.trim();
         if (!children) {
           return "";
         }
@@ -261,15 +282,15 @@ const stepsRule: PartialRule = {
   name: "steps",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<li>${children}</li>`;
+        return parent.contents.html + `<li>${children}</li>`;
       },
-      block(node) {
-        const children = node.contents.html.trim();
+      block(scope) {
+        const children = scope.contents.html.trim();
         if (!children) {
           return "";
         }
@@ -283,15 +304,15 @@ const pointsRule: PartialRule = {
   name: "points",
   outputs: {
     html: {
-      line(node) {
-        const children = node.contents.html.trim();
+      line(scope, parent) {
+        const children = scope.contents.html.trim();
         if (!children) {
-          return "";
+          return parent.contents.html;
         }
-        return `<li>${children}</li>`;
+        return parent.contents.html + `<li>${children}</li>`;
       },
-      block(node) {
-        const children = node.contents.html.trim();
+      block(scope) {
+        const children = scope.contents.html.trim();
         if (!children) {
           return "";
         }
@@ -305,8 +326,8 @@ const blockquoteRule: PartialRule = {
   name: "blockquote",
   outputs: {
     html: {
-      block(node) {
-        const children = node.contents.html.trim();
+      block(scope) {
+        const children = scope.contents.html.trim();
         if (!children) {
           return "";
         }
@@ -320,22 +341,25 @@ const codeRule: PartialRule = {
   name: "code",
   outputs: {
     html: {
-      literal(node) {
+      literal(node, parent) {
         if (node.type !== "text") {
-          return "";
+          return parent.contents.html;
         }
-        return node.value
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
+        return (
+          parent.contents.html +
+          node.value
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+        );
       },
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const children = groups[groups.length - 1].contents.html.trim();
-        return `<code>${children}</code>`;
+        return parent.contents.html + `<code>${children}</code>`;
       },
     },
   },
@@ -345,38 +369,44 @@ const codeblockRule: PartialRule = {
   name: "codeblock",
   outputs: {
     html: {
-      literal(node) {
+      literal(node, parent) {
         if (node.type !== "text") {
-          return "";
+          return parent.contents.html;
         }
-        return node.value
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
+        return (
+          parent.contents.html +
+          node.value
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+        );
       },
-      inline(node) {
-        const groups = node.contents;
+      inline(scope, parent) {
+        const groups = scope.groups;
         if (groups.length === 0) {
-          return "";
+          return parent.contents.html;
         }
         const language =
           groups.length > 1 ? groups[0].contents.html.trim() : "";
         const children = groups[groups.length - 1].contents.html.trim();
         const className = language ? `language-${language}` : "";
-        return `<pre><code class="${className}">${children}</code></pre>`;
+        return (
+          parent.contents.html +
+          `<pre><code class="${className}">${children}</code></pre>`
+        );
       },
-      line(node) {
-        return node.contents.html.trim();
+      line(scope, parent) {
+        return parent.contents.html + scope.contents.html.trim();
       },
     },
   },
 };
 
-const escapeRule = {
+const escapeRule: PartialRule = {
   outputs: {
     html: {
-      inline() {
-        return (this as any).name;
+      inline(_scope, parent) {
+        return parent.contents.html + (this as any).name;
       },
     },
   },
@@ -386,8 +416,8 @@ const lineBreakRule: PartialRule = {
   name: "\n",
   outputs: {
     html: {
-      inline() {
-        return "<br>";
+      inline(_scope, parent) {
+        return parent.contents.html + "<br>";
       },
     },
   },

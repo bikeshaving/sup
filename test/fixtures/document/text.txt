@@ -1,3 +1,4 @@
+Text before the start of the document
 Document title
 This is a sample document
 Subsection
