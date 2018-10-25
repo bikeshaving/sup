@@ -100,12 +100,14 @@ describe("lexer", () => {
     },
   );
 
-  fixture(fixtureDirname, "tokens.json", (input, output) => {
-    const output1 = Array.from(new Lexer(input));
-    if (output != null) {
-      expect(output1).to.deep.equal(JSON.parse(output));
-    }
-    return JSON.stringify(output1, null, 2) + "\n";
+  describe("fixtures", () => {
+    fixture(fixtureDirname, "tokens.json", (input, output) => {
+      const output1 = Array.from(new Lexer(input));
+      if (output != null) {
+        expect(output1).to.deep.equal(JSON.parse(output));
+      }
+      return JSON.stringify(output1, null, 2) + "\n";
+    });
   });
 });
 
@@ -127,12 +129,14 @@ describe("parser", () => {
     },
   );
 
-  fixture(fixtureDirname, "cst.json", (input, output) => {
-    const output1 = parse(input).root;
-    if (output != null) {
-      expect(output1).to.deep.equal(JSON.parse(output));
-    }
-    return JSON.stringify(output1, null, 2) + "\n";
+  describe("fixtures", () => {
+    fixture(fixtureDirname, "cst.json", (input, output) => {
+      const output1 = parse(input).root;
+      if (output != null) {
+        expect(output1).to.deep.equal(JSON.parse(output));
+      }
+      return JSON.stringify(output1, null, 2) + "\n";
+    });
   });
 });
 
@@ -165,49 +169,51 @@ describe("interpreter", () => {
     },
   );
 
-  fixture(fixtureDirname, "text.txt", (input, output) => {
-    const output1 = interpreter.interpret(input).text;
-    if (output != null) {
-      expect(output1).to.equal(output);
-    }
-    return output1;
-  });
+  describe("fixtures", () => {
+    fixture(fixtureDirname, "text.txt", (input, output) => {
+      const output1 = interpreter.interpret(input).text;
+      if (output != null) {
+        expect(output1).to.equal(output);
+      }
+      return output1;
+    });
 
-  fixture(fixtureDirname, "errors.json", (input, output) => {
-    const output1 = interpreter.interpret(input).errors;
-    if (output != null) {
-      expect(output1).to.deep.equal(JSON.parse(output));
-    }
-    return JSON.stringify(output1, null, 2) + "\n";
-  });
-
-  fixture(fixtureDirname, "html.html", (input, output) => {
-    const output1 = interpreter.interpret(input).html;
-    if (output != null) {
-      expect(output1).to.equal(output);
-    }
-    return output1;
-  });
-
-  fixture(fixtureDirname, "elements.json", (input, output) => {
-    const output1 = interpreter.interpret(input).elements;
-    if (output != null) {
-      expect(output1).to.deep.equal(JSON.parse(output));
-    }
-    return JSON.stringify(output1, null, 2) + "\n";
-  });
-
-  const metadataDirname = path.join(fixtureDirname, "metadata");
-  fixture(
-    metadataDirname,
-    "metadata.json",
-    (input, output) => {
-      const output1 = interpreter.interpret(input).metadata;
+    fixture(fixtureDirname, "errors.json", (input, output) => {
+      const output1 = interpreter.interpret(input).errors;
       if (output != null) {
         expect(output1).to.deep.equal(JSON.parse(output));
       }
       return JSON.stringify(output1, null, 2) + "\n";
-    },
-    fixtureDirname,
-  );
+    });
+
+    fixture(fixtureDirname, "html.html", (input, output) => {
+      const output1 = interpreter.interpret(input).html;
+      if (output != null) {
+        expect(output1).to.equal(output);
+      }
+      return output1;
+    });
+
+    fixture(fixtureDirname, "elements.json", (input, output) => {
+      const output1 = interpreter.interpret(input).elements;
+      if (output != null) {
+        expect(output1).to.deep.equal(JSON.parse(output));
+      }
+      return JSON.stringify(output1, null, 2) + "\n";
+    });
+
+    const metadataDirname = path.join(fixtureDirname, "metadata");
+    fixture(
+      metadataDirname,
+      "metadata.json",
+      (input, output) => {
+        const output1 = interpreter.interpret(input).metadata;
+        if (output != null) {
+          expect(output1).to.deep.equal(JSON.parse(output));
+        }
+        return JSON.stringify(output1, null, 2) + "\n";
+      },
+      fixtureDirname,
+    );
+  });
 });
