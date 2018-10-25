@@ -1,6 +1,6 @@
 import { clone, cloneDeepWith, mapValues, merge, omit } from "lodash";
 
-import Lexer from "./lexer";
+import Lexer, { LexerState } from "./lexer";
 import {
   BoundaryNode,
   ErrorNode,
@@ -63,7 +63,7 @@ export interface BlockScope {
   begin: boolean;
 }
 
-export type TruncateStrategy = "beforeMain" | "afterMain" | "aroundMain";
+type TruncateStrategy = "beforeMain" | "afterMain" | "aroundMain";
 
 export interface RootScope {
   type: "root";
@@ -94,7 +94,7 @@ export interface OutputBuilder<T, U> {
 }
 
 // TODO: stop using rule types?
-export type RuleType = "default" | "revision" | "begin" | "end" | "main";
+type RuleType = "default" | "revision" | "begin" | "end" | "main";
 
 // TODO: maybe implement and use DeepPartial or something
 export interface PartialRule {
@@ -122,6 +122,10 @@ export interface Rule {
 export interface ParseError {
   message: string;
   position: Position;
+}
+
+export interface InterpretPartialOptions {
+  endOfInput: boolean;
 }
 
 function cloneRule(rule: Rule): Rule {
@@ -172,6 +176,10 @@ const textBuilder: OutputBuilder<string, string> = {
     return a + b;
   },
 };
+
+interface InterpreterState extends LexerState {
+  scopeStack: Scope[];
+}
 
 interface CompleteRuleOptions {
   path: string[];
@@ -225,17 +233,34 @@ export default class Interpreter {
   }
 
   public interpret(input: string): Record<string, any> {
-    const lexer = new Lexer(input);
-    const start = lexer.point();
-    const stack: Scope[] = [
-      {
-        type: "root",
-        contents: clone(this.initial),
-        position: { start, end: start },
-        path: [],
-        data: mapValues(this.initial, () => ({})),
-      },
-    ];
+    const state = this.interpretPartial(input, undefined, { endOfInput: true });
+    return state.scopeStack[0].contents;
+  }
+
+  public interpretPartial(
+    input: string,
+    state?: InterpreterState,
+    { endOfInput = false }: Partial<InterpretPartialOptions> = {},
+  ): InterpreterState {
+    let lexer: Lexer;
+    let stack: Scope[];
+    if (state) {
+      const { scopeStack, ...lexerState } = state;
+      lexer = new Lexer(input, lexerState, { endOfInput });
+      stack = clone(scopeStack);
+    } else {
+      lexer = new Lexer(input, undefined, { endOfInput });
+      const start = lexer.point();
+      stack = [
+        {
+          type: "root",
+          contents: clone(this.initial),
+          position: { start, end: start },
+          path: [],
+          data: mapValues(this.initial, () => ({})),
+        },
+      ];
+    }
     for (const node of lexer) {
       let scope: Scope = stack.pop()!;
       if (scope.type === "block" || scope.type === "root") {
@@ -396,34 +421,40 @@ export default class Interpreter {
       }
       stack.push(scope);
     }
-    let scope = stack.pop()!;
-    while (stack.length && scope.type !== "root") {
-      const parent = stack.pop()!;
-      switch (scope.type) {
-        case "group": {
-          scope = this.interpretGroup(scope, parent);
-          break;
-        }
-        case "inline": {
-          scope = this.interpretInline(scope, parent);
-          break;
-        }
-        // TODO: add block scope?
-        case "line": {
-          scope = this.interpretLine(scope, parent);
-          break;
-        }
-        case "block": {
-          scope = this.interpretBlock(scope, parent);
-          break;
+    if (endOfInput) {
+      let scope = stack.pop()!;
+      while (stack.length && scope.type !== "root") {
+        const parent = stack.pop()!;
+        switch (scope.type) {
+          case "group": {
+            scope = this.interpretGroup(scope, parent);
+            break;
+          }
+          case "inline": {
+            scope = this.interpretInline(scope, parent);
+            break;
+          }
+          // TODO: add block scope?
+          case "line": {
+            scope = this.interpretLine(scope, parent);
+            break;
+          }
+          case "block": {
+            scope = this.interpretBlock(scope, parent);
+            break;
+          }
         }
       }
+      if (scope.type !== "root") {
+        throw new Error("Invalid scope");
+      }
+      scope = this.interpretRoot(scope);
+      stack.push(scope);
     }
-    if (scope.type !== "root") {
-      throw new Error("Invalid scope");
-    }
-    scope = this.interpretRoot(scope);
-    return scope.contents;
+    return {
+      ...lexer.state,
+      scopeStack: stack,
+    };
   }
 
   protected getBlockName(line: LineScope): string | undefined {
@@ -589,7 +620,11 @@ export default class Interpreter {
       ...scope,
       contents: mapValues(scope.contents, (value, key) => {
         const builder = rule.outputs[key];
-        return builder.join.call(rule, value, builder.literal.call(rule, node, scope));
+        return builder.join.call(
+          rule,
+          value,
+          builder.literal.call(rule, node, scope),
+        );
       }),
       position: {
         ...scope.position,
@@ -638,7 +673,11 @@ export default class Interpreter {
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
     const contents = mapValues(parent.contents, (value, key) => {
       const builder = rule.outputs[key];
-      return builder.join.call(rule, value, builder.inline.call(rule, scope, parent));
+      return builder.join.call(
+        rule,
+        value,
+        builder.inline.call(rule, scope, parent),
+      );
     });
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false };

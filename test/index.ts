@@ -118,11 +118,11 @@ describe("parser", () => {
     "two partial parses should produce the same result as a single parse",
     gen.intWithin(0, README.length - 1),
     (i) => {
+      const result = parse(README);
       const r1 = README.slice(0, i);
       const partial = parse(r1, undefined, { endOfInput: false });
       const r2 = README.slice(i);
-      const result = parse(r2, partial);
-      const result1 = parse(README);
+      const result1 = parse(r2, partial);
       expect(result.root).to.deep.equal(result1.root);
     },
   );
@@ -145,6 +145,25 @@ describe("interpreter", () => {
     metadataExt,
     metadataTestExt,
   ]);
+
+  check.it(
+    "two partial interpretations should produce the same result as a single interpretation",
+    gen.intWithin(0, README.length - 1),
+    (i) => {
+      const interpreterState = interpreter.interpretPartial(README, undefined, {
+        endOfInput: true,
+      });
+      const r1 = README.slice(0, i);
+      const r2 = README.slice(i);
+      const interpreterState1 = interpreter.interpretPartial(r1);
+      const interpreterState2 = interpreter.interpretPartial(
+        r2,
+        interpreterState1,
+        { endOfInput: true },
+      );
+      expect(interpreterState).to.deep.equal(interpreterState2);
+    },
+  );
 
   fixture(fixtureDirname, "text.txt", (input, output) => {
     const output1 = interpreter.interpret(input).text;
