@@ -40,8 +40,6 @@ export interface BoundaryNode extends AbstractNode {
   value: string;
 }
 
-export type ChildNode = TextNode | NewlineNode | ErrorNode | InlineNode;
-
 export type LiteralNode =
   | TextNode
   | NewlineNode
@@ -75,5 +73,7 @@ export interface RootNode extends AbstractNode {
 }
 
 export type ParentNode = GroupNode | InlineNode | LineNode | RootNode;
+
+export type ChildNode = TextNode | NewlineNode | ErrorNode | InlineNode;
 
 export type Node = LiteralNode | ParentNode;

@@ -1,4 +1,4 @@
-import { cloneDeepWith } from "lodash";
+import cloneDeepWith from "lodash/cloneDeepWith";
 import { PartialRule } from "../index";
 
 export const initial = { metadata: {} };

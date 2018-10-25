@@ -1,4 +1,8 @@
-import { clone, cloneDeepWith, mapValues, merge, omit } from "lodash";
+import clone from "lodash/clone";
+import cloneDeepWith from "lodash/cloneDeepWith";
+import mapValues from "lodash/mapValues";
+import merge from "lodash/merge";
+import omit from "lodash/omit";
 
 import Lexer, { LexerState } from "./lexer";
 import {
