@@ -160,7 +160,7 @@ const textBuilder: OutputBuilder<string> = {
 };
 
 interface InterpreterState extends LexerState {
-  scopeStack: Scope[];
+  scopes: Scope[];
 }
 
 export default class Interpreter {
@@ -261,11 +261,11 @@ export default class Interpreter {
 
   public interpret(input: string): Record<string, any> {
     const state = this.interpretPartial(input, undefined, { endOfInput: true });
-    const scope = state.scopeStack[0];
+    const scope = state.scopes[0];
     if (scope.type !== "root") {
       throw new Error("Invalid scope");
-    } else if (state.scopeStack.length > 1) {
-      throw new Error("Scope stack length is greater than 1 at end of input");
+    } else if (state.scopes.length > 1) {
+      throw new Error("Length of scopes is greater than 1 at end of input");
     }
     return scope.contents;
   }
@@ -276,15 +276,15 @@ export default class Interpreter {
     { endOfInput = false }: Partial<InterpretPartialOptions> = {},
   ): InterpreterState {
     let lexer: Lexer;
-    let stack: Scope[];
+    let scopes: Scope[];
     if (state) {
-      const { scopeStack, ...lexerState } = state;
+      const { scopes: scopes1, ...lexerState } = state;
       lexer = new Lexer(input, lexerState, { endOfInput });
-      stack = clone(scopeStack);
+      scopes = clone(scopes1);
     } else {
       lexer = new Lexer(input, undefined, { endOfInput });
       const start = lexer.point();
-      stack = [
+      scopes = [
         {
           type: "root",
           contents: clone(this.initial),
@@ -295,9 +295,9 @@ export default class Interpreter {
       ];
     }
     for (const node of lexer) {
-      let scope: Scope = stack.pop()!;
+      let scope: Scope = scopes.pop()!;
       if (scope.type === "block" || scope.type === "root") {
-        stack.push(scope);
+        scopes.push(scope);
         scope = {
           type: "line",
           contents: clone(this.initial),
@@ -319,12 +319,12 @@ export default class Interpreter {
           };
           // "\\a " or "\\a}"
           if (scope.type === "inline") {
-            const parent = stack.pop()!;
+            const parent = scopes.pop()!;
             scope = this.interpretInline(scope, parent);
           } else if (scope.type === "line" && scope.taggable) {
             scope = { ...scope, taggable: !node.value.trim() } as LineScope;
             if (!scope.taggable) {
-              scope = this.updateBlockStack(scope, stack);
+              scope = this.updateBlockScopes(scope, scopes);
             }
           }
 
@@ -338,13 +338,13 @@ export default class Interpreter {
         case "tag": {
           // "\\a\\b"
           if (scope.type === "line" && scope.taggable) {
-            scope = this.updateBlockStack(scope, stack, node);
+            scope = this.updateBlockScopes(scope, scopes, node);
           } else if (scope.type === "inline") {
-            const parent = stack.pop()!;
+            const parent = scopes.pop()!;
             scope = this.interpretInline(scope, parent);
           }
 
-          stack.push(scope);
+          scopes.push(scope);
           scope = {
             type: "inline",
             groups: [],
@@ -361,22 +361,22 @@ export default class Interpreter {
         case "boundary": {
           if (scope.type === "group") {
             scope = this.closeGroup(scope, node);
-            const parent = stack.pop()!;
+            const parent = scopes.pop()!;
             scope = this.interpretGroup(scope, parent);
           } else if (scope.type !== "inline") {
             throw new Error("Invalid scope");
             // "\\a{\\b{}}"
           } else if (node.value === "}") {
-            const parent = stack.pop()!;
+            const parent = scopes.pop()!;
             scope = this.interpretInline(scope, parent);
             if (scope.type !== "group") {
               throw new Error("Invalid scope");
             }
             scope = this.closeGroup(scope, node);
-            const parent1 = stack.pop()!;
+            const parent1 = scopes.pop()!;
             scope = this.interpretGroup(scope, parent1);
           } else {
-            stack.push(scope);
+            scopes.push(scope);
             scope = {
               type: "group",
               contents: clone(this.initial),
@@ -392,15 +392,15 @@ export default class Interpreter {
           break;
         }
         case "newline": {
-          while (stack.length > 1 && scope.type !== "line") {
+          while (scopes.length > 1 && scope.type !== "line") {
             switch (scope.type) {
               case "group": {
-                const parent = stack.pop()!;
+                const parent = scopes.pop()!;
                 scope = this.interpretGroup(scope, parent);
                 break;
               }
               case "inline": {
-                const parent = stack.pop()!;
+                const parent = scopes.pop()!;
                 scope = this.interpretInline(scope, parent);
                 break;
               }
@@ -417,7 +417,7 @@ export default class Interpreter {
           if (scope.name) {
             parent = this.createBlock(scope, rule);
             if (rule && rule.revise) {
-              let grandparent = stack.pop()!;
+              let grandparent = scopes.pop()!;
               if (grandparent.type !== "block" && grandparent.type !== "root") {
                 throw new Error("Invalid scope");
               }
@@ -426,21 +426,21 @@ export default class Interpreter {
                 parent = { ...parent, buffer };
                 grandparent = { ...grandparent, buffer: undefined };
               }
-              stack.push(grandparent);
+              scopes.push(grandparent);
             }
           } else {
-            parent = stack.pop()!;
+            parent = scopes.pop()!;
           }
           scope = this.interpretLine(scope, parent);
           break;
         }
       }
-      stack.push(scope);
+      scopes.push(scope);
     }
     if (endOfInput) {
-      let scope = stack.pop()!;
-      while (stack.length && scope.type !== "root") {
-        const parent = stack.pop()!;
+      let scope = scopes.pop()!;
+      while (scopes.length && scope.type !== "root") {
+        const parent = scopes.pop()!;
         switch (scope.type) {
           case "group": {
             scope = this.interpretGroup(scope, parent);
@@ -466,9 +466,9 @@ export default class Interpreter {
         throw new Error("Invalid scope");
       }
       scope = this.interpretBlock(scope);
-      stack.push(scope);
+      scopes.push(scope);
     }
-    return { ...lexer.state, scopeStack: stack };
+    return { ...lexer.state, scopes };
   }
 
   protected createBlock(scope: LineScope, rule?: Rule): BlockScope {
@@ -558,13 +558,13 @@ export default class Interpreter {
     };
   }
 
-  protected updateBlockStack(
+  protected updateBlockScopes(
     line: LineScope,
-    stack: Scope[],
+    scopes: Scope[],
     tag?: TagNode,
   ): LineScope {
-    let scope = stack.pop()!;
-    while (stack.length) {
+    let scope = scopes.pop()!;
+    while (scopes.length) {
       if (scope.type !== "block") {
         throw new Error("Invalid scope");
       }
@@ -578,10 +578,10 @@ export default class Interpreter {
         break;
       }
       scope = this.interpretBlock(scope) as BlockScope;
-      const parent = stack.pop()!;
+      const parent = scopes.pop()!;
       scope = this.interpretLine(scope, parent);
     }
-    stack.push(scope);
+    scopes.push(scope);
     const path =
       scope.type === "block" && scope.name
         ? scope.path.concat(scope.name)
