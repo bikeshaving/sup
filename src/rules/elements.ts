@@ -91,25 +91,6 @@ export const defaultRule: ElementRule = {
       },
       line(scope, parent) {
         const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        } else if (scope.type === "block") {
-          return concat(parent.contents.elements, children);
-        }
-        return concat(parent.contents.elements, { type: "__line__", children });
-      },
-      block(scope) {
-        return scope.contents.elements;
-      },
-    },
-  },
-};
-
-export const rootRule: ElementRule = {
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
         if (scope.name === "document") {
           return children;
         } else if (!children.length) {
@@ -118,6 +99,9 @@ export const rootRule: ElementRule = {
           return concat(parent.contents.elements, children);
         }
         return concat(parent.contents.elements, { type: "__line__", children });
+      },
+      block(scope) {
+        return scope.contents.elements;
       },
     },
   },

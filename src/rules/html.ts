@@ -28,25 +28,6 @@ export const defaultRule: PartialRule = {
       },
       line(scope, parent) {
         const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        } else if (scope.type === "block") {
-          return parent.contents.html + children;
-        }
-        return parent.contents.html + `<p>${children}</p>`;
-      },
-      block(scope) {
-        return scope.contents.html;
-      },
-    },
-  },
-};
-
-export const rootRule: PartialRule = {
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
         if (scope.name === "document") {
           return children;
         } else if (!children) {
@@ -55,6 +36,9 @@ export const rootRule: PartialRule = {
           return parent.contents.html + children;
         }
         return parent.contents.html + `<p>${children}</p>`;
+      },
+      block(scope) {
+        return scope.contents.html;
       },
     },
   },
