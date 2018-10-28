@@ -412,10 +412,10 @@ export default class Interpreter {
           if (scope.type !== "line") {
             throw new Error("Invalid scope");
           }
-          const rule = this.getRule(scope.name, scope.path);
           let parent: Scope;
           if (scope.name) {
-            parent = this.createBlock(scope, rule);
+            parent = this.createBlock(scope);
+            const rule = this.getRule(scope.name, scope.path);
             if (rule && rule.revise) {
               let grandparent = scopes.pop()!;
               if (grandparent.type !== "block" && grandparent.type !== "root") {
@@ -471,7 +471,8 @@ export default class Interpreter {
     return { ...lexer.state, scopes };
   }
 
-  protected createBlock(scope: LineScope, rule?: Rule): BlockScope {
+  protected createBlock(scope: LineScope): BlockScope {
+    const rule = this.getRule(scope.name, scope.path);
     const name = (rule && rule.getBlockName(scope)) || scope.name;
     if (!name) {
       throw new Error("Can't create block with anonymous line");
