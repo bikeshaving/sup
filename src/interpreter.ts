@@ -4,7 +4,6 @@ import mapValues from "lodash/mapValues";
 import merge from "lodash/merge";
 import omit from "lodash/omit";
 
-import Lexer, { LexerState } from "./lexer";
 import {
   BoundaryNode,
   ErrorNode,
@@ -13,6 +12,7 @@ import {
   TagNode,
   TextNode,
 } from "./syntax-tree";
+import Lexer, { LexerState } from "./lexer";
 
 export interface GroupScope {
   type: "group";
@@ -91,7 +91,7 @@ export interface PartialRule {
   childRules?: PartialRule[];
   collect?(this: Rule, name: string | undefined, collection: any): any;
   getBlockName?(line: LineScope): string | undefined;
-  revise?: boolean;
+  reviseLine?: boolean;
   endOutput?: boolean;
 }
 
@@ -104,7 +104,7 @@ export interface Rule {
   childRules: Rule[];
   collect(name: string | undefined, collection: any): any;
   getBlockName(line: LineScope): string | undefined;
-  revise: boolean;
+  reviseLine: boolean;
   endOutput: boolean;
 }
 
@@ -172,7 +172,7 @@ export default class Interpreter {
     outputs: { text: textBuilder },
     collect: () => undefined,
     getBlockName: () => undefined,
-    revise: false,
+    reviseLine: false,
     endOutput: false,
   };
   protected rules: Rule[] = [];
@@ -416,7 +416,7 @@ export default class Interpreter {
           if (scope.name) {
             parent = this.createBlock(scope);
             const rule = this.getRule(scope.name, scope.path);
-            if (rule && rule.revise) {
+            if (rule && rule.reviseLine) {
               let grandparent = scopes.pop()!;
               if (grandparent.type !== "block" && grandparent.type !== "root") {
                 throw new Error("Invalid scope");

@@ -1,4 +1,3 @@
-import Lexer, { LexerState } from "./lexer";
 import {
   GroupNode,
   InlineNode,
@@ -6,6 +5,7 @@ import {
   ParentNode,
   RootNode,
 } from "./syntax-tree";
+import Lexer, { LexerState } from "./lexer";
 
 function getNode(root: RootNode, path: number[]): ParentNode | undefined {
   let node: ParentNode | undefined = root;

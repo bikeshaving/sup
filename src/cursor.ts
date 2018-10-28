@@ -17,7 +17,7 @@ export default class Cursor implements IterableIterator<string> {
   protected prevIndex: number = 0;
   protected prevPoint: Point;
 
-  constructor(public readonly input: string, point: Point = start) {
+  constructor(protected readonly input: string, point: Point = start) {
     this.currentPoint = clone(point);
     this.prevPoint = clone(point);
   }
@@ -100,16 +100,16 @@ export default class Cursor implements IterableIterator<string> {
     return result;
   }
 
-  public point(): Point {
-    return clone(this.currentPoint);
-  }
-
   public reset(): void {
     if (this.prevIndex === this.currentIndex) {
       return;
     }
     this.prevIndex = this.currentIndex;
     this.prevPoint = clone(this.currentPoint);
+  }
+
+  public point(): Point {
+    return clone(this.currentPoint);
   }
 
   public token<T extends string>(type: T): TypedNode<T> | undefined {

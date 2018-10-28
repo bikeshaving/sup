@@ -37,7 +37,7 @@ const documentRule: PartialRule = {
 
 const captionRule: PartialRule = {
   name: "caption",
-  revise: true,
+  reviseLine: true,
 };
 
 const multilineItemRule: PartialRule = {

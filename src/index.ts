@@ -1,8 +1,9 @@
-import Interpreter from "./interpreter";
 import Lexer from "./lexer";
 import parse from "./parse";
-export * from "./interpreter";
+import Interpreter from "./interpreter";
+
+export * from "./syntax-tree";
 export * from "./lexer";
 export * from "./parse";
-export * from "./syntax-tree";
+export * from "./interpreter";
 export { Interpreter, Lexer, parse };

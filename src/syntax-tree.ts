@@ -47,11 +47,13 @@ export type LiteralNode =
   | TagNode
   | BoundaryNode;
 
+export type ChildNode = TextNode | NewlineNode | ErrorNode;
+
 export interface GroupNode extends AbstractNode {
   type: "group";
   open: BoundaryNode;
   close?: BoundaryNode;
-  children: ChildNode[];
+  children: (ChildNode | InlineNode)[];
   escape?: boolean;
 }
 
@@ -64,7 +66,7 @@ export interface InlineNode extends AbstractNode {
 
 export interface LineNode extends AbstractNode {
   type: "line";
-  children: ChildNode[];
+  children: (ChildNode | InlineNode)[];
 }
 
 export interface RootNode extends AbstractNode {
@@ -73,7 +75,5 @@ export interface RootNode extends AbstractNode {
 }
 
 export type ParentNode = GroupNode | InlineNode | LineNode | RootNode;
-
-export type ChildNode = TextNode | NewlineNode | ErrorNode | InlineNode;
 
 export type Node = LiteralNode | ParentNode;

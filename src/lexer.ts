@@ -14,7 +14,7 @@ import Cursor from "./cursor";
 export type PartialNode = TextNode | TagNode | BoundaryNode;
 
 export interface LexerState {
-  start: Point;
+  point: Point;
   escape: string;
   stack: string[];
   partial?: PartialNode;
@@ -36,9 +36,9 @@ export default class Lexer implements Iterable<LiteralNode> {
     { endOfInput = true }: Partial<LexerOptions> = {},
   ) {
     this.options = { endOfInput };
-    this.cursor = new Cursor(input, state && state.start);
+    this.cursor = new Cursor(input, state && state.point);
     this.state = state || {
-      start: this.cursor.point(),
+      point: this.cursor.point(),
       escape: "",
       stack: [],
     };
@@ -123,7 +123,7 @@ export default class Lexer implements Iterable<LiteralNode> {
         this.state.partial = partial;
       }
     }
-    this.state.start = this.cursor.point();
+    this.state.point = this.cursor.point();
     return (this.state as any) as LiteralNode;
   }
 
