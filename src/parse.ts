@@ -5,7 +5,7 @@ import {
   ParentNode,
   RootNode,
 } from "./syntax-tree";
-import Lexer, { LexerState } from "./lexer";
+import Lexer from "./lexer";
 
 function getNode(root: RootNode, path: number[]): ParentNode | undefined {
   let node: ParentNode | undefined = root;
@@ -15,32 +15,17 @@ function getNode(root: RootNode, path: number[]): ParentNode | undefined {
   return node;
 }
 
-export interface ParseState extends LexerState {
-  root: RootNode;
-  path: number[];
-}
-
-export interface ParseOptions {
-  endOfInput: boolean;
-}
-
-export default function parse(
-  input: string,
-  state?: ParseState,
-  { endOfInput = true }: Partial<ParseOptions> = {},
-): ParseState {
-  let path = state ? state.path : [0];
-  const lexer = new Lexer(input, state, { endOfInput });
-  const root: RootNode = state
-    ? state.root
-    : {
-        type: "root",
-        children: [],
-        position: {
-          start: lexer.point(),
-          end: lexer.point(),
-        },
-      };
+export default function parse(input: string): RootNode {
+  const lexer = new Lexer(input);
+  const root: RootNode = {
+    type: "root",
+    children: [],
+    position: {
+      start: lexer.point(),
+      end: lexer.point(),
+    },
+  };
+  const path = [0];
   for (const node of lexer) {
     let parent = getNode(root, path);
     if (parent == null) {
@@ -57,7 +42,7 @@ export default function parse(
     switch (node.type) {
       case "text":
       case "error": {
-        // "\\a "
+        // "\\a " or "\\a}"
         if (parent.type === "inline") {
           parent.position.end = node.position.start;
           path.pop();
@@ -163,5 +148,5 @@ export default function parse(
     const line = root.children[root.children.length - 1];
     root.position.end = line.position.end;
   }
-  return { ...lexer.state, root, path };
+  return root;
 }

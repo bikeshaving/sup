@@ -116,22 +116,9 @@ describe("parser", () => {
     expect(() => parse(README)).to.not.throw();
   });
 
-  check.it(
-    "two partial parses should produce the same result as a single parse",
-    gen.intWithin(0, README.length - 1),
-    (i) => {
-      const result = parse(README);
-      const r1 = README.slice(0, i);
-      const partial = parse(r1, undefined, { endOfInput: false });
-      const r2 = README.slice(i);
-      const result1 = parse(r2, partial);
-      expect(result.root).to.deep.equal(result1.root);
-    },
-  );
-
   describe("fixtures", () => {
     fixture(fixtureDirname, "cst.json", (input, output) => {
-      const output1 = parse(input).root;
+      const output1 = parse(input);
       if (output != null) {
         expect(output1).to.deep.equal(JSON.parse(output));
       }
