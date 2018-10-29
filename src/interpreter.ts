@@ -8,6 +8,7 @@ import {
   BoundaryNode,
   ErrorNode,
   LiteralNode,
+  NewlineNode,
   Position,
   TagNode,
   TextNode,
@@ -39,7 +40,7 @@ export interface LineScope {
   position: Position;
   path: string[];
   taggable: boolean;
-  revision: boolean;
+  revised: boolean;
   name?: string;
   tag?: TagNode;
   inline?: InlineScope;
@@ -51,7 +52,7 @@ export interface BlockScope {
   contents: Record<string, any>;
   position: Position;
   path: string[];
-  revision: boolean;
+  revised: boolean;
   collection: any;
   name: string;
   tag: TagNode;
@@ -95,9 +96,9 @@ export interface PartialRule {
   endOutput?: boolean;
 }
 
+// TODO: fix types b/c default rule doesn’t have anything besides outputs
 export interface Rule {
   interpreter: Interpreter;
-  // TODO: fix types b/c default rule doesn’t have a name
   name?: string;
   aliases: string[];
   outputs: Record<string, OutputBuilder<any>>;
@@ -106,10 +107,6 @@ export interface Rule {
   getBlockName(line: LineScope): string | undefined;
   reviseLine: boolean;
   endOutput: boolean;
-}
-
-export interface InterpretPartialOptions {
-  endOfInput: boolean;
 }
 
 function cloneRule(rule: Rule): Rule {
@@ -159,7 +156,11 @@ const textBuilder: OutputBuilder<string> = {
   },
 };
 
-interface InterpreterState extends LexerState {
+export interface InterpretPartialOptions {
+  endOfInput: boolean;
+}
+
+export interface InterpreterState extends LexerState {
   scopes: Scope[];
 }
 
@@ -307,16 +308,12 @@ export default class Interpreter {
           },
           path: scope.path,
           taggable: true,
-          revision: false,
+          revised: false,
         };
       }
       switch (node.type) {
         case "text":
         case "error": {
-          scope = {
-            ...scope,
-            position: { ...scope.position, end: node.position.end },
-          };
           // "\\a " or "\\a}"
           if (scope.type === "inline") {
             const parent = scopes.pop()!;
@@ -337,11 +334,11 @@ export default class Interpreter {
         }
         case "tag": {
           // "\\a\\b"
-          if (scope.type === "line" && scope.taggable) {
-            scope = this.updateBlockScopes(scope, scopes, node);
-          } else if (scope.type === "inline") {
+          if (scope.type === "inline") {
             const parent = scopes.pop()!;
             scope = this.interpretInline(scope, parent);
+          } else if (scope.type === "line" && scope.taggable) {
+            scope = this.updateBlockScopes(scope, scopes, node);
           }
 
           scopes.push(scope);
@@ -373,8 +370,8 @@ export default class Interpreter {
               throw new Error("Invalid scope");
             }
             scope = this.closeGroup(scope, node);
-            const parent1 = scopes.pop()!;
-            scope = this.interpretGroup(scope, parent1);
+            const grandparent = scopes.pop()!;
+            scope = this.interpretGroup(scope, grandparent);
           } else {
             scopes.push(scope);
             scope = {
@@ -396,6 +393,7 @@ export default class Interpreter {
             switch (scope.type) {
               case "group": {
                 const parent = scopes.pop()!;
+                scope = this.closeGroup(scope, node);
                 scope = this.interpretGroup(scope, parent);
                 break;
               }
@@ -422,7 +420,7 @@ export default class Interpreter {
                 throw new Error("Invalid scope");
               }
               if (grandparent.buffer) {
-                const buffer = { ...grandparent.buffer, revision: true };
+                const buffer = { ...grandparent.buffer, revised: true };
                 parent = { ...parent, buffer };
                 grandparent = { ...grandparent, buffer: undefined };
               }
@@ -431,6 +429,7 @@ export default class Interpreter {
           } else {
             parent = scopes.pop()!;
           }
+          scope = this.closeLine(scope, node);
           scope = this.interpretLine(scope, parent);
           break;
         }
@@ -438,24 +437,33 @@ export default class Interpreter {
       scopes.push(scope);
     }
     if (endOfInput) {
+      const end = lexer.point();
       let scope = scopes.pop()!;
       while (scopes.length && scope.type !== "root") {
-        const parent = scopes.pop()!;
+        scope = { ...scope, position: { start: scope.position.start, end } };
         switch (scope.type) {
           case "group": {
+            const parent = scopes.pop()!;
             scope = this.interpretGroup(scope, parent);
             break;
           }
           case "inline": {
+            const parent = scopes.pop()!;
             scope = this.interpretInline(scope, parent);
             break;
           }
           case "line": {
-            // TODO: add block scope
+            const buffer = scope.buffer;
+            if (buffer) {
+              scope = { ...scope, buffer: undefined };
+              scope = this.interpretLiteral(buffer, scope) as LineScope;
+            }
+            const parent = scope.name ? this.createBlock(scope) : scopes.pop()!;
             scope = this.interpretLine(scope, parent);
             break;
           }
           case "block": {
+            const parent = scopes.pop()!;
             scope = this.interpretBlock(scope) as BlockScope;
             scope = this.interpretLine(scope, parent);
             break;
@@ -465,6 +473,7 @@ export default class Interpreter {
       if (scope.type !== "root") {
         throw new Error("Invalid scope");
       }
+      scope = { ...scope, position: { start: scope.position.start, end } };
       scope = this.interpretBlock(scope);
       scopes.push(scope);
     }
@@ -489,7 +498,7 @@ export default class Interpreter {
       tag: scope.tag!,
       inline: scope.inline!,
       line: scope,
-      revision: false,
+      revised: false,
       collection: rule && rule.collect(scope.name, undefined),
     };
   }
@@ -505,23 +514,25 @@ export default class Interpreter {
     return {
       ...scope,
       contents: mapValues(scope.contents, (_, key) => {
-        const builder = rule.outputs[key];
-        return builder.literal.call(rule, node, scope);
+        return rule.outputs[key].literal.call(rule, node, scope);
       }),
       position: {
-        ...scope.position,
+        start: scope.position.start,
         end: node.position.end,
       },
     };
   }
 
-  protected closeGroup(scope: GroupScope, node: BoundaryNode) {
+  protected closeGroup(
+    scope: GroupScope,
+    node: BoundaryNode | NewlineNode,
+  ): GroupScope {
     return {
       ...scope,
-      close: node,
+      close: node.type === "boundary" ? node : undefined,
       position: {
-        ...scope.position,
-        end: node.position.end,
+        start: scope.position.start,
+        end: node.type === "boundary" ? node.position.end : node.position.start,
       },
     };
   }
@@ -546,8 +557,7 @@ export default class Interpreter {
     }
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
     const contents = mapValues(this.initial, (_, key) => {
-      const builder = rule.outputs[key];
-      return builder.inline.call(rule, scope, parent);
+      return rule.outputs[key].inline.call(rule, scope, parent);
     });
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false, inline: scope };
@@ -559,6 +569,7 @@ export default class Interpreter {
     };
   }
 
+  // TODO: return [LineScope, Scope[]] tuple instead of relying on mutations
   protected updateBlockScopes(
     line: LineScope,
     scopes: Scope[],
@@ -594,6 +605,15 @@ export default class Interpreter {
       line = this.interpretLiteral(buffer, line) as LineScope;
     }
     return line;
+  }
+
+  protected closeLine(line: LineScope, node: NewlineNode): LineScope {
+    const buffer = line.buffer;
+    if (buffer) {
+      line = { ...line, buffer: undefined };
+      line = this.interpretLiteral(buffer, line) as LineScope;
+    }
+    return this.interpretLiteral(node, line) as LineScope;
   }
 
   protected interpretLine(
@@ -637,8 +657,7 @@ export default class Interpreter {
     return {
       ...parent,
       contents: mapValues(this.initial, (_, key) => {
-        const builder = rule.outputs[key];
-        return builder.line.call(rule, buffer, parent);
+        return rule.outputs[key].line.call(rule, buffer, parent);
       }),
     };
   }
@@ -658,8 +677,7 @@ export default class Interpreter {
       scope = {
         ...scope,
         contents: mapValues(this.initial, (_, key) => {
-          const builder = rule1.outputs[key];
-          return builder.line.call(rule1, buffer, scope);
+          return rule1.outputs[key].line.call(rule1, buffer, scope);
         }),
       };
     }
@@ -667,8 +685,7 @@ export default class Interpreter {
     return {
       ...scope,
       contents: mapValues(this.initial, (_, key) => {
-        const builder = rule.outputs[key];
-        return builder.block.call(rule, scope);
+        return rule.outputs[key].block.call(rule, scope);
       }),
     };
   }

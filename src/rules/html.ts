@@ -246,7 +246,7 @@ const captionRule: PartialRule = {
           return parent.contents.html;
         } else if (scope.type === "block") {
           return parent.contents.html + children;
-        } else if (scope.revision) {
+        } else if (scope.revised) {
           return parent.contents.html + `<p>${children}</p>`;
         }
         return parent.contents.html + `<figcaption>${children}</figcaption>`;

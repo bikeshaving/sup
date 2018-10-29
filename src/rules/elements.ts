@@ -307,7 +307,7 @@ const captionRule: ElementRule = {
           return parent.contents.elements;
         } else if (scope.type === "block") {
           return concat(parent.contents.elements, children);
-        } else if (scope.revision) {
+        } else if (scope.revised) {
           return concat(parent.contents.elements, {
             type: "__line__",
             children,
