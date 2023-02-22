@@ -10,7 +10,7 @@ import Lexer from "./lexer";
 function getNode(root: RootNode, path: number[]): ParentNode | undefined {
   let node: ParentNode | undefined = root;
   for (const p of path) {
-    node = node.children && node.children[p];
+    node = node.children && node.children[p] as ParentNode;
   }
   return node;
 }
@@ -144,9 +144,11 @@ export default function parse(input: string): RootNode {
       }
     }
   }
+
   if (root.children.length) {
     const line = root.children[root.children.length - 1];
     root.position.end = line.position.end;
   }
+
   return root;
 }

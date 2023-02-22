@@ -24,17 +24,21 @@ export interface LexerOptions {
   endOfInput: boolean;
 }
 
-// NOTE: typescript doesn't (yet) allow defining a separate return type for iterators so you might see a "(undefined as any) as LiteralNode" hacks. Remove them when this is fixed.
-// https://github.com/Microsoft/TypeScript/issues/11375#issuecomment-399196169
+const nameRegExp = /([^\s\\{}|]+)/g;
+
+// TODO: Not entirely clear why this is an iterator.
 export default class Lexer implements Iterable<LiteralNode> {
-  public state: LexerState;
+  input: string;
   protected options: LexerOptions;
   protected cursor: Cursor;
+  state: LexerState;
   constructor(
-    public input: string,
+    input: string,
+    // By passing a partial node we make parsing resumable.
     state?: LexerState,
     { endOfInput = true }: Partial<LexerOptions> = {},
   ) {
+    this.input = input;
     this.options = { endOfInput };
     this.cursor = new Cursor(input, state && state.point);
     this.state = state || {
@@ -47,7 +51,7 @@ export default class Lexer implements Iterable<LiteralNode> {
     }
   }
 
-  public point(): Point {
+  point(): Point {
     return this.cursor.point();
   }
 
@@ -77,6 +81,7 @@ export default class Lexer implements Iterable<LiteralNode> {
         }
       }
     }
+
     let ch = this.cursor.peek();
     while (ch) {
       if (partial && partial.type !== "text") {
@@ -115,6 +120,7 @@ export default class Lexer implements Iterable<LiteralNode> {
       }
       ch = this.cursor.peek();
     }
+
     partial = partial || this.cursor.token("text");
     if (partial) {
       if (this.options.endOfInput) {
@@ -147,10 +153,8 @@ export default class Lexer implements Iterable<LiteralNode> {
     }
   }
 
-  private readonly nameRegExp = /([^\s\\{}|]+)/g;
-
   protected completeTag(partial: TagNode) {
-    const name = this.cursor.consumeWhile(this.nameRegExp);
+    const name = this.cursor.consumeWhile(nameRegExp);
     partial.value += name;
     partial.name += name;
     partial.position.end = this.cursor.point();
@@ -172,7 +176,7 @@ export default class Lexer implements Iterable<LiteralNode> {
       yield text;
     }
     this.cursor.next();
-    this.cursor.consumeWhile(this.nameRegExp);
+    this.cursor.consumeWhile(nameRegExp);
     this.state.stack.push("tag");
     const node = this.cursor.token("tag") as TagNode;
     node.name = node.value.slice(1);
@@ -229,10 +233,13 @@ export default class Lexer implements Iterable<LiteralNode> {
       this.cursor.consumeWhile("|");
       yield this.cursor.token("error") as ErrorNode;
     }
-    return (undefined as any) as LiteralNode;
+    return undefined;
   }
 
-  protected *readEscape() {
+  protected *readEscape(): Generator<
+    TextNode,
+    TextNode | BoundaryNode | undefined
+  > {
     let fence = "";
     if (this.state.partial) {
       if (this.state.partial.type !== "text") {
@@ -269,7 +276,8 @@ export default class Lexer implements Iterable<LiteralNode> {
       this.state.escape = "";
       return node;
     }
-    return (undefined as any) as LiteralNode;
+
+    return undefined;
   }
 
   protected *readNewline(ch: string) {

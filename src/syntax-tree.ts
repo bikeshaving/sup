@@ -1,5 +1,7 @@
+// TODO: not sure about a file with just type exports
 export interface Point {
   offset: number;
+  // TODO: is this 0-based or 1-based?
   line: number;
   column: number;
 }

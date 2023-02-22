@@ -2,6 +2,7 @@ import clone from "lodash/clone";
 
 import { Point, Position } from "./syntax-tree";
 
+// TODO: Why is this here and not in syntax-tree?
 export interface TypedNode<T extends string> extends Record<string, any> {
   type: T;
   position: Position;
@@ -22,11 +23,11 @@ export default class Cursor implements IterableIterator<string> {
     this.prevPoint = clone(point);
   }
 
-  public [Symbol.iterator]() {
+  [Symbol.iterator]() {
     return this;
   }
 
-  public next() {
+  next() {
     if (this.currentIndex >= this.input.length) {
       return ({ done: true } as any) as IteratorResult<string>;
     }
@@ -44,12 +45,12 @@ export default class Cursor implements IterableIterator<string> {
     return { value: ch, done: false };
   }
 
-  public peek(): string | undefined {
+  peek(): string | undefined {
     return this.input[this.currentIndex];
   }
 
   // TODO: deal with matches that extend beyond a single line
-  public consumeWhile(test: string | RegExp): string {
+  consumeWhile(test: string | RegExp): string {
     let result = "";
     if (typeof test === "string") {
       let ch = this.peek();
@@ -82,7 +83,7 @@ export default class Cursor implements IterableIterator<string> {
   }
 
   // TODO: deal with matches that extend beyond a single line
-  public consumeUntil(test: string): string {
+  consumeUntil(test: string): string {
     let result = "";
     let ch = this.peek();
     while (ch) {
@@ -100,7 +101,7 @@ export default class Cursor implements IterableIterator<string> {
     return result;
   }
 
-  public reset(): void {
+  reset(): void {
     if (this.prevIndex === this.currentIndex) {
       return;
     }
@@ -108,11 +109,11 @@ export default class Cursor implements IterableIterator<string> {
     this.prevPoint = clone(this.currentPoint);
   }
 
-  public point(): Point {
+  point(): Point {
     return clone(this.currentPoint);
   }
 
-  public token<T extends string>(type: T): TypedNode<T> | undefined {
+  token<T extends string>(type: T): TypedNode<T> | undefined {
     if (this.prevIndex === this.currentIndex) {
       return;
     }

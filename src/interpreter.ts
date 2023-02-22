@@ -98,7 +98,6 @@ export interface PartialRule {
 
 // TODO: fix types b/c default rule doesn’t have anything besides outputs
 export interface Rule {
-  interpreter: Interpreter;
   name?: string;
   aliases: string[];
   outputs: Record<string, OutputBuilder<any>>;
@@ -164,32 +163,36 @@ export interface InterpreterState extends LexerState {
   scopes: Scope[];
 }
 
+const defaultRule: Rule = {
+  aliases: [],
+  childRules: [],
+  outputs: { text: textBuilder },
+  collect: () => undefined,
+  getBlockName: () => undefined,
+  reviseLine: false,
+  endOutput: false,
+}
+
 export default class Interpreter {
-  public initial: Record<string, any> = { text: "" };
-  public defaultRule: Rule = {
-    interpreter: this,
-    aliases: [],
-    childRules: [],
-    outputs: { text: textBuilder },
-    collect: () => undefined,
-    getBlockName: () => undefined,
-    reviseLine: false,
-    endOutput: false,
-  };
+  initial: Record<string, any>;
+  defaultRule: Rule;
+
   protected rules: Rule[] = [];
   protected ruleCache: RuleCache = {};
 
   constructor(ruleExtensions: any[] = []) {
+    this.initial = {text: ""};
+    this.defaultRule = defaultRule;
     ruleExtensions.forEach((re) => this.extend(re));
   }
 
-  public extend({ initial = {}, defaultRule = {}, rules = [] }): void {
+  extend({ initial = {}, defaultRule = {}, rules = [] }): void {
     merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.updateRuleCache(rules);
   }
 
-  public getRule(name: string | undefined, path: string[]): Rule | undefined {
+  getRule(name: string | undefined, path: string[]): Rule | undefined {
     if (name == null) {
       return name;
     }
@@ -260,7 +263,7 @@ export default class Interpreter {
     merge(this.ruleCache, this.createRuleCache(this.rules));
   }
 
-  public interpret(input: string): Record<string, any> {
+  interpret(input: string): Record<string, any> {
     const state = this.interpretPartial(input, undefined, { endOfInput: true });
     const scope = state.scopes[0];
     if (scope.type !== "root") {
@@ -271,7 +274,7 @@ export default class Interpreter {
     return scope.contents;
   }
 
-  public interpretPartial(
+  interpretPartial(
     input: string,
     state?: InterpreterState,
     { endOfInput = false }: Partial<InterpretPartialOptions> = {},
@@ -480,7 +483,7 @@ export default class Interpreter {
     return { ...lexer.state, scopes };
   }
 
-  protected createBlock(scope: LineScope): BlockScope {
+  createBlock(scope: LineScope): BlockScope {
     const rule = this.getRule(scope.name, scope.path);
     const name = (rule && rule.getBlockName(scope)) || scope.name;
     if (!name) {
@@ -503,7 +506,7 @@ export default class Interpreter {
     };
   }
 
-  protected interpretLiteral(
+  interpretLiteral(
     node: LiteralNode,
     scope: Scope,
   ): GroupScope | LineScope {
@@ -523,7 +526,7 @@ export default class Interpreter {
     };
   }
 
-  protected closeGroup(
+  closeGroup(
     scope: GroupScope,
     node: BoundaryNode | NewlineNode,
   ): GroupScope {
@@ -537,7 +540,7 @@ export default class Interpreter {
     };
   }
 
-  protected interpretGroup(scope: GroupScope, parent: Scope): InlineScope {
+  interpretGroup(scope: GroupScope, parent: Scope): InlineScope {
     if (parent.type !== "inline") {
       throw new Error("Invalid scope");
     }
@@ -548,7 +551,7 @@ export default class Interpreter {
     };
   }
 
-  protected interpretInline(
+  interpretInline(
     scope: InlineScope,
     parent: Scope,
   ): GroupScope | LineScope {
@@ -557,7 +560,11 @@ export default class Interpreter {
     }
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
     const contents = mapValues(this.initial, (_, key) => {
-      return rule.outputs[key].inline.call(rule, scope, parent);
+      return rule.outputs[key].inline.call(
+        rule,
+        scope,
+        parent as GroupScope | LineScope,
+      );
     });
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false, inline: scope };
@@ -570,7 +577,7 @@ export default class Interpreter {
   }
 
   // TODO: return [LineScope, Scope[]] tuple instead of relying on mutations
-  protected updateBlockScopes(
+  updateBlockScopes(
     line: LineScope,
     scopes: Scope[],
     tag?: TagNode,
@@ -607,7 +614,7 @@ export default class Interpreter {
     return line;
   }
 
-  protected closeLine(line: LineScope, node: NewlineNode): LineScope {
+  closeLine(line: LineScope, node: NewlineNode): LineScope {
     const buffer = line.buffer;
     if (buffer) {
       line = { ...line, buffer: undefined };
@@ -616,13 +623,14 @@ export default class Interpreter {
     return this.interpretLiteral(node, line) as LineScope;
   }
 
-  protected interpretLine(
+  interpretLine(
     scope: LineScope | BlockScope,
     parent: Scope,
   ): BlockScope | RootScope {
     if (parent.type !== "block" && parent.type !== "root") {
       throw new Error("Invalid scope");
     }
+
     parent = {
       ...parent,
       position: { start: parent.position.start, end: scope.position.end },
@@ -657,12 +665,18 @@ export default class Interpreter {
     return {
       ...parent,
       contents: mapValues(this.initial, (_, key) => {
-        return rule.outputs[key].line.call(rule, buffer, parent);
+        return rule.outputs[key].line.call(
+          rule,
+          buffer,
+          // TODO: the early return above which checks parent.buffer ensures
+          // that parent is a BlockScope, but it’s all very confusing
+          parent as BlockScope,
+        );
       }),
     };
   }
 
-  protected interpretBlock(
+  interpretBlock(
     scope: BlockScope | RootScope,
   ): BlockScope | RootScope {
     const rule =
@@ -677,7 +691,11 @@ export default class Interpreter {
       scope = {
         ...scope,
         contents: mapValues(this.initial, (_, key) => {
-          return rule1.outputs[key].line.call(rule1, buffer, scope);
+          return rule1.outputs[key].line.call(
+            rule1,
+            buffer,
+            scope as BlockScope,
+          );
         }),
       };
     }
@@ -685,7 +703,8 @@ export default class Interpreter {
     return {
       ...scope,
       contents: mapValues(this.initial, (_, key) => {
-        return rule.outputs[key].block.call(rule, scope);
+        // TODO: why can’t scope be a RootScope here? Types might be wrong.
+        return rule.outputs[key].block.call(rule, scope as BlockScope);
       }),
     };
   }
