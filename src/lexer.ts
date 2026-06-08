@@ -130,7 +130,7 @@ export default class Lexer implements Iterable<LiteralNode> {
       }
     }
     this.state.point = this.cursor.point();
-    return (this.state as any) as LiteralNode;
+    return this.state as any as LiteralNode;
   }
 
   protected flushText(): TextNode | undefined {

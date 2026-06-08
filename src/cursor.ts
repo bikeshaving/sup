@@ -29,7 +29,7 @@ export default class Cursor implements IterableIterator<string> {
 
   next() {
     if (this.currentIndex >= this.input.length) {
-      return ({ done: true } as any) as IteratorResult<string>;
+      return { done: true } as any as IteratorResult<string>;
     }
     const ch = this.input[this.currentIndex];
     this.currentIndex += 1;

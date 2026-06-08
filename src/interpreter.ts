@@ -171,7 +171,7 @@ const defaultRule: Rule = {
   getBlockName: () => undefined,
   reviseLine: false,
   endOutput: false,
-}
+};
 
 export default class Interpreter {
   initial: Record<string, any>;
@@ -181,7 +181,7 @@ export default class Interpreter {
   protected ruleCache: RuleCache = {};
 
   constructor(ruleExtensions: any[] = []) {
-    this.initial = {text: ""};
+    this.initial = { text: "" };
     this.defaultRule = defaultRule;
     ruleExtensions.forEach((re) => this.extend(re));
   }
@@ -506,10 +506,7 @@ export default class Interpreter {
     };
   }
 
-  interpretLiteral(
-    node: LiteralNode,
-    scope: Scope,
-  ): GroupScope | LineScope {
+  interpretLiteral(node: LiteralNode, scope: Scope): GroupScope | LineScope {
     if (scope.type !== "group" && scope.type !== "line") {
       throw new Error("Invalid scope");
     }
@@ -526,10 +523,7 @@ export default class Interpreter {
     };
   }
 
-  closeGroup(
-    scope: GroupScope,
-    node: BoundaryNode | NewlineNode,
-  ): GroupScope {
+  closeGroup(scope: GroupScope, node: BoundaryNode | NewlineNode): GroupScope {
     return {
       ...scope,
       close: node.type === "boundary" ? node : undefined,
@@ -551,10 +545,7 @@ export default class Interpreter {
     };
   }
 
-  interpretInline(
-    scope: InlineScope,
-    parent: Scope,
-  ): GroupScope | LineScope {
+  interpretInline(scope: InlineScope, parent: Scope): GroupScope | LineScope {
     if (parent.type !== "group" && parent.type !== "line") {
       throw new Error("Invalid scope");
     }
@@ -676,9 +667,7 @@ export default class Interpreter {
     };
   }
 
-  interpretBlock(
-    scope: BlockScope | RootScope,
-  ): BlockScope | RootScope {
+  interpretBlock(scope: BlockScope | RootScope): BlockScope | RootScope {
     const rule =
       (scope.type === "block" && this.getRule(scope.name, scope.path)) ||
       this.defaultRule;

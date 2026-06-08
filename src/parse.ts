@@ -10,7 +10,7 @@ import Lexer from "./lexer";
 function getNode(root: RootNode, path: number[]): ParentNode | undefined {
   let node: ParentNode | undefined = root;
   for (const p of path) {
-    node = node.children && node.children[p] as ParentNode;
+    node = node.children && (node.children[p] as ParentNode);
   }
   return node;
 }
@@ -52,9 +52,7 @@ export default function parse(input: string): RootNode {
           throw new Error("Parent node not found");
         } else if (parent.type !== "line" && parent.type !== "group") {
           throw new Error(
-            `Expected node type to be "line" or "group" but found "${
-              parent.type
-            }"`,
+            `Expected node type to be "line" or "group" but found "${parent.type}"`,
           );
         }
         parent.children.push(node);
@@ -72,9 +70,7 @@ export default function parse(input: string): RootNode {
           throw new Error("Parent node not found");
         } else if (parent.type !== "line" && parent.type !== "group") {
           throw new Error(
-            `Expected node type to be "line" or "group" but found "${
-              parent.type
-            }"`,
+            `Expected node type to be "line" or "group" but found "${parent.type}"`,
           );
         }
         const inline: InlineNode = {
