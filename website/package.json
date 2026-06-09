@@ -13,8 +13,7 @@
     "@b9g/assets": "^0.2.0",
     "@b9g/crank": "^0.7.2",
     "@b9g/router": "^0.2.0",
-    "@b9g/shovel": "^0.2.0",
-    "marked": "^12.0.0"
+    "@b9g/shovel": "^0.2.0"
   },
   "devDependencies": {
     "@types/node": "^18.0.0",
