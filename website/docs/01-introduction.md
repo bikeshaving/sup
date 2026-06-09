@@ -37,7 +37,7 @@ several lines.
 
 ## How Sup is processed
 
-The standard implementation turns a document into output in three stages:
+The reference implementation turns a document into output in three stages:
 
 1. **Scanning** (the *lexer*) reads the source character by character and emits a
    flat stream of **tokens**: text, tags, group boundaries, newlines, and errors.
@@ -51,6 +51,26 @@ The standard implementation turns a document into output in three stages:
 Scanning and interpretation are **resumable**: they thread a small state value
 from one chunk of input to the next, so a document can be processed
 incrementally — a property the editor tooling relies on.
+
+## Terminology
+
+This specification uses the following terms.
+
+- **Document** — a Sup source text.
+- **Core** — the part of the language fixed by this specification: how text, tags,
+  groups, escape groups, and lines are scanned and structured. The core defines no
+  tags.
+- **Rule** — a definition of what one tag does. Rules are not part of the core; an
+  implementation is given a set of rules and may add to or replace them.
+- **Standard rules**, or the **standard library** — the particular set of rules
+  that ship with the reference implementation and that this document catalogs in
+  [Standard library](#standard-library). They provide the common tag vocabulary
+  (`\b`, `\h1`, `\link`, `\begin`, …). They are *not* part of the core: an
+  implementation may omit, extend, or replace them.
+- **Reference implementation** — the implementation whose behavior this
+  specification describes.
+- **Output** — one of the values interpretation produces from a document
+  (`text`, `html`, `elements`, `errors`, `metadata`).
 
 ## About this specification
 
