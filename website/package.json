@@ -1,0 +1,23 @@
+{
+  "name": "sup-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Specification and playground site for the Sup markup language (Crank + Shovel).",
+  "scripts": {
+    "develop": "shovel develop src/server.tsx --platform bun",
+    "build": "shovel build src/server.tsx --platform bun",
+    "start": "bun dist/server/supervisor.js"
+  },
+  "dependencies": {
+    "@b9g/assets": "^0.2.0",
+    "@b9g/crank": "^0.7.2",
+    "@b9g/router": "^0.2.0",
+    "@b9g/shovel": "^0.2.0",
+    "marked": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0"
+  }
+}
