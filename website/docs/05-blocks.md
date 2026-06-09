@@ -1,11 +1,24 @@
 ---
-title: Blocks
+title: Collection & blocks
 ---
 
-# Blocks
+# Collection & blocks
 
-A brace group cannot span lines, so Sup marks up multi-line regions with
-**blocks**. A block is opened by `\begin` and closed by `\end`:
+Most markup is **local**: a span of text becomes a span of output. Sup adds one
+deeply non-local feature — **collection** — and a great deal of the language is
+built out of it. A tag can reach forward and absorb the lines that follow it into
+a single **block**, which is then rendered as a unit. Blockquotes, lists,
+captions, the document body, and metadata sections are all the same idea wearing
+different tags.
+
+Nothing here is reserved. `\begin` and `\end` are ordinary tags from the standard
+library, and what makes a span of lines a block is a tag’s collecting behavior,
+not any special keyword.
+
+## Collecting lines
+
+A collecting tag gathers the lines after it until a terminating condition is met.
+The standard `\begin` gathers every following line up to a matching `\end`:
 
 ```sup
 \begin blockquote
@@ -18,38 +31,39 @@ This is a very \b{important} quote.
 <blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>
 ```
 
-The lines between `\begin` and `\end` are collected into a block that is
-interpreted by the rule named on the `\begin` line. Ordinary line behavior still
-applies inside a block — note the paragraph and the `\h2` heading above.
+`\end` is simply the marker that `\begin` stops at; it carries no meaning of its
+own. A name written after it (`\end document`) is allowed for readability and is
+ignored. Collected lines keep their ordinary behavior — above, the first line is
+a paragraph and the `\h2` line is a heading, both inside the blockquote.
 
-## Naming a block
+## Naming the block
 
-The **block name** is taken from the remainder of the `\begin` line: its text, or
-its first group if one is present. `\begin blockquote` opens a `blockquote`
-block. The block name selects the rule that finalizes the block — for instance
-the `blockquote` rule wraps its contents in `<blockquote>…</blockquote>`.
+`\begin` takes the rest of its line as the **name** of the block, and that name
+decides how the block renders: `\begin blockquote` produces
+`<blockquote>…</blockquote>`. The name may be the line’s text or its first group.
 
-## Closing a block
+A line tag can also be a block on its own. `\blockquote A quote` opens a block,
+gathers nothing further, and renders as a one-line blockquote:
 
-`\end` closes the most recently opened block. A name may be given for readability
-and matching, as in `\end document`. Blocks may nest, and inner blocks are closed
-before the outer block they sit in.
+```sup
+\blockquote This is a quote
+```
+```html
+<blockquote><p>This is a quote</p></blockquote>
+```
 
-## How collection works
+## Nesting
 
-Each block rule decides, line by line, which following lines belong to it and
-when it ends. This is the block’s **collection** behavior. The base `\begin`
-rule collects every line until a matching `\end`. Other block rules narrow this:
-they may accept only certain child tags, or end on the first line that isn’t part
-of the block.
+Blocks nest. When a new line could belong to more than one open block, it is
+offered to the innermost block first; a block that does not claim the line closes,
+and the line is offered to the block around it, and so on outward. This is what
+lets a list sit inside a blockquote inside the document, each closing in turn.
 
-Block rules may also declare **child rules** that are only meaningful inside them.
-The list blocks below use this so that `\-` means “list item” only within a list.
+## Tags scoped to a block
 
-## Lists
-
-`\begin steps` and `\begin points` are blocks whose items are introduced by the
-child tag `\-`. `steps` renders as an ordered list, `points` as an unordered one.
+Some tags are meaningful only inside a particular block. Lists rely on this:
+inside `\begin steps` or `\begin points`, the tag `\-` marks an item. `steps`
+renders an ordered list, `points` an unordered one.
 
 ```sup
 \begin steps
@@ -57,40 +71,48 @@ child tag `\-`. `steps` renders as an ordered list, `points` as an unordered one
   \- Item 2
 \end
 ```
-
 ```html
 <ol><li><p>Item <strong>1</strong></p></li><li><p>Item 2</p></li></ol>
 ```
 
-A list item may span several lines; the lines are collected into a single item
-until the next `\-` or the closing `\end`.
+An item may itself span several lines — it gathers lines until the next `\-` or
+`\end`. A list written as plain lines, with no `\-`, makes each line a tight item
+instead:
 
-## Line revision: captions
+```sup
+\begin points
+  point 1
+  point 2
+\end
+```
+```html
+<ul><li>point 1</li><li>point 2</li></ul>
+```
 
-Some line tags **revise** the line before them instead of standing alone. The
-standard example is `\caption`, which attaches a caption to the preceding line
-and groups the two into a `<figure>`:
+## Revision
+
+Collection reaches *forward*; **revision** reaches *back*. A revising tag attaches
+itself to the line or block before it. The standard example is `\caption`, which
+folds the preceding content and itself into a `<figure>`:
 
 ```sup
 \image{batman.jpg}
 \caption I am the Batman
 ```
-
 ```html
 <figure><p><img src="batman.jpg"></p><figcaption>I am the Batman</figcaption></figure>
 ```
 
-When a `\caption` is *not* preceded by a revisable line, it behaves like an
-ordinary paragraph.
+Because it revises whatever comes before it, `\caption` works after a paragraph, a
+heading, a code block, or a whole blockquote block. With nothing revisable before
+it, it behaves like an ordinary paragraph.
 
-## The document block
+## The document body
 
-`\begin document` … `\end document` delimits the main body of a document. The
-`document` rule marks the **end of output**, so the body is exactly what falls
-between `\begin document` and its matching `\end`. This is what lets a document
-carry leading information — a title, an author, tags — *before* `\begin
-document` without that information appearing in the rendered body. Those leading
-tags populate the [metadata](#metadata) output instead.
+`\begin document` delimits the rendered body of a document, and it ends output —
+so anything written *before* `\begin document`, such as a title, an author, or a
+set of tags, is gathered into the [metadata](#metadata) output instead of
+appearing in the body:
 
 ```sup
 \title Hello
@@ -99,5 +121,16 @@ This is the body.
 \end document
 ```
 
-The rendered body is just `<p>This is the body.</p>`; `\title Hello` contributes
-to metadata rather than to the body.
+The body is just `<p>This is the body.</p>`; `\title Hello` and any other leading
+fields go to metadata.
+
+## Why it matters, and what it costs
+
+Collection and revision are why a handful of tags can express blockquotes, nested
+lists, figures, document bodies, and structured front-matter — without any of it
+being built into the language. The cost is that a line cannot be understood on its
+own: a block opened earlier may still claim it, and a tag on the next line may
+revise it. The meaning of a line therefore depends on its surroundings, and an
+implementation that re-processes a document after an edit must resume from the
+start of the affected line rather than from the edit alone (see
+[Errors & conformance](#errors-and-conformance)).

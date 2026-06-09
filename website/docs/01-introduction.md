@@ -21,8 +21,9 @@ of punctuation do the marking up:
 The next word is in \b{bold}. \link{https://example.com}{This is a link.}
 ```
 
-Tags that begin a line may also modify the whole line without braces, and the
-special `\begin` … `\end` tags mark up blocks that span multiple lines:
+Tags that begin a line may also modify the whole line without braces, and a rule
+can **collect** the lines that follow it into a block that spans many lines —
+which is how `\begin` … `\end` works:
 
 ```sup
 \h1 This whole line is a heading.
@@ -58,8 +59,9 @@ reference implementation. The test fixtures under `test/fixtures/` are the
 conformance suite; every example in this specification corresponds to that
 observed behavior. Where the prose and the fixtures disagree, the fixtures win.
 
-> Note: Sup is extensible. The language *core* — how text, tags, groups, escape
-> groups, and lines are scanned and parsed — is fixed. The set of meaningful tag
-> names, and what each one produces, is supplied by **rules** and can be extended
-> or replaced. This specification describes the core plus the *standard* rules
-> that ship with the reference implementation.
+> Note: **there are no hard-coded tags or output types in Sup.** The language
+> *core* is only the structure — how text, tags, groups, escape groups, and lines
+> are scanned and parsed. Every tag name, every block, and every kind of output
+> node is supplied by **rules**, including `\begin` and `\end` themselves. Rules
+> can be extended or replaced. This specification describes the fixed core plus
+> the *standard* rules that ship with the reference implementation.

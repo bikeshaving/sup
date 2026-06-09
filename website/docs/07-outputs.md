@@ -4,9 +4,9 @@ title: Outputs
 
 # Outputs
 
-Interpreting a document yields an object with one entry per configured output.
-The standard rules configure four: `text`, `html`, `elements`, and `errors`. The
-[metadata](#metadata) extension adds a fifth.
+Interpreting a document yields one value per output. The standard outputs are
+`text`, `html`, `elements`, and `errors`; the [metadata](#metadata) extension
+adds `metadata`.
 
 ## text
 

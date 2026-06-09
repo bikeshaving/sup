@@ -69,7 +69,7 @@ that has already been seen recurs, a new item begins:
 Scalar string fields are trimmed; object and array fields are assembled from their
 child fields and lines as shown above.
 
-> Implementation status: metadata is built on the same rule/reducer architecture
-> as the other outputs (it is simply a `metadata` output channel with `line` and
-> `block` reducers, plus per-field data types). The `test/fixtures/metadata/`
-> fixtures are the conformance target for this output.
+> Implementation status: metadata is produced by the same machinery as the other
+> outputs — it is an ordinary output whose values come from the same tags and
+> blocks, distinguished only by each field’s data type. The
+> `test/fixtures/metadata/` fixtures are the conformance target for this output.

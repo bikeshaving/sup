@@ -10,8 +10,8 @@ output. The same rules also drive the `text` and `elements` outputs.
 A tag’s role depends on where it appears. The same name can be an **inline** tag
 (applied mid-line with groups), a **line** tag (modifying a whole line when it
 starts the line), or a **block** name (after `\begin`). A line that starts with a
-tag whose rule defines block output becomes a one-line block — that is how
-`\blockquote …` works on a single line.
+tag that renders as a block becomes a one-line block — that is how `\blockquote …`
+works on a single line.
 
 ## Inline tags
 
