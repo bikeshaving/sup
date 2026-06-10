@@ -123,33 +123,17 @@ during interpretation.
 Tags {#tags}
 ------------
 
-A <dfn>tag</dfn> is a backslash followed by a <dfn>name</dfn>. A name takes one of
-two forms:
-
-- a **word name**: the maximal run of characters that are not [=whitespace=],
-    `\`, `{`, `}`, or `|` — as in `\link` or `\h1`; or
-- an **escape name**: a single one of the characters a word name cannot contain
-    — `\`, `{`, `}`, `|`, a space, or a [=newline=] — so `\{` is a tag named `{`,
-    `\\` a tag named `\`, and a backslash before a space a tag named " ".
+A <dfn>tag</dfn> is a backslash followed by a <dfn>name</dfn>: the maximal run of
+characters that are not [=whitespace=], `\`, `{`, `}`, or `|`.
 
 ```
-word-name   ::= ( any character except whitespace, "\", "{", "}", "|" )+
-escape-name ::= "\" | "{" | "}" | "|" | " " | newline
-tag         ::= "\" ( word-name | escape-name )?
+name ::= ( any character except whitespace, "\", "{", "}", "|" )+
+tag  ::= "\" name
 ```
 
 A tag token's value includes the backslash (`\link`); its [=name=] does not
-(`link`). Sup therefore has two escaping mechanisms: an escape-name tag emits a
-single literal character, and an [=escape group=] takes a whole verbatim span.
-The [=standard rules=] render the escape names as their literal character, and a
-backslashed newline as a line break; see [[#standard-library]].
-
-<p class="issue">The reference [=scanner=] does not yet emit escape names: after a
-backslash it consumes only word-name characters, so `\{` currently yields a tag
-with an empty name (matching no rule, rendering nothing) followed by a `{`
-[=boundary=]. Wiring escape names into the scanner is tracked for the rule-system
-redesign; until then, use an [=escape group=] for literal characters, as the
-README does.</p>
+(`link`). A backslash followed by a significant character is not a tag but an
+[=escape=] (see [[#escapes]]).
 
 Brace groups {#brace-groups}
 ----------------------------
@@ -176,9 +160,11 @@ rule-system redesign.
 ```
 </div>
 
-Outside tag context a brace is not a group delimiter. A `{` that does not follow
-a tag, and a `}` that does not close an open group, must each be emitted as an
-<dfn>error</dfn> token.
+Outside tag context a brace stands for itself. A `{` that does not follow a tag,
+and a `}` that does not close an open group, are emitted as <dfn>error</dfn>
+tokens; interpretation renders an error token as its literal character and records
+a non-fatal diagnostic in the `errors` [=output=] (see [[#errors]]). So `price is
+{50}` keeps its braces.
 
 A brace group must not cross a newline. If a `{` is left unclosed when the line
 ends, the scanner must abandon the group: its contents become ordinary [=text=]
@@ -219,6 +205,35 @@ In the second example, `{javascript}` is an ordinary [=brace group=] and the
 `|||` … `|||` is the [=escape group=] holding the verbatim program. The `||` in
 `a || b` is shorter than the `|||` fence, so it stays in the verbatim text.
 </div>
+
+Escapes {#escapes}
+------------------
+
+A backslash before a significant character — `\`, `{`, `}`, or `|` — is an
+<dfn>escape</dfn>: the scanner emits that one character as literal [=text=], with
+no diagnostic. Escapes exist for <dfn>construct position</dfn> — the places where
+a significant character would otherwise begin a construct:
+
+- a `{` right after a [=tag=] or a group opens a [=brace group=];
+- a `}` while a group is open closes it;
+- a `|` right after a tag opens an [=escape group=];
+- a `\` always begins a [=tag=].
+
+So `\foo\{` puts a literal `{` after `\foo`, `\b{a\}b}` a literal `}` inside a
+group, and `\\` a literal backslash. Outside [=construct position=] a significant
+character already stands for itself (see [[#errors]]), so an escape there is
+redundant rather than required.
+
+A backslash before a space or a [=newline=] is reserved instead for whitespace
+handling — a space that survives trimming, and a hard line break — and is a
+matter for the [=standard rules=], not a literal character.
+
+<p class="issue">The reference scanner does not yet implement escapes: after a
+backslash it reads only [=name=] characters, so `\{` currently yields a tag with
+an empty name followed by a `{` boundary, and a significant character outside
+[=construct position=] is dropped rather than rendered. Escapes emitting literal
+[=text=], and stray significant characters rendering literally with a non-fatal
+diagnostic, are the agreed design for the rule-system redesign.</p>
 
 Newlines {#newlines}
 --------------------
@@ -573,8 +588,8 @@ error ::= { message, position: { start: Point, end: Point } }
 ```
 
 The error output is independent of the others: a document with errors must still
-produce its other outputs, with the offending characters dropped. See
-[[#errors]].
+produce its other outputs, rendering the input the errors concern (a stray
+significant character renders as itself). See [[#errors]].
 
 Metadata {#metadata}
 ====================
@@ -620,22 +635,27 @@ already-seen key recurs, a new item begins.
 Errors {#errors}
 ================
 
-Interpretation must never abort on malformed input. The offending construct must
-be dropped from the produced outputs and recorded in the `errors` output as a
-diagnostic with a source [=position=]. The core conditions are:
+Interpretation must never abort on malformed input. Errors are **non-fatal
+diagnostics**: each is recorded in the `errors` output with a source [=position=],
+and the input it concerns is still rendered — a significant character that does
+not form a construct renders as itself. The core conditions are:
 
 <table class="data">
-<thead><tr><th>Condition<th>Example<th>Diagnostic
+<thead><tr><th>Condition<th>Example<th>Diagnostic<th>Rendered as
 <tbody>
-<tr><td>brace outside tag context<td>`Hello {world}`<td>`Unexpected "{"`
-<tr><td>unmatched closing brace<td>`a } b`<td>`Unexpected "}"`
-<tr><td>unknown tag<td>`\nope{x}`<td>`Unknown tag "nope"`
-<tr><td>misplaced line tag<td>a `\h1` not at line start<td>`"h1" cannot appear here`
+<tr><td>brace outside tag context<td>`Hello {world}`<td>`Unexpected "{"`<td>literal `{` `}`
+<tr><td>unmatched closing brace<td>`a } b`<td>`Unexpected "}"`<td>literal `}`
+<tr><td>unknown tag<td>`\nope{x}`<td>`Unknown tag "nope"`<td>the tag's group contents
+<tr><td>misplaced line tag<td>a `\h1` not at line start<td>`"h1" cannot appear here`<td>as an inline tag
 </table>
 
 An unclosed [=brace group=] is not itself an error: the group is abandoned at the
 end of its line (see [[#brace-groups]]). A document may contain errors and still
 produce complete `text`, `html`, and `elements` output.
+
+<p class="issue">The current implementation instead *drops* a stray brace or pipe
+from the produced outputs (`price is {50}` loses its braces). Rendering such
+characters literally, as specified here, is part of the rule-system redesign.</p>
 
 Incremental processing {#incremental}
 =====================================
