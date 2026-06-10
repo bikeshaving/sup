@@ -123,23 +123,33 @@ during interpretation.
 Tags {#tags}
 ------------
 
-A <dfn>tag</dfn> is a backslash followed by a <dfn>name</dfn>: the maximal run of
-characters that are not [=whitespace=], `\`, `{`, `}`, or `|`.
+A <dfn>tag</dfn> is a backslash followed by a <dfn>name</dfn>. A name takes one of
+two forms:
+
+- a **word name**: the maximal run of characters that are not [=whitespace=],
+    `\`, `{`, `}`, or `|` — as in `\link` or `\h1`; or
+- an **escape name**: a single one of the characters a word name cannot contain
+    — `\`, `{`, `}`, `|`, a space, or a [=newline=] — so `\{` is a tag named `{`,
+    `\\` a tag named `\`, and a backslash before a space a tag named " ".
 
 ```
-name ::= ( any character except whitespace, "\", "{", "}", "|" )+
-tag  ::= "\" name?
+word-name   ::= ( any character except whitespace, "\", "{", "}", "|" )+
+escape-name ::= "\" | "{" | "}" | "|" | " " | newline
+tag         ::= "\" ( word-name | escape-name )?
 ```
 
 A tag token's value includes the backslash (`\link`); its [=name=] does not
-(`link`). If a backslash is not followed by any name character — for example
-`\\`, `\{`, `\|`, or a backslash before a space — the [=scanner=] must produce a
-tag with an **empty name**. A tag with an empty name matches no [=rule=] and
-contributes nothing to any [=output=].
+(`link`). Sup therefore has two escaping mechanisms: an escape-name tag emits a
+single literal character, and an [=escape group=] takes a whole verbatim span.
+The [=standard rules=] render the escape names as their literal character, and a
+backslashed newline as a line break; see [[#standard-library]].
 
-Note: There is no single-character backslash escape in Sup. `\{` does not produce
-a literal brace. To include literal significant characters, or any verbatim text,
-use an [=escape group=].
+<p class="issue">The reference [=scanner=] does not yet emit escape names: after a
+backslash it consumes only word-name characters, so `\{` currently yields a tag
+with an empty name (matching no rule, rendering nothing) followed by a `{`
+[=boundary=]. Wiring escape names into the scanner is tracked for the rule-system
+redesign; until then, use an [=escape group=] for literal characters, as the
+README does.</p>
 
 Brace groups {#brace-groups}
 ----------------------------
@@ -480,6 +490,10 @@ Inline tags {#inline-tags}
 <tr><td>`\code|x|`<td>`<code>x</code>` (verbatim; brace form `\code{x}` also works)
 <tr><td>`\codeblock{lang}\|…\|`<td>`<pre><code class="language-lang">…</code></pre>`
 </table>
+
+The escape-name tags (see [[#tags]]) render as their literal character: `\\` →
+`\`, `\{` → `{`, `\}` → `}`, `\|` → `|`, and a backslashed space → a space. A
+backslash before a [=newline=] renders as a line break (`<br>`).
 
 Line tags {#line-tags}
 ----------------------
