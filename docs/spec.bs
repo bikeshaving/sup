@@ -109,6 +109,12 @@ ordinary <dfn>text</dfn>.
 <tr><td>newline<td>ends the current [=line=] (`\n`, `\r`, or `\r\n`)
 </table>
 
+<dfn>Whitespace</dfn> is any character in the Unicode `White_Space` set — a
+space, a tab, a [=newline=], and similar. Because scanning is line-oriented, a
+[=newline=] also ends the current [=line=]; so where these rules skip whitespace
+*within* a line — such as between a [=tag=] and its [=groups=] — they mean
+whitespace other than a newline.
+
 Any run of characters containing no significant character must be scanned as a
 single [=text=] token whose value is those characters verbatim. The scanner must
 not transform text; any escaping required by a particular [=output=] is applied
@@ -118,7 +124,7 @@ Tags {#tags}
 ------------
 
 A <dfn>tag</dfn> is a backslash followed by a <dfn>name</dfn>: the maximal run of
-characters that are not whitespace, `\`, `{`, `}`, or `|`.
+characters that are not [=whitespace=], `\`, `{`, `}`, or `|`.
 
 ```
 name ::= ( any character except whitespace, "\", "{", "}", "|" )+
@@ -144,7 +150,7 @@ group</dfn> and a matching `}` closes it; the scanner must emit each brace as a
 groups.
 
 A group may be separated from its tag — or from a preceding group of the same
-tag — by whitespace, so `\link {url} {text}` attaches both groups to `\link`.
+tag — by [=whitespace=], so `\link {url} {text}` attaches both groups to `\link`.
 Non-whitespace text is not absorbed this way: it ends the tag's groups and remains
 ordinary [=text=]. In `\b some {x}`, the word `some` is text, not part of the tag.
 
@@ -171,7 +177,7 @@ on the line, and a later `}` is an [=error=].
 Escape groups {#escape-groups}
 ------------------------------
 
-After a [=tag=] (again, optionally separated by whitespace), a run of one or more
+After a [=tag=] (again, optionally separated by [=whitespace=]), a run of one or more
 `|` characters opens an <dfn>escape group</dfn>; that run is the group's
 <dfn>fence</dfn>. The scanner must take every following character verbatim —
 significant characters lose their meaning — until it reads a run of `|` *at least
