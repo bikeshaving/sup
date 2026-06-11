@@ -60,8 +60,6 @@ prose and the fixtures disagree, the fixtures win.
 Terminology {#terminology}
 ==========================
 
-A <dfn>document</dfn> is Sup source text — a sequence of characters.
-
 The <dfn>core</dfn> is the fixed part of the language: how text, [=tags=],
 [=groups=], [=escape groups=], and [=lines=] are scanned, structured, and
 interpreted. The [=core=] defines no tags.
@@ -71,22 +69,18 @@ A <dfn>rule</dfn> defines what one [=tag=] does. Rules are not part of the
 them. How rules are written is up to the implementation and is out of scope here.
 
 The <dfn>standard rules</dfn>, or the <dfn id="standard-library-dfn">standard
-library</dfn>, are the rules that ship with the [=reference implementation=],
+library</dfn>, are the rules that ship with the reference implementation,
 cataloged in [[#standard-library]]. They give the common tags — `\b`, `\h1`,
 `\link`, `\begin`, and so on. They are not part of the [=core=]: an implementation
 may drop, extend, or replace them.
 
-The <dfn>reference implementation</dfn> is the implementation this specification
-describes.
-
-An <dfn>output</dfn> is one of the values that interpreting a [=document=]
-produces. The standard outputs are `text`, `html`, `elements`, `errors`, and
-`metadata`.
+An <dfn>output</dfn> is one of the values that interpreting a document produces.
+The standard outputs are `text`, `html`, `elements`, `errors`, and `metadata`.
 
 Lexical structure {#lexical}
 ============================
 
-The <dfn>scanner</dfn> reads a [=document=] and produces a flat stream of
+The <dfn>scanner</dfn> reads a document and produces a flat stream of
 <dfn id="token-dfn">tokens</dfn>. It works line by line: a [=brace group=] never
 crosses a line. Only [=escape groups=] and [=blocks=] span lines.
 
@@ -297,7 +291,7 @@ half-written document.
 Interpretation {#interpretation}
 ================================
 
-Interpreting a [=document=] produces [=output=]. One pass produces every output at
+Interpreting a document produces [=output=]. One pass produces every output at
 once: a plain-`text` rendering, an `html` rendering, an `elements` tree, a list of
 `errors`, and an optional `metadata` object. Their shapes are in [[#outputs]].
 
@@ -504,7 +498,7 @@ the rendered body (see [[#metadata]]).
 Outputs {#outputs}
 ==================
 
-Interpreting a [=document=] yields one value per [=output=]. [=Rules=] produce the
+Interpreting a document yields one value per [=output=]. [=Rules=] produce the
 `text`, `html`, `elements`, and `metadata` values, so their exact shape depends on
 the rules present; the shapes below are the [=standard library=]'s. The `errors`
 output is part of the [=core=], and its shape is normative.
