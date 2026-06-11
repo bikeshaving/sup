@@ -15,9 +15,10 @@ Introduction {#intro}
 *This section is non-normative.*
 
 **Sup** (a *Simple markUP* language) is an extensible, human-friendly markup
-language. It is meant to be about as easy to learn as punctuation. From one
-document you can produce many kinds of output: plain text, HTML, an element tree,
-JSON metadata, and more.
+language, meant to be about as easy to learn as punctuation. It is also
+**output-agnostic**: a document targets no format of its own, and rules interpret
+it into whatever outputs an implementation defines, such as plain text, HTML, an
+element tree, or JSON metadata.
 
 A Sup document is plain text. Most of what you type is literal text. Two marks do
 the rest. A [=tag=] is a backslash and a word, like `\b` or `\link`. A
