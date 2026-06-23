@@ -44,95 +44,41 @@ export const defaultRule: PartialRule = {
   },
 };
 
-const h1Rule: PartialRule = {
-  name: "h1",
+// A line tag that wraps the trimmed line content in <tag>…</tag>.
+const lineWrap = (name: string, tag: string): PartialRule => ({
+  name,
   outputs: {
     html: {
       line(scope, parent) {
         const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<h1>${children}</h1>`;
+        return children
+          ? parent.contents.html + `<${tag}>${children}</${tag}>`
+          : parent.contents.html;
       },
     },
   },
-};
+});
 
-const h2Rule: PartialRule = {
-  name: "h2",
+// An inline tag that wraps its last group's trimmed content in <tag>…</tag>.
+const inlineWrap = (name: string, tag: string): PartialRule => ({
+  name,
   outputs: {
     html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
+      inline(scope, parent) {
+        const groups = scope.groups;
+        if (groups.length === 0) {
           return parent.contents.html;
         }
-        return parent.contents.html + `<h2>${children}</h2>`;
+        const children = groups[groups.length - 1].contents.html.trim();
+        return parent.contents.html + `<${tag}>${children}</${tag}>`;
       },
     },
   },
-};
+});
 
-const h3Rule: PartialRule = {
-  name: "h3",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<h3>${children}</h3>`;
-      },
-    },
-  },
-};
-
-const h4Rule: PartialRule = {
-  name: "h4",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<h4>${children}</h4>`;
-      },
-    },
-  },
-};
-
-const h5Rule: PartialRule = {
-  name: "h5",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<h5>${children}</h5>`;
-      },
-    },
-  },
-};
-
-const h6Rule: PartialRule = {
-  name: "h6",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<h6>${children}</h6>`;
-      },
-    },
-  },
-};
+const headingRules: PartialRule[] = [1, 2, 3, 4, 5, 6].map((n) =>
+  lineWrap(`h${n}`, `h${n}`),
+);
 
 const hrRule: PartialRule = {
   name: "hr",
@@ -145,53 +91,9 @@ const hrRule: PartialRule = {
   },
 };
 
-const strongRule: PartialRule = {
-  name: "b",
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const children = groups[groups.length - 1].contents.html.trim();
-        return parent.contents.html + `<strong>${children}</strong>`;
-      },
-    },
-  },
-};
-
-const emRule: PartialRule = {
-  name: "i",
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const children = groups[groups.length - 1].contents.html.trim();
-        return parent.contents.html + `<em>${children}</em>`;
-      },
-    },
-  },
-};
-
-const strikeRule: PartialRule = {
-  name: "strike",
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const children = groups[groups.length - 1].contents.html.trim();
-        return parent.contents.html + `<strike>${children}</strike>`;
-      },
-    },
-  },
-};
+const strongRule = inlineWrap("b", "strong");
+const emRule = inlineWrap("i", "em");
+const strikeRule = inlineWrap("strike", "strike");
 
 const linkRule: PartialRule = {
   name: "link",
@@ -416,12 +318,7 @@ export const escapeRules: PartialRule[] = [
 ];
 
 export const rules: PartialRule[] = [
-  h1Rule,
-  h2Rule,
-  h3Rule,
-  h4Rule,
-  h5Rule,
-  h6Rule,
+  ...headingRules,
   hrRule,
   strongRule,
   emRule,
