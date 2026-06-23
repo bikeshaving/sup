@@ -1,84 +1,148 @@
-# Rule-system redesign — design note (M3)
+# Rule system — design note (M3)
 
-Working notes for the M3 clean-slate redesign of the rule/tag/block system and
-the incremental scanner/interpreter. The [specification](spec.bs) is the contract;
-this note records the *decisions* the redesign implements, especially where they
-change current behavior (each is flagged in the spec with an Issue box).
+The contract is [the spec](spec.bs); this is the implementation design and the
+decisions that change current behavior (each flagged in the spec with an Issue).
 
-## Decisions
+## Model
 
-### D2 — Index-based, line-oriented incremental scanner
+Rules build **one element tree**; each output is a **renderer** over it.
 
-**Problem.** The scanner is a char-by-char `Cursor` (clones a `{offset,line,column}`
-Point on every step via lodash) feeding a generator `Lexer`. It's resumable at
-*any character offset* (the `partial` node machinery), which is stricter than the
-editor use case needs and is the source of much of the complexity.
+```ts
+type Node    = Element | string;
+type Element = {type: string; props: Record<string, unknown>; children: Node[]};
+type Group   = {children: Node[]; text: string};   // see "Groups"
+type Rule    = {name: string; build(groups: Group[]): Node; scope?: ScopeOpts};
+type Output<T> = (tree: Node) => T;                 // a renderer
+```
 
-**Decision.**
+- `text`/`html`/`elements` come from renderers over the tree. `errors` is a side
+  channel (diagnostics + position). `metadata` is a renderer over the pre-document
+  subtree.
+- A rule reaches a group's other outputs via `group.text` — that's the
+  cross-output composition (`\link` href = `g[0].text`, body = `g.at(-1).children`).
 
-1. **Index-based scanner.** Walk the input by integer index; carry one mutable
-   `{offset,line,column}` and advance it — no per-char Point cloning. This is the
-   "metal pushing" the plan calls for.
-2. **Line-oriented resumable atom.** The core primitive is
-   `tokenizeLine(line, carry) → { tokens, carry }`, where `carry` is just the
-   active escape-group fence (the only state that crosses a line — see the spec's
-   Incremental section). Resumability is at **line boundaries**, which is exactly
-   what CodeMirror-like incremental needs: re-tokenize from the edited line until
-   `carry` reconverges. (We drop the stricter any-offset resumability; it wasn't
-   needed.)
-3. **Public `Lexer` interface unchanged.** It stays an iterable of tokens with a
-   resumable `state`, so `parse`/`interpret` are untouched. Internally it threads
-   `tokenizeLine` across lines, accumulating the global offset/line.
-4. **`tokens.json` stays byte-identical.** A multi-line escape group is one text
-   token spanning lines today; the line tokenizer would split it per line, so the
-   `Lexer` **coalesces** adjacent escape-text across the newline to reproduce the
-   current token stream. All 225 fixtures stay green.
-5. **Property test becomes line-level.** Replace the any-offset
-   "two partial lexes == one lex" fast-check property with the line-level one the
-   plan describes: tokenizing line-by-line (threading `carry`) equals tokenizing
-   the whole document.
+### Groups
 
-**Files.** New `src/scanner.ts` (index scanner + `tokenizeLine`); rewrite
-`src/lexer.ts` to use it; `src/cursor.ts` is removed. `test/index.test.ts`
-property test updated.
+The **parser** normalizes all four delimiters into one `Group`, so rules are
+delimiter-agnostic:
 
-### D1 — Escapes and stray significant characters
+| delimiter | spans | parsed |
+|---|---|---|
+| `{ … }` | line | yes |
+| `\| … \|` | many | no (verbatim) |
+| line tail of a line-leading tag | line | yes |
+| `\begin … \end` | many | yes |
 
-**Problem.** Today, escaping is incoherent: the `escapeRules` in `elements.ts` /
-`html.ts` intend `\\ \{ \} \|` (and `\`+space, `\`+newline) to emit literal
-characters, but the lexer never produces the tags they target (its `name` rule
-excludes exactly those characters), so they're dead. Meanwhile stray significant
-characters are *dropped* from output (`price is {50}` → `price is 50`), losing the
-author's text.
+So `\h1 x`, `\h1{x}`, `\begin h1…\end` all hand the rule one group `{children:["x"]}`.
 
-**Decision.**
+### Primitives
 
-1. **Stray significant characters render literally.** A `{`, `}`, or `|` that is
-   not in *construct position* (see below) stands for itself: it is rendered in
-   every output (HTML-escaped where needed) and recorded as a **non-fatal
-   diagnostic** in `errors`. No more silent dropping.
-2. **Escapes are lexical and uniform.** A backslash before a significant character
-   (`\ { } |`) emits that one character as a **text token** — handled once in the
-   scanner, identical across all outputs, with no per-output rule and no
-   diagnostic. The dead `escapeRules` for `{ } | \` are removed.
-3. **Escapes are only needed in construct position** — where a significant
-   character would otherwise begin a construct: `{` right after a tag/group, `}`
-   while a group is open, `|` right after a tag, and `\` anywhere. Examples:
-   `\foo\{` (literal `{` after a tag), `\b{a\}b}` (literal `}` in a group), `\\`
-   (literal backslash). Elsewhere the character is already literal, so escaping is
-   redundant, not required.
-4. **`\`+space and `\`+newline are a separate concern** — whitespace semantics (a
-   space that survives trimming; a hard line break), not literal-character escapes.
-   They are *not* bundled with the escapes above and are decided on their own
-   merits (the hard break is the one case that legitimately renders differently per
-   output, so it stays a real element/tag if kept).
+```ts
+el(type, props?, ...children): Element
+rule(name, build, scope?): Rule
+wrap(name, type): Rule          // rule(name, g => el(type, {}, ...g.at(-1).children))
+list(name, type): Rule          // \- items (child rule), segmented at render → <li>
+revise(name, build): Rule       // build(prev, own) → Element  (look-behind; caption)
+output(table): Output           // table: {[type]: (props, kids) => T} + text leaf, #line, #root
+```
 
-**Rationale.** Literal-character escaping is inherently lexical — the answer is the
-same in every output — so it belongs in the scanner, not in per-output rules (the
-missing `text` rule for escapes was the tell). Rendering stray specials literally
-matches author intent and avoids data loss; escaping then has a narrow, explicit
-job: force-literal a significant character that lands in construct position.
+`#line`/`#root` are the only structural types the core makes (a text leaf, a line,
+the document) — keyed however is convenient internally; not author-facing.
 
-**Affected fixtures.** `errors/unexpected-brace` and any fixture exercising stray
-`{ } |` change (characters now appear in `text`/`html`/`elements`); new fixtures
-cover `\foo\{`, `\b{a\}b}`, `\\`.
+## Collection (word-free)
+
+Core exposes a scope stack with three name-free moves: **open** a scope (carries
+child rules + a text policy), **close** the nearest scope (optional name match),
+**collect** lines into the current scope until closed. Standard rules trigger
+them; neither names the other:
+
+```ts
+begin = {name: "begin", block: {open: (line) => line.argText()}};  // content rule = line arg
+end   = {name: "end",   block: {close: true}};                     // \end / \end name (match)
+```
+
+- items: `\-` is a child rule of list scopes; the list rule segments at items.
+- verbatim: `code`/`codeblock` open a scope with text policy = verbatim.
+
+This is why `__begin__`/`__end__` disappear: the interpreter only ever does
+open/close/collect and names nothing.
+
+## i18n (core invariant)
+
+The core is **word-free**; the **standard library is the localization layer**.
+Element types are the fixed output bridge — `\b` and `\gras` both build a `strong`
+element. A translation is a **name table**, nothing else:
+
+```ts
+const library = (n) => [wrap(n.bold, "strong"), wrap(n.italic, "em"), /* … */];
+library(en);   // b, i, …      library(fr);   // gras, italique, …
+```
+
+## Standard library (complete)
+
+```js
+// rules — English name table; types are fixed
+wrap("b","strong"), wrap("i","em"), wrap("strike","strike"),
+wrap("code","code", {verbatim: true}),
+...range(1,6).map((n) => wrap(`h${n}`, `h${n}`)),
+wrap("blockquote","blockquote"),                 // line · brace · \begin…\end, all free
+rule("hr", () => el("hr")),
+rule("link",  (g) => el("a",   {href: g[0].text}, ...g.at(-1).children)),
+rule("image", (g) => el("img", {src: g[0].text, alt: g[1]?.text})),
+rule("codeblock", (g) => el("codeblock", {lang: g[0]?.text}, ...g.at(-1).children), {verbatim:true}),
+list("steps","ol"), list("points","ul"),
+revise("caption", (prev, own) => el("figure", {}, prev, el("figcaption", {}, ...own.children))),
+begin, end,
+```
+
+```js
+// html output
+output({
+  text:    escapeHTML,
+  "#line": (_, c) => `<p>${c}</p>`,
+  strong: (_,c)=>`<strong>${c}</strong>`, em:(_,c)=>`<em>${c}</em>`, strike:(_,c)=>`<strike>${c}</strike>`,
+  code:   (_,c)=>`<code>${c}</code>`,
+  ...fromEntries(range(1,6).map((n)=>[`h${n}`, (_,c)=>`<h${n}>${c}</h${n}>`])),
+  a:   (p,c)=>`<a href="${p.href}">${c}</a>`,
+  img: (p)  =>`<img src="${p.src}"${p.alt?` alt="${p.alt}"`:""}>`,
+  hr:  ()   =>`<hr>`,
+  blockquote:(_,c)=>`<blockquote>${c}</blockquote>`,
+  ol:(_,c)=>`<ol>${c}</ol>`, ul:(_,c)=>`<ul>${c}</ul>`, li:(_,c)=>`<li>${c}</li>`,
+  figure:(_,c)=>`<figure>${c}</figure>`, figcaption:(_,c)=>`<figcaption>${c}</figcaption>`,
+  codeblock:(p,c)=>`<pre><code class="${p.lang?`language-${p.lang}`:""}">${c}</code></pre>`,
+})
+// text output: {text: s=>s, "#line": (_,c)=>c+"\n", default: (_,c)=>c}
+```
+
+## Build plan
+
+Output fixtures (`text`/`html`/`elements`/`errors`) are the contract; `tokens.json`
+/`cst.json` are internal and regenerated. `bun test` green at each step.
+
+1. **Scanner** — index-based `tokenizeLine`; keep the `Lexer` API and `tokens.json`;
+   property test → line-level. (D2)
+2. **Parser** — emit normalized `Group`s + scope/block structure; regenerate `cst.json`.
+3. **Engine** — element tree + scope stack (open/close/collect); no per-output reducers.
+4. **Outputs** — `html`, `text` renderers; reproduce `html.html`/`text.txt` byte-for-byte.
+5. **Std lib** — port to `el`/`rule`/`wrap`/`list`/`revise`; reproduce `elements.json`/`errors.json`.
+6. **D1 behavior** — escapes + literal stray characters; regenerate the few affected fixtures.
+7. **Metadata (M4)** — `metadata` renderer; re-enable its fixtures.
+
+---
+
+## D1 — Escapes and stray significant characters
+
+(unchanged — see commit d171b6a / spec Issue boxes)
+
+Stray `{ } |` render literally + a non-fatal `errors` diagnostic (no dropping); a
+backslash before a significant char is a lexical escape → that char as text;
+needed only in construct position (`\foo\{`, `\b{a\}b}`, `\\`); `\`+space / `\`+newline
+are a separate whitespace/break concern.
+
+## D2 — Index-based, line-oriented scanner
+
+(unchanged — see commit 0d03caf)
+
+`tokenizeLine(line, carry)`, carry = active escape fence; line-boundary resume;
+`Lexer` interface unchanged; `tokens.json` byte-identical (coalesce multi-line
+escape text); property test line-level.
