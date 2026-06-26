@@ -1,25 +1,32 @@
 \begin document
 
-\h1 The Sup markup language 
+\h1 The Sup markup language
 
-Sup is an extensible, human-friendly markup language designed to empower people to write multimedia-rich, interactive documents. It is meant to be as easy to learn as punctuation. Developers can extend the Sup interpreter to understand domain-specific markup and produce any kind of output, including json and html.
+Sup is an extensible, human-friendly markup language for writing multimedia-rich, interactive documents. It aims to be as easy to learn as punctuation, and as flexible as the programs that read it.
+
+\h2 Nothing is built in
+
+The Sup interpreter hard-codes no tags and no output types. It has no special knowledge of \code|\h1|, \code|\b|, or even \code|\begin| — each is an ordinary rule, and the standard library is simply one set of rules. Swap or extend that set and you change the language: because the engine never refers to a tag by name, the entire vocabulary can be translated into another human language without touching the engine.
+
+Output is open in the same way. One parse can produce plain text, HTML, a structured element tree, document metadata, or any output a rule defines. No tag and no output is privileged.
 
 \h2 Syntax
-A Sup document is a plain-text document where tags and groups which can produce output different from text. Tags start with a backslash (\code|\|), continue with a word describing the tag’s purpose, and can be followed by any number of groups delimited by braces (\code|{|, \code|}|). For example:
+
+A Sup document is plain text. A tag starts with a backslash (\code|\|), continues with a word naming the tag, and may be followed by any number of brace-delimited groups (\code|{|, \code|}|):
 
 \code{sup}|||
-The following word is in \i{italics}. \b{This sentence is in bold}. \link{https://example.com}{This sentence is a link.}
+The following word is in \i{italics}. \b{This sentence is in bold.} \link{https://example.com}{This sentence is a link.}
 \image{https://example.com/image.png}{This is an image description.}
 |||
 
-The standard Sup interpreter also allows certain tags to modify lines when they begin the line.
+When certain tags begin a line, they act on the whole line:
 
 \code{sup}|||
-\h1 This line is a header.
+\h1 This line is a heading.
 This is regular text.
 |||
 
-The Sup parser prevents brace-delimited groups from spanning multiple lines. To markup blocks of text which span multiple lines, the standard Sup interpreter defines the special tags \code|\begin| and \code|\end|.
+Brace groups cannot span multiple lines. For content that runs across many lines, the standard library provides \code|\begin| and \code|\end|, which gather every line between them into one block named by the word after \code|\begin|:
 
 \code{sup}|||
 \begin blockquote
@@ -28,10 +35,19 @@ This is a second line within the blockquote.
 \end
 |||
 
+When a tag needs to hold text exactly as written — like the code samples above — its group is delimited by pipes instead of braces. The contents of a pipe group are left unparsed.
+
 \h2 JavaScript API
 
+An interpreter is built from a set of rules and run over a source string. The result holds every output those rules produced:
+
 \code{javascript}|||
-console.log("testing github markup codeblocks");
-|||||
+import { Interpreter } from "@brainkim/sup";
+import * as base from "@brainkim/sup/rules/base";
+import * as html from "@brainkim/sup/rules/html";
+
+const interpreter = new Interpreter([base, html]);
+const { html: output } = interpreter.interpret("\\h1 Hello, \\b{world}");
+|||
 
 \end
