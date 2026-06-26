@@ -1,4 +1,5 @@
 import { OutputBuilder, PartialRule } from "../index";
+import { defineOutput, defineRule, RuleSpec } from "./define";
 
 export interface Element {
   type: string;
@@ -72,6 +73,10 @@ export function walk<T>(
 
 export const initial = { elements: [] };
 
+// The `elements` output folds arrays (smart-merging adjacent strings) and trims
+// element runs, rather than concatenating strings.
+defineOutput("elements", { empty: [], combine: concat, trim });
+
 export const defaultRule: ElementRule = {
   outputs: {
     elements: {
@@ -107,353 +112,186 @@ export const defaultRule: ElementRule = {
   },
 };
 
-const h1Rule: ElementRule = {
-  name: "h1",
+const heading = (n: number): RuleSpec => ({
+  name: `h${n}`,
   outputs: {
     elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h1", children });
-      },
+      line: (g) =>
+        g.body.elements.length
+          ? { type: `h${n}`, children: g.body.elements }
+          : [],
     },
   },
-};
+});
 
-const h2Rule: ElementRule = {
-  name: "h2",
+const inlineWrap = (name: string, type: string): RuleSpec => ({
+  name,
   outputs: {
     elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h2", children });
-      },
+      inline: (g) =>
+        g.length === 0 ? [] : { type, children: g.body.elements },
     },
   },
-};
+});
 
-const h3Rule: ElementRule = {
-  name: "h3",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h3", children });
-      },
-    },
-  },
-};
-
-const h4Rule: ElementRule = {
-  name: "h4",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h4", children });
-      },
-    },
-  },
-};
-
-const h5Rule: ElementRule = {
-  name: "h5",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h5", children });
-      },
-    },
-  },
-};
-
-const h6Rule: ElementRule = {
-  name: "h6",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "h6", children });
-      },
-    },
-  },
-};
-
-const hrRule: ElementRule = {
-  name: "hr",
+const escapeChar = (name: string): PartialRule => ({
+  name,
   outputs: {
     elements: {
       inline(_scope, parent) {
-        return concat(parent.contents.elements, { type: "hr" });
-      },
-    },
-  },
-};
-
-const strongRule: ElementRule = {
-  name: "b",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const children = trim(groups[groups.length - 1].contents.elements);
-        return concat(parent.contents.elements, { type: "strong", children });
-      },
-    },
-  },
-};
-
-const emRule: ElementRule = {
-  name: "i",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const children = trim(groups[groups.length - 1].contents.elements);
-        return concat(parent.contents.elements, { type: "em", children });
-      },
-    },
-  },
-};
-
-const strikeRule: ElementRule = {
-  name: "strike",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const children = trim(groups[groups.length - 1].contents.elements);
-        return concat(parent.contents.elements, { type: "strike", children });
-      },
-    },
-  },
-};
-
-const linkRule: ElementRule = {
-  name: "link",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const url = groups[0].contents.text.trim();
-        const children = trim(groups[groups.length - 1].contents.elements);
         return concat(parent.contents.elements, {
-          type: "link",
-          props: { url },
-          children,
+          type: (this as { name?: string }).name as string,
         });
       },
     },
   },
-};
+});
 
-const imageRule: ElementRule = {
-  name: "image",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const url = groups[0].contents.text.trim();
-        const description = groups[groups.length - 1].contents.text.trim();
-        return concat(parent.contents.elements, {
-          type: "image",
-          props: { url, description },
-        });
-      },
-    },
-  },
-};
-
-const captionRule: ElementRule = {
-  name: "caption",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        } else if (scope.type === "block") {
-          return concat(parent.contents.elements, children);
-        } else if (scope.revised) {
-          return concat(parent.contents.elements, {
-            type: "__line__",
-            children,
-          });
-        }
-        return concat(parent.contents.elements, {
-          type: "__caption__",
-          children,
-        });
-      },
-      block(scope) {
-        return [{ type: "caption", children: trim(scope.contents.elements) }];
-      },
-    },
-  },
-};
-
-const stepsRule: ElementRule = {
-  name: "steps",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "__item__", children });
-      },
-      block(scope) {
-        return [{ type: "steps", children: trim(scope.contents.elements) }];
-      },
-    },
-  },
-};
-
-const pointsRule: ElementRule = {
-  name: "points",
-  outputs: {
-    elements: {
-      line(scope, parent) {
-        const children = trim(scope.contents.elements);
-        if (!children.length) {
-          return parent.contents.elements;
-        }
-        return concat(parent.contents.elements, { type: "__item__", children });
-      },
-      block(scope) {
-        return [{ type: "points", children: trim(scope.contents.elements) }];
-      },
-    },
-  },
-};
-
-const blockquoteRule: ElementRule = {
-  name: "blockquote",
-  outputs: {
-    elements: {
-      block(scope) {
-        return [
-          { type: "blockquote", children: trim(scope.contents.elements) },
-        ];
-      },
-    },
-  },
-};
-
-const codeRule: ElementRule = {
-  name: "code",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        const children = trim(groups[groups.length - 1].contents.elements);
-        return concat(parent.contents.elements, { type: "code", children });
-      },
-    },
-  },
-};
-
-const codeblockRule: ElementRule = {
-  name: "codeblock",
-  outputs: {
-    elements: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.elements;
-        }
-        let language;
-        if (groups.length > 1) {
-          language = groups[0].contents.text.trim();
-        }
-        const children = trim(groups[groups.length - 1].contents.elements);
-        return concat(parent.contents.elements, {
-          type: "codeblock",
-          props: { language },
-          children,
-        });
-      },
-      line(scope, parent) {
-        return concat(parent.contents.elements, trim(scope.contents.elements));
-      },
-    },
-  },
-};
-
-const escapeRule: ElementRule = {
-  outputs: {
-    elements: {
-      inline(_scope, parent) {
-        return concat(parent.contents.elements, { type: (this as any).name });
-      },
-    },
-  },
-};
-
-export const escapeRules = [
-  { ...escapeRule, name: "\\" },
-  { ...escapeRule, name: "{" },
-  { ...escapeRule, name: "}" },
-  { ...escapeRule, name: "|" },
-  { ...escapeRule, name: " " },
-  { ...escapeRule, name: "\n" },
+const escapeRules: PartialRule[] = [
+  escapeChar("\\"),
+  escapeChar("{"),
+  escapeChar("}"),
+  escapeChar("|"),
+  escapeChar(" "),
+  escapeChar("\n"),
 ];
 
-export const rules = [
-  h1Rule,
-  h2Rule,
-  h3Rule,
-  h4Rule,
-  h5Rule,
-  h6Rule,
-  hrRule,
-  strongRule,
-  emRule,
-  strikeRule,
-  linkRule,
-  imageRule,
-  captionRule,
-  stepsRule,
-  pointsRule,
-  blockquoteRule,
-  codeRule,
-  codeblockRule,
+const renderRules: RuleSpec[] = [
+  ...[1, 2, 3, 4, 5, 6].map(heading),
+  { name: "hr", outputs: { elements: { inline: () => ({ type: "hr" }) } } },
+  inlineWrap("b", "strong"),
+  inlineWrap("i", "em"),
+  inlineWrap("strike", "strike"),
+  {
+    name: "link",
+    outputs: {
+      elements: {
+        inline: (g) =>
+          g.length === 0
+            ? []
+            : {
+                type: "link",
+                props: { url: g[0].text },
+                children: g.body.elements,
+              },
+      },
+    },
+  },
+  {
+    name: "image",
+    outputs: {
+      elements: {
+        inline: (g) =>
+          g.length === 0
+            ? []
+            : {
+                type: "image",
+                props: { url: g[0].text, description: g.body.text },
+              },
+      },
+    },
+  },
+  {
+    name: "caption",
+    outputs: {
+      elements: {
+        line: (g, scope) => {
+          const children = g.body.elements;
+          if (!children.length) {
+            return [];
+          } else if (scope.type === "block") {
+            return children;
+          } else if ((scope as { revised?: boolean }).revised) {
+            return { type: "__line__", children };
+          }
+          return { type: "__caption__", children };
+        },
+        block: (g) => [{ type: "caption", children: g.body.elements }],
+      },
+    },
+  },
+  {
+    name: "steps",
+    outputs: {
+      elements: {
+        line: (g) =>
+          g.body.elements.length
+            ? { type: "__item__", children: g.body.elements }
+            : [],
+        block: (g) => [{ type: "steps", children: g.body.elements }],
+      },
+    },
+  },
+  {
+    name: "points",
+    outputs: {
+      elements: {
+        line: (g) =>
+          g.body.elements.length
+            ? { type: "__item__", children: g.body.elements }
+            : [],
+        block: (g) => [{ type: "points", children: g.body.elements }],
+      },
+    },
+  },
+  {
+    name: "blockquote",
+    outputs: {
+      elements: {
+        block: (g) => [{ type: "blockquote", children: g.body.elements }],
+      },
+    },
+  },
+  inlineWrap("code", "code"),
+  {
+    name: "codeblock",
+    outputs: {
+      elements: {
+        inline: (g) =>
+          g.length === 0
+            ? []
+            : {
+                type: "codeblock",
+                props: { language: g.length > 1 ? g[0].text : undefined },
+                children: g.body.elements,
+              },
+        line: (g) => g.body.elements,
+      },
+    },
+  },
+  {
+    name: "section",
+    outputs: {
+      elements: {
+        block: (g) => [
+          {
+            type: "section",
+            children: [{ type: "h1", children: g.head.elements }].concat(
+              g.body.elements,
+            ),
+          },
+        ],
+      },
+    },
+  },
+  {
+    name: "subsection",
+    outputs: {
+      elements: {
+        block: (g) => [
+          {
+            type: "section",
+            children: [{ type: "h2", children: g.head.elements }].concat(
+              g.body.elements,
+            ),
+          },
+        ],
+      },
+    },
+  },
+];
+
+export const rules: PartialRule[] = [
+  ...renderRules.map(defineRule),
   ...escapeRules,
 ];

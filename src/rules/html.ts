@@ -1,4 +1,5 @@
 import { PartialRule } from "../index";
+import { defineRule, RuleSpec } from "./define";
 
 export const initial = { html: "" };
 
@@ -44,292 +45,180 @@ export const defaultRule: PartialRule = {
   },
 };
 
-// A line tag that wraps the trimmed line content in <tag>…</tag>.
-const lineWrap = (name: string, tag: string): PartialRule => ({
+// `\h1 text` → `<h1>text</h1>`; a line rule replaces the line's default `<p>`.
+const lineWrap = (name: string, tag: string): RuleSpec => ({
+  name,
+  outputs: {
+    html: { line: (g) => (g.body.html ? `<${tag}>${g.body.html}</${tag}>` : "") },
+  },
+});
+
+// `\b{x}` → `<strong>x</strong>`; an inline rule wraps its last group, and with
+// no group contributes nothing.
+const inlineWrap = (name: string, tag: string): RuleSpec => ({
   name,
   outputs: {
     html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        return children
-          ? parent.contents.html + `<${tag}>${children}</${tag}>`
-          : parent.contents.html;
+      inline: (g) =>
+        g.length === 0 ? "" : `<${tag}>${g.body.html}</${tag}>`,
+    },
+  },
+});
+
+const escapeChar = (name: string): PartialRule => ({
+  name,
+  outputs: {
+    html: {
+      inline(_scope, parent) {
+        return parent.contents.html + (this as { name?: string }).name;
       },
     },
   },
 });
 
-// An inline tag that wraps its last group's trimmed content in <tag>…</tag>.
-const inlineWrap = (name: string, tag: string): PartialRule => ({
-  name,
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const children = groups[groups.length - 1].contents.html.trim();
-        return parent.contents.html + `<${tag}>${children}</${tag}>`;
+const escapeRules: PartialRule[] = [
+  escapeChar("\\"),
+  escapeChar("{"),
+  escapeChar("}"),
+  escapeChar("|"),
+];
+
+const renderRules: RuleSpec[] = [
+  ...[1, 2, 3, 4, 5, 6].map((n) => lineWrap(`h${n}`, `h${n}`)),
+  { name: "hr", outputs: { html: { inline: () => "<hr>" } } },
+  inlineWrap("b", "strong"),
+  inlineWrap("i", "em"),
+  inlineWrap("strike", "strike"),
+  {
+    name: "link",
+    outputs: {
+      html: {
+        inline: (g) =>
+          g.length === 0
+            ? ""
+            : `<a${g[0].html ? ` href="${g[0].html}"` : ""}>${g.body.html}</a>`,
       },
     },
   },
-});
-
-const headingRules: PartialRule[] = [1, 2, 3, 4, 5, 6].map((n) =>
-  lineWrap(`h${n}`, `h${n}`),
-);
-
-const hrRule: PartialRule = {
-  name: "hr",
-  outputs: {
-    html: {
-      inline(_scope, parent) {
-        return parent.contents.html + "<hr>";
+  {
+    name: "image",
+    outputs: {
+      html: {
+        inline: (g) =>
+          g.length === 0
+            ? ""
+            : `<img${g[0].html ? ` src="${g[0].html}"` : ""}${
+                g[1] ? ` alt="${g[1].html}"` : ""
+              }>`,
       },
     },
   },
-};
-
-const strongRule = inlineWrap("b", "strong");
-const emRule = inlineWrap("i", "em");
-const strikeRule = inlineWrap("strike", "strike");
-
-const linkRule: PartialRule = {
-  name: "link",
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const href = groups[0].contents.html.trim();
-        const children = groups[groups.length - 1].contents.html.trim();
-        return (
-          parent.contents.html +
-          `<a${href ? ` href="${href}"` : ""}>${children}</a>`
-        );
+  {
+    name: "caption",
+    outputs: {
+      html: {
+        line: (g, scope) => {
+          const children = g.body.html;
+          if (!children) {
+            return "";
+          } else if (scope.type === "block") {
+            return children;
+          } else if ((scope as { revised?: boolean }).revised) {
+            return `<p>${children}</p>`;
+          }
+          return `<figcaption>${children}</figcaption>`;
+        },
+        block: (g) => (g.body.html ? `<figure>${g.body.html}</figure>` : ""),
       },
     },
   },
-};
-
-const imageRule: PartialRule = {
-  name: "image",
-  outputs: {
-    html: {
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const src = groups[0].contents.html.trim();
-        let alt;
-        if (groups[1]) {
-          alt = groups[1].contents.html.trim();
-        }
-        return (
-          parent.contents.html +
-          `<img${src ? ` src="${src}"` : ""}${alt ? ` alt="${alt}"` : ""}>`
-        );
+  {
+    name: "steps",
+    outputs: {
+      html: {
+        line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
+        block: (g) => (g.body.html ? `<ol>${g.body.html}</ol>` : ""),
       },
     },
   },
-};
-
-const captionRule: PartialRule = {
-  name: "caption",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children.length) {
-          return parent.contents.html;
-        } else if (scope.type === "block") {
-          return parent.contents.html + children;
-        } else if (scope.revised) {
-          return parent.contents.html + `<p>${children}</p>`;
-        }
-        return parent.contents.html + `<figcaption>${children}</figcaption>`;
-      },
-      block(scope) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return "";
-        }
-        return `<figure>${children}</figure>`;
+  {
+    name: "points",
+    outputs: {
+      html: {
+        line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
+        block: (g) => (g.body.html ? `<ul>${g.body.html}</ul>` : ""),
       },
     },
   },
-};
-
-const stepsRule: PartialRule = {
-  name: "steps",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<li>${children}</li>`;
-      },
-      block(scope) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return "";
-        }
-        return `<ol>${children}</ol>`;
+  {
+    name: "blockquote",
+    outputs: {
+      html: {
+        block: (g) =>
+          g.body.html ? `<blockquote>${g.body.html}</blockquote>` : "",
       },
     },
   },
-};
-
-const pointsRule: PartialRule = {
-  name: "points",
-  outputs: {
-    html: {
-      line(scope, parent) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return parent.contents.html;
-        }
-        return parent.contents.html + `<li>${children}</li>`;
-      },
-      block(scope) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return "";
-        }
-        return `<ul>${children}</ul>`;
+  {
+    name: "code",
+    outputs: {
+      html: {
+        literal: (node) =>
+          node.type !== "text"
+            ? ""
+            : node.value
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;"),
+        inline: (g) => (g.length === 0 ? "" : `<code>${g.body.html}</code>`),
       },
     },
   },
-};
-
-const blockquoteRule: PartialRule = {
-  name: "blockquote",
-  outputs: {
-    html: {
-      block(scope) {
-        const children = scope.contents.html.trim();
-        if (!children) {
-          return "";
-        }
-        return `<blockquote>${children}</blockquote>`;
+  {
+    name: "codeblock",
+    outputs: {
+      html: {
+        literal: (node) =>
+          node.type !== "text"
+            ? ""
+            : node.value
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;"),
+        inline: (g) => {
+          if (g.length === 0) {
+            return "";
+          }
+          const language = g.length > 1 ? g[0].html : "";
+          const className = language ? `language-${language}` : "";
+          return `<pre><code class="${className}">${g.body.html}</code></pre>`;
+        },
+        line: (g) => g.body.html,
       },
     },
   },
-};
-
-const codeRule: PartialRule = {
-  name: "code",
-  outputs: {
-    html: {
-      literal(node, parent) {
-        if (node.type !== "text") {
-          return parent.contents.html;
-        }
-        return (
-          parent.contents.html +
-          node.value
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-        );
-      },
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const children = groups[groups.length - 1].contents.html.trim();
-        return parent.contents.html + `<code>${children}</code>`;
+  {
+    name: "section",
+    outputs: {
+      html: {
+        block: (g) =>
+          `<section><h1>${g.head.html}</h1>${g.body.html}</section>`,
       },
     },
   },
-};
-
-const codeblockRule: PartialRule = {
-  name: "codeblock",
-  outputs: {
-    html: {
-      literal(node, parent) {
-        if (node.type !== "text") {
-          return parent.contents.html;
-        }
-        return (
-          parent.contents.html +
-          node.value
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-        );
-      },
-      inline(scope, parent) {
-        const groups = scope.groups;
-        if (groups.length === 0) {
-          return parent.contents.html;
-        }
-        const language =
-          groups.length > 1 ? groups[0].contents.html.trim() : "";
-        const children = groups[groups.length - 1].contents.html.trim();
-        const className = language ? `language-${language}` : "";
-        return (
-          parent.contents.html +
-          `<pre><code class="${className}">${children}</code></pre>`
-        );
-      },
-      line(scope, parent) {
-        return parent.contents.html + scope.contents.html.trim();
+  {
+    name: "subsection",
+    outputs: {
+      html: {
+        block: (g) =>
+          `<section><h2>${g.head.html}</h2>${g.body.html}</section>`,
       },
     },
   },
-};
-
-const escapeRule: PartialRule = {
-  outputs: {
-    html: {
-      inline(_scope, parent) {
-        return parent.contents.html + (this as any).name;
-      },
-    },
-  },
-};
-
-const lineBreakRule: PartialRule = {
-  name: "\n",
-  outputs: {
-    html: {
-      inline(_scope, parent) {
-        return parent.contents.html + "<br>";
-      },
-    },
-  },
-};
-
-export const escapeRules: PartialRule[] = [
-  { ...escapeRule, name: "\\" },
-  { ...escapeRule, name: "{" },
-  { ...escapeRule, name: "}" },
-  { ...escapeRule, name: "|" },
-  lineBreakRule,
+  { name: "\n", outputs: { html: { inline: () => "<br>" } } },
 ];
 
 export const rules: PartialRule[] = [
-  ...headingRules,
-  hrRule,
-  strongRule,
-  emRule,
-  strikeRule,
-  linkRule,
-  imageRule,
-  captionRule,
-  stepsRule,
-  pointsRule,
-  blockquoteRule,
-  codeRule,
-  codeblockRule,
+  ...renderRules.map(defineRule),
   ...escapeRules,
 ];

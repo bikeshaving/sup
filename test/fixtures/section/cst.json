@@ -1,0 +1,410 @@
+{
+  "type": "root",
+  "children": [
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "inline",
+          "children": [],
+          "tag": {
+            "type": "tag",
+            "value": "\\section",
+            "position": {
+              "start": {
+                "offset": 0,
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "offset": 8,
+                "line": 1,
+                "column": 9
+              }
+            },
+            "name": "section"
+          },
+          "position": {
+            "start": {
+              "offset": 0,
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " Introduction",
+          "position": {
+            "start": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            },
+            "end": {
+              "offset": 21,
+              "line": 1,
+              "column": 22
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 21,
+              "line": 1,
+              "column": 22
+            },
+            "end": {
+              "offset": 22,
+              "line": 2,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "offset": 22,
+          "line": 2,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "text",
+          "value": "This is the first paragraph.",
+          "position": {
+            "start": {
+              "offset": 22,
+              "line": 2,
+              "column": 1
+            },
+            "end": {
+              "offset": 50,
+              "line": 2,
+              "column": 29
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 50,
+              "line": 2,
+              "column": 29
+            },
+            "end": {
+              "offset": 51,
+              "line": 3,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 22,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 51,
+          "line": 3,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "inline",
+          "children": [],
+          "tag": {
+            "type": "tag",
+            "value": "\\subsection",
+            "position": {
+              "start": {
+                "offset": 51,
+                "line": 3,
+                "column": 1
+              },
+              "end": {
+                "offset": 62,
+                "line": 3,
+                "column": 12
+              }
+            },
+            "name": "subsection"
+          },
+          "position": {
+            "start": {
+              "offset": 51,
+              "line": 3,
+              "column": 1
+            },
+            "end": {
+              "offset": 62,
+              "line": 3,
+              "column": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " Background",
+          "position": {
+            "start": {
+              "offset": 62,
+              "line": 3,
+              "column": 12
+            },
+            "end": {
+              "offset": 73,
+              "line": 3,
+              "column": 23
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 73,
+              "line": 3,
+              "column": 23
+            },
+            "end": {
+              "offset": 74,
+              "line": 4,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 51,
+          "line": 3,
+          "column": 1
+        },
+        "end": {
+          "offset": 74,
+          "line": 4,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "text",
+          "value": "Some background information.",
+          "position": {
+            "start": {
+              "offset": 74,
+              "line": 4,
+              "column": 1
+            },
+            "end": {
+              "offset": 102,
+              "line": 4,
+              "column": 29
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 102,
+              "line": 4,
+              "column": 29
+            },
+            "end": {
+              "offset": 103,
+              "line": 5,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 74,
+          "line": 4,
+          "column": 1
+        },
+        "end": {
+          "offset": 103,
+          "line": 5,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "inline",
+          "children": [],
+          "tag": {
+            "type": "tag",
+            "value": "\\section",
+            "position": {
+              "start": {
+                "offset": 103,
+                "line": 5,
+                "column": 1
+              },
+              "end": {
+                "offset": 111,
+                "line": 5,
+                "column": 9
+              }
+            },
+            "name": "section"
+          },
+          "position": {
+            "start": {
+              "offset": 103,
+              "line": 5,
+              "column": 1
+            },
+            "end": {
+              "offset": 111,
+              "line": 5,
+              "column": 9
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " Conclusion",
+          "position": {
+            "start": {
+              "offset": 111,
+              "line": 5,
+              "column": 9
+            },
+            "end": {
+              "offset": 122,
+              "line": 5,
+              "column": 20
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 122,
+              "line": 5,
+              "column": 20
+            },
+            "end": {
+              "offset": 123,
+              "line": 6,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 103,
+          "line": 5,
+          "column": 1
+        },
+        "end": {
+          "offset": 123,
+          "line": 6,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "text",
+          "value": "The end.",
+          "position": {
+            "start": {
+              "offset": 123,
+              "line": 6,
+              "column": 1
+            },
+            "end": {
+              "offset": 131,
+              "line": 6,
+              "column": 9
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 131,
+              "line": 6,
+              "column": 9
+            },
+            "end": {
+              "offset": 132,
+              "line": 7,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 123,
+          "line": 6,
+          "column": 1
+        },
+        "end": {
+          "offset": 132,
+          "line": 7,
+          "column": 1
+        }
+      }
+    }
+  ],
+  "position": {
+    "start": {
+      "offset": 0,
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "offset": 132,
+      "line": 7,
+      "column": 1
+    }
+  }
+}

@@ -15,6 +15,23 @@ import {
 } from "./syntax-tree";
 import Lexer, { LexerState } from "./lexer";
 
+// The lifecycle of a collecting block, owned by the framework: a block is
+// `opening` on its delimiter line (e.g. \begin), `collecting` while it folds
+// content lines, `closing` on its terminator line (e.g. \end), then `closed`.
+// Rules drive transitions through these phases instead of inventing sentinel
+// strings that the interpreter has to recognize.
+export type CollectionPhase = "opening" | "collecting" | "closing" | "closed";
+
+// A block stays on the scope stack while it is opening, collecting, or closing.
+function isCollecting(phase: CollectionPhase | undefined): boolean {
+  return phase === "opening" || phase === "collecting" || phase === "closing";
+}
+
+// A block's delimiter lines (opening and closing) contribute nothing to content.
+function isBoundary(phase: CollectionPhase | undefined): boolean {
+  return phase === "opening" || phase === "closing";
+}
+
 export interface GroupScope {
   type: "group";
   contents: Record<string, any>;
@@ -53,7 +70,7 @@ export interface BlockScope {
   position: Position;
   path: string[];
   revised: boolean;
-  collection: any;
+  collection: CollectionPhase | undefined;
   name: string;
   tag: TagNode;
   inline: InlineScope;
@@ -90,7 +107,11 @@ export interface PartialRule {
   aliases?: string[];
   outputs?: Record<string, Partial<OutputBuilder<any>>>;
   childRules?: PartialRule[];
-  collect?(this: Rule, name: string | undefined, collection: any): any;
+  collect?(
+    this: Rule,
+    name: string | undefined,
+    collection: CollectionPhase | undefined,
+  ): CollectionPhase | undefined;
   getBlockName?(line: LineScope): string | undefined;
   reviseLine?: boolean;
   endOutput?: boolean;
@@ -102,7 +123,10 @@ export interface Rule {
   aliases: string[];
   outputs: Record<string, OutputBuilder<any>>;
   childRules: Rule[];
-  collect(name: string | undefined, collection: any): any;
+  collect(
+    name: string | undefined,
+    collection: CollectionPhase | undefined,
+  ): CollectionPhase | undefined;
   getBlockName(line: LineScope): string | undefined;
   reviseLine: boolean;
   endOutput: boolean;
@@ -567,6 +591,33 @@ export default class Interpreter {
     };
   }
 
+  // Does the incoming tag terminate (gate-and-close, or close) some block deeper
+  // on the stack? If so, the block being unwound is a descendant of it and must
+  // close even if it would otherwise keep collecting. This is what lets a
+  // self-delimiting child (\-) close when its enclosing block (\end) closes,
+  // without the child rule hard-coding the closer's name.
+  protected terminatesBelow(scopes: Scope[], tag?: TagNode): boolean {
+    if (!tag) {
+      return false;
+    }
+    for (let i = scopes.length - 1; i >= 0; i--) {
+      const scope = scopes[i];
+      if (scope.type !== "block") {
+        continue;
+      }
+      const name = (scope.line && scope.line.name) || scope.name;
+      const rule = this.getRule(name, scope.path);
+      const phase = rule && rule.collect(tag.name, scope.collection);
+      // Only a paired closer (→ "closing", e.g. \end gating its block) unwinds
+      // descendants. A self-sibling close (→ "closed", e.g. the next \-) is
+      // scoped to its own list and must not reach across an enclosing block.
+      if (phase === "closing") {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // TODO: return [LineScope, Scope[]] tuple instead of relying on mutations
   updateBlockScopes(
     line: LineScope,
@@ -584,7 +635,14 @@ export default class Interpreter {
         ...scope,
         collection: rule && rule.collect(tag && tag.name, scope.collection),
       };
-      if (scope.collection) {
+      // Keep this block open unless the incoming tag terminates it (closing) or
+      // terminates an ancestor below it (descendant-unwind): a self-delimiting
+      // child like \- closes when its enclosing block does, without naming it.
+      if (
+        isCollecting(scope.collection) &&
+        (scope.collection === "closing" ||
+          !this.terminatesBelow(scopes, tag))
+      ) {
         break;
       }
       scope = this.interpretBlock(scope) as BlockScope;
@@ -627,11 +685,10 @@ export default class Interpreter {
       position: { start: parent.position.start, end: scope.position.end },
     };
 
-    // TODO: delete this logic and move it to rules
-    if (
-      parent.type === "block" &&
-      (parent.collection === "__begin__" || parent.collection === "__end__")
-    ) {
+    // A block's delimiter lines (its \begin and \end) contribute nothing to its
+    // content; the framework gates them via the collection phase, so no rule
+    // needs to recognize a sentinel.
+    if (parent.type === "block" && isBoundary(parent.collection)) {
       return parent;
     } else if (parent.type === "root" && parent.ended) {
       return parent;
