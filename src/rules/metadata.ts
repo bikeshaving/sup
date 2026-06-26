@@ -36,29 +36,79 @@ export function prepareMetadata(metadata: any): any {
   });
 }
 
+// The metadata output is built generically from each rule's shape rather than
+// per-tag reducers, so a translated standard library (a name table) produces the
+// same metadata. A rule's `dataType` ("object" | "array") plus its `childRules`
+// describe how its collected lines fold into a value; a rule without either is a
+// scalar whose value is its trimmed text.
+//
+// Accumulation works in two moves, mirroring every other output:
+//   - `line` folds a child into its container as a `[value, name]` pair, where
+//     `value` is the child's already-built metadata (for a nested container) or
+//     its trimmed text (for a scalar leaf).
+//   - `block` reshapes a container's collected pairs by `dataType`: an `object`
+//     folds them into `{name: value}`, an `array` keeps them as pairs (grouped
+//     into records later by `prepareMetadata` when the pairs carry keys), and a
+//     scalar collapses to its text. The root reshapes to an object and runs
+//     `prepareMetadata` to strip the internal `__type__` markers.
+//
+// Content after `\begin document` never reaches the root: `document`'s
+// `endOutput` ends the root output before its block folds in (see base.ts), and
+// the `document` key is dropped defensively when the root is assembled.
+
+function isEmptyMetadata(value: any): boolean {
+  return (
+    value == null ||
+    (typeof value === "object" &&
+      !Array.isArray(value) &&
+      !value.__type__ &&
+      Object.keys(value).length === 0)
+  );
+}
+
+function pairs(value: any): [any, string | undefined][] {
+  return Array.isArray(value) ? value : [];
+}
+
 export const defaultRule: PartialRule = {
   outputs: {
     metadata: {
-      line() {
-        return {};
+      line(scope, parent) {
+        const value = isEmptyMetadata(scope.contents.metadata)
+          ? scope.contents.text.trim()
+          : scope.contents.metadata;
+        return pairs(parent.contents.metadata).concat([[value, scope.name]]);
       },
-      block() {
-        return {};
+      block(scope) {
+        const collected = pairs(scope.contents.metadata);
+        // The interpreter also calls `block` with the RootScope at end of input.
+        if ((scope as { type: string }).type === "root") {
+          const data: { [name: string]: any } = {};
+          for (const [value, key] of collected) {
+            if (key == null || key === "document") {
+              continue;
+            }
+            data[key] = value;
+          }
+          return prepareMetadata(data);
+        }
+        const dataType = (this as any).dataType;
+        if (dataType === "array") {
+          return Object.assign(collected.slice(), { __type__: "array" });
+        } else if (dataType === "object") {
+          const data: { [name: string]: any } = { __type__: "object" };
+          for (const [value, key] of collected) {
+            if (key == null) {
+              continue;
+            }
+            data[key] = value;
+          }
+          return data;
+        }
+        return scope.contents.text.trim();
       },
     },
   },
 };
 
-const documentRule: PartialRule = {
-  name: "document",
-  outputs: {
-    metadata: {
-      block() {
-        // TODO: reimplement
-        return {};
-      },
-    },
-  },
-};
-
-export const rules = [documentRule];
+export const rules: PartialRule[] = [];

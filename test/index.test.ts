@@ -152,12 +152,11 @@ describe("interpreter", () => {
       json(interpreter.interpret(input).elements),
     );
 
-    // Re-enable in M4, once metadata is implemented:
-    // fixture(
-    //   path.join(fixtureDirname, "metadata"),
-    //   "metadata.json",
-    //   (input) => json(interpreter.interpret(input).metadata),
-    //   fixtureDirname,
-    // );
+    fixture(
+      path.join(fixtureDirname, "metadata"),
+      "metadata.json",
+      (input) => json(interpreter.interpret(input).metadata),
+      fixtureDirname,
+    );
   });
 });
