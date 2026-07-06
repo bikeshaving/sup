@@ -134,28 +134,6 @@ const inlineWrap = (name: string, type: string): RuleSpec => ({
   },
 });
 
-const escapeChar = (name: string): PartialRule => ({
-  name,
-  outputs: {
-    elements: {
-      inline(_scope, parent) {
-        return concat(parent.contents.elements, {
-          type: (this as { name?: string }).name as string,
-        });
-      },
-    },
-  },
-});
-
-const escapeRules: PartialRule[] = [
-  escapeChar("\\"),
-  escapeChar("{"),
-  escapeChar("}"),
-  escapeChar("|"),
-  escapeChar(" "),
-  escapeChar("\n"),
-];
-
 const renderRules: RuleSpec[] = [
   ...[1, 2, 3, 4, 5, 6].map(heading),
   { name: "hr", outputs: { elements: { inline: () => ({ type: "hr" }) } } },
@@ -291,7 +269,4 @@ const renderRules: RuleSpec[] = [
   },
 ];
 
-export const rules: PartialRule[] = [
-  ...renderRules.map(defineRule),
-  ...escapeRules,
-];
+export const rules: PartialRule[] = renderRules.map(defineRule);

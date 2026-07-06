@@ -1,5 +1,3 @@
-import clone from "lodash/clone";
-
 import {
   BoundaryNode,
   ErrorNode,
@@ -9,7 +7,7 @@ import {
   TagNode,
   TextNode,
 } from "./syntax-tree";
-import Cursor from "./cursor";
+import Scanner from "./scanner";
 
 export type PartialNode = TextNode | TagNode | BoundaryNode;
 
@@ -30,7 +28,7 @@ const nameRegExp = /([^\s\\{}|]+)/g;
 export default class Lexer implements Iterable<LiteralNode> {
   input: string;
   protected options: LexerOptions;
-  protected cursor: Cursor;
+  protected scanner: Scanner;
   state: LexerState;
   constructor(
     input: string,
@@ -40,19 +38,19 @@ export default class Lexer implements Iterable<LiteralNode> {
   ) {
     this.input = input;
     this.options = { endOfInput };
-    this.cursor = new Cursor(input, state && state.point);
+    this.scanner = new Scanner(input, state && state.point);
     this.state = state || {
-      point: this.cursor.point(),
+      point: this.scanner.point(),
       escape: "",
       stack: [],
     };
     if (this.state.partial) {
-      this.state.partial = clone(this.state.partial);
+      this.state.partial = { ...this.state.partial };
     }
   }
 
   point(): Point {
-    return this.cursor.point();
+    return this.scanner.point();
   }
 
   *[Symbol.iterator]() {
@@ -82,7 +80,7 @@ export default class Lexer implements Iterable<LiteralNode> {
       }
     }
 
-    let ch = this.cursor.peek();
+    let ch = this.scanner.peek();
     while (ch) {
       if (partial && partial.type !== "text") {
         yield partial;
@@ -114,14 +112,14 @@ export default class Lexer implements Iterable<LiteralNode> {
             break;
           }
           default: {
-            this.cursor.next();
+            this.scanner.next();
           }
         }
       }
-      ch = this.cursor.peek();
+      ch = this.scanner.peek();
     }
 
-    partial = partial || this.cursor.token("text");
+    partial = partial || this.scanner.token("text");
     if (partial) {
       if (this.options.endOfInput) {
         yield partial;
@@ -129,7 +127,7 @@ export default class Lexer implements Iterable<LiteralNode> {
         this.state.partial = partial;
       }
     }
-    this.state.point = this.cursor.point();
+    this.state.point = this.scanner.point();
     return this.state as any as LiteralNode;
   }
 
@@ -139,7 +137,7 @@ export default class Lexer implements Iterable<LiteralNode> {
       throw new Error("Flushing text when partial type is not text");
     }
     this.state.partial = undefined;
-    let node = this.cursor.token("text");
+    let node = this.scanner.token("text");
     if (node) {
       if (partial) {
         partial.value += node.value;
@@ -154,19 +152,19 @@ export default class Lexer implements Iterable<LiteralNode> {
   }
 
   protected completeTag(partial: TagNode) {
-    const name = this.cursor.consumeWhile(nameRegExp);
+    const name = this.scanner.consumeWhile(nameRegExp);
     partial.value += name;
     partial.name += name;
-    partial.position.end = this.cursor.point();
-    this.cursor.reset();
+    partial.position.end = this.scanner.point();
+    this.scanner.reset();
     return partial;
   }
 
   protected completeEscape(partial: BoundaryNode) {
-    const fence = this.cursor.consumeWhile("|");
+    const fence = this.scanner.consumeWhile("|");
     partial.value += fence;
-    partial.position.end = this.cursor.point();
-    this.cursor.reset();
+    partial.position.end = this.scanner.point();
+    this.scanner.reset();
     return partial;
   }
 
@@ -175,10 +173,10 @@ export default class Lexer implements Iterable<LiteralNode> {
     if (text) {
       yield text;
     }
-    this.cursor.next();
-    this.cursor.consumeWhile(nameRegExp);
+    this.scanner.next();
+    this.scanner.consumeWhile(nameRegExp);
     this.state.stack.push("tag");
-    const node = this.cursor.token("tag") as TagNode;
+    const node = this.scanner.token("tag") as TagNode;
     node.name = node.value.slice(1);
     return node;
   }
@@ -187,15 +185,15 @@ export default class Lexer implements Iterable<LiteralNode> {
     const mode = this.state.stack[this.state.stack.length - 1];
     if (mode === "tag") {
       this.state.stack.push("group");
-      this.cursor.next();
-      yield this.cursor.token("boundary") as BoundaryNode;
+      this.scanner.next();
+      yield this.scanner.token("boundary") as BoundaryNode;
     } else {
       const text = this.flushText();
       if (text) {
         yield text;
       }
-      this.cursor.next();
-      yield this.cursor.token("error") as ErrorNode;
+      this.scanner.next();
+      yield this.scanner.token("error") as ErrorNode;
     }
   }
 
@@ -204,34 +202,34 @@ export default class Lexer implements Iterable<LiteralNode> {
     if (text) {
       yield text;
     }
-    this.cursor.next();
+    this.scanner.next();
     let mode = this.state.stack.pop();
     // "\\a{\\b}"
     if (mode === "tag") {
       mode = this.state.stack.pop();
     }
     if (mode === "group") {
-      yield this.cursor.token("boundary") as BoundaryNode;
+      yield this.scanner.token("boundary") as BoundaryNode;
     } else {
       if (mode) {
         this.state.stack.push(mode);
       }
-      yield this.cursor.token("error") as ErrorNode;
+      yield this.scanner.token("error") as ErrorNode;
     }
   }
 
   protected *readEscapeOpen() {
     const mode = this.state.stack[this.state.stack.length - 1];
     if (mode === "tag") {
-      this.state.escape = this.cursor.consumeWhile("|");
-      return this.cursor.token("boundary") as BoundaryNode;
+      this.state.escape = this.scanner.consumeWhile("|");
+      return this.scanner.token("boundary") as BoundaryNode;
     } else {
       const text = this.flushText();
       if (text) {
         yield text;
       }
-      this.cursor.consumeWhile("|");
-      yield this.cursor.token("error") as ErrorNode;
+      this.scanner.consumeWhile("|");
+      yield this.scanner.token("error") as ErrorNode;
     }
     return undefined;
   }
@@ -254,22 +252,22 @@ export default class Lexer implements Iterable<LiteralNode> {
         this.state.partial.position.end.column -= len;
       }
     }
-    this.cursor.consumeUntil(this.state.escape.slice(fence.length));
+    this.scanner.consumeUntil(this.state.escape.slice(fence.length));
     const start =
       this.state.partial && fence
         ? this.state.partial.position.end
-        : this.cursor.point();
+        : this.scanner.point();
     const text = this.flushText();
     if (!text) {
-      throw new Error("Reading escape when cursor is exhausted");
+      throw new Error("Reading escape when scanner is exhausted");
     }
-    if (this.cursor.peek() != null) {
+    if (this.scanner.peek() != null) {
       yield text;
     } else {
       return text;
     }
-    this.cursor.consumeWhile("|");
-    const node = this.cursor.token("boundary");
+    this.scanner.consumeWhile("|");
+    const node = this.scanner.token("boundary");
     if (node) {
       node.position.start = start;
       node.value = fence + node.value;
@@ -285,11 +283,11 @@ export default class Lexer implements Iterable<LiteralNode> {
     if (text) {
       yield text;
     }
-    this.cursor.next();
+    this.scanner.next();
     this.state.stack = [];
-    if (ch === "\r" && this.cursor.peek() === "\n") {
-      this.cursor.next();
+    if (ch === "\r" && this.scanner.peek() === "\n") {
+      this.scanner.next();
     }
-    yield this.cursor.token("newline") as NewlineNode;
+    yield this.scanner.token("newline") as NewlineNode;
   }
 }
