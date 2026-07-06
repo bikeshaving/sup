@@ -163,7 +163,9 @@ const noopBuilder: OutputBuilder<undefined> = {
 
 const textBuilder: OutputBuilder<string> = {
   literal(node, parent) {
-    if (node.type !== "text") {
+    // Text and stray specials (error nodes) render their characters; a stray
+    // "{" or "}" appears literally rather than being dropped.
+    if (node.type !== "text" && node.type !== "error") {
       return parent.contents.text;
     }
     return parent.contents.text + node.value;

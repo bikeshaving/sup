@@ -1,0 +1,374 @@
+{
+  "type": "root",
+  "children": [
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "text",
+          "value": "Literal ",
+          "position": {
+            "start": {
+              "offset": 0,
+              "line": 1,
+              "column": 1
+            },
+            "end": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": "{",
+          "position": {
+            "start": {
+              "offset": 8,
+              "line": 1,
+              "column": 9
+            },
+            "end": {
+              "offset": 10,
+              "line": 1,
+              "column": 11
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " ",
+          "position": {
+            "start": {
+              "offset": 10,
+              "line": 1,
+              "column": 11
+            },
+            "end": {
+              "offset": 11,
+              "line": 1,
+              "column": 12
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": "}",
+          "position": {
+            "start": {
+              "offset": 11,
+              "line": 1,
+              "column": 12
+            },
+            "end": {
+              "offset": 13,
+              "line": 1,
+              "column": 14
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " ",
+          "position": {
+            "start": {
+              "offset": 13,
+              "line": 1,
+              "column": 14
+            },
+            "end": {
+              "offset": 14,
+              "line": 1,
+              "column": 15
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": "\\",
+          "position": {
+            "start": {
+              "offset": 14,
+              "line": 1,
+              "column": 15
+            },
+            "end": {
+              "offset": 16,
+              "line": 1,
+              "column": 17
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " ",
+          "position": {
+            "start": {
+              "offset": 16,
+              "line": 1,
+              "column": 17
+            },
+            "end": {
+              "offset": 17,
+              "line": 1,
+              "column": 18
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": "|",
+          "position": {
+            "start": {
+              "offset": 17,
+              "line": 1,
+              "column": 18
+            },
+            "end": {
+              "offset": 19,
+              "line": 1,
+              "column": 20
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " characters.",
+          "position": {
+            "start": {
+              "offset": 19,
+              "line": 1,
+              "column": 20
+            },
+            "end": {
+              "offset": 31,
+              "line": 1,
+              "column": 32
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 31,
+              "line": 1,
+              "column": 32
+            },
+            "end": {
+              "offset": 32,
+              "line": 2,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "end": {
+          "offset": 32,
+          "line": 2,
+          "column": 1
+        }
+      }
+    },
+    {
+      "type": "line",
+      "children": [
+        {
+          "type": "inline",
+          "children": [
+            {
+              "type": "group",
+              "open": {
+                "type": "boundary",
+                "value": "{",
+                "position": {
+                  "start": {
+                    "offset": 34,
+                    "line": 2,
+                    "column": 3
+                  },
+                  "end": {
+                    "offset": 35,
+                    "line": 2,
+                    "column": 4
+                  }
+                }
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "value": "brace ",
+                  "position": {
+                    "start": {
+                      "offset": 35,
+                      "line": 2,
+                      "column": 4
+                    },
+                    "end": {
+                      "offset": 41,
+                      "line": 2,
+                      "column": 10
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "value": "}",
+                  "position": {
+                    "start": {
+                      "offset": 41,
+                      "line": 2,
+                      "column": 10
+                    },
+                    "end": {
+                      "offset": 43,
+                      "line": 2,
+                      "column": 12
+                    }
+                  }
+                },
+                {
+                  "type": "text",
+                  "value": " inside",
+                  "position": {
+                    "start": {
+                      "offset": 43,
+                      "line": 2,
+                      "column": 12
+                    },
+                    "end": {
+                      "offset": 50,
+                      "line": 2,
+                      "column": 19
+                    }
+                  }
+                }
+              ],
+              "position": {
+                "start": {
+                  "offset": 34,
+                  "line": 2,
+                  "column": 3
+                },
+                "end": {
+                  "offset": 51,
+                  "line": 2,
+                  "column": 20
+                }
+              },
+              "close": {
+                "type": "boundary",
+                "value": "}",
+                "position": {
+                  "start": {
+                    "offset": 50,
+                    "line": 2,
+                    "column": 19
+                  },
+                  "end": {
+                    "offset": 51,
+                    "line": 2,
+                    "column": 20
+                  }
+                }
+              }
+            }
+          ],
+          "tag": {
+            "type": "tag",
+            "value": "\\b",
+            "position": {
+              "start": {
+                "offset": 32,
+                "line": 2,
+                "column": 1
+              },
+              "end": {
+                "offset": 34,
+                "line": 2,
+                "column": 3
+              }
+            },
+            "name": "b"
+          },
+          "position": {
+            "start": {
+              "offset": 32,
+              "line": 2,
+              "column": 1
+            },
+            "end": {
+              "offset": 51,
+              "line": 2,
+              "column": 20
+            }
+          }
+        },
+        {
+          "type": "text",
+          "value": " works.",
+          "position": {
+            "start": {
+              "offset": 51,
+              "line": 2,
+              "column": 20
+            },
+            "end": {
+              "offset": 58,
+              "line": 2,
+              "column": 27
+            }
+          }
+        },
+        {
+          "type": "newline",
+          "value": "\n",
+          "position": {
+            "start": {
+              "offset": 58,
+              "line": 2,
+              "column": 27
+            },
+            "end": {
+              "offset": 59,
+              "line": 3,
+              "column": 1
+            }
+          }
+        }
+      ],
+      "position": {
+        "start": {
+          "offset": 32,
+          "line": 2,
+          "column": 1
+        },
+        "end": {
+          "offset": 59,
+          "line": 3,
+          "column": 1
+        }
+      }
+    }
+  ],
+  "position": {
+    "start": {
+      "offset": 0,
+      "line": 1,
+      "column": 1
+    },
+    "end": {
+      "offset": 59,
+      "line": 3,
+      "column": 1
+    }
+  }
+}

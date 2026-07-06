@@ -1,0 +1,20 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      "Literal { } \\ | characters."
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          "brace } inside"
+        ]
+      },
+      " works."
+    ]
+  }
+]

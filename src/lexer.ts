@@ -24,6 +24,12 @@ export interface LexerOptions {
 
 const nameRegExp = /([^\s\\{}|]+)/g;
 
+// The characters that carry lexical meaning and so can be backslash-escaped:
+// the tag marker, the group braces, and the escape-fence pipe. A backslash
+// before one of these emits it as literal text rather than starting a tag.
+// (A backslash before whitespace or a newline is a separate concern.)
+const ESCAPABLE = new Set(["\\", "{", "}", "|"]);
+
 // TODO: Not entirely clear why this is an iterator.
 export default class Lexer implements Iterable<LiteralNode> {
   input: string;
@@ -39,14 +45,33 @@ export default class Lexer implements Iterable<LiteralNode> {
     this.input = input;
     this.options = { endOfInput };
     this.scanner = new Scanner(input, state && state.point);
-    this.state = state || {
-      point: this.scanner.point(),
-      escape: "",
-      stack: [],
-    };
-    if (this.state.partial) {
-      this.state.partial = { ...this.state.partial };
-    }
+    // Copy the incoming state so lexing never mutates the caller's snapshot: an
+    // editor can resume from the same per-line state repeatedly. `stack` and
+    // `partial` are the mutable parts; `point` is only ever replaced and
+    // `escape` is a string.
+    this.state = state
+      ? {
+          point: state.point,
+          escape: state.escape,
+          stack: state.stack.slice(),
+          // Clone the partial and its position: completing it mutates value and
+          // reassigns position.end, which would otherwise reach into the caller's
+          // snapshot through the shared nested objects.
+          partial: state.partial
+            ? {
+                ...state.partial,
+                position: {
+                  start: { ...state.partial.position.start },
+                  end: { ...state.partial.position.end },
+                },
+              }
+            : undefined,
+        }
+      : {
+          point: this.scanner.point(),
+          escape: "",
+          stack: [],
+        };
   }
 
   point(): Point {
@@ -58,10 +83,36 @@ export default class Lexer implements Iterable<LiteralNode> {
     if (partial) {
       switch (partial.type) {
         case "text": {
+          // Carried text stays in state.partial; flushText (at a construct, or
+          // at the end of this chunk) folds following text into it. Shadowing it
+          // in `partial` too would double-emit it once flushText clears state.
+          partial = undefined;
           break;
         }
         case "tag": {
-          partial = this.completeTag(partial);
+          const escaped = this.scanner.peek();
+          if (
+            partial.value === "\\" &&
+            escaped != null &&
+            ESCAPABLE.has(escaped)
+          ) {
+            // A backslash deferred at the previous chunk boundary turns out to
+            // escape a significant character. Undo the speculative "tag" push
+            // and emit the escaped character as text.
+            this.state.stack.pop();
+            this.scanner.next();
+            const end = this.scanner.point();
+            this.scanner.reset();
+            const node: TextNode = {
+              type: "text",
+              value: escaped,
+              position: { start: partial.position.start, end },
+            };
+            yield node;
+            partial = undefined;
+          } else {
+            partial = this.completeTag(partial);
+          }
           this.state.partial = undefined;
           break;
         }
@@ -119,7 +170,14 @@ export default class Lexer implements Iterable<LiteralNode> {
       ch = this.scanner.peek();
     }
 
-    partial = partial || this.scanner.token("text");
+    // A deferred tag/boundary (its name or fence may continue in the next chunk)
+    // or mid-fence verbatim content already sits in `partial`, with its preceding
+    // text flushed. Otherwise fold any pending text — including a carried text
+    // partial — into a single token via flushText, so a chunk boundary never
+    // fragments a text run.
+    if (!partial) {
+      partial = this.flushText();
+    }
     if (partial) {
       if (this.options.endOfInput) {
         yield partial;
@@ -174,6 +232,19 @@ export default class Lexer implements Iterable<LiteralNode> {
       yield text;
     }
     this.scanner.next();
+    const escaped = this.scanner.peek();
+    if (escaped != null && ESCAPABLE.has(escaped)) {
+      // Lexical escape: "\x" for a significant x emits x as literal text. The
+      // token spans the source "\x" but its value is the decoded character.
+      this.scanner.next();
+      const node = this.scanner.token("text") as TextNode;
+      node.value = escaped;
+      yield node;
+      return undefined;
+    }
+    // Otherwise a tag. The name may be empty — before whitespace or a newline
+    // (a distinct concern), or at a chunk boundary where the next character is
+    // not yet known; the latter is re-decided on resume (see the iterator).
     this.scanner.consumeWhile(nameRegExp);
     this.state.stack.push("tag");
     const node = this.scanner.token("tag") as TagNode;

@@ -77,6 +77,19 @@ const README = fs.readFileSync(
   "utf8",
 );
 
+// A document exercising every backslash escape (\{ \} \\ \|), stray specials,
+// escapes inside a group, and blocks — so incremental resumption is tested where
+// a chunk boundary can land mid-escape. The README has no escapes, so it would
+// not otherwise cover this.
+const ESCAPES = [
+  "Literal \\{ \\} \\\\ \\| here.",
+  "\\b{brace \\} in group} and stray } plus |.",
+  "\\begin{steps}",
+  "\\- one \\{ two",
+  "\\end",
+  "",
+].join("\n");
+
 describe("lexer", () => {
   test("two partial lexes equal a single lex", () => {
     fc.assert(
@@ -90,6 +103,18 @@ describe("lexer", () => {
         expect(tokens).toEqual(tokens1.concat(tokens2));
       }),
     );
+  });
+
+  test("resuming across every offset of an escape document is exact", () => {
+    const whole = Array.from(new Lexer(ESCAPES));
+    for (let i = 0; i <= ESCAPES.length; i++) {
+      const lexer1 = new Lexer(ESCAPES.slice(0, i), undefined, {
+        endOfInput: false,
+      });
+      const tokens1 = Array.from(lexer1);
+      const tokens2 = Array.from(new Lexer(ESCAPES.slice(i), lexer1.state));
+      expect(tokens1.concat(tokens2)).toEqual(whole);
+    }
   });
 
   describe("fixtures", () => {
@@ -132,6 +157,37 @@ describe("interpreter", () => {
         expect(whole).toEqual(state2);
       }),
     );
+  });
+
+  test("resuming across every offset of an escape document is exact", () => {
+    const whole = interpreter.interpretPartial(ESCAPES, undefined, {
+      endOfInput: true,
+    });
+    for (let i = 0; i <= ESCAPES.length; i++) {
+      const state1 = interpreter.interpretPartial(ESCAPES.slice(0, i));
+      const state2 = interpreter.interpretPartial(ESCAPES.slice(i), state1, {
+        endOfInput: true,
+      });
+      expect(state2).toEqual(whole);
+    }
+  });
+
+  test("resuming from a snapshot is non-destructive (safe to reuse)", () => {
+    // An editor keeps a per-line state and re-runs from it on each edit; a
+    // resume must not mutate the snapshot it was given.
+    for (let i = 0; i <= ESCAPES.length; i++) {
+      const snapshot = interpreter.interpretPartial(ESCAPES.slice(0, i));
+      const frozen = JSON.parse(JSON.stringify(snapshot));
+      const first = interpreter.interpretPartial(ESCAPES.slice(i), snapshot, {
+        endOfInput: true,
+      });
+      const second = interpreter.interpretPartial(ESCAPES.slice(i), snapshot, {
+        endOfInput: true,
+      });
+      expect(second).toEqual(first);
+      // The snapshot itself is unchanged after being used.
+      expect(JSON.parse(JSON.stringify(snapshot))).toEqual(frozen);
+    }
   });
 
   describe("fixtures", () => {

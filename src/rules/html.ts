@@ -7,7 +7,8 @@ export const defaultRule: PartialRule = {
   outputs: {
     html: {
       literal(node, parent) {
-        if (node.type !== "text") {
+        // Text and stray specials (error nodes) render literally.
+        if (node.type !== "text" && node.type !== "error") {
           return parent.contents.html;
         }
         // TODO: better/faster escaping

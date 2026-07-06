@@ -59,7 +59,8 @@ export const defaultRule: ElementRule = {
   outputs: {
     elements: {
       literal(node, parent) {
-        if (node.type !== "text") {
+        // Text and stray specials (error nodes) render literally.
+        if (node.type !== "text" && node.type !== "error") {
           return parent.contents.elements;
         }
         return concat(parent.contents.elements, node.value);

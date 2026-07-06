@@ -209,12 +209,9 @@ A backslash before a space or a [=newline=] is reserved instead for whitespace: 
 space that survives trimming, and a hard line break. Those are [=standard rules=]
 features, not literal characters.
 
-<p class="issue">The reference scanner does not implement escapes yet: after a
-backslash it reads only [=name=] characters, so `\{` currently produces a tag with
-an empty name followed by a `{` boundary, and a significant character outside
-[=construct position=] is dropped rather than rendered. Emitting escapes as
-literal [=text=], and rendering stray significant characters literally with a
-non-fatal diagnostic, is the agreed design for the rule-system redesign.</p>
+The escape is one [=text=] token whose value is the decoded character but whose
+span covers both source characters (`\}` spans two columns, value `}`), so a
+syntax highlighter can mark the whole escape while an output renders the character.
 
 Newlines {#newlines}
 --------------------
@@ -620,10 +617,6 @@ An unclosed [=brace group=] is not an error: the group is dropped at the end of
 its line (see [[#brace-groups]]). A document can have errors and still produce
 complete `text`, `html`, and `elements`.
 
-<p class="issue">The current implementation instead *drops* a stray brace or pipe
-from the outputs, so `price is {50}` loses its braces. Rendering such characters
-literally, as specified here, is part of the rule-system redesign.</p>
-
 Incremental processing {#incremental}
 =====================================
 
@@ -634,6 +627,14 @@ and joining the results must equal processing the whole. The only state that
 crosses a line is the open [=escape group=] [=fence=] — [=brace group=] nesting
 never does. That keeps the state small and makes line-by-line incremental
 processing practical.
+
+Two properties make this usable from an editor. The state is a plain data value:
+it must survive being serialized (for example to JSON) and resumed. And resuming
+is <dfn>non-destructive</dfn> — it must not mutate the snapshot it is given, so a
+host can keep an array of line-end states and, when a line is edited, re-run from
+the state before it and reuse the same snapshots again on the next edit. This is
+the CodeMirror-style model: hold per-line states, recompute from the edit forward
+until the state reconverges.
 
 Conformance suite {#conformance-suite}
 ======================================
