@@ -82,7 +82,7 @@ export const defaultRule: PartialRule = {
       block(scope) {
         const collected = pairs(scope.contents.metadata);
         // The interpreter also calls `block` with the RootScope at end of input.
-        if ((scope as { type: string }).type === "root") {
+        if (scope.type === "root") {
           const data: { [name: string]: any } = {};
           for (const [value, key] of collected) {
             if (key == null || key === "document") {

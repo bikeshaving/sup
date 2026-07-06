@@ -97,8 +97,10 @@ export type Scope =
 export interface OutputBuilder<T> {
   literal(this: Rule, node: LiteralNode, scope: GroupScope | LineScope): T;
   inline(this: Rule, inline: InlineScope, scope: GroupScope | LineScope): T;
-  line(this: Rule, line: LineScope | BlockScope, scope: BlockScope): T;
-  block(this: Rule, block: BlockScope): T;
+  // A line folds into its containing block, or into the root at end of input.
+  line(this: Rule, line: LineScope | BlockScope, scope: BlockScope | RootScope): T;
+  // The root is also finalized through `block` when the document ends.
+  block(this: Rule, block: BlockScope | RootScope): T;
 }
 
 // TODO: maybe implement and use DeepPartial or something
@@ -680,7 +682,7 @@ export default class Interpreter {
       throw new Error("Invalid scope");
     }
 
-    parent = {
+    let container: BlockScope | RootScope = {
       ...parent,
       position: { start: parent.position.start, end: scope.position.end },
     };
@@ -688,38 +690,33 @@ export default class Interpreter {
     // A block's delimiter lines (its \begin and \end) contribute nothing to its
     // content; the framework gates them via the collection phase, so no rule
     // needs to recognize a sentinel.
-    if (parent.type === "block" && isBoundary(parent.collection)) {
-      return parent;
-    } else if (parent.type === "root" && parent.ended) {
-      return parent;
+    if (container.type === "block" && isBoundary(container.collection)) {
+      return container;
+    } else if (container.type === "root" && container.ended) {
+      return container;
     }
 
-    const buffer = parent.buffer;
-    parent = { ...parent, buffer: scope };
+    const buffer = container.buffer;
+    container = { ...container, buffer: scope };
     if (!buffer) {
-      return parent;
+      return container;
     }
 
-    if (parent.type === "root" && !parent.ended) {
+    if (container.type === "root" && !container.ended) {
       const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
-      parent = { ...parent, ended: rule.endOutput };
+      container = { ...container, ended: rule.endOutput };
     }
 
     const rule =
       (buffer.type === "line" && this.getRule(buffer.name, buffer.path)) ||
-      (parent.type === "block" && this.getRule(parent.name, parent.path)) ||
+      (container.type === "block" &&
+        this.getRule(container.name, container.path)) ||
       this.defaultRule;
 
     return {
-      ...parent,
+      ...container,
       contents: mapValues(this.initial, (_, key) => {
-        return rule.outputs[key].line.call(
-          rule,
-          buffer,
-          // TODO: the early return above which checks parent.buffer ensures
-          // that parent is a BlockScope, but it’s all very confusing
-          parent as BlockScope,
-        );
+        return rule.outputs[key].line.call(rule, buffer, container);
       }),
     };
   }
@@ -737,11 +734,7 @@ export default class Interpreter {
       scope = {
         ...scope,
         contents: mapValues(this.initial, (_, key) => {
-          return rule1.outputs[key].line.call(
-            rule1,
-            buffer,
-            scope as BlockScope,
-          );
+          return rule1.outputs[key].line.call(rule1, buffer, scope);
         }),
       };
     }
@@ -749,8 +742,7 @@ export default class Interpreter {
     return {
       ...scope,
       contents: mapValues(this.initial, (_, key) => {
-        // TODO: why can’t scope be a RootScope here? Types might be wrong.
-        return rule.outputs[key].block.call(rule, scope as BlockScope);
+        return rule.outputs[key].block.call(rule, scope);
       }),
     };
   }
