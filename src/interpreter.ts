@@ -189,6 +189,15 @@ export interface InterpreterState extends LexerState {
   scopes: Scope[];
 }
 
+// A rule extension is a bundle a standard-library module exports: the outputs it
+// introduces (`initial`), an optional override of the default rule, and its
+// rules. Extensions are merged in registration order by the interpreter.
+export interface RuleExtension {
+  initial?: Record<string, any>;
+  defaultRule?: PartialRule;
+  rules?: PartialRule[];
+}
+
 const defaultRule: Rule = {
   aliases: [],
   childRules: [],
@@ -206,13 +215,13 @@ export default class Interpreter {
   protected rules: Rule[] = [];
   protected ruleCache: RuleCache = {};
 
-  constructor(ruleExtensions: any[] = []) {
+  constructor(ruleExtensions: RuleExtension[] = []) {
     this.initial = { text: "" };
     this.defaultRule = defaultRule;
     ruleExtensions.forEach((re) => this.extend(re));
   }
 
-  extend({ initial = {}, defaultRule = {}, rules = [] }): void {
+  extend({ initial = {}, defaultRule = {}, rules = [] }: RuleExtension): void {
     merge(this.initial, initial);
     this.defaultRule = this.completeRule(defaultRule);
     this.updateRuleCache(rules);

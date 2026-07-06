@@ -1,7 +1,7 @@
-// TODO: not sure about a file with just type exports
 export interface Point {
+  // 0-based index into the input.
   offset: number;
-  // TODO: is this 0-based or 1-based?
+  // 1-based line and column (the input starts at line 1, column 1).
   line: number;
   column: number;
 }
