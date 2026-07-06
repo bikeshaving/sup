@@ -3,139 +3,120 @@ import {
   InlineNode,
   LineNode,
   ParentNode,
+  Point,
+  Position,
   RootNode,
 } from "./syntax-tree";
 import Lexer from "./lexer";
 
-function getNode(root: RootNode, path: number[]): ParentNode | undefined {
-  let node: ParentNode | undefined = root;
-  for (const p of path) {
-    node = node.children && (node.children[p] as ParentNode);
-  }
-  return node;
-}
-
+// Build a CST from the lexer's flat token stream. The open ancestry from the
+// root down to the deepest unclosed node is held on an explicit stack; the top
+// is always the node the next token attaches to. Lines are opened lazily — the
+// first token at root (start of input or just after a newline) starts one.
 export default function parse(input: string): RootNode {
   const lexer = new Lexer(input);
   const root: RootNode = {
     type: "root",
     children: [],
-    position: {
-      start: lexer.point(),
-      end: lexer.point(),
-    },
+    position: { start: lexer.point(), end: lexer.point() },
   };
-  const path = [0];
-  for (const node of lexer) {
-    let parent = getNode(root, path);
-    if (parent == null) {
-      parent = {
+
+  const stack: ParentNode[] = [root];
+  const top = (): ParentNode => stack[stack.length - 1];
+
+  const ensureLine = (position: Position): void => {
+    if (top().type === "root") {
+      const line: LineNode = {
         type: "line",
         children: [],
-        position: {
-          start: node.position.start,
-          end: node.position.end,
-        },
+        position: { start: position.start, end: position.end },
       };
-      root.children.push(parent);
+      root.children.push(line);
+      stack.push(line);
     }
+  };
+
+  // A tag with no following group ("\a text", "\a\b") closes as soon as the next
+  // token that isn't its group arrives.
+  const closeDanglingInline = (at: Point): void => {
+    if (top().type === "inline") {
+      top().position.end = at;
+      stack.pop();
+    }
+  };
+
+  for (const node of lexer) {
+    ensureLine(node.position);
     switch (node.type) {
       case "text":
       case "error": {
-        // "\\a " or "\\a}"
-        if (parent.type === "inline") {
-          parent.position.end = node.position.start;
-          path.pop();
-          parent = getNode(root, path) as LineNode | GroupNode;
-        }
-        if (parent == null) {
-          throw new Error("Parent node not found");
-        } else if (parent.type !== "line" && parent.type !== "group") {
-          throw new Error(
-            `Expected node type to be "line" or "group" but found "${parent.type}"`,
-          );
-        }
+        closeDanglingInline(node.position.start);
+        const parent = top() as LineNode | GroupNode;
         parent.children.push(node);
         parent.position.end = node.position.end;
         break;
       }
       case "tag": {
-        // "\\a\\b"
-        if (parent.type === "inline") {
-          parent.position.end = node.position.start;
-          path.pop();
-          parent = getNode(root, path);
-        }
-        if (parent == null) {
-          throw new Error("Parent node not found");
-        } else if (parent.type !== "line" && parent.type !== "group") {
-          throw new Error(
-            `Expected node type to be "line" or "group" but found "${parent.type}"`,
-          );
-        }
+        closeDanglingInline(node.position.start);
+        const parent = top() as LineNode | GroupNode;
         const inline: InlineNode = {
           type: "inline",
           children: [],
           tag: node,
-          position: {
-            start: node.position.start,
-            end: node.position.end,
-          },
+          position: { start: node.position.start, end: node.position.end },
         };
         parent.children.push(inline);
         parent.position.end = node.position.end;
-        path.push(parent.children.length - 1);
+        stack.push(inline);
         break;
       }
       case "boundary": {
+        const parent = top();
         if (parent.type === "group") {
+          // A closing "}" for the group on top.
           parent.close = node;
           parent.position.end = node.position.end;
-          path.pop();
-        } else {
-          if (parent.type !== "inline") {
-            throw new Error(
-              `Expected node type to be "inline" but found "${parent.type}"`,
-            );
-          }
-          // "\\a{\\b{}}"
+          stack.pop();
+        } else if (parent.type === "inline") {
           if (node.value === "}") {
+            // "\a{\b}" — the "}" closes the dangling inline, then its group.
             parent.position.end = node.position.start;
-            path.pop();
-            parent = getNode(root, path) as GroupNode;
-            parent.close = node;
-            parent.position.end = node.position.end;
-            path.pop();
+            stack.pop();
+            const group = top() as GroupNode;
+            group.close = node;
+            group.position.end = node.position.end;
+            stack.pop();
           } else {
+            // An opening "{" or escape fence "|" starts a group under the tag.
             const group: GroupNode = {
               type: "group",
               open: node,
               children: [],
-              position: {
-                start: node.position.start,
-                end: node.position.end,
-              },
+              position: { start: node.position.start, end: node.position.end },
             };
             if (/\|+/.test(node.value)) {
               group.escape = true;
             }
             parent.children.push(group);
             parent.position.end = node.position.end;
-            path.push(parent.children.length - 1);
+            stack.push(group);
           }
+        } else {
+          throw new Error(
+            `Expected node type to be "group" or "inline" but found "${parent.type}"`,
+          );
         }
         break;
       }
       case "newline": {
-        while (path.length > 1) {
-          parent = getNode(root, path) as ParentNode;
-          parent.position.end = node.position.start;
-          path.pop();
+        while (top().type !== "line") {
+          top().position.end = node.position.start;
+          stack.pop();
         }
-        const line: LineNode = root.children[root.children.length - 1];
+        const line = top() as LineNode;
         line.children.push(node);
         line.position.end = node.position.end;
-        path[0] += 1;
+        stack.pop();
         break;
       }
     }
