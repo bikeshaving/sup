@@ -4,11 +4,7 @@ import { describe, test, expect } from "bun:test";
 import fc from "fast-check";
 
 import { Interpreter, Lexer, parse } from "../src/index";
-import * as baseExt from "../src/rules/base";
-import * as errorsExt from "../src/rules/errors";
-import * as htmlExt from "../src/rules/html";
-import * as elementsExt from "../src/rules/elements";
-import * as metadataExt from "../src/rules/metadata";
+import { base, errors, html, elements, metadata } from "../src/standard";
 
 const metadataTestExt = {
   rules: [
@@ -136,11 +132,11 @@ describe("parser", () => {
 
 describe("interpreter", () => {
   const interpreter = new Interpreter([
-    baseExt,
-    errorsExt,
-    htmlExt,
-    elementsExt,
-    metadataExt,
+    base,
+    errors,
+    html,
+    elements,
+    metadata,
     metadataTestExt,
   ]);
 

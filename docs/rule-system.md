@@ -1,7 +1,8 @@
 # Rule system
 
 The contract is [the spec](spec.bs); this documents how the rule/extension system
-is built (`src/interpreter.ts`, `src/rules/define.ts`, `src/rules/*`) and how to
+is built (the engine and `defineRule` live in `src/index.ts`; the standard library
+lives in `src/standard.ts`) and how to
 write a rule (see [Writing a rule](#writing-a-rule)). It is grounded in prior art
 (reStructuredText, LaTeX, Scribble/Pollen, CommonMark, Typst); the one place Sup
 diverges is called out below.
@@ -161,7 +162,7 @@ What the framework owns (the rule only declares data):
 
 ## Writing a rule
 
-A rule is a `RuleSpec` passed to `defineRule` (`src/rules/define.ts`), which
+A rule is a `RuleSpec` passed to `defineRule` (`src/index.ts`), which
 compiles it down to the engine's internal `PartialRule`:
 
 ```ts
@@ -203,9 +204,9 @@ defineRule({ name: "-",     delimiting: { self: { rank: 0 } } });
 ```
 
 A rule fills only the cells it needs; the rest fall through the default cascade
-(`noop ← default ← rule`). Rules merge **by name** across `src/rules/*`, so a tag's
-html, elements, and delimiting can live in separate files — but each output's slots
-must be declared in a file whose channel already exists at registration time, which
+(`noop ← default ← rule`). Rules merge **by name** across the standard library, so a
+tag's html, elements, and delimiting can live in separate sections — but each output's
+slots must be declared where the channel already exists at registration time, which
 is why `\section`'s rendering lives in `html.ts`/`elements.ts` while its delimiting
 and `text` (always present) live in `base.ts`.
 
@@ -226,7 +227,7 @@ trim. `elements` registers array semantics (`concat` with adjacent-string mergin
 - **Implemented & green (233 fixtures, `tsc --strict` clean):**
   - The `CollectionPhase` enum replacing `"__begin__"`/`"__end__"`.
   - The `metadata` output, built generically from `dataType`/`childRules`.
-  - The `(slot × output)` rule API (`src/rules/define.ts`): `defineRule` compiles
+  - The `(slot × output)` rule API (`src/index.ts`): `defineRule` compiles
     `outputs[output].{literal,inline,line,block}` slot fns down to the engine's
     `OutputBuilder`, with a per-output `OutputKind` (empty / combine / trim).
     `html.ts` and `elements.ts` are fully ported, byte-identical; `text` is the
