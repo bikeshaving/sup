@@ -42,15 +42,6 @@ export const defaultRule: PartialRule = {
   },
 };
 
-const beginRule: PartialRule = {
-  name: "begin",
-  outputs: {
-    errors: {
-      // TODO: throw an error when child rule is not found/incorrect
-    },
-  },
-};
-
 export function checkLineTaggable(
   scope: InlineScope,
   parent: Scope,
@@ -66,8 +57,9 @@ export function checkLineTaggable(
   return [];
 }
 
-const h1Rule: PartialRule = {
-  name: "h1",
+// h1–h6 may only lead a line; each reports that plus any errors from its groups.
+const headingRule = (n: number): PartialRule => ({
+  name: `h${n}`,
   outputs: {
     errors: {
       inline(scope, parent) {
@@ -79,89 +71,6 @@ const h1Rule: PartialRule = {
       },
     },
   },
-};
+});
 
-const h2Rule: PartialRule = {
-  name: "h2",
-  outputs: {
-    errors: {
-      inline(scope, parent) {
-        let errors = checkLineTaggable(scope, parent);
-        for (const group of scope.groups) {
-          errors = errors.concat(group.contents.errors);
-        }
-        return errors;
-      },
-    },
-  },
-};
-
-const h3Rule: PartialRule = {
-  name: "h3",
-  outputs: {
-    errors: {
-      inline(scope, parent) {
-        let errors = checkLineTaggable(scope, parent);
-        for (const group of scope.groups) {
-          errors = errors.concat(group.contents.errors);
-        }
-        return errors;
-      },
-    },
-  },
-};
-
-const h4Rule: PartialRule = {
-  name: "h4",
-  outputs: {
-    errors: {
-      inline(scope, parent) {
-        let errors = checkLineTaggable(scope, parent);
-        for (const group of scope.groups) {
-          errors = errors.concat(group.contents.errors);
-        }
-        return errors;
-      },
-    },
-  },
-};
-
-const h5Rule: PartialRule = {
-  name: "h5",
-  outputs: {
-    errors: {
-      inline(scope, parent) {
-        let errors = checkLineTaggable(scope, parent);
-        for (const group of scope.groups) {
-          errors = errors.concat(group.contents.errors);
-        }
-        return errors;
-      },
-    },
-  },
-};
-
-const h6Rule: PartialRule = {
-  name: "h6",
-  outputs: {
-    errors: {
-      inline(scope, parent) {
-        let errors = checkLineTaggable(scope, parent);
-        for (const group of scope.groups) {
-          errors = errors.concat(group.contents.errors);
-        }
-        return errors;
-      },
-    },
-  },
-};
-
-export const rules = [
-  beginRule,
-  h1Rule,
-  h2Rule,
-  h3Rule,
-  h4Rule,
-  h5Rule,
-  h6Rule,
-];
+export const rules = [1, 2, 3, 4, 5, 6].map(headingRule);
