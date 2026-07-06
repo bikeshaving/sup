@@ -9,6 +9,7 @@ import {
   ErrorNode,
   LiteralNode,
   NewlineNode,
+  Point,
   Position,
   TagNode,
   TextNode,
@@ -229,7 +230,7 @@ export default class Interpreter {
 
   getRule(name: string | undefined, path: string[]): Rule | undefined {
     if (name == null) {
-      return name;
+      return undefined;
     }
     let ruleCache = this.ruleCache;
     for (const parent of path) {
@@ -475,47 +476,54 @@ export default class Interpreter {
       scopes.push(scope);
     }
     if (endOfInput) {
-      const end = lexer.point();
-      let scope = scopes.pop()!;
-      while (scopes.length && scope.type !== "root") {
-        scope = { ...scope, position: { start: scope.position.start, end } };
-        switch (scope.type) {
-          case "group": {
-            const parent = scopes.pop()!;
-            scope = this.interpretGroup(scope, parent);
-            break;
-          }
-          case "inline": {
-            const parent = scopes.pop()!;
-            scope = this.interpretInline(scope, parent);
-            break;
-          }
-          case "line": {
-            const buffer = scope.buffer;
-            if (buffer) {
-              scope = { ...scope, buffer: undefined };
-              scope = this.interpretLiteral(buffer, scope) as LineScope;
-            }
-            const parent = scope.name ? this.createBlock(scope) : scopes.pop()!;
-            scope = this.interpretLine(scope, parent);
-            break;
-          }
-          case "block": {
-            const parent = scopes.pop()!;
-            scope = this.interpretBlock(scope) as BlockScope;
-            scope = this.interpretLine(scope, parent);
-            break;
-          }
-        }
-      }
-      if (scope.type !== "root") {
-        throw new Error("Invalid scope");
-      }
-      scope = { ...scope, position: { start: scope.position.start, end } };
-      scope = this.interpretBlock(scope);
-      scopes.push(scope);
+      this.finalize(scopes, lexer.point());
     }
     return { ...lexer.state, scopes };
+  }
+
+  // At end of input, close every still-open scope into its parent so the
+  // document reduces to the single root scope. This mirrors the per-token
+  // unwinds (a newline closing inlines/groups, a "}" closing a group) but runs
+  // all the way up regardless of what is left open. Mutates `scopes` in place.
+  protected finalize(scopes: Scope[], end: Point): void {
+    let scope = scopes.pop()!;
+    while (scopes.length && scope.type !== "root") {
+      scope = { ...scope, position: { start: scope.position.start, end } };
+      switch (scope.type) {
+        case "group": {
+          const parent = scopes.pop()!;
+          scope = this.interpretGroup(scope, parent);
+          break;
+        }
+        case "inline": {
+          const parent = scopes.pop()!;
+          scope = this.interpretInline(scope, parent);
+          break;
+        }
+        case "line": {
+          const buffer = scope.buffer;
+          if (buffer) {
+            scope = { ...scope, buffer: undefined };
+            scope = this.interpretLiteral(buffer, scope) as LineScope;
+          }
+          const parent = scope.name ? this.createBlock(scope) : scopes.pop()!;
+          scope = this.interpretLine(scope, parent);
+          break;
+        }
+        case "block": {
+          const parent = scopes.pop()!;
+          scope = this.interpretBlock(scope) as BlockScope;
+          scope = this.interpretLine(scope, parent);
+          break;
+        }
+      }
+    }
+    if (scope.type !== "root") {
+      throw new Error("Invalid scope");
+    }
+    scope = { ...scope, position: { start: scope.position.start, end } };
+    scope = this.interpretBlock(scope);
+    scopes.push(scope);
   }
 
   createBlock(scope: LineScope): BlockScope {

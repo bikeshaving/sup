@@ -7,12 +7,6 @@ export interface Element {
   children?: (Element | string)[];
 }
 
-export interface AbstractElement<T> {
-  type: string;
-  props?: { [name: string]: any };
-  children?: T;
-}
-
 export interface ElementRule extends PartialRule {
   outputs?: {
     elements: Partial<OutputBuilder<(Element | string)[]>>;
@@ -26,12 +20,12 @@ export function trim(els: (Element | string)[]): (Element | string)[] {
   }
   let start = els[0];
   if (typeof start === "string") {
-    start = start.trimLeft();
+    start = start.trimStart();
   }
   els = [start, ...els.slice(1)];
   let end = els[els.length - 1];
   if (typeof end === "string") {
-    end = end.trimRight();
+    end = end.trimEnd();
   }
   els = [...els.slice(0, -1), end];
   return els.filter((el) => el);
@@ -53,22 +47,6 @@ export function concat(
     }
   }
   return els.concat(els1);
-}
-
-export function walk<T>(
-  elements: (Element | string)[],
-  fn: (walkedElements: (AbstractElement<T> | string)[]) => T,
-): T {
-  const walkedElements = elements.map((el) => {
-    if (typeof el === "string") {
-      return el;
-    }
-    return {
-      ...el,
-      children: el.children != null ? walk(el.children, fn) : el.children,
-    };
-  });
-  return fn(walkedElements);
 }
 
 export const initial = { elements: [] };
