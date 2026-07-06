@@ -49,7 +49,9 @@ export const defaultRule: PartialRule = {
 const lineWrap = (name: string, tag: string): RuleSpec => ({
   name,
   outputs: {
-    html: { line: (g) => (g.body.html ? `<${tag}>${g.body.html}</${tag}>` : "") },
+    html: {
+      line: (g) => (g.body.html ? `<${tag}>${g.body.html}</${tag}>` : ""),
+    },
   },
 });
 
@@ -59,8 +61,7 @@ const inlineWrap = (name: string, tag: string): RuleSpec => ({
   name,
   outputs: {
     html: {
-      inline: (g) =>
-        g.length === 0 ? "" : `<${tag}>${g.body.html}</${tag}>`,
+      inline: (g) => (g.length === 0 ? "" : `<${tag}>${g.body.html}</${tag}>`),
     },
   },
 });

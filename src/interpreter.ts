@@ -99,7 +99,11 @@ export interface OutputBuilder<T> {
   literal(this: Rule, node: LiteralNode, scope: GroupScope | LineScope): T;
   inline(this: Rule, inline: InlineScope, scope: GroupScope | LineScope): T;
   // A line folds into its containing block, or into the root at end of input.
-  line(this: Rule, line: LineScope | BlockScope, scope: BlockScope | RootScope): T;
+  line(
+    this: Rule,
+    line: LineScope | BlockScope,
+    scope: BlockScope | RootScope,
+  ): T;
   // The root is also finalized through `block` when the document ends.
   block(this: Rule, block: BlockScope | RootScope): T;
 }
@@ -659,8 +663,7 @@ export default class Interpreter {
       // child like \- closes when its enclosing block does, without naming it.
       if (
         isCollecting(scope.collection) &&
-        (scope.collection === "closing" ||
-          !this.terminatesBelow(scopes, tag))
+        (scope.collection === "closing" || !this.terminatesBelow(scopes, tag))
       ) {
         break;
       }

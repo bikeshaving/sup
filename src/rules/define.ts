@@ -190,7 +190,9 @@ export function defineRule(spec: RuleSpec): PartialRule {
   if (spec.delegate != null) {
     const delegate = spec.delegate;
     rule.getBlockName = (line) =>
-      typeof delegate === "function" ? delegate(openerGroupsOf(line)) : delegate;
+      typeof delegate === "function"
+        ? delegate(openerGroupsOf(line))
+        : delegate;
   }
   // delimiting → collect: synthesize the phase machine.
   if (spec.delimiting && "opens" in spec.delimiting) {
