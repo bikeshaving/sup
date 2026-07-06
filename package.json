@@ -23,12 +23,9 @@
     "lint": "eslint --ext js,ts src test bench",
     "publish-lib": "npm run clean && npm run lint && npm test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp package-lock.json README.md ./lib && cd ./lib && npm publish"
   },
-  "dependencies": {
-    "lodash": "^4.17.21"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/bun": "^1.1.0",
-    "@types/lodash": "^4.14.191",
     "@types/node": "^18.14.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",

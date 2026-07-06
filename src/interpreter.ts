@@ -1,9 +1,3 @@
-import clone from "lodash/clone";
-import cloneDeepWith from "lodash/cloneDeepWith";
-import mapValues from "lodash/mapValues";
-import merge from "lodash/merge";
-import omit from "lodash/omit";
-
 import {
   BoundaryNode,
   ErrorNode,
@@ -15,6 +9,90 @@ import {
   TextNode,
 } from "./syntax-tree";
 import Lexer, { LexerState } from "./lexer";
+
+// Small stand-ins for the few lodash helpers this module needs, so the library
+// carries no runtime dependencies.
+
+function isPlainObject(value: unknown): boolean {
+  if (value === null || typeof value !== "object") {
+    return false;
+  }
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+// Shallow copy of an array or plain object.
+function clone<T>(value: T): T {
+  return (Array.isArray(value) ? value.slice() : { ...value }) as T;
+}
+
+// Map a plain object's values to a new object with the same keys.
+function mapValues<T, U>(
+  object: Record<string, T>,
+  fn: (value: T, key: string) => U,
+): Record<string, U> {
+  const result: Record<string, U> = {};
+  for (const key of Object.keys(object)) {
+    result[key] = fn(object[key], key);
+  }
+  return result;
+}
+
+// A copy of `object` without the given keys.
+function omit<T extends object>(object: T, keys: string[]): Partial<T> {
+  const result: Partial<T> = { ...object };
+  for (const key of keys) {
+    delete (result as Record<string, unknown>)[key];
+  }
+  return result;
+}
+
+// Recursive merge (like lodash's): later sources win; plain objects and arrays
+// merge by key/index; undefined source values are skipped; functions and class
+// instances are assigned as-is. Mutates and returns the first argument.
+function merge(target: any, ...sources: any[]): any {
+  for (const source of sources) {
+    if (source == null) {
+      continue;
+    }
+    for (const key of Object.keys(source)) {
+      const sourceValue = source[key];
+      if (sourceValue === undefined) {
+        continue;
+      }
+      const targetValue = target[key];
+      if (
+        (isPlainObject(sourceValue) && isPlainObject(targetValue)) ||
+        (Array.isArray(sourceValue) && Array.isArray(targetValue))
+      ) {
+        merge(targetValue, sourceValue);
+      } else {
+        target[key] = sourceValue;
+      }
+    }
+  }
+  return target;
+}
+
+// Deep clone where a customizer may replace a subtree; returning undefined falls
+// through to the default clone. Functions and class instances are preserved.
+function cloneDeepWith(value: any, customizer: (value: any) => any): any {
+  const custom = customizer(value);
+  if (custom !== undefined) {
+    return custom;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => cloneDeepWith(item, customizer));
+  }
+  if (isPlainObject(value)) {
+    const result: Record<string, any> = {};
+    for (const key of Object.keys(value)) {
+      result[key] = cloneDeepWith(value[key], customizer);
+    }
+    return result;
+  }
+  return value;
+}
 
 // The lifecycle of a collecting block, owned by the framework: a block is
 // `opening` on its delimiter line (e.g. \begin), `collecting` while it folds
