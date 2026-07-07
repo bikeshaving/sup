@@ -42,9 +42,8 @@ When a tag needs to hold text exactly as written — like the code samples above
 An interpreter is built from a set of rules and run over a source string. The result holds every output those rules produced:
 
 \code{javascript}|||
-import { Interpreter } from "@brainkim/sup";
-import * as base from "@brainkim/sup/rules/base";
-import * as html from "@brainkim/sup/rules/html";
+import { Interpreter } from "@b9g/sup";
+import { base, html } from "@b9g/sup/standard";
 
 const interpreter = new Interpreter([base, html]);
 const { html: output } = interpreter.interpret("\\h1 Hello, \\b{world}");
