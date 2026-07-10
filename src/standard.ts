@@ -51,15 +51,15 @@ const multilineItemRule = defineRule({
   delimiting: { self: { rank: 0 } },
 });
 
-// steps/points are content baseRules delegated to by \begin; they carry their item
+// ol/ul are content baseRules delegated to by \begin; they carry their item
 // child rule but never collect themselves.
-const stepsRule: PartialRule = {
-  name: "steps",
+const olRule: PartialRule = {
+  name: "ol",
   childRules: [multilineItemRule],
 };
 
-const pointsRule: PartialRule = {
-  name: "points",
+const ulRule: PartialRule = {
+  name: "ul",
   childRules: [multilineItemRule],
 };
 
@@ -87,8 +87,8 @@ const baseRules = [
   endRule,
   documentRule,
   captionRule,
-  stepsRule,
-  pointsRule,
+  olRule,
+  ulRule,
   sectionRule,
   subsectionRule,
 ];
@@ -292,7 +292,7 @@ const htmlRenderRules: RuleSpec[] = [
     },
   },
   {
-    name: "steps",
+    name: "ol",
     outputs: {
       html: {
         line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
@@ -301,7 +301,7 @@ const htmlRenderRules: RuleSpec[] = [
     },
   },
   {
-    name: "points",
+    name: "ul",
     outputs: {
       html: {
         line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
@@ -549,26 +549,26 @@ const elementsRenderRules: RuleSpec[] = [
     },
   },
   {
-    name: "steps",
+    name: "ol",
     outputs: {
       elements: {
         line: (g) =>
           g.body.elements.length
             ? { type: "__item__", children: g.body.elements }
             : [],
-        block: (g) => [{ type: "steps", children: g.body.elements }],
+        block: (g) => [{ type: "ol", children: g.body.elements }],
       },
     },
   },
   {
-    name: "points",
+    name: "ul",
     outputs: {
       elements: {
         line: (g) =>
           g.body.elements.length
             ? { type: "__item__", children: g.body.elements }
             : [],
-        block: (g) => [{ type: "points", children: g.body.elements }],
+        block: (g) => [{ type: "ul", children: g.body.elements }],
       },
     },
   },

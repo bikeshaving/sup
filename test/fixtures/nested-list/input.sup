@@ -1,8 +1,8 @@
-\begin steps
+\begin ol
   \- Item 1
   \- Item 2
   \- Item 3
-  \begin points
+  \begin ul
     \- Sub-item 1
     \- Sub-item 2
   \end
