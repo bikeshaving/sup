@@ -1,0 +1,62 @@
+[
+  {
+    "message": "Unexpected \"{\"",
+    "position": {
+      "start": {
+        "offset": 8,
+        "line": 1,
+        "column": 9
+      },
+      "end": {
+        "offset": 9,
+        "line": 1,
+        "column": 10
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"}\"",
+    "position": {
+      "start": {
+        "offset": 10,
+        "line": 1,
+        "column": 11
+      },
+      "end": {
+        "offset": 11,
+        "line": 1,
+        "column": 12
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"{\"",
+    "position": {
+      "start": {
+        "offset": 22,
+        "line": 2,
+        "column": 11
+      },
+      "end": {
+        "offset": 23,
+        "line": 2,
+        "column": 12
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"}\"",
+    "position": {
+      "start": {
+        "offset": 24,
+        "line": 2,
+        "column": 13
+      },
+      "end": {
+        "offset": 25,
+        "line": 2,
+        "column": 14
+      }
+    }
+  }
+]

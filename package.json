@@ -1,45 +1,68 @@
 {
-  "name": "@brainkim/sup",
-  "private": true,
+  "name": "@b9g/sup",
   "version": "0.1.0-alpha.17",
-  "main": "index.js",
-  "license": "UNLICENSED",
+  "description": "An extensible markup language that projects one source into HTML, structured elements, metadata, and diagnostics from a single parse.",
+  "license": "MIT",
+  "author": "Brian Kim",
+  "homepage": "https://github.com/bikeshaving/sup#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bikeshaving/sup.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bikeshaving/sup/issues"
+  },
+  "keywords": [
+    "markup",
+    "markdown",
+    "parser",
+    "html",
+    "document",
+    "extensible",
+    "incremental",
+    "sup"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "sup": "./dist/bin/markup.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/src/index.cjs",
+  "module": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
   "scripts": {
-    "clean": "shx rm -rf ./lib",
-    "prebuild": "yarn clean",
-    "build": "tsc",
-    "prebench": "yarn build",
-    "bench": "NODE_ENV=production node ./bench",
-    "watch": "nodemon --ignore ./lib --delay 3 --ext js,ts,tsx,json,sup,txt,html --exec",
-    "develop": "yarn watch yarn test",
-    "readme": "node bin/markup.js README.sup > README.md",
-    "coverage": "nyc yarn test",
+    "clean": "shx rm -rf ./dist ./lib",
+    "build": "libuild build",
+    "typecheck": "tsc --noEmit",
     "pretest": "tsc --noEmit",
-    "test": "TS_NODE_PRETTY=1 TS_NODE_COMPILER_OPTIONS='{ \"target\": \"ESNext\", \"noImplicitAny\": false }' mocha --require ts-node/register test/**/*.ts",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "coverage": "bun test --coverage",
     "lint": "eslint --ext js,ts src test bench",
-    "publish-lib": "yarn clean && yarn lint && yarn test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp yarn.lock README.md ./lib && cd ./lib && npm publish"
+    "readme": "libuild build && node dist/bin/markup.js README.sup > README.md",
+    "prebench": "npm run build",
+    "bench": "NODE_ENV=production node ./bench",
+    "prepublishOnly": "echo 'ERROR: Cannot publish from root directory. Use libuild publish instead.' && exit 1"
   },
-  "dependencies": {
-    "lodash": "^4.17.21"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "@types/lodash": "^4.14.191",
-    "@types/mocha": "^10.0.1",
+    "@b9g/libuild": "^0.1.24",
+    "@types/bun": "^1.1.0",
     "@types/node": "^18.14.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
     "benchmark": "^2.1.4",
-    "chai": "^4.3.7",
-    "eslint": "^8.34.0",
+    "eslint": "^8.57.0",
     "eslint-config-prettier": "^8.6.0",
     "eslint-plugin-prettier": "^4.2.1",
-    "eslint-plugin-typescript": "^0.12.0",
-    "mocha": "^10.2.0",
-    "mocha-testcheck": "^1.0.0-rc.0",
-    "nodemon": "^2.0.20",
-    "nyc": "^15.1.0",
+    "fast-check": "^4.8.0",
     "prettier": "^2.8.4",
     "shx": "^0.3.4",
-    "ts-node": "^10.9.1",
-    "typescript": "^4.9.5",
-    "typescript-eslint-parser": "^21.0.2"
+    "typescript": "^5.9.3"
   }
 }

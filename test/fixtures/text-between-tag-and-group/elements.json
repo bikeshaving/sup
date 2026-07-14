@@ -1,0 +1,28 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      "some {x}"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      "a  word {x} b"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "link",
+        "props": {
+          "url": "url"
+        },
+        "children": [
+          "text"
+        ]
+      }
+    ]
+  }
+]

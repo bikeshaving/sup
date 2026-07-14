@@ -1,6 +1,6 @@
 [
   {
-    "type": "steps",
+    "type": "ol",
     "children": [
       {
         "type": "__item__",
@@ -34,7 +34,7 @@
             ]
           },
           {
-            "type": "points",
+            "type": "ul",
             "children": [
               {
                 "type": "__item__",

@@ -1,0 +1,2 @@
+Literal { } \ | characters.
+brace } inside works.

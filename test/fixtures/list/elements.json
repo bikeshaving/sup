@@ -1,6 +1,6 @@
 [
   {
-    "type": "steps",
+    "type": "ol",
     "children": [
       {
         "type": "__item__",

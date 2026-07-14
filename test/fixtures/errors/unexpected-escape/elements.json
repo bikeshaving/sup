@@ -2,13 +2,13 @@
   {
     "type": "__line__",
     "children": [
-      "Hello"
+      "Hello |"
     ]
   },
   {
     "type": "__line__",
     "children": [
-      "World."
+      "World. ||"
     ]
   },
   {

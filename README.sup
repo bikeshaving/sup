@@ -1,37 +1,132 @@
 \begin document
 
-\h1 The Sup markup language 
+\h1 Sup
 
-Sup is an extensible, human-friendly markup language designed to empower people to write multimedia-rich, interactive documents. It is meant to be as easy to learn as punctuation. Developers can extend the Sup interpreter to understand domain-specific markup and produce any kind of output, including json and html.
+\i{One source. Every representation.}
 
-\h2 Syntax
-A Sup document is a plain-text document where tags and groups which can produce output different from text. Tags start with a backslash (\code|\|), continue with a word describing the tag’s purpose, and can be followed by any number of groups delimited by braces (\code|{|, \code|}|). For example:
+Sup is an extensible markup language. A document is parsed \b{once} and projects \b{simultaneously} into every output its rules define — rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
 
-\code{sup}|||
-The following word is in \i{italics}. \b{This sentence is in bold}. \link{https://example.com}{This sentence is a link.}
-\image{https://example.com/image.png}{This is an image description.}
+\h2 One parse, many outputs
+
+\codeblock{javascript}|||
+import {Interpreter} from "@b9g/sup";
+import {standard} from "@b9g/sup/standard";
+
+const interpreter = new Interpreter(standard);
+const result = interpreter.interpret("\\h1 Hello, \\b{world}");
+
+result.html;      // "<h1>Hello, <strong>world</strong></h1>"
+result.text;      // "Hello, world\n"
+result.elements;  // [{type: "h1", children: [...]}]
+result.metadata;  // whatever your rules extract
+result.errors;    // non-fatal diagnostics, with source positions
 |||
 
-The standard Sup interpreter also allows certain tags to modify lines when they begin the line.
+There is no separate pass for the HTML, the tree, and the data. One \code|interpret()| call hands you all of them, built together. That is the whole idea: a document is not source that compiles to \i{one} output — it is a source that projects into \i{many} at once.
 
-\code{sup}|||
-\h1 This line is a header.
+Interpretation is also incremental. \code|interpretPartial| returns a small, serializable state you can keep per line and resume from, so Sup can run inside an editor and reinterpret a document as it is typed.
+
+\h2 Nothing is built in
+
+The interpreter hard-codes no tags and no output types. It has no special knowledge of \code|\h1|, \code|\b|, or even \code|\begin| — each is an ordinary rule, and the standard library is simply one set of rules.
+
+Swap or extend that set and you change the language. Because the engine never refers to a tag by name, the entire vocabulary can be translated into another human language without touching the engine. Outputs are open the same way: no tag and no output is privileged.
+
+\h2 Syntax
+
+A Sup document is plain text. A tag starts with a backslash (\code|\|), continues with a word naming the tag, and may be followed by brace-delimited groups (\code|{|, \code|}|):
+
+\codeblock{sup}|||
+The following word is in \i{italics}. \b{This sentence is in bold.}
+\link{https://example.com}{This sentence is a link.}
+|||
+
+When certain tags begin a line, they act on the whole line. Newlines are significant: one line is one paragraph.
+
+\codeblock{sup}|||
+\h1 This line is a heading.
 This is regular text.
 |||
 
-The Sup parser prevents brace-delimited groups from spanning multiple lines. To markup blocks of text which span multiple lines, the standard Sup interpreter defines the special tags \code|\begin| and \code|\end|.
+Brace groups cannot span lines. For content that runs across many lines, \code|\begin| and \code|\end| gather every line between them into one block, named by the word after \code|\begin|:
 
-\code{sup}|||
-\begin blockquote
-This is a blockquote with multiple lines.
-This is a second line within the blockquote.
+\codeblock{sup}|||
+\begin ul
+\- one source
+\- many representations
 \end
 |||
 
-\h2 JavaScript API
+A backslash before a significant character escapes it (\code|\\|, \code|\{|). When a tag needs text exactly as written, its group is delimited by pipes instead of braces; the contents are left unparsed.
 
-\code{javascript}|||
-console.log("testing github markup codeblocks");
-|||||
+\h2 Define your own tags
+
+A rule maps a tag to a contribution in any output. Give it a slot per output, and the same tag both \b{renders} and \b{yields structured data} — from the same parse:
+
+\codeblock{javascript}|||
+import {Interpreter, defineRule} from "@b9g/sup";
+import {standard} from "@b9g/sup/standard";
+
+const rating = defineRule({
+  name: "rating",
+  outputs: {
+    html: {inline: (g) => `<span class="stars">${"★".repeat(+g[0].text)}</span>`},
+    elements: {inline: (g) => [{type: "rating", props: {value: +g[0].text}}]},
+  },
+});
+
+const interpreter = new Interpreter([...standard, {rules: [rating]}]);
+const result = interpreter.interpret("I rate it \\rating{5}.");
+
+result.html;      // 'I rate it <span class="stars">★★★★★</span>.'
+result.elements;  // [..., {type: "rating", props: {value: 5}}, ...]
+|||
+
+You never have to choose between prose and structured data. One tag feeds both.
+
+\h2 Metadata
+
+Tags declared before \code|\begin document| become the document's metadata. A rule with a \code|dataType| collects the lines under it, so a document carries its own structured record:
+
+\codeblock{sup}|||
+\title Why Sup is interesting
+\begin author
+\name Brian Kim
+\email brian@example.com
+\end
+\begin tags
+markup
+documents
+\end
+\begin document
+The body of the document goes here.
+\end
+|||
+
+Given rules for \code|title|, \code|author| (an \code|object|), and \code|tags| (an \code|array|), that document yields:
+
+\codeblock{json}|||
+{
+  "title": "Why Sup is interesting",
+  "author": {"name": "Brian Kim", "email": "brian@example.com"},
+  "tags": ["markup", "documents"]
+}
+|||
+
+The prose and the record come out of the same parse. There is no front matter to keep in sync.
+
+\h2 Install
+
+\codeblock{shell}|||
+npm install @b9g/sup
+|||
+
+\h2 Documentation
+
+\begin ul
+\- \link{docs/guide.md}{Guide} — what Sup is, defining your own tags, and why the word-free core matters
+\- \link{docs/spec.bs}{Specification} — the normative rules and the conformance suite
+\- \link{docs/rule-system.md}{Rule system} — how the engine and \code|defineRule| work
+\end
 
 \end

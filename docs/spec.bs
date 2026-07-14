@@ -1,0 +1,648 @@
+<pre class='metadata'>
+Title: Sup Language Specification
+Shortname: sup
+Level: 1
+Status: LS
+URL: https://github.com/bikeshaving/sup
+Editor: Brian Kim, bikeshaving, https://github.com/bikeshaving
+Abstract: Sup is an extensible, human-friendly markup language. This document specifies the Sup core — how a document is scanned into tokens, structured into a syntax tree, and interpreted into output — and describes the standard rules that ship with the reference implementation. The core defines no tags; all tag meaning is supplied by rules.
+Markup Shorthands: markdown yes, dfn yes
+</pre>
+
+Introduction {#intro}
+=====================
+
+*This section is non-normative.*
+
+**Sup** (a *Simple markUP* language) is an extensible, human-friendly markup
+language, meant to be about as easy to learn as punctuation. It is also
+**output-agnostic**: a document targets no format of its own, and rules interpret
+it into whatever outputs an implementation defines, such as plain text, HTML, an
+element tree, or JSON metadata.
+
+A Sup document is plain text. Most of what you type is literal text. Two marks do
+the rest. A [=tag=] is a backslash and a word, like `\b` or `\link`. A
+<dfn>group</dfn> is braces around an argument for the tag in front of it, like
+`{bold}`.
+
+<div class="example">
+```
+The next word is in \b{bold}. \link{https://example.com}{This is a link.}
+```
+</div>
+
+A tag at the start of a line can change the whole line, with no braces. And a
+[=rule=] can gather the lines after a tag into a [=block=] that spans many lines.
+That is how `\begin` … `\end` works.
+
+<div class="example">
+```
+\h1 This whole line is a heading.
+This line is an ordinary paragraph.
+
+\begin blockquote
+A quote that runs across
+several lines.
+\end
+```
+</div>
+
+Sup processes a document in three steps, covered in the sections below:
+[[#lexical|scan]] it into a flat stream of [=tokens=], [[#tree|parse]] those
+tokens into a [=syntax tree=], then [[#interpretation|interpret]] them into one or
+more [=outputs=]. Scanning and interpreting are *resumable*, so you can process a
+document a piece at a time (see [[#incremental]]).
+
+This specification is **descriptive**: it describes the reference implementation.
+Its test fixtures are the [[#conformance-suite|conformance suite]]. Where this
+prose and the fixtures disagree, the fixtures win.
+
+Terminology {#terminology}
+==========================
+
+The <dfn>core</dfn> is the fixed part of the language: how text, [=tags=],
+[=groups=], [=escape groups=], and [=lines=] are scanned, structured, and
+interpreted. The [=core=] defines no tags.
+
+A <dfn>rule</dfn> defines what one [=tag=] does. Rules are not part of the
+[=core=]. An implementation is given a set of rules, and may add to or replace
+them. How rules are written is up to the implementation and is out of scope here.
+
+The <dfn>standard rules</dfn>, or the <dfn id="standard-library-dfn">standard
+library</dfn>, are the rules that ship with the reference implementation,
+cataloged in [[#standard-library]]. They give the common tags — `\b`, `\h1`,
+`\link`, `\begin`, and so on. They are not part of the [=core=]: an implementation
+may drop, extend, or replace them.
+
+An <dfn>output</dfn> is one of the values that interpreting a document produces.
+The standard outputs are `text`, `html`, `elements`, `errors`, and `metadata`.
+
+Lexical structure {#lexical}
+============================
+
+The <dfn>scanner</dfn> reads a document and produces a flat stream of
+<dfn id="token-dfn">tokens</dfn>. It works line by line: a [=brace group=] never
+crosses a line. Only [=escape groups=] and [=blocks=] span lines.
+
+Significant characters {#significant-characters}
+------------------------------------------------
+
+Five characters are special to the [=scanner=]. Everything else is ordinary
+<dfn>text</dfn>.
+
+<table class="data">
+<thead><tr><th>Character<th>Role
+<tbody>
+<tr><td>`\`<td>begins a [=tag=]
+<tr><td>`{`<td>opens a [=brace group=] (after a tag only)
+<tr><td>`}`<td>closes a [=brace group=]
+<tr><td>`|`<td>opens or closes an [=escape group=]
+<tr><td>newline<td>ends the current [=line=] (`\n`, `\r`, or `\r\n`)
+</table>
+
+<dfn>Whitespace</dfn> means spaces, tabs, newlines, and the other Unicode
+`White_Space` characters. A [=newline=] is also special: it ends a [=line=] and
+becomes its own token (see [[#newlines]]).
+
+Any run of characters with no significant character becomes one [=text=] token,
+holding those characters as written. The scanner never changes text; each
+[=output=] does its own escaping when it interprets.
+
+Tags {#tags}
+------------
+
+A <dfn>tag</dfn> is a backslash and a <dfn>name</dfn>. A name is the longest run
+of characters that are not [=whitespace=], `\`, `{`, `}`, or `|`.
+
+```
+name ::= ( any character except whitespace, "\", "{", "}", "|" )+
+tag  ::= "\" name
+```
+
+The token's value keeps the backslash (`\link`); the [=name=] drops it (`link`). A
+backslash before a significant character is not a tag — it is an [=escape=] (see
+[[#escapes]]).
+
+Brace groups {#brace-groups}
+----------------------------
+
+A [=tag=] can be followed by any number of [=groups=]. A `{` opens a <dfn>brace
+group</dfn>, and a matching `}` closes it. The scanner emits each brace as a
+<dfn>boundary</dfn> token. A group can hold text and nest more tags and groups.
+
+[=Whitespace=] may sit between a tag and its group, or between groups, so
+`\link {url} {text}` still gives both groups to `\link`. Other text does not: it
+ends the tag's groups and stays as ordinary [=text=]. In `\b some {x}`, `some` is
+text, not part of the tag.
+
+<div class="example">
+```
+\link{https://example.com}{Example}
+\b{bold and \i{italic}}
+```
+</div>
+
+A brace not part of a group stands for itself. A `{` that does not follow a tag,
+or a `}` with no open group, becomes an <dfn>error</dfn> token. Interpretation
+renders it as the literal brace and notes a non-fatal diagnostic in `errors` (see
+[[#errors]]). So `price is {50}` keeps its braces.
+
+A brace group cannot cross a newline. If a `{` is still open at the end of a line,
+the [=scanner=] drops the group: its contents stay as [=text=], and any later `}` is
+an [=error=].
+
+Escape groups {#escape-groups}
+------------------------------
+
+After a [=tag=] (whitespace allowed), a run of one or more `|` opens an
+<dfn>escape group</dfn>. That run is the <dfn>fence</dfn>. Everything after it is
+taken as written — significant characters lose their meaning — until a run of `|`
+*at least as long as* the fence closes the group. The whole closing run is one
+[=boundary=]. A run of `|` *shorter* than the fence is just part of the text.
+
+```
+fence  ::= "|"+
+escape ::= tag fence verbatim-text fence
+```
+
+An [=escape group=] can span lines. A longer fence lets the text contain pipes.
+
+<div class="example">
+```
+\code|abc
+def|
+```
+
+```
+\codeblock{javascript}|||
+const pipe = a || b;
+|||
+```
+
+Here `{javascript}` is an ordinary [=brace group=], and the `|||` … `|||` is the
+[=escape group=] holding the program. The `||` in `a || b` is shorter than the
+`|||` fence, so it stays in the text.
+</div>
+
+Escapes {#escapes}
+------------------
+
+A backslash before a significant character — `\`, `{`, `}`, or `|` — is an
+<dfn>escape</dfn>. The scanner emits that one character as plain [=text=], with no
+diagnostic. You need an escape only in <dfn>construct position</dfn>: where a
+significant character would otherwise start something.
+
+- a `{` after a [=tag=] or group opens a [=brace group=];
+- a `}` while a group is open closes it;
+- a `|` after a tag opens an [=escape group=];
+- a `\` always begins a [=tag=].
+
+So `\foo\{` writes a literal `{` after `\foo`, `\b{a\}b}` a literal `}` inside a
+group, and `\\` a literal backslash. Anywhere else, a significant character
+already stands for itself (see [[#errors]]), so an escape there does nothing.
+
+A backslash before a space or a [=newline=] is reserved instead for whitespace: a
+space that survives trimming, and a hard line break. Those are [=standard rules=]
+features, not literal characters.
+
+The escape is one [=text=] token whose value is the decoded character but whose
+span covers both source characters (`\}` spans two columns, value `}`), so a
+syntax highlighter can mark the whole escape while an output renders the character.
+
+Newlines {#newlines}
+--------------------
+
+A newline (`\n`, `\r`, or `\r\n`) is one <dfn>newline</dfn> token and ends the
+current <dfn>line</dfn>. The scanner drops any open [=brace group=] at a newline,
+so an unclosed group cannot leak into the next line. An open [=escape group=] is
+the exception: it carries over.
+
+Token kinds {#tokens}
+---------------------
+
+The scanner emits these token kinds: [=text=], [=tag=], [=boundary=] (`{`, `}`, or
+a run of `|`), [=newline=], and [=error=]. Every token records its
+<dfn>position</dfn>: a start and end [=point=], where a <dfn>point</dfn> has an
+`offset` (0-based), a `line` (1-based), and a `column` (1-based).
+
+Syntax tree {#tree}
+===================
+
+The parser arranges the [=token=] stream into a <dfn>syntax tree</dfn> that stays
+faithful to the source — it keeps boundaries, errors, and [=positions=], so tools
+like editors can use it. Every node has a `type` and a `position`. Leaf nodes also
+carry a `value`.
+
+Node kinds {#node-kinds}
+------------------------
+
+Leaf nodes match the tokens. [=Text=], [=newline=], and [=error=] nodes carry a
+`value`. A <dfn>boundary node</dfn> is a group delimiter. A <dfn>tag node</dfn>
+carries a `value` (`\link`) and a `name` (`link`).
+
+The parent nodes are:
+
+- a <dfn>root node</dfn>, holding [=line nodes=];
+- a <dfn>line node</dfn>, one per source line, holding text, error, newline, and
+    inline nodes;
+- an <dfn>inline node</dfn>, a [=tag node=] plus the groups applied to it;
+- a <dfn>group node</dfn>, with an `open` [=boundary node=], children, and a
+    `close` [=boundary node=] once it is closed. A group opened with a `|`
+    [=fence=] is marked as an escape group.
+
+```
+root   → line*
+line   → ( text | error | newline | inline )*
+inline → tag, group*
+group  → open boundary, ( text | error | inline )*, close boundary?
+```
+
+<div class="example">
+The document `a \b{b}` followed by a newline parses to a [=root node=] with one
+line. The line holds the text `"a "` and an inline node for `\b`, whose one group
+holds the text `"b"`:
+
+```
+root
+└─ line  "a \b{b}\n"
+   ├─ text     "a "
+   ├─ inline   \b
+   │  └─ group { "b" }
+   └─ newline  "\n"
+```
+</div>
+
+Well-formedness {#well-formedness}
+----------------------------------
+
+The tree tolerates broken input instead of failing. An unclosed [=group node=]
+just has no `close` and ends with its line. A stray brace is an [=error=] node
+that opens and closes nothing. A tag with an empty [=name=] still makes an [=inline
+node=], which matches no rule. This is what lets the same code handle a
+half-written document.
+
+Interpretation {#interpretation}
+================================
+
+Interpreting a document produces [=output=]. One pass produces every output at
+once: a plain-`text` rendering, an `html` rendering, an `elements` tree, a list of
+`errors`, and an optional `metadata` object. Their shapes are in [[#outputs]].
+
+Tags have no fixed meaning {#tag-meaning}
+-----------------------------------------
+
+The [=core=] gives no [=tag=] any meaning. [=Rules=] do that, and the rules that
+ship with the reference implementation are the [=standard library=]. The rest of
+this section covers what plain text and tags do in general; the individual tags
+are listed in [[#standard-library]].
+
+Plain text and paragraphs {#paragraphs}
+---------------------------------------
+
+Plain text passes through as written — HTML-escaped where an output needs it, as
+in `html`. Each non-empty [=line=] becomes a **paragraph**; an empty line produces
+nothing. Leading and trailing whitespace is trimmed everywhere content is
+assembled, so `\b{ bold }` and `\b{bold}` come out the same.
+
+<div class="example">
+```
+First paragraph.
+Second paragraph.
+```
+
+```html
+<p>First paragraph.</p><p>Second paragraph.</p>
+```
+</div>
+
+How tags act {#tag-behavior}
+----------------------------
+
+A [=rule=] gives its tag one of a few kinds of behavior:
+
+: **inline**
+:: changes the [=groups=] on the tag, in place — `\b{x}` makes `x` bold.
+: **line**
+:: changes the whole [=line=] the tag begins — `\h1 Hello` becomes a heading.
+: **collecting**
+:: gathers the lines after the tag into a [=block=] — `\begin blockquote` …
+    `\end` (see [[#blocks]]).
+: **revising**
+:: changes the line before the tag — `\caption` (see [[#blocks]]).
+
+<div class="example">
+```
+this is \b{some} text
+this is some other text
+```
+
+```html
+<p>this is <strong>some</strong> text</p><p>this is some other text</p>
+```
+</div>
+
+Collection and blocks {#blocks}
+===============================
+
+Most markup is local: a bit of text becomes a bit of output. Sup adds one
+non-local feature, <dfn>collection</dfn>, and builds much of the language on it. A
+[=tag=] can reach forward and gather the lines after it into a single
+<dfn>block</dfn>, then render them as a unit. Blockquotes, lists, captions, the
+document body, and metadata are all collection with different rules.
+
+Nothing here is built in. `\begin` and `\end` are [=standard rules=]. What makes a
+span of lines a [=block=] is a rule that collects, not a keyword.
+
+Collecting lines {#collecting}
+------------------------------
+
+A collecting tag gathers the lines after it until some stopping point. The
+standard `\begin` gathers every line up to a matching `\end`.
+
+<div class="example">
+```
+\begin blockquote
+This is a very \b{important} quote.
+\h2 This is a second line.
+\end
+```
+
+```html
+<blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>
+```
+</div>
+
+`\end` is just the marker the collecting tag stops at. It means nothing on its
+own, and a name after it (`\end document`) is allowed and ignored. Gathered lines
+keep their normal behavior: above, the first line is a paragraph and the `\h2`
+line a heading, both inside the blockquote.
+
+Naming the block {#block-name}
+------------------------------
+
+`\begin` uses the rest of its line as the block's **name**, and the name decides
+how the block renders: `\begin blockquote` produces `<blockquote>…</blockquote>`.
+A line tag can be a block by itself: `\blockquote A quote` opens a block, gathers
+nothing more, and renders as a one-line blockquote.
+
+Nesting {#nesting}
+------------------
+
+Blocks nest, and collection works from the inside out. When a new line could
+belong to more than one open block, the innermost block sees it first. A block
+that does not take the line is finished, and the line passes to the block around
+it, and so on outward.
+
+Tags scoped to a block {#scoped-tags}
+-------------------------------------
+
+A [=rule=] can mean something only inside a certain [=block=]. Lists use this:
+inside `\begin steps` or `\begin points`, `\-` marks an item.
+
+<div class="example">
+```
+\begin steps
+  \- Item \b{1}
+  \- Item 2
+\end
+```
+
+```html
+<ol><li><p>Item <strong>1</strong></p></li><li><p>Item 2</p></li></ol>
+```
+</div>
+
+An item can span several lines — it gathers lines until the next `\-` or `\end`. A
+list of plain lines, with no `\-`, makes each line its own tight item.
+
+Revision {#revision}
+--------------------
+
+Collection reaches *forward*; a revising tag reaches *back*, attaching to the line
+or block before it. The standard `\caption` wraps the line before it, plus itself,
+in a `<figure>`.
+
+<div class="example">
+```
+\image{batman.jpg}
+\caption I am the Batman
+```
+
+```html
+<figure><p><img src="batman.jpg"></p><figcaption>I am the Batman</figcaption></figure>
+```
+</div>
+
+Since it revises whatever comes before, `\caption` works after a paragraph, a
+heading, a code block, or a whole blockquote. With nothing before it, it is just a
+paragraph.
+
+Consequences {#collection-consequences}
+---------------------------------------
+
+[=Collection=] and revision are why a few [=rules=] can express blockquotes,
+nested lists, figures, document bodies, and front matter, none of it built into
+the language. The cost: a [=line=] cannot be read on its own. A block above may
+still claim it, and a tag on the next line may revise it. So after an edit, an
+implementation must restart from the top of the changed line (see
+[[#incremental]]).
+
+Standard library {#standard-library}
+====================================
+
+*This section is non-normative.* It lists the tags the [=standard rules=] provide.
+They are not part of the [=core=]; an implementation may drop, extend, or replace
+them. Outputs shown are `html`.
+
+A tag's role depends on where it sits: the same name can be an inline tag, a line
+tag, or a [=block=] name after `\begin`. A line that starts with a block tag
+becomes a one-line block.
+
+Inline tags {#inline-tags}
+--------------------------
+
+<table class="data">
+<thead><tr><th>Input<th>Output
+<tbody>
+<tr><td>`\b{bold}`<td>`<strong>bold</strong>`
+<tr><td>`\i{italic}`<td>`<em>italic</em>`
+<tr><td>`\strike{x}`<td>`<strike>x</strike>`
+<tr><td>`\link{u}{t}`<td>`<a href="u">t</a>` (one group: the URL is its own text)
+<tr><td>`\image{u}{d}`<td>`<img src="u" alt="d">` (description optional)
+<tr><td>`\hr`<td>`<hr>` (no group)
+<tr><td>`\code|x|`<td>`<code>x</code>` (verbatim; `\code{x}` also works)
+<tr><td>`\codeblock{lang}\|…\|`<td>`<pre><code class="language-lang">…</code></pre>`
+</table>
+
+Line tags {#line-tags}
+----------------------
+
+`\h1` through `\h6` turn a line into a heading. `\caption` revises the line or
+block before it into a `<figure>` (see [[#revision]]).
+
+Blocks {#library-blocks}
+------------------------
+
+`\begin blockquote` renders `<blockquote>`; `\blockquote …` is its one-line form.
+`\begin steps` renders an ordered list and `\begin points` an unordered one, with
+items marked by `\-` or written as plain tight lines. `\begin document` marks off
+the rendered body (see [[#metadata]]).
+
+Outputs {#outputs}
+==================
+
+Interpreting a document yields one value per [=output=]. [=Rules=] produce the
+`text`, `html`, `elements`, and `metadata` values, so their exact shape depends on
+the rules present; the shapes below are the [=standard library=]'s. The `errors`
+output is part of the [=core=], and its shape is normative.
+
+text {#output-text}
+-------------------
+
+A plain-text rendering with the markup removed. Inline tags contribute their text,
+and each line ends with a newline.
+
+html {#output-html}
+-------------------
+
+*Informative.* An HTML string. Text is entity-encoded (`&`, `<`, `>`, `"`, `'`),
+each ordinary line becomes a `<p>`, and tags render as in [[#standard-library]].
+The output is one string, with no whitespace between elements.
+
+elements {#output-elements}
+---------------------------
+
+*Informative.* A JSON element tree: an array whose items are either strings
+(literal text) or objects `{ type, props?, children? }`.
+
+```
+element ::= string | { type, props?, children? }
+```
+
+A line with no other markup is wrapped in a node of type `__line__`; list items
+use `__item__` and captions `__caption__`. These underscore types are internal
+placeholders that a renderer treats as paragraphs, list items, and captions. Named
+tags use plain types (`h1`, `link`, `strong`, …) and carry arguments in `props`.
+
+<div class="example">
+```
+\h1 Hello
+World
+```
+
+```json
+[
+  { "type": "h1", "children": ["Hello"] },
+  { "type": "__line__", "children": ["World"] }
+]
+```
+</div>
+
+errors {#output-errors}
+-----------------------
+
+An array of diagnostics. Each has a `message` and a source [=position=]:
+
+```
+error ::= { message, position: { start: Point, end: Point } }
+```
+
+The `errors` output is separate from the rest: a document with errors still
+produces its other outputs, rendering the input the errors are about — a stray
+significant character renders as itself. See [[#errors]].
+
+Metadata {#metadata}
+====================
+
+*This section is non-normative.* `metadata` is an optional [=output=] built from
+the tags a document places *before* `\begin document`. Since `\begin document`
+ends the body, those leading tags do not show up in the body; they go into
+`metadata` instead.
+
+Each metadata field is a tag with a data type: a **scalar** (one trimmed string),
+an **object** (a `\begin` block whose child fields become its keys), or an
+**array** (a `\begin` block whose lines, or repeated child fields, become its
+items).
+
+<div class="example">
+```
+\title Sup with Metadata
+\begin author
+  \name Brian Kim
+  \email brian@example.com
+\end
+\begin tags
+  metadata
+  frontmatter
+\end
+\begin document
+The body of the document.
+\end document
+```
+
+```json
+{
+  "title": "Sup with Metadata",
+  "author": { "name": "Brian Kim", "email": "brian@example.com" },
+  "tags": ["metadata", "frontmatter"]
+}
+```
+</div>
+
+For an array of objects, repeat the child fields; each time a key you have already
+seen comes round again, a new item starts.
+
+Errors {#errors}
+================
+
+Interpretation never aborts on broken input. Errors are **non-fatal diagnostics**:
+each one is recorded in the `errors` output with a source [=position=], and the
+input it is about is still rendered — a significant character outside
+[=construct position=] renders as itself. The core conditions are:
+
+<table class="data">
+<thead><tr><th>Condition<th>Example<th>Diagnostic<th>Rendered as
+<tbody>
+<tr><td>brace outside a tag<td>`Hello {world}`<td>`Unexpected "{"`<td>literal `{` `}`
+<tr><td>unmatched closing brace<td>`a } b`<td>`Unexpected "}"`<td>literal `}`
+<tr><td>unknown tag<td>`\nope{x}`<td>`Unknown tag "nope"`<td>the tag's group contents
+<tr><td>misplaced line tag<td>a `\h1` not at the line start<td>`"h1" cannot appear here`<td>as an inline tag
+</table>
+
+An unclosed [=brace group=] is not an error: the group is dropped at the end of
+its line (see [[#brace-groups]]). A document can have errors and still produce
+complete `text`, `html`, and `elements`.
+
+Incremental processing {#incremental}
+=====================================
+
+[[#lexical|Scanning]] and [[#interpretation|interpreting]] must be *resumable*.
+Each carries a small state value that you can capture at a line boundary and
+resume from. Put formally: for any split of the input, processing the two parts
+and joining the results must equal processing the whole. The only state that
+crosses a line is the open [=escape group=] [=fence=] — [=brace group=] nesting
+never does. That keeps the state small and makes line-by-line incremental
+processing practical.
+
+Two properties make this usable from an editor. The state is a plain data value:
+it must survive being serialized (for example to JSON) and resumed. And resuming
+is <dfn>non-destructive</dfn> — it must not mutate the snapshot it is given, so a
+host can keep an array of line-end states and, when a line is edited, re-run from
+the state before it and reuse the same snapshots again on the next edit. This is
+the CodeMirror-style model: hold per-line states, recompute from the edit forward
+until the state reconverges.
+
+Conformance suite {#conformance-suite}
+======================================
+
+The fixtures under `test/fixtures/` are the conformance suite. Each fixture
+directory holds an `input.sup` and the expected output of each stage:
+`tokens.json` (the scanner), `cst.json` (the parser), and `text.txt`,
+`html.html`, `elements.json`, `errors.json`, and `metadata.json` (the
+interpreter).
+
+An implementation conforms to the [=core=] if, for every fixture, it reproduces
+`tokens.json`, `cst.json`, `text.txt`, and `errors.json`, and if its scanning and
+interpreting satisfy the resumability property above and are
+[=non-destructive=]. Reproducing `html.html`,
+`elements.json`, and `metadata.json` also needs the [=standard library=].

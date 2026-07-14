@@ -1,0 +1,53 @@
+[
+  {
+    "type": "section",
+    "children": [
+      {
+        "type": "h1",
+        "children": [
+          "Introduction"
+        ]
+      },
+      {
+        "type": "__line__",
+        "children": [
+          "This is the first paragraph."
+        ]
+      },
+      {
+        "type": "section",
+        "children": [
+          {
+            "type": "h2",
+            "children": [
+              "Background"
+            ]
+          },
+          {
+            "type": "__line__",
+            "children": [
+              "Some background information."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "section",
+    "children": [
+      {
+        "type": "h1",
+        "children": [
+          "Conclusion"
+        ]
+      },
+      {
+        "type": "__line__",
+        "children": [
+          "The end."
+        ]
+      }
+    ]
+  }
+]
