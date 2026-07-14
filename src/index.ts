@@ -133,6 +133,12 @@ class Scanner {
     return { offset: this.offset, line: this.line, column: this.column };
   }
 
+  // The characters consumed but not yet emitted as a token. A caller needs this
+  // to decide what the pending run *is* before committing it to a token type.
+  pending(): string {
+    return this.input.slice(this.markIndex, this.index);
+  }
+
   peek(): string | undefined {
     return this.input[this.index];
   }
@@ -194,7 +200,7 @@ class Scanner {
       if (
         ch === test[0] &&
         (test.length <= 1 ||
-          test === this.input.substr(this.index, test.length))
+          test === this.input.slice(this.index, this.index + test.length))
       ) {
         break;
       }
@@ -483,6 +489,23 @@ export class Lexer implements Iterable<LiteralNode> {
   protected *readGroupOpen() {
     const mode = this.state.stack[this.state.stack.length - 1];
     if (mode === "tag") {
+      // Only whitespace may sit between a tag and its group, so that
+      // `\link {url} {text}` still gives both groups to the tag. Anything else
+      // ends the tag's groups and is ordinary text — it must be flushed here.
+      // Emitting the boundary without flushing would slice from the end of the
+      // tag, swallowing the run into the brace token and losing it from every
+      // output: that is how `\b some {x}` used to silently drop "some".
+      if (/\S/.test(this.scanner.pending())) {
+        const text = this.flushText();
+        if (text) {
+          yield text;
+        }
+        // The tag's groups have ended, so this brace opens nothing.
+        this.state.stack.pop();
+        this.scanner.next();
+        yield this.scanner.token("error") as ErrorNode;
+        return;
+      }
       this.state.stack.push("group");
       this.scanner.next();
       yield this.scanner.token("boundary") as BoundaryNode;

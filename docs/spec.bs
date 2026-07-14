@@ -135,10 +135,6 @@ group</dfn>, and a matching `}` closes it. The scanner emits each brace as a
 ends the tag's groups and stays as ordinary [=text=]. In `\b some {x}`, `some` is
 text, not part of the tag.
 
-Issue: The current implementation absorbs *any* characters between a tag and a
-group — not just whitespace — and drops them, so `\b some {x}` loses `some`.
-Limiting this to whitespace is part of the rule-system redesign.
-
 <div class="example">
 ```
 \link{https://example.com}{Example}

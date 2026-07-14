@@ -5,6 +5,15 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ## Unreleased
 
+### Fixed
+
+- **Sup no longer silently drops text.** Characters between a tag and its group
+  were absorbed into the brace token and lost from every output, so
+  `\b some {x}` rendered as `x` — the word `some` vanished with no diagnostic.
+  Only whitespace may now sit between a tag and its group (`\link {url} {text}`
+  still works); anything else ends the tag's groups and stays as ordinary text,
+  and the orphaned braces report non-fatal diagnostics.
+
 ### Added
 
 - Lexical escapes: a backslash before a significant character (`\`, `{`, `}`,
