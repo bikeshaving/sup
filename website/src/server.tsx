@@ -44,61 +44,76 @@ const CSS = `
   html, body { margin: 0; height: 100%; }
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    color: #1a1a1a;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
+    color: #18181b; background: #fff;
+    display: flex; flex-direction: column; height: 100vh;
   }
   a { color: #2563eb; }
-  .site-header {
-    display: flex;
-    align-items: baseline;
-    gap: 1.25rem;
-    padding: 0.75rem 1.25rem;
-    border-bottom: 1px solid #e5e7eb;
-    flex: none;
-  }
-  .site-header .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
-  .site-header .brand span { color: #2563eb; }
-  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.9rem; }
-  .site-header nav a { text-decoration: none; color: #4b5563; }
-  .site-header nav a:hover { color: #111; }
 
+  .site-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    padding: 0.7rem 1.25rem; border-bottom: 1px solid #e4e4e7; flex: none;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .brand span { color: #2563eb; }
+  .tagline { color: #71717a; font-size: 0.85rem; }
+  .tagline b { color: #18181b; font-weight: 600; }
+  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
+  .site-header nav a { text-decoration: none; color: #52525b; }
+  .site-header nav a:hover { color: #18181b; }
+
+  /* one source | one parse | many outputs — all visible at once */
   .pg { display: flex; flex: 1; min-height: 0; }
-  .pg-pane { display: flex; flex-direction: column; min-width: 0; flex: 1 1 50%; }
-  .pg-editor-pane { border-right: 1px solid #e5e7eb; }
-  .pg-label {
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
-    color: #9ca3af; padding: 0.5rem 0.9rem; border-bottom: 1px solid #f3f4f6; flex: none;
+  .pg-source { display: flex; flex-direction: column; flex: 1 1 38%; min-width: 0; border-right: 1px solid #e4e4e7; }
+  .pg-outputs { display: flex; flex-direction: column; flex: 1 1 62%; min-width: 0; }
+
+  .pg-arrow {
+    flex: none; width: 78px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.5rem;
+    background: #fafafa; border-right: 1px solid #e4e4e7;
   }
+  .pg-arrow-line { flex: 1; width: 1px; background: #e4e4e7; }
+  .pg-arrow-label {
+    text-align: center; font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #a1a1aa; line-height: 1.5;
+  }
+  .pg-arrow-time { color: #2563eb; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  .pg-panel { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid #e4e4e7; }
+  .pg-panel:last-child { border-bottom: 0; }
+  .pg-panel-head {
+    display: flex; align-items: baseline; gap: 0.5rem; flex: none;
+    padding: 0.4rem 0.9rem; background: #fafafa; border-bottom: 1px solid #f4f4f5;
+  }
+  .pg-panel-name {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #3f3f46;
+  }
+  .pg-panel-note { font-size: 0.72rem; color: #a1a1aa; }
+  .pg-panel-body { flex: 1; overflow: auto; padding: 0.75rem 0.95rem; min-height: 0; }
+
   .pg-editor {
-    flex: 1; width: 100%; border: 0; resize: none; padding: 1rem 1.1rem;
-    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
-    font-size: 13.5px; line-height: 1.6; color: #111; tab-size: 2; outline: none;
+    flex: 1; width: 100%; border: 0; resize: none; padding: 0.9rem 1rem;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px; line-height: 1.65; color: #18181b; tab-size: 2; outline: none;
   }
-  .pg-tabs { display: flex; gap: 0.25rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid #f3f4f6; flex: none; }
-  .pg-tab {
-    border: 0; background: none; padding: 0.35rem 0.7rem; border-radius: 6px;
-    font-size: 0.85rem; color: #6b7280; cursor: pointer;
-  }
-  .pg-tab:hover { background: #f3f4f6; color: #111; }
-  .pg-tab.is-active { background: #eef2ff; color: #2563eb; font-weight: 600; }
-  .pg-tab.has-errors { color: #dc2626; }
-  .pg-output { flex: 1; overflow: auto; padding: 1rem 1.2rem; min-height: 0; }
-  .pg-render :first-child { margin-top: 0; }
-  .pg-render h1 { font-size: 1.6rem; }
-  .pg-render section { border-left: 2px solid #eef2ff; padding-left: 1rem; margin: 1rem 0; }
   .pg-code {
     margin: 0; white-space: pre-wrap; word-break: break-word;
-    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px;
-    line-height: 1.5; color: #374151;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #3f3f46;
   }
-  .pg-error-list { margin: 0; padding-left: 1.1rem; color: #b91c1c; font-size: 0.9rem; }
-  .pg-empty { color: #9ca3af; font-size: 0.9rem; }
+  .pg-render :first-child { margin-top: 0; }
+  .pg-render :last-child { margin-bottom: 0; }
+  .pg-render h1 { font-size: 1.35rem; margin: 0 0 0.5rem; }
+  .pg-render p { margin: 0.5rem 0; line-height: 1.6; }
+  .pg-render section { margin: 0; }
+  .pg-render .stars { color: #f59e0b; letter-spacing: 1px; }
+  .pg-error-list { margin: 0; padding-left: 1.1rem; color: #b91c1c; font-size: 0.82rem; }
+  .pg-empty { color: #a1a1aa; font-size: 0.82rem; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 860px) {
     .pg { flex-direction: column; }
-    .pg-editor-pane { border-right: 0; border-bottom: 1px solid #e5e7eb; }
+    .pg-arrow { width: auto; height: 40px; flex-direction: row; border-right: 0; border-bottom: 1px solid #e4e4e7; }
+    .pg-arrow-line { height: 1px; width: auto; flex: 1; }
   }
 `;
 
@@ -115,6 +130,10 @@ function Page() {
         <header class="site-header">
           <div class="brand">
             <span>\\</span>sup
+          </div>
+          <div class="tagline">
+            One document, parsed <b>once</b> — everything on the right comes out
+            of the <b>same parse</b>, at the same time.
           </div>
           <nav>
             <a href="/play/">Playground</a>

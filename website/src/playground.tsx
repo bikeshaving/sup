@@ -1,108 +1,191 @@
 import type {Context} from "@b9g/crank";
-import {Interpreter} from "@b9g/sup";
+import {Interpreter, defineRule} from "@b9g/sup";
 import {standard} from "@b9g/sup/standard";
 
-const interpreter = new Interpreter(standard);
+// A tag defined in a handful of lines: it renders as stars AND emits structured
+// data. Same tag, same parse, two outputs — the whole idea, in miniature.
+// Slots must tolerate a missing group: while you are typing "\rating" the group
+// does not exist yet, and a rule that assumes g[0] would take the page down.
+const rating = defineRule({
+  name: "rating",
+  outputs: {
+    html: {
+      inline: (g: any) =>
+        g.length === 0
+          ? ""
+          : `<span class="stars">${"★".repeat(Number(g[0].text) || 0)}</span>`,
+    },
+    elements: {
+      inline: (g: any) =>
+        g.length === 0
+          ? []
+          : [{type: "rating", props: {value: Number(g[0].text) || 0}}],
+    },
+  },
+});
 
-export const DEFAULT_DOC = `\\section Welcome to Sup
+// Metadata tags: declared before \begin document, they never render — they
+// become the document's structured record.
+const demoRules = {
+  rules: [
+    {name: "title"},
+    {name: "tags", dataType: "array"},
+    {
+      name: "author",
+      dataType: "object",
+      childRules: [{name: "name"}, {name: "email"}],
+    },
+    rating,
+  ],
+};
 
-Type on the left. Every keystroke parses the source \\b{once} and projects it into every panel on the right \\i{at the same time} — that is the whole idea.
+const interpreter = new Interpreter([...standard, demoRules as any]);
 
-Each tag is a rule you can define, and a rule can contribute to \\i{any} output. Edit anything, or make a mistake to watch the \\b{Errors} panel light up.
+export const DEFAULT_DOC = `\\title Why Sup is interesting
+\\begin author
+\\name Ada Lovelace
+\\email ada@example.com
+\\end
+\\begin tags
+markup
+documents
+structured-data
+\\end
+\\begin document
+\\section One source, every representation
+
+This document is parsed \\b{once}. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that \\i{same} parse, together. Type, and watch them all move at once.
+
+The tags at the top never render. They become the document's \\b{metadata}.
+
+I rate it \\rating{5}. And \\code|\\rating| is a tag defined in six lines of JavaScript: it renders as stars \\i{and} emits structured data. \\b{One tag, both outputs.}
 
 \\begin ul
-\\- one source
-\\- many representations
-\\- html, elements, text, and diagnostics at once
+\\- edit anything, every panel updates together
+\\- type a stray brace to see diagnostics appear
 \\end
-
-Read more in the \\link{/spec/}{specification}.`;
+\\end`;
 
 export interface Outputs {
   html: string;
-  text: string;
   elements: unknown;
+  metadata: unknown;
   errors: Array<{message: string}>;
 }
 
 export function project(source: string): Outputs {
-  const result = interpreter.interpret(source) as Outputs;
-  return {
-    html: result.html,
-    text: result.text,
-    elements: result.elements,
-    errors: result.errors,
-  };
+  // The editor reinterprets on every keystroke, over half-typed documents. A
+  // throwing rule must surface as a diagnostic, never as a blank page.
+  try {
+    const result = interpreter.interpret(source) as Outputs;
+    return {
+      html: result.html,
+      elements: result.elements,
+      metadata: result.metadata,
+      errors: result.errors,
+    };
+  } catch (error: any) {
+    return {
+      html: "",
+      elements: [],
+      metadata: {},
+      errors: [{message: error?.message ?? String(error)}],
+    };
+  }
 }
 
-const TABS = ["HTML", "Elements", "Text", "Errors"] as const;
-type Tab = (typeof TABS)[number];
+function Panel({
+  name,
+  note,
+  grow,
+  children,
+}: {
+  name: string;
+  note: string;
+  grow?: number;
+  children: unknown;
+}) {
+  return (
+    <section class="pg-panel" style={`flex: ${grow ?? 1} 1 0;`}>
+      <header class="pg-panel-head">
+        <span class="pg-panel-name">{name}</span>
+        <span class="pg-panel-note">{note}</span>
+      </header>
+      <div class="pg-panel-body">{children}</div>
+    </section>
+  );
+}
 
 export function* Playground(
   this: Context,
   {initial = DEFAULT_DOC}: {initial?: string},
 ) {
   let source = initial;
-  let tab: Tab = "HTML";
 
   const oninput = (ev: any) => {
     source = ev.target.value;
     this.refresh();
   };
-  const select = (next: Tab) => () => {
-    tab = next;
-    this.refresh();
-  };
 
   for ({} of this) {
+    const started = Date.now();
     const out = project(source);
+    const elapsed = Date.now() - started;
     const errorCount = out.errors.length;
+
     yield (
       <div class="pg">
-        <section class="pg-pane pg-editor-pane">
-          <div class="pg-label">source</div>
+        <section class="pg-source">
+          <header class="pg-panel-head">
+            <span class="pg-panel-name">source</span>
+            <span class="pg-panel-note">one document</span>
+          </header>
           <textarea
             class="pg-editor"
             spellcheck="false"
             autocapitalize="off"
             autocomplete="off"
-            autocorrect="off"
             oninput={oninput}
             value={source}
           />
         </section>
-        <section class="pg-pane pg-output-pane">
-          <div class="pg-tabs" role="tablist">
-            {TABS.map((name) => (
-              <button
-                class={`pg-tab${name === tab ? " is-active" : ""}${
-                  name === "Errors" && errorCount ? " has-errors" : ""
-                }`}
-                onclick={select(name)}
-              >
-                {name}
-                {name === "Errors" && errorCount ? ` (${errorCount})` : ""}
-              </button>
-            ))}
+
+        <div class="pg-arrow">
+          <div class="pg-arrow-line" />
+          <div class="pg-arrow-label">
+            one parse
+            <br />
+            <span class="pg-arrow-time">{elapsed}ms</span>
           </div>
-          <div class="pg-output">
-            {tab === "HTML" ? (
-              <div class="pg-render" innerHTML={out.html} />
-            ) : tab === "Elements" ? (
-              <pre class="pg-code">{JSON.stringify(out.elements, null, 2)}</pre>
-            ) : tab === "Text" ? (
-              <pre class="pg-code">{out.text}</pre>
-            ) : errorCount ? (
+          <div class="pg-arrow-line" />
+        </div>
+
+        <div class="pg-outputs">
+          <Panel name="html" note="rendered" grow={2}>
+            <div class="pg-render" innerHTML={out.html} />
+          </Panel>
+          <Panel name="elements" note="structured tree" grow={2}>
+            <pre class="pg-code">{JSON.stringify(out.elements, null, 1)}</pre>
+          </Panel>
+          <Panel name="metadata" note="extracted record" grow={1}>
+            <pre class="pg-code">{JSON.stringify(out.metadata, null, 1)}</pre>
+          </Panel>
+          <Panel
+            name={errorCount ? `errors (${errorCount})` : "errors"}
+            note="diagnostics"
+            grow={1}
+          >
+            {errorCount ? (
               <ul class="pg-error-list">
                 {out.errors.map((error) => (
                   <li>{error.message}</li>
                 ))}
               </ul>
             ) : (
-              <div class="pg-empty">No errors — the document is well-formed.</div>
+              <div class="pg-empty">none — the document is well-formed</div>
             )}
-          </div>
-        </section>
+          </Panel>
+        </div>
       </div>
     );
   }
