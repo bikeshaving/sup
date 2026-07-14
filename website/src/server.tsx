@@ -64,11 +64,30 @@ const CSS = `
   .pg-panel-note { font-size: 0.72rem; color: #a1a1aa; }
   .pg-panel-body { flex: 1; overflow: auto; padding: 0.75rem 0.95rem; min-height: 0; }
 
-  .pg-editor {
-    flex: 1; width: 100%; border: 0; resize: none; padding: 0.9rem 1rem;
+  /* A transparent textarea over a highlight layer. Both must share EXACTLY the
+     same typography and box, or the caret drifts from the painted text. */
+  .pg-editor-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .pg-highlight, .pg-editor {
+    position: absolute; inset: 0; margin: 0; border: 0;
+    padding: 0.9rem 1rem;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 13px; line-height: 1.65; color: #18181b; tab-size: 2; outline: none;
+    font-size: 13px; line-height: 1.65; letter-spacing: 0; tab-size: 2;
+    white-space: pre-wrap; overflow-wrap: break-word;
   }
+  .pg-highlight {
+    pointer-events: none; z-index: 0; overflow: hidden;
+    color: #18181b; background: transparent;
+  }
+  .pg-editor {
+    z-index: 1; resize: none; outline: none; overflow: auto;
+    background: transparent; color: transparent; caret-color: #2563eb;
+  }
+  .pg-editor::selection { background: rgba(37, 99, 235, 0.18); }
+
+  /* token colours, straight from the real lexer */
+  .pg-highlight .t-tag { color: #7c3aed; font-weight: 600; }
+  .pg-highlight .t-punct { color: #a1a1aa; }
+  .pg-highlight .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
   .pg-code {
     margin: 0; white-space: pre-wrap; word-break: break-word;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -141,8 +160,7 @@ router.route("/play/").get(() => {
   });
 });
 
-// Build and serve the Bikeshed specification on each request, mirroring
-// crank.js.org/spec. The source is docs/spec.bs at the repo root.
+// Serve the specification, built from docs/spec.bs at build time.
 router.route("/spec/").get(async () => {
   // Read the spec that was bundled into public/ at build time. No binary, no
   // subprocess, no filesystem walk — this works wherever the site is deployed.

@@ -1,6 +1,38 @@
 import type {Context} from "@b9g/crank";
-import {Interpreter, defineRule} from "@b9g/sup";
+import {Interpreter, Lexer, defineRule} from "@b9g/sup";
 import {standard} from "@b9g/sup/standard";
+
+const ESCAPES: Record<string, string> = {"&": "&amp;", "<": "&lt;", ">": "&gt;"};
+const escapeHtml = (s: string) => s.replace(/[&<>]/g, (c) => ESCAPES[c]);
+
+// Highlight with the REAL tokenizer, so the highlighter can never drift from
+// the parser. Tokens are sliced out of the source by offset rather than by
+// value: an escape like "\{" is one token whose value is "{" but whose span is
+// two characters, and only the span reproduces the source exactly — which is
+// what keeps this overlay aligned with the textarea underneath it.
+export function highlight(source: string): string {
+  let out = "";
+  try {
+    for (const token of new Lexer(source) as any) {
+      const raw = escapeHtml(
+        source.slice(token.position.start.offset, token.position.end.offset),
+      );
+      const kind =
+        token.type === "tag"
+          ? "t-tag"
+          : token.type === "boundary"
+            ? "t-punct"
+            : token.type === "error"
+              ? "t-error"
+              : null;
+      out += kind ? `<span class="${kind}">${raw}</span>` : raw;
+    }
+  } catch {
+    return escapeHtml(source);
+  }
+  // A trailing newline keeps the last line height in sync with the textarea.
+  return out + "\n";
+}
 
 // A tag defined in a handful of lines: it renders as stars AND emits structured
 // data. Same tag, same parse, two outputs — the whole idea, in miniature.
@@ -127,6 +159,15 @@ export function* Playground(
     this.refresh();
   };
 
+  // Keep the highlight layer glued to the textarea as it scrolls.
+  const onscroll = (ev: any) => {
+    const pre = ev.target.previousElementSibling as HTMLElement | null;
+    if (pre) {
+      pre.scrollTop = ev.target.scrollTop;
+      pre.scrollLeft = ev.target.scrollLeft;
+    }
+  };
+
   for ({} of this) {
     const started = Date.now();
     const out = project(source);
@@ -138,16 +179,20 @@ export function* Playground(
         <section class="pg-source">
           <header class="pg-panel-head">
             <span class="pg-panel-name">source</span>
-            <span class="pg-panel-note">one document</span>
+            <span class="pg-panel-note">highlighted by the real tokenizer</span>
           </header>
-          <textarea
-            class="pg-editor"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            oninput={oninput}
-            value={source}
-          />
+          <div class="pg-editor-wrap">
+            <pre class="pg-highlight" innerHTML={highlight(source)} />
+            <textarea
+              class="pg-editor"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              oninput={oninput}
+              onscroll={onscroll}
+              value={source}
+            />
+          </div>
         </section>
 
         <div class="pg-arrow">
