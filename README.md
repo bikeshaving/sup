@@ -43,4 +43,4 @@ The body of the document goes here.
   "title": "Why Sup is interesting",
   "author": {"name": "Brian Kim", "email": "brian@example.com"},
   "tags": ["markup", "documents"]
-}</code></pre><p>The prose and the record come out of the same parse. There is no front matter to keep in sync.</p><h2>Install</h2><pre><code class="language-shell">npm install @b9g/sup</code></pre>
+}</code></pre><p>The prose and the record come out of the same parse. There is no front matter to keep in sync.</p><h2>Install</h2><pre><code class="language-shell">npm install @b9g/sup</code></pre><h2>Documentation</h2><ul><li><p><a href="docs/guide.md">Guide</a> — what Sup is, defining your own tags, and why the word-free core matters</p></li><li><p><a href="docs/spec.bs">Specification</a> — the normative rules and the conformance suite</p></li><li><p><a href="docs/rule-system.md">Rule system</a> — how the engine and <code>defineRule</code> work</p></li></ul>

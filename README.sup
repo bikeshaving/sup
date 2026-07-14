@@ -121,4 +121,12 @@ The prose and the record come out of the same parse. There is no front matter to
 npm install @b9g/sup
 |||
 
+\h2 Documentation
+
+\begin ul
+\- \link{docs/guide.md}{Guide} — what Sup is, defining your own tags, and why the word-free core matters
+\- \link{docs/spec.bs}{Specification} — the normative rules and the conformance suite
+\- \link{docs/rule-system.md}{Rule system} — how the engine and \code|defineRule| work
+\end
+
 \end
