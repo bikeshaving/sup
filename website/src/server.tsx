@@ -1,7 +1,7 @@
 import {Router} from "@b9g/router";
 import {assets} from "@b9g/assets/middleware";
 import {renderer as htmlRenderer} from "@b9g/crank/html";
-import {Playground, DEFAULT_DOC} from "./playground.tsx";
+import {StaticPlayground, DEFAULT_DOC} from "./playground.tsx";
 // Shovel rewrites this asset import to the hashed URL string of the bundled
 // client entry; TypeScript can't model the `with {assetBase}` attribute.
 // @ts-expect-error - asset import resolves to a string at build time
@@ -34,6 +34,11 @@ const CSS = `
   .site-header nav a { text-decoration: none; color: #52525b; }
   .site-header nav a:hover { color: #18181b; }
 
+  /* The mount point sits between the flex-column body and .pg, so it has to
+     carry the flex chain through — otherwise .pg's flex:1 has no height to
+     fill and every panel collapses on top of the next. */
+  #playground { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
   /* one source | one parse | many outputs — all visible at once */
   .pg { display: flex; flex: 1; min-height: 0; }
   .pg-source { display: flex; flex-direction: column; flex: 1 1 38%; min-width: 0; border-right: 1px solid #e4e4e7; }
@@ -64,30 +69,25 @@ const CSS = `
   .pg-panel-note { font-size: 0.72rem; color: #a1a1aa; }
   .pg-panel-body { flex: 1; overflow: auto; padding: 0.75rem 0.95rem; min-height: 0; }
 
-  /* A transparent textarea over a highlight layer. Both must share EXACTLY the
-     same typography and box, or the caret drifts from the painted text. */
-  .pg-editor-wrap { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .pg-highlight, .pg-editor {
-    position: absolute; inset: 0; margin: 0; border: 0;
+  /* The editor is a real contenteditable <pre> whose text IS the highlighted
+     markup — no invisible textarea, nothing to keep aligned. On the client
+     revise wraps it in <content-area>, which must carry the flex chain. */
+  .pg-source content-area { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .pg-editor {
+    flex: 1; min-height: 0; overflow: auto; margin: 0;
     padding: 0.9rem 1rem;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
-    font-size: 13px; line-height: 1.65; letter-spacing: 0; tab-size: 2;
+    font-size: 13px; line-height: 1.65; tab-size: 2;
     white-space: pre-wrap; overflow-wrap: break-word;
+    outline: none; color: #18181b; caret-color: #2563eb;
   }
-  .pg-highlight {
-    pointer-events: none; z-index: 0; overflow: hidden;
-    color: #18181b; background: transparent;
-  }
-  .pg-editor {
-    z-index: 1; resize: none; outline: none; overflow: auto;
-    background: transparent; color: transparent; caret-color: #2563eb;
-  }
-  .pg-editor::selection { background: rgba(37, 99, 235, 0.18); }
+  .pg-editor:focus { outline: none; }
+  .pg-editor::selection, .pg-editor *::selection { background: rgba(37, 99, 235, 0.18); }
 
   /* token colours, straight from the real lexer */
-  .pg-highlight .t-tag { color: #7c3aed; font-weight: 600; }
-  .pg-highlight .t-punct { color: #a1a1aa; }
-  .pg-highlight .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
+  .pg-editor .t-tag { color: #7c3aed; font-weight: 600; }
+  .pg-editor .t-punct { color: #a1a1aa; }
+  .pg-editor .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
   .pg-code {
     margin: 0; white-space: pre-wrap; word-break: break-word;
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -137,7 +137,7 @@ function Page() {
           </nav>
         </header>
         <div id="playground" data-initial={DEFAULT_DOC}>
-          <Playground initial={DEFAULT_DOC} />
+          <StaticPlayground initial={DEFAULT_DOC} />
         </div>
         <script type="module" src={clientURL} />
       </body>

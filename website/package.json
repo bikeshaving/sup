@@ -13,12 +13,15 @@
   "dependencies": {
     "@b9g/assets": "^0.2.0",
     "@b9g/crank": "^0.7.2",
+    "@b9g/crankeditable": "^0.1.0",
+    "@b9g/revise": "^0.1.6",
     "@b9g/router": "^0.2.0",
     "@b9g/shovel": "^0.2.0",
     "@b9g/sup": "file:../dist"
   },
   "devDependencies": {
     "@types/node": "^18.0.0",
+    "jsdom": "^29.1.1",
     "shx": "^0.4.0",
     "typescript": "^5.0.0"
   }
