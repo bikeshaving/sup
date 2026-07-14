@@ -1,41 +1,68 @@
 {
   "name": "@b9g/sup",
-  "private": true,
   "version": "0.1.0-alpha.17",
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
-  "license": "UNLICENSED",
+  "description": "An extensible markup language that projects one source into HTML, structured elements, metadata, and diagnostics from a single parse.",
+  "license": "MIT",
+  "author": "Brian Kim",
+  "homepage": "https://github.com/bikeshaving/sup#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bikeshaving/sup.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bikeshaving/sup/issues"
+  },
+  "keywords": [
+    "markup",
+    "markdown",
+    "parser",
+    "html",
+    "document",
+    "extensible",
+    "incremental",
+    "sup"
+  ],
+  "type": "module",
   "engines": {
     "node": ">=18"
   },
+  "bin": {
+    "sup": "./dist/bin/markup.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/src/index.cjs",
+  "module": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
   "scripts": {
-    "clean": "shx rm -rf ./lib",
-    "prebuild": "npm run clean",
-    "build": "tsc",
-    "prebench": "npm run build",
-    "bench": "NODE_ENV=production node ./bench",
-    "readme": "node bin/markup.js README.sup > README.md",
+    "clean": "shx rm -rf ./dist ./lib",
+    "build": "libuild build",
     "typecheck": "tsc --noEmit",
     "pretest": "tsc --noEmit",
     "test": "bun test",
     "test:watch": "bun test --watch",
     "coverage": "bun test --coverage",
     "lint": "eslint --ext js,ts src test bench",
-    "publish-lib": "npm run clean && npm run lint && npm test && shx grep -v \"\\\"private\\\": true,\" package.json > lib/package.json && shx cp package-lock.json README.md ./lib && cd ./lib && npm publish"
+    "readme": "libuild build && node dist/bin/markup.js README.sup > README.md",
+    "prebench": "npm run build",
+    "bench": "NODE_ENV=production node ./bench",
+    "prepublishOnly": "echo 'ERROR: Cannot publish from root directory. Use libuild publish instead.' && exit 1"
   },
   "dependencies": {},
   "devDependencies": {
+    "@b9g/libuild": "^0.1.24",
     "@types/bun": "^1.1.0",
     "@types/node": "^18.14.0",
-    "@typescript-eslint/eslint-plugin": "^6.21.0",
-    "@typescript-eslint/parser": "^6.21.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
     "benchmark": "^2.1.4",
-    "eslint": "^8.34.0",
+    "eslint": "^8.57.0",
     "eslint-config-prettier": "^8.6.0",
     "eslint-plugin-prettier": "^4.2.1",
     "fast-check": "^4.8.0",
     "prettier": "^2.8.4",
     "shx": "^0.3.4",
-    "typescript": "^4.9.5"
+    "typescript": "^5.9.3"
   }
 }

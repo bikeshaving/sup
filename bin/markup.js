@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-const fs = require("fs");
-const { Interpreter } = require("../lib/index.js");
-const baseExt = require("../lib/rules/base.js");
-const htmlExt = require("../lib/rules/html.js");
-
-const interpreter = new Interpreter([baseExt, htmlExt]);
+import { readFileSync } from "node:fs";
+import { Interpreter } from "@b9g/sup";
+import { standard } from "@b9g/sup/standard";
 
 const file = process.argv[2];
-if (file) {
-  const sup = fs.readFileSync(file, "utf8");
-  const { html } = interpreter.interpret(sup);
-  console.log(html);
+if (!file) {
+  console.error("usage: sup <file.sup>");
+  process.exit(1);
 }
+
+const source = readFileSync(file, "utf8");
+const { html } = new Interpreter(standard).interpret(source);
+process.stdout.write(html + "\n");

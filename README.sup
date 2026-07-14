@@ -14,21 +14,21 @@ Output is open in the same way. One parse can produce plain text, HTML, a struct
 
 A Sup document is plain text. A tag starts with a backslash (\code|\|), continues with a word naming the tag, and may be followed by any number of brace-delimited groups (\code|{|, \code|}|):
 
-\code{sup}|||
+\codeblock{sup}|||
 The following word is in \i{italics}. \b{This sentence is in bold.} \link{https://example.com}{This sentence is a link.}
 \image{https://example.com/image.png}{This is an image description.}
 |||
 
 When certain tags begin a line, they act on the whole line:
 
-\code{sup}|||
+\codeblock{sup}|||
 \h1 This line is a heading.
 This is regular text.
 |||
 
 Brace groups cannot span multiple lines. For content that runs across many lines, the standard library provides \code|\begin| and \code|\end|, which gather every line between them into one block named by the word after \code|\begin|:
 
-\code{sup}|||
+\codeblock{sup}|||
 \begin blockquote
 This is a blockquote with multiple lines.
 This is a second line within the blockquote.
@@ -41,12 +41,20 @@ When a tag needs to hold text exactly as written — like the code samples above
 
 An interpreter is built from a set of rules and run over a source string. The result holds every output those rules produced:
 
-\code{javascript}|||
+\codeblock{javascript}|||
 import { Interpreter } from "@b9g/sup";
-import { base, html } from "@b9g/sup/standard";
+import { standard } from "@b9g/sup/standard";
 
-const interpreter = new Interpreter([base, html]);
-const { html: output } = interpreter.interpret("\\h1 Hello, \\b{world}");
+const interpreter = new Interpreter(standard);
+const result = interpreter.interpret("\\h1 Hello, \\b{world}");
+
+result.html;      // "<h1>Hello, <strong>world</strong></h1>"
+result.text;      // "Hello, world\n"
+result.elements;  // a structured element tree
+result.metadata;  // extracted document metadata
+result.errors;    // non-fatal diagnostics
 |||
+
+A single parse yields every output at once. To interpret incrementally — for an editor — keep the state each call returns and resume from it line by line with \code|interpretPartial|.
 
 \end
