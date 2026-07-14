@@ -1,5 +1,3 @@
-import {existsSync} from "node:fs";
-import {resolve} from "node:path";
 import {Router} from "@b9g/router";
 import {assets} from "@b9g/assets/middleware";
 import {renderer as htmlRenderer} from "@b9g/crank/html";
@@ -8,36 +6,11 @@ import {Playground, DEFAULT_DOC} from "./playground.tsx";
 // client entry; TypeScript can't model the `with {assetBase}` attribute.
 // @ts-expect-error - asset import resolves to a string at build time
 import clientURL from "./client.tsx" with {assetBase: "/assets"};
+// The specification is built ONCE, at build time (see the "spec" script), and
+// bundled as a static asset. Serving it must not depend on a bikeshed binary
+// existing at request time — that works on a laptop and fails on every deploy.
+import specURL from "../../docs/spec.html" with {assetBase: "/assets"};
 
-// Bun, process, and import.meta.dirname are provided by the runtime; they aren't
-// in the editor's lib set, so reach them loosely.
-const Bun = (globalThis as any).Bun;
-const process = (globalThis as any).process;
-const dirname =
-  (import.meta as any).dirname ?? new URL(".", import.meta.url).pathname;
-
-// The server may run from source (website/src) or a bundle (website/dist/server),
-// so locate the repo-root docs/ by walking up until docs/spec.bs is found.
-function findDocsDir(start: string): string {
-  let dir = resolve(start);
-  for (let i = 0; i < 10; i++) {
-    if (existsSync(resolve(dir, "docs/spec.bs"))) return resolve(dir, "docs");
-    const parent = resolve(dir, "..");
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return resolve(start, "docs");
-}
-
-// The bun worker doesn't inherit the interactive PATH, so pipx/homebrew bin dirs
-// (where bikeshed lives) must be searched explicitly.
-const HOME = process?.env?.HOME ?? "";
-const BIKESHED_PATH = [
-  `${HOME}/.local/bin`,
-  "/opt/homebrew/bin",
-  "/usr/local/bin",
-  process?.env?.PATH ?? "",
-].join(":");
 
 const CSS = `
   * { box-sizing: border-box; }
@@ -171,35 +144,24 @@ router.route("/play/").get(() => {
 // Build and serve the Bikeshed specification on each request, mirroring
 // crank.js.org/spec. The source is docs/spec.bs at the repo root.
 router.route("/spec/").get(async () => {
-  const docsDir = findDocsDir(dirname);
-  const specBs = resolve(docsDir, "spec.bs");
-  const outFile = resolve(docsDir, "spec.html");
+  // Read the spec that was bundled into public/ at build time. No binary, no
+  // subprocess, no filesystem walk — this works wherever the site is deployed.
   try {
-    const bikeshed = Bun.which("bikeshed", {PATH: BIKESHED_PATH});
-    if (!bikeshed) {
-      throw Object.assign(new Error("bikeshed not found"), {code: "ENOENT"});
+    const parts = (specURL as unknown as string).replace(/^\//, "").split("/");
+    let dir: any = await (self as any).directories.open("public");
+    for (const segment of parts.slice(0, -1)) {
+      dir = await dir.getDirectoryHandle(segment);
     }
-    const proc = Bun.spawn(
-      [bikeshed, "spec", "--die-on=nothing", specBs, outFile],
-      {stdout: "pipe", stderr: "pipe"},
-    );
-    const exitCode = await proc.exited;
-    if (exitCode !== 0) {
-      const stderr = await new Response(proc.stderr).text();
-      throw new Error(stderr || `bikeshed exited with code ${exitCode}`);
-    }
-    const html = await Bun.file(outFile).text();
+    const handle = await dir.getFileHandle(parts[parts.length - 1]);
+    const html = await (await handle.getFile()).text();
     return new Response(html, {
       headers: {"Content-Type": "text/html; charset=utf-8"},
     });
-  } catch (error: any) {
-    const message =
-      error?.code === "ENOENT"
-        ? "bikeshed is not installed. Run: pipx install bikeshed && bikeshed update"
-        : (error?.message ?? "Unknown error building spec");
+  } catch {
+    // The spec asset is missing, which means the build did not produce it.
     return new Response(
-      `<pre style="padding:2rem;font-family:monospace">${message}</pre>`,
-      {status: 500, headers: {"Content-Type": "text/html"}},
+      `<pre style="padding:2rem;font-family:monospace">The specification was not built.\nRun: npm run spec (requires bikeshed: pipx install bikeshed)</pre>`,
+      {status: 500, headers: {"Content-Type": "text/html; charset=utf-8"}},
     );
   }
 });
