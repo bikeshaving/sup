@@ -129,7 +129,7 @@ function Page() {
           </div>
           <nav>
             <a href="/play/">Playground</a>
-            <a href="https://github.com/bikeshaving/sup/blob/master/docs/guide.md">
+            <a href="https://github.com/bikeshaving/sup/blob/main/docs/guide.md">
               Guide
             </a>
             <a href="/spec/">Spec</a>
