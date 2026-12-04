@@ -1,0 +1,78 @@
+[
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          {
+            "type": "em",
+            "children": [
+              "x"
+            ]
+          },
+          " and ",
+          {
+            "type": "em",
+            "children": [
+              "y"
+            ]
+          }
+        ]
+      },
+      " then ",
+      {
+        "type": "link",
+        "props": {
+          "url": "u"
+        },
+        "children": [
+          {
+            "type": "code",
+            "children": [
+              "a"
+            ]
+          },
+          " + ",
+          {
+            "type": "code",
+            "children": [
+              "b"
+            ]
+          }
+        ]
+      },
+      " end"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          {
+            "type": "em",
+            "children": [
+              "x"
+            ]
+          },
+          " ",
+          {
+            "type": "em",
+            "children": [
+              "y"
+            ]
+          },
+          " ",
+          {
+            "type": "em",
+            "children": [
+              "z"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

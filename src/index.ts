@@ -526,8 +526,12 @@ export class Lexer implements Iterable<LiteralNode> {
     }
     this.scanner.next();
     let mode = this.state.stack.pop();
-    // "\\a{\\b}"
-    if (mode === "tag") {
+    // Every tag opened inside this group is still on the stack, because a tag
+    // stays there after its own groups close in case another group follows.
+    // Pop all of them to reach the group being closed: "\\a{\\b}" leaves one,
+    // "\\a{\\b{x} \\c{y}}" leaves two. Popping only one made the outer brace
+    // of the second case a stray "}".
+    while (mode === "tag") {
       mode = this.state.stack.pop();
     }
     if (mode === "group") {
