@@ -1,3 +1,6 @@
 some {x}
 a  word {x} b
-text
+{url} {text}
+some |x|
+x | y | z
+text and a touch

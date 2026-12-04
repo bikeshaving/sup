@@ -1,3 +1,6 @@
 \b some {x}
 a \b word {x} b
 \link {url} {text}
+\b some |x|
+\b{x} | y | z
+\link{url}{text} and \code|a| touch

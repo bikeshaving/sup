@@ -486,37 +486,49 @@ export class Lexer implements Iterable<LiteralNode> {
     return node;
   }
 
+  // The text sitting between the last token and the scanner: anything carried
+  // over from the previous chunk, plus what this chunk has consumed since.
+  protected unflushed(): string {
+    const partial = this.state.partial;
+    const carried = partial && partial.type === "text" ? partial.value : "";
+    return carried + this.scanner.pending();
+  }
+
+  // A group belongs to a tag only when it touches it: `\b{x}`, `\link{a}{b}`,
+  // `\code|x|`. Anything in between — a word or a single space — ends the tag's
+  // groups, and the delimiter that follows is an ordinary stray character.
+  //
+  // Whitespace used to be allowed there. That made a brace or a pipe later in a
+  // sentence attach to an earlier tag: in `\b{x} | y | z` the pipes became a
+  // second group of `\b`, and "x" vanished without a diagnostic.
+  //
+  // Returns the tokens to emit when the delimiter is stray, or undefined when it
+  // really does open a group. `consume` advances past the delimiter.
+  protected *strayDelimiter(consume: () => void) {
+    const text = this.flushText();
+    if (text) {
+      yield text;
+    }
+    consume();
+    yield this.scanner.token("error") as ErrorNode;
+  }
+
   protected *readGroupOpen() {
     const mode = this.state.stack[this.state.stack.length - 1];
-    if (mode === "tag") {
-      // Only whitespace may sit between a tag and its group, so that
-      // `\link {url} {text}` still gives both groups to the tag. Anything else
-      // ends the tag's groups and is ordinary text — it must be flushed here.
-      // Emitting the boundary without flushing would slice from the end of the
-      // tag, swallowing the run into the brace token and losing it from every
-      // output: that is how `\b some {x}` used to silently drop "some".
-      if (/\S/.test(this.scanner.pending())) {
-        const text = this.flushText();
-        if (text) {
-          yield text;
-        }
-        // The tag's groups have ended, so this brace opens nothing.
-        this.state.stack.pop();
-        this.scanner.next();
-        yield this.scanner.token("error") as ErrorNode;
-        return;
-      }
+    if (mode === "tag" && this.unflushed() === "") {
       this.state.stack.push("group");
       this.scanner.next();
       yield this.scanner.token("boundary") as BoundaryNode;
-    } else {
-      const text = this.flushText();
-      if (text) {
-        yield text;
-      }
-      this.scanner.next();
-      yield this.scanner.token("error") as ErrorNode;
+      return;
     }
+    if (mode === "tag") {
+      // The tag's groups have ended, so this brace opens nothing. The text
+      // before it must be flushed first: emitting the brace without flushing
+      // would slice from the end of the tag and swallow that text into the
+      // brace token, losing it from every output.
+      this.state.stack.pop();
+    }
+    yield* this.strayDelimiter(() => this.scanner.next());
   }
 
   protected *readGroupClose() {
@@ -546,17 +558,15 @@ export class Lexer implements Iterable<LiteralNode> {
 
   protected *readEscapeOpen() {
     const mode = this.state.stack[this.state.stack.length - 1];
-    if (mode === "tag") {
+    if (mode === "tag" && this.unflushed() === "") {
       this.state.escape = this.scanner.consumeWhile("|");
       return this.scanner.token("boundary") as BoundaryNode;
-    } else {
-      const text = this.flushText();
-      if (text) {
-        yield text;
-      }
-      this.scanner.consumeWhile("|");
-      yield this.scanner.token("error") as ErrorNode;
     }
+    if (mode === "tag") {
+      // As for a brace: text between the tag and the pipe ends its groups.
+      this.state.stack.pop();
+    }
+    yield* this.strayDelimiter(() => this.scanner.consumeWhile("|"));
     return undefined;
   }
 

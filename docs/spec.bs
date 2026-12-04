@@ -129,10 +129,12 @@ A [=tag=] can be followed by any number of [=groups=]. A `{` opens a <dfn>brace
 group</dfn>, and a matching `}` closes it. The scanner emits each brace as a
 <dfn>boundary</dfn> token. A group can hold text and nest more tags and groups.
 
-[=Whitespace=] may sit between a tag and its group, or between groups, so
-`\link {url} {text}` still gives both groups to `\link`. Other text does not: it
-ends the tag's groups and stays as ordinary [=text=]. In `\b some {x}`, `some` is
-text, not part of the tag.
+A group belongs to a tag only when it touches it: the group's opening
+character must directly follow the tag, or directly follow the tag's previous
+group. `\link{url}{text}` gives both groups to `\link`. Anything in between —
+other text, or [=whitespace=] alone — ends the tag's groups and stays as ordinary
+[=text=], and the delimiter that follows is a stray character. In `\b some {x}`, and equally in `\b {x}`, the braces are not
+part of the tag.
 
 <div class="example">
 ```
@@ -153,7 +155,7 @@ an [=error=].
 Escape groups {#escape-groups}
 ------------------------------
 
-After a [=tag=] (whitespace allowed), a run of one or more `|` opens an
+Directly after a [=tag=] or one of its groups, a run of one or more `|` opens an
 <dfn>escape group</dfn>. That run is the <dfn>fence</dfn>. Everything after it is
 taken as written — significant characters lose their meaning — until a run of `|`
 *at least as long as* the fence closes the group. The whole closing run is one

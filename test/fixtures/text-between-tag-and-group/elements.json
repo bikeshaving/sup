@@ -14,6 +14,30 @@
   {
     "type": "__line__",
     "children": [
+      "{url} {text}"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      "some |x|"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
+      {
+        "type": "strong",
+        "children": [
+          "x"
+        ]
+      },
+      " | y | z"
+    ]
+  },
+  {
+    "type": "__line__",
+    "children": [
       {
         "type": "link",
         "props": {
@@ -22,7 +46,15 @@
         "children": [
           "text"
         ]
-      }
+      },
+      " and ",
+      {
+        "type": "code",
+        "children": [
+          "a"
+        ]
+      },
+      " touch"
     ]
   }
 ]

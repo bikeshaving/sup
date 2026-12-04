@@ -58,5 +58,125 @@
         "column": 14
       }
     }
+  },
+  {
+    "message": "Unexpected \"{\"",
+    "position": {
+      "start": {
+        "offset": 34,
+        "line": 3,
+        "column": 7
+      },
+      "end": {
+        "offset": 35,
+        "line": 3,
+        "column": 8
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"}\"",
+    "position": {
+      "start": {
+        "offset": 38,
+        "line": 3,
+        "column": 11
+      },
+      "end": {
+        "offset": 39,
+        "line": 3,
+        "column": 12
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"{\"",
+    "position": {
+      "start": {
+        "offset": 40,
+        "line": 3,
+        "column": 13
+      },
+      "end": {
+        "offset": 41,
+        "line": 3,
+        "column": 14
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"}\"",
+    "position": {
+      "start": {
+        "offset": 45,
+        "line": 3,
+        "column": 18
+      },
+      "end": {
+        "offset": 46,
+        "line": 3,
+        "column": 19
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"|\"",
+    "position": {
+      "start": {
+        "offset": 55,
+        "line": 4,
+        "column": 9
+      },
+      "end": {
+        "offset": 56,
+        "line": 4,
+        "column": 10
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"|\"",
+    "position": {
+      "start": {
+        "offset": 57,
+        "line": 4,
+        "column": 11
+      },
+      "end": {
+        "offset": 58,
+        "line": 4,
+        "column": 12
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"|\"",
+    "position": {
+      "start": {
+        "offset": 65,
+        "line": 5,
+        "column": 7
+      },
+      "end": {
+        "offset": 66,
+        "line": 5,
+        "column": 8
+      }
+    }
+  },
+  {
+    "message": "Unexpected \"|\"",
+    "position": {
+      "start": {
+        "offset": 69,
+        "line": 5,
+        "column": 11
+      },
+      "end": {
+        "offset": 70,
+        "line": 5,
+        "column": 12
+      }
+    }
   }
 ]
