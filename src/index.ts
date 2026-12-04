@@ -1007,7 +1007,7 @@ export interface InterpreterState extends LexerState {
   scopes: Scope[];
 }
 
-// A rule extension is a bundle a standard-library module exports: the outputs it
+// A rule extension is a bundle a rules module exports: the outputs it
 // introduces (`initial`), an optional override of the default rule, and its
 // rules. Extensions are merged in registration order by the interpreter.
 export interface RuleExtension {

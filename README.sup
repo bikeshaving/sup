@@ -10,9 +10,9 @@ Sup is an extensible markup language. A document is parsed \b{once} and projects
 
 \codeblock{javascript}|||
 import {Interpreter} from "@b9g/sup";
-import {standard} from "@b9g/sup/standard";
+import {base} from "@b9g/sup/rules";
 
-const interpreter = new Interpreter(standard);
+const interpreter = new Interpreter(base);
 const result = interpreter.interpret("\\h1 Hello, \\b{world}");
 
 result.html;      // "<h1>Hello, <strong>world</strong></h1>"
@@ -28,7 +28,7 @@ Interpretation is also incremental. \code|interpretPartial| returns a small, ser
 
 \h2 Nothing is built in
 
-The interpreter hard-codes no tags and no output types. It has no special knowledge of \code|\h1|, \code|\b|, or even \code|\begin| — each is an ordinary rule, and the standard library is simply one set of rules.
+The interpreter hard-codes no tags and no output types. It has no special knowledge of \code|\h1|, \code|\b|, or even \code|\begin| — each is an ordinary rule, and the base rules are simply one set of rules.
 
 Swap or extend that set and you change the language. Because the engine never refers to a tag by name, the entire vocabulary can be translated into another human language without touching the engine. Outputs are open the same way: no tag and no output is privileged.
 
@@ -65,7 +65,7 @@ A rule maps a tag to a contribution in any output. Give it a slot per output, an
 
 \codeblock{javascript}|||
 import {Interpreter, defineRule} from "@b9g/sup";
-import {standard} from "@b9g/sup/standard";
+import {base} from "@b9g/sup/rules";
 
 const rating = defineRule({
   name: "rating",
@@ -75,7 +75,7 @@ const rating = defineRule({
   },
 });
 
-const interpreter = new Interpreter([...standard, {rules: [rating]}]);
+const interpreter = new Interpreter([...base, {rules: [rating]}]);
 const result = interpreter.interpret("I rate it \\rating{5}.");
 
 result.html;      // 'I rate it <span class="stars">★★★★★</span>.'

@@ -28,9 +28,9 @@ npm install @b9g/sup
 
 ```javascript
 import {Interpreter} from "@b9g/sup";
-import {standard} from "@b9g/sup/standard";
+import {base} from "@b9g/sup/rules";
 
-const interpreter = new Interpreter(standard);
+const interpreter = new Interpreter(base);
 const result = interpreter.interpret("\\h1 Hello, \\b{world}");
 
 result.html;      // "<h1>Hello, <strong>world</strong></h1>"
@@ -40,8 +40,9 @@ result.metadata;  // whatever your rules extract
 result.errors;    // [] — non-fatal diagnostics
 ```
 
-An `Interpreter` is built from a list of **rule extensions**. `standard` is the
-standard library; it is not privileged, and you can replace it.
+An `Interpreter` is built from a list of **rule extensions**. `base` is the set
+of base rules that ships with Sup; it is a starting point, not a requirement, and
+you can extend, trim, or replace it.
 
 ## Writing Sup
 
@@ -90,7 +91,7 @@ data — from the same parse:
 
 ```javascript
 import {Interpreter, defineRule} from "@b9g/sup";
-import {standard} from "@b9g/sup/standard";
+import {base} from "@b9g/sup/rules";
 
 const rating = defineRule({
   name: "rating",
@@ -108,7 +109,7 @@ const rating = defineRule({
   },
 });
 
-const interpreter = new Interpreter([...standard, {rules: [rating]}]);
+const interpreter = new Interpreter([...base, {rules: [rating]}]);
 const result = interpreter.interpret("I rate it \\rating{5}.");
 
 result.html;      // 'I rate it <span class="stars">★★★★★</span>.'
@@ -189,7 +190,7 @@ engine:
 
 ```javascript
 import {Interpreter, defineRule} from "@b9g/sup";
-import {base, html} from "@b9g/sup/standard";
+import {structure, html} from "@b9g/sup/rules";
 
 const gras = defineRule({
   name: "gras",
@@ -204,7 +205,7 @@ const titre = defineRule({
 
 // Same engine, same HTML machinery — a different name table.
 const french = new Interpreter([
-  base,
+  structure,
   {initial: html.initial, defaultRule: html.defaultRule, rules: [gras, titre]},
 ]);
 

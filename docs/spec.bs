@@ -5,7 +5,7 @@ Level: 1
 Status: LS
 URL: https://github.com/bikeshaving/sup
 Editor: Brian Kim, bikeshaving, https://github.com/bikeshaving
-Abstract: Sup is an extensible, human-friendly markup language. This document specifies the Sup core — how a document is scanned into tokens, structured into a syntax tree, and interpreted into output — and describes the standard rules that ship with the reference implementation. The core defines no tags; all tag meaning is supplied by rules.
+Abstract: Sup is an extensible, human-friendly markup language. This document specifies the Sup core — how a document is scanned into tokens, structured into a syntax tree, and interpreted into output — and describes the base rules that ship with the reference implementation. The core defines no tags; all tag meaning is supplied by rules.
 Markup Shorthands: markdown yes, dfn yes
 </pre>
 
@@ -68,14 +68,13 @@ A <dfn>rule</dfn> defines what one [=tag=] does. Rules are not part of the
 [=core=]. An implementation is given a set of rules, and may add to or replace
 them. How rules are written is up to the implementation and is out of scope here.
 
-The <dfn>standard rules</dfn>, or the <dfn id="standard-library-dfn">standard
-library</dfn>, are the rules that ship with the reference implementation,
-cataloged in [[#standard-library]]. They give the common tags — `\b`, `\h1`,
+The <dfn>base rules</dfn> are the rules that ship with the reference
+implementation, cataloged in [[#base-rules]]. They give the common tags — `\b`, `\h1`,
 `\link`, `\begin`, and so on. They are not part of the [=core=]: an implementation
 may drop, extend, or replace them.
 
 An <dfn>output</dfn> is one of the values that interpreting a document produces.
-The standard outputs are `text`, `html`, `elements`, `errors`, and `metadata`.
+The outputs of the [=base rules=] are `text`, `html`, `elements`, `errors`, and `metadata`.
 
 Lexical structure {#lexical}
 ============================
@@ -202,7 +201,7 @@ group, and `\\` a literal backslash. Anywhere else, a significant character
 already stands for itself (see [[#errors]]), so an escape there does nothing.
 
 A backslash before a space or a [=newline=] is reserved instead for whitespace: a
-space that survives trimming, and a hard line break. Those are [=standard rules=]
+space that survives trimming, and a hard line break. Those are [=base rules=]
 features, not literal characters.
 
 The escape is one [=text=] token whose value is the decoded character but whose
@@ -292,9 +291,9 @@ Tags have no fixed meaning {#tag-meaning}
 -----------------------------------------
 
 The [=core=] gives no [=tag=] any meaning. [=Rules=] do that, and the rules that
-ship with the reference implementation are the [=standard library=]. The rest of
+ship with the reference implementation are the [=base rules=]. The rest of
 this section covers what plain text and tags do in general; the individual tags
-are listed in [[#standard-library]].
+are listed in [[#base-rules]].
 
 Plain text and paragraphs {#paragraphs}
 ---------------------------------------
@@ -350,14 +349,14 @@ non-local feature, <dfn>collection</dfn>, and builds much of the language on it.
 <dfn>block</dfn>, then render them as a unit. Blockquotes, lists, captions, the
 document body, and metadata are all collection with different rules.
 
-Nothing here is built in. `\begin` and `\end` are [=standard rules=]. What makes a
+Nothing here is built in. `\begin` and `\end` are [=base rules=]. What makes a
 span of lines a [=block=] is a rule that collects, not a keyword.
 
 Collecting lines {#collecting}
 ------------------------------
 
 A collecting tag gathers the lines after it until some stopping point. The
-standard `\begin` gathers every line up to a matching `\end`.
+base `\begin` gathers every line up to a matching `\end`.
 
 <div class="example">
 ```
@@ -419,7 +418,7 @@ Revision {#revision}
 --------------------
 
 Collection reaches *forward*; a revising tag reaches *back*, attaching to the line
-or block before it. The standard `\caption` wraps the line before it, plus itself,
+or block before it. The base `\caption` wraps the line before it, plus itself,
 in a `<figure>`.
 
 <div class="example">
@@ -447,10 +446,10 @@ still claim it, and a tag on the next line may revise it. So after an edit, an
 implementation must restart from the top of the changed line (see
 [[#incremental]]).
 
-Standard library {#standard-library}
-====================================
+Base rules {#base-rules}
+=======================
 
-*This section is non-normative.* It lists the tags the [=standard rules=] provide.
+*This section is non-normative.* It lists the tags the [=base rules=] provide.
 They are not part of the [=core=]; an implementation may drop, extend, or replace
 them. Outputs shown are `html`.
 
@@ -493,7 +492,7 @@ Outputs {#outputs}
 
 Interpreting a document yields one value per [=output=]. [=Rules=] produce the
 `text`, `html`, `elements`, and `metadata` values, so their exact shape depends on
-the rules present; the shapes below are the [=standard library=]'s. The `errors`
+the rules present; the shapes below are the [=base rules=]'. The `errors`
 output is part of the [=core=], and its shape is normative.
 
 text {#output-text}
@@ -506,7 +505,7 @@ html {#output-html}
 -------------------
 
 *Informative.* An HTML string. Text is entity-encoded (`&`, `<`, `>`, `"`, `'`),
-each ordinary line becomes a `<p>`, and tags render as in [[#standard-library]].
+each ordinary line becomes a `<p>`, and tags render as in [[#base-rules]].
 The output is one string, with no whitespace between elements.
 
 elements {#output-elements}
@@ -645,4 +644,4 @@ An implementation conforms to the [=core=] if, for every fixture, it reproduces
 `tokens.json`, `cst.json`, `text.txt`, and `errors.json`, and if its scanning and
 interpreting satisfy the resumability property above and are
 [=non-destructive=]. Reproducing `html.html`,
-`elements.json`, and `metadata.json` also needs the [=standard library=].
+`elements.json`, and `metadata.json` also needs the [=base rules=].

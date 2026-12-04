@@ -1,5 +1,5 @@
 import {Interpreter, Lexer, defineRule} from "@b9g/sup";
-import {standard} from "@b9g/sup/standard";
+import {base} from "@b9g/sup/rules";
 
 // Everything in this module must be DOM-free: the server imports it to render
 // the page, and revise's ContentAreaElement extends HTMLElement, which does not
@@ -90,7 +90,7 @@ const demoRules = {
   ],
 };
 
-const interpreter = new Interpreter([...standard, demoRules as any]);
+const interpreter = new Interpreter([...base, demoRules as any]);
 
 export const DEFAULT_DOC = `\\title Why Sup is interesting
 \\begin author

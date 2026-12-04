@@ -51,7 +51,7 @@ const multilineItemRule = defineRule({
   delimiting: { self: { rank: 0 } },
 });
 
-// ol/ul are content baseRules delegated to by \begin; they carry their item
+// ol/ul are content structureRules delegated to by \begin; they carry their item
 // child rule but never collect themselves.
 const olRule: PartialRule = {
   name: "ol",
@@ -82,7 +82,7 @@ const subsectionRule = defineRule({
   outputs: { text: { block: sectionText } },
 });
 
-const baseRules = [
+const structureRules = [
   beginRule,
   endRule,
   documentRule,
@@ -682,7 +682,7 @@ export function prepareMetadata(value: any): any {
 }
 
 // The metadata output is built generically from each rule's shape rather than
-// per-tag reducers, so a translated standard library (a name table) produces the
+// per-tag reducers, so a translated set of base rules (a name table) produces the
 // same metadata. A rule's `dataType` ("object" | "array") plus its `childRules`
 // describe how its collected lines fold into a value; a rule without either is a
 // scalar whose value is its trimmed text.
@@ -762,7 +762,7 @@ const metadataRules: PartialRule[] = [];
 // BUNDLES
 // ======================================================================
 
-export const base: RuleExtension = { rules: baseRules };
+export const structure: RuleExtension = { rules: structureRules };
 export const errors: RuleExtension = {
   initial: errorsInitial,
   defaultRule: errorsDefaultRule,
@@ -784,9 +784,9 @@ export const metadata: RuleExtension = {
   rules: metadataRules,
 };
 
-// The default standard library, in registration order.
-export const standard: RuleExtension[] = [
-  base,
+// The base rules, in registration order: a starting set, not a required one.
+export const base: RuleExtension[] = [
+  structure,
   errors,
   html,
   elements,

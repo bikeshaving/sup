@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import { Interpreter } from "@b9g/sup";
-import { standard } from "@b9g/sup/standard";
+import { base } from "@b9g/sup/rules";
 
 const file = process.argv[2];
 if (!file) {
@@ -10,5 +10,5 @@ if (!file) {
 }
 
 const source = readFileSync(file, "utf8");
-const { html } = new Interpreter(standard).interpret(source);
+const { html } = new Interpreter(base).interpret(source);
 process.stdout.write(html + "\n");
