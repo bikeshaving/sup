@@ -1,0 +1,197 @@
+\title Rule system
+\description How the rule and extension system is built, and the full defineRule contract.
+\begin document
+
+The contract is \link{/spec/}{the spec}; this documents how the rule/extension system is built (the engine and \code|defineRule| live in \code|src/index.ts|; the base rules live in \code|src/rules.ts|) and how to write a rule (see \link{#writing-a-rule}{Writing a rule}). It is grounded in prior art (reStructuredText, LaTeX, Scribble/Pollen, CommonMark, Typst); the one place Sup diverges is called out below.
+
+The non-negotiable invariant, from the README: \b{the interpreter hard-codes no tags and no output types.} Every tag — including \code|\begin|, \code|\end|, \code|\section| — is an ordinary base rule. The engine refers to no tag by name; the base rules are one (swappable, translatable) set of rules over a word-free core.
+
+\section Terminology
+
+\begin table
+\header{term}{meaning}
+\row{\b{tag}}{the \code|\name| an author types — pure surface syntax}
+\row{\b{rule}}{a registered transform bound to a tag name (an entry in a rule set)}
+\row{\b{output}}{a named result stream: \code|text| · \code|html| · \code|elements| · \code|errors| · \code|metadata|}
+\row{\b{slot}}{a rendering granularity a rule fills in: \code|literal| · \code|inline| · \code|line| · \code|block|}
+\row{\b{group}}{a body after a tag: brace \code|{}|, verbatim \code{\|…\|}, the line tail, or a collected block}
+\row{\b{verbatim}}{a group whose contents are unparsed — a property of the \code{\|} delimiter, never declared on a rule}
+\end
+
+\section The render model: a (slot × output) matrix
+
+A rule does not pick a single "position." It fills in \b{slots} — \code|literal|, \code|inline|, \code|line|, \code|block| — \b{per output}. This is exactly today's \code|OutputBuilder|. A rule fills whatever cells it needs and the rest fall back to a default cascade (\code|noop ← default ← rule|). Filling the \code|line| slot is no more special than filling the \code|text| output.
+
+The three structural slots are genuinely distinct \b{levels}, not interchangeable:
+
+\begin ul
+\- \b{\code|inline|} — a span \i{within} a line. \code|\b{x}| → \code|<strong>x</strong>|, embedded inside whatever wraps the line. Body comes from a group.
+\- \b{\code|line|} — a \i{single line's block-level element}, \b{replacing} the line's default \code|<p>| wrapper. \code|\h1 text| → \code|<h1>text</h1>| (no enclosing \code|<p>|); a plain line defaults to \code|<p>…</p>|. This is the level an inline rule cannot reach.
+\- \b{\code|block|} — a wrapper around a \i{collection} of lines. \code|\blockquote …| → \code|<blockquote>…</blockquote>|.
+\end
+
+\code|literal| is the fourth slot: how raw text/error nodes fold (escaping lives here).
+
+\subsection What the \code|line| slot governs: the lines a rule \i{owns}
+
+The \code|line| slot renders the lines a rule owns, and "owns" depends on whether the rule is a leaf or a container:
+
+\begin ul
+\- \b{Leaf} (\code|h1|): owns its own single line → \code|<h1>…</h1>|.
+\- \b{Container} (\code|ol|): owns its \i{plain, untagged} child lines → \code|<li>…</li>| each.
+\end
+
+It is optional, with a \code|<p>| default. A container that fills only the \code|block| slot lets its plain children fall through to \code|<p>| — that is \code|blockquote|. A container that also fills \code|line| overrides them — that is \code|ol| (\code|<li>|). A \b{named} child renders via \i{its own} rule's \code|line| slot, not the container's:
+
+\codeblock{sup}|||
+\begin blockquote
+This is a very \b{important} quote.
+\h2 This is a second line.
+\end
+→ <blockquote><p>This is a very <strong>important</strong> quote.</p><h2>This is a second line.</h2></blockquote>
+|||
+
+The plain line gets the container's default \code|<p>|; the \code|\h2| child uses h2's own \code|line| slot.
+
+\subsection Cross-output composition (the one thing Sup won't give up)
+
+Each slot function reads any output of its groups: \code|g[0].text|, \code|g.body.html|, \code|g[1].elements|. \code|\link| draws group 0's \i{text} for the href and the body group's \i{rendered html} for the content, at once. This is why Sup keeps every output live simultaneously rather than building one tree and rendering per target (the Pollen/ Typst approach). It is the one deliberate divergence from the prior art.
+
+\section Delegation: the essence of \code|\begin|
+
+\code|\begin| does only one thing: it \b{collects lines and hands the body to another rule}, named from its own line. \code|\begin blockquote| opens a block \i{named} \code|blockquote|; the collected lines accumulate; \code|blockquote|'s \code|block| slot renders the result. \code|blockquote| never learns it was inside a block — it just renders a body. (Grounded: \code|getBlockName| reads "blockquote" off the line; the collector that drives lifetime is \code|begin|; \code|interpretBlock| renders through \code|blockquote|.)
+
+The delegating rule still forms structure — it creates the block node in the scope tree — and delegates only \i{how that node renders}. So delegation is two roles on one node: \code|\begin| forms + names, the named rule renders.
+
+\b{Design decision (generalize it):} the delegation target is resolved from a group, not hardwired to \code|\begin|. Any rule may render its body through the rule named in a group. \code|\begin| is just the canonical user of that capability (its name source is the line tail rather than a brace group).
+
+\section Block grouping: framework-owned, word-free
+
+A content rule never writes open/close logic. The framework owns block lifetime as a phase it sets on the block scope:
+
+\codeblock{ts}|||
+type CollectionPhase = "opening" | "collecting" | "closing" | "closed";
+|||
+
+\code|opening|/\code|closing| lines are boundaries that emit nothing; \code|collecting| folds; the block leaves the stack at \code|closed|. (This enum replaced the old \code|"__begin__"|/ \code|"__end__"| sentinel strings.) A rule's only say in lifetime is a declaration that replaced the old per-rule \code|collect()| + \code|getBlockName()|:
+
+\codeblock{ts}|||
+// delegate replaces getBlockName; delimiting replaces collect. Delegation (who
+// renders) is separate from delimiting (lifetime): \begin does both; \section
+// self-delimits and renders itself.
+delegate?: string | ((g: Groups) => string);   // render this block through the named rule
+type Delimiting =
+  | { opens: { close: string } }                                  // \begin: paired
+  | { self: { rank: number; family?: string; heading?: boolean } }; // \section, \-
+|||
+
+The two grouping kinds, both expressible name-free:
+
+\begin ul
+\- \b{Paired} (\code|\begin| / \code|\end|): two rules. The opener names its closer (\code|close: "end"|); the closer carries nothing and is recognized by \i{matching} an open block's declared \code|close|. (That is why today's \code|endRule| is empty — it is referenced, it does not reference. \code|{ close: true }| is therefore unnecessary.) Nesting: an \code|\end| closes the nearest open block expecting it.
+\- \b{Self-delimiting} (\code|\section|, \code|\-|): one rule that is its own delimiter. The next occurrence — or a shallower-rank one, or EOF — ends it. \code|\-| already proves the single-level case (it closes on its own recurrence). Ranked nesting (\code|\section| < \code|\subsection|) is the generalization.
+\end
+
+What the framework owns (the rule only declares data):
+
+\begin ol
+\- \b{The phase machine} — synthesized per \code|Delimiting| variant.
+\- \b{Closer matching} — by the opener's declared \code|close| name.
+\- \b{Scoped rank comparison} — a self-delimiter's \code|rank| is compared only against open self-delimiters \i{in the same block scope}, never document-global. This is the capability the old per-rule \code|collect(name)| callback structurally could not provide (it received only a name string), so it moves into the framework.
+\- \b{Descendant unwinding} (\code|terminatesBelow|) — closing a block first closes its open descendants, so \code|\-| closes when its enclosing \code|\end| fires without naming it. Only a paired close (→ \code|"closing"|) unwinds descendants; a self-sibling close (→ \code|"closed"|, the next \code|\-|) stays scoped to its own list.
+\- \b{Boundary gating} — \code|opens|/closer lines emit nothing; a self-delimiter's line renders (it carries the item content), unless \code|heading: true| gates it as \code|g.head|.
+\end
+
+\section \code|\section| — self-delimiting, ranked
+
+\code|\section|/\code|\subsection| are self-delimiting rules — no \code|\end|:
+
+\begin ul
+\- They declare \code|delimiting: { self: { rank, family: "section", heading: true } }| — \code|\section| rank 1, \code|\subsection| rank 2 — sharing the \code|"section"| family.
+\- Opening a \code|\section| (rank 1) first closes any open section of rank ≥ 1, so an open \code|\subsection| (rank 2) and an open \code|\section| both close; a \code|\subsection| (rank 2) closes only opens of rank ≥ 2, so it \i{nests} inside an open \code|\section|.
+\- \code|heading: true| gates the opener line as \code|g.head| (the heading); the following lines collect as \code|g.body|.
+\- html \code|<section><h1>{g.head}</h1>{g.body}</section>|; elements a \code|section| element with an \code|h1|/\code|h2| heading child. Closed by a peer/ancestor section, a descendant unwind, or EOF — never \code|\end|. See \code|test/fixtures/section|.
+\end
+
+\section Writing a rule
+
+A rule is a \code|RuleSpec| passed to \code|defineRule| (\code|src/index.ts|), which compiles it down to the engine's internal \code|PartialRule|:
+
+\codeblock{ts}|||
+interface RuleSpec {
+  name?: string;                     // the tag (\name); omit for the default rule
+  aliases?: string[];
+  outputs?: { [output: string]: {    // text · html · elements · errors · metadata
+    literal?: (node, scope) => contribution;  // raw text/nodes — escaping lives here
+    inline?:  (g, scope)    => contribution;  // \b{x} — a span within a line
+    line?:    (g, scope)    => contribution;  // \h1 x — the line's block element, replaces <p>
+    block?:   (g, scope)    => contribution;  // a collected block's wrapper
+  } };
+  childRules?: RuleSpec[];           // tags scoped inside this rule's block (\- in ol)
+  delegate?:  string | ((g) => string);   // render this block through the named rule
+  delimiting?:
+    | { opens: { close: string } }                                  // paired
+    | { self: { rank: number; family?: string; heading?: boolean } }; // self
+}
+|||
+
+A slot returns its \b{contribution}; the framework folds it into the parent (no manual \code|parent + …|). Returning the output's empty value contributes nothing.
+
+\code|g| (\code|Groups|) is the rule's groups, with every output exposed at once: - \code|g[0]|, \code|g[1]|, … — positional groups (inline args); each has \code|.text|/\code|.html|/\code|.elements|. - \code|g.body| — the primary group: the last inline group, or a line/block's collected content. - \code|g.head| — a block opener line (a \code|\section| heading); empty otherwise. - \code|g.length| — positional group count.
+
+\codeblock{ts}|||
+defineRule({ name: "b",  outputs: { html: { inline: (g) => `<strong>${g.body.html}</strong>` } } });
+defineRule({ name: "h1", outputs: { html: { line:  (g) => `<h1>${g.body.html}</h1>` } } });
+// cross-output: href from the text channel, body from the html channel, at once
+defineRule({ name: "link", outputs: { html: { inline: (g) =>
+  g.length === 0 ? "" : `<a href="${g[0].text}">${g.body.html}</a>` } } });
+defineRule({ name: "begin", delegate: (g) => (g[0]?.text ?? g.body.text).trim(),
+                            delimiting: { opens: { close: "end" } } });
+defineRule({ name: "-",     delimiting: { self: { rank: 0 } } });
+|||
+
+A rule fills only the cells it needs; the rest fall through the default cascade (\code|noop ← default ← rule|). Rules merge \b{by name} across the base rules, so a tag's html, elements, and delimiting can live in separate sections — but each output's slots must be declared where the channel already exists at registration time, which is why \code|\section|'s rendering lives in \code|html.ts|/\code|elements.ts| while its delimiting and \code|text| (always present) live in the \code|block| extension.
+
+\subsection A new output channel
+
+An output declares how its contributions fold, via \code|defineOutput|:
+
+\codeblock{ts}|||
+interface OutputKind { empty: any; combine(parent, contribution): any; trim(value): any; }
+defineOutput("elements", { empty: [], combine: concat, trim });  // arrays, not strings
+|||
+
+String outputs (\code|text|, \code|html|) use the default — concatenation, \code|""| empty, string trim. \code|elements| registers array semantics (\code|concat| with adjacent-string merging).
+
+\section Status
+
+\begin ul
+\- \b{Implemented & green (233 fixtures, \code|tsc --strict| clean):}
+\begin ul
+\- The \code|CollectionPhase| enum replacing \code|"__begin__"|/\code|"__end__"|.
+\- The \code|metadata| output, built generically from \code|dataType|/\code|childRules|.
+\- The \code|(slot × output)| rule API (\code|src/index.ts|): \code|defineRule| compiles \code|outputs[output].{literal,inline,line,block}| slot fns down to the engine's \code|OutputBuilder|, with a per-output \code|OutputKind| (empty / combine / trim). \code|html.ts| and \code|elements.ts| are fully ported, byte-identical; \code|text| is the framework default.
+\- \b{\code|delegate| + \code|delimiting| replacing \code|collect|/\code|getBlockName|:} \code|defineRule| synthesizes \code|getBlockName| from \code|delegate| and \code|collect| from \code|delimiting| (\code|opens| paired; \code|self| by scoped rank/family, \code|heading| gating the opener). \code|interpreter.ts| owns the \b{descendant-unwind} (\code|terminatesBelow|). The \code|block| extension is fully ported — \code|\begin| (\code|opens|), \code|\-| (\code|self| rank 0), \code|\section|/ \code|\subsection| (\code|self| ranks 1/2, \code|heading|). No rule hard-codes a tag name; the core stays word-free.
+\- \b{\code|\section|/\code|\subsection|} — new self-delimiting, ranked-nesting behavior with \code|test/fixtures/section|.
+\end
+\- \b{Not yet built:} \code|errors| is still per-rule reducers (\code|errors.ts|); moving it to framework-generated diagnostics (unknown tag / illegal position / position spans, all of which the framework already knows) is a separate engine change.
+\end
+
+\section Remaining
+
+Everything above is built and green (233 fixtures; output fixtures under \code|test/fixtures/**| are the contract). Open items: \code|errors| (above), and the \b{D1}/\b{D2} designs below — escapes & stray significant characters, and the index-based scanner.
+
+\hr
+
+\section D1 — Escapes and stray significant characters
+
+(unchanged — see commit d171b6a / spec Issue boxes)
+
+Stray \code{\{ \} \|} render literally + a non-fatal \code|errors| diagnostic (no dropping); a backslash before a significant char is a lexical escape → that char as text; needed only in construct position (\code|\foo\{|, \code|\b{a\}b}|, \code|\\|); \code|\|+space / \code|\|+newline are a separate whitespace/break concern.
+
+\section D2 — Index-based, line-oriented scanner
+
+(unchanged — see commit 0d03caf)
+
+\code|tokenizeLine(line, carry)|, carry = active escape fence; line-boundary resume; \code|Lexer| interface unchanged; \code|tokens.json| byte-identical (coalesce multi-line escape text); property test line-level.
+\end

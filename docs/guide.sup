@@ -1,0 +1,341 @@
+\title Sup: a guide
+\description What Sup is, how to write it, how to define your own tags, and why the word-free core matters.
+\begin document
+
+Sup is an extensible markup language. This guide is for someone who has never used it. For the normative rules see \link{/spec/}{the specification}; for how the rule engine is built see \link{/rule-system/}{the rule system}.
+
+\section What Sup is
+
+Most markup languages compile a document into \b{one} output: Markdown gives you HTML, LaTeX gives you a PDF. Sup treats a document as a source that projects \b{simultaneously} into \i{several} typed outputs from a single parse:
+
+\begin ul
+\- rendered \b{HTML}
+\- a structured \b{element tree}
+\- extracted \b{metadata}
+\- non-fatal \b{diagnostics}, with source positions
+\- plain \b{text}
+\end
+
+There is no separate pass for each. One \code|interpret()| call builds them together. That is the whole idea: your content and your data are the same document, and you never have to choose between prose ergonomics and structured data.
+
+\section Your first parse
+
+\codeblock{shell}|||
+npm install @b9g/sup
+|||
+
+\codeblock{javascript}|||
+import {Interpreter} from "@b9g/sup";
+import {base} from "@b9g/sup/rules";
+
+const interpreter = new Interpreter(base);
+const result = interpreter.interpret("\\h1 Hello, \\b{world}");
+
+result.html;      // "<h1>Hello, <strong>world</strong></h1>"
+result.text;      // "Hello, world\n"
+result.elements;  // [{type: "h1", children: [...]}]
+result.metadata;  // whatever your rules extract
+result.errors;    // [] — non-fatal diagnostics
+|||
+
+An \code|Interpreter| is built from a list of \b{rule extensions}. \code|base| is the set of base rules that ships with Sup; it is a starting point, not a requirement, and you can extend, trim, or replace it.
+
+\section Writing Sup
+
+A tag is a backslash and a word. It may be followed by brace groups:
+
+\note The examples on this page are live. Edit the source and the result follows.
+
+\example|||
+The next word is \i{italic}. \b{This sentence is bold.}
+\link{https://example.com}{This is a link.}
+|||
+
+When certain tags lead a line, they act on the whole line. \b{Newlines are significant: one line is one paragraph.} You cannot hard-wrap a paragraph.
+
+\example|||
+\h1 This line is a heading.
+This is an ordinary paragraph.
+|||
+
+Brace groups cannot span lines. For content that runs across many lines, \code|\begin| and \code|\end| gather the lines between them into a block named by the word after \code|\begin|:
+
+\example|||
+\begin ul
+\- one source
+\- many representations
+\end
+|||
+
+A backslash before a significant character (\code|\|, \code|{|, \code|}|, \code{\|}) escapes it, so \code|\{| is a literal brace. When a tag needs text exactly as written, delimit its group with pipes instead of braces; the contents are left unparsed:
+
+\example|||
+\code|\b{this is not interpreted}|
+|||
+
+Broken input is never fatal. A stray brace renders literally \i{and} reports a diagnostic in \code|errors| — the document still produces complete output.
+
+\section Define your own tags
+
+A rule binds a tag name to a contribution in \b{any} output. Because a rule can fill more than one output, the \i{same} tag can render \b{and} yield structured data — from the same parse:
+
+\codeblock{javascript}|||
+import {Interpreter, defineRule} from "@b9g/sup";
+import {base} from "@b9g/sup/rules";
+
+const rating = defineRule({
+  name: "rating",
+  outputs: {
+    html: {
+      inline: (g) =>
+        g.length === 0
+          ? ""
+          : `<span class="stars">${"★".repeat(+g[0].text)}</span>`,
+    },
+    elements: {
+      inline: (g) =>
+        g.length === 0 ? [] : [{type: "rating", props: {value: +g[0].text}}],
+    },
+  },
+});
+
+const interpreter = new Interpreter([...base, {rules: [rating]}]);
+const result = interpreter.interpret("I rate it \\rating{5}.");
+
+result.html;      // '<p>I rate it <span class="stars">★★★★★</span>.</p>'
+result.elements;  // [..., {type: "rating", props: {value: 5}}, ...]
+|||
+
+This site defines that tag, so here it is, live. In the browser it renders as a component: click a star.
+
+\example|||
+I rate it \rating{4}.
+|||
+
+A rule fills \b{slots} per output. The slots are the levels a tag can occupy:
+
+\begin table
+\header{slot}{when it applies}{example}
+\row{\code|inline|}{a span inside a line}{\code|\b{bold}|}
+\row{\code|line|}{the tag leads a line, and replaces the line's default \code|<p>|}{\code|\h1 Title|}
+\row{\code|block|}{wraps the lines collected by a block}{\code|\begin ul … \end|}
+\row{\code|literal|}{a raw token (used for escaping)}{text inside \code|\code|}
+\end
+
+\code|g| gives you the tag's groups: \code|g[0]|, \code|g[1]|, … are positional, and \code|g.body| is the primary one. Each group exposes \b{every} output, so a rule can read one output to build another — \code|\link| takes its URL from \code|g[0].text| and its body from \code|g[1].html|.
+
+\begin note
+\b{Guard your slots.} In an editor a document is half-typed: while the user is typing \code|\rating|, the group does not exist yet. Always handle \code|g.length === 0|.
+\end
+
+\section Blocks: how \code|\begin| and \code|\end| work
+
+A tag that wraps many lines needs only a \code|block| slot. It receives everything the block collected and returns the wrapper:
+
+\codeblock{javascript}|||
+import {Interpreter, defineRule} from "@b9g/sup";
+import {base} from "@b9g/sup/rules";
+
+const aside = defineRule({
+  name: "aside",
+  outputs: {
+    html: {block: (g) => `<aside>${g.body.html}</aside>`},
+  },
+});
+
+const interpreter = new Interpreter([...base, {rules: [aside]}]);
+
+interpreter.interpret(
+  "\\begin aside\nFirst \\b{line}.\n\\h2 A heading\n\\end\n",
+).html;
+// "<aside><p>First <strong>line</strong>.</p><h2>A heading</h2></aside>"
+|||
+
+This site defines \code|aside| too:
+
+\example|||
+\begin aside
+First \b{line}.
+\h2 A heading
+\end
+|||
+
+The \code|aside| rule contains no open or close logic, and it never learns that it was inside a \code|\begin|. That works because the engine asks the rule of whichever tag starts a line two separate questions, and \code|\begin| is simply a rule that answers both:
+
+\codeblock{javascript}|||
+defineRule({
+  name: "begin",
+  delegate: (g) => (g[0]?.text ?? g.body.text).trim(),
+  delimiting: {opens: {close: "end"}},
+});
+|||
+
+\begin ul
+\- \b{\code|delegate| — who renders this block?} \code|\begin aside| answers \code|"aside"|, read from its own line (or from a group, so \code|\begin{aside}| works too). A rule with no \code|delegate| renders its own block.
+\- \b{\code|delimiting| — how long does this block last?} \code|opens: {close: "end"}| says: keep collecting lines until one starts with the tag named \code|end|.
+\end
+
+So every block carries two names. The \b{opener} (\code|begin|) decides its lifetime; the \b{block name} (\code|aside|) decides how it renders.
+
+\subsection Grouping
+
+A block moves through four phases. Each time a new line starts, the engine asks the opener's rule for the next phase, given the tag that starts the incoming line:
+
+\begin table
+\header{situation}{phase}{effect}
+\row{the block was just created}{\code|opening|}{the \code|\begin aside| line contributes nothing}
+\row{a line that does not start with \code|\end|}{\code|collecting|}{the line goes inside the block}
+\row{a line that starts with \code|\end|}{\code|closing|}{the \code|\end| line contributes nothing}
+\row{the line after that}{\code|closed|}{the block renders and is handed to its parent}
+\end
+
+\code|\end| is an empty rule. It is recognized only because its name matches the \code|close| that the opener declared — which is why the engine never has to know the words \code|begin| or \code|end|, and why you can rename or translate them.
+
+A line-leading tag with no \code|delimiting| takes the same path: its block is never collecting, so it closes on the next line. That is why \code|\aside one line| works with no extra code.
+
+\subsection Delegation
+
+Once a block is named \code|aside|, that name is used for three things:
+
+\begin ul
+\- \b{The wrapper.} When the block closes, \code|aside|'s \code|block| slot runs for every output.
+\- \b{The plain lines inside.} They render through \code|aside|'s \code|line| slot if it has one, and otherwise become \code|<p>|. A tagged line inside, like \code|\h2|, uses its own rule.
+\- \b{Scope.} Lines inside are scoped to \code|aside|, so a rule can declare \code|childRules| — tags that exist only inside it, the way \code|\-| exists only inside a list.
+\end
+
+Filling \code|line| as well as \code|block| is how the lists turn plain lines into items:
+
+\codeblock{javascript}|||
+const checklist = defineRule({
+  name: "checklist",
+  outputs: {html: {
+    block: (g) => `<ul class="checklist">${g.body.html}</ul>`,
+    line: (g) => `<li>${g.body.html}</li>`,
+  }},
+});
+// \begin checklist
+// Buy milk
+// Walk dog
+// \end
+// → <ul class="checklist"><li>Buy milk</li><li>Walk dog</li></ul>
+|||
+
+\subsection Nesting, and blocks without \code|\end|
+
+Open blocks sit on a stack, and an incoming line is checked against the innermost one first, so an \code|\end| closes the nearest \code|\begin|. A block still open at the end of the document is closed there and renders normally.
+
+A rule can also delimit itself. \code|\section| and \code|\-| declare \code|delimiting: {self: {rank}}|: the block runs until the next tag of the same family at the same or a shallower rank, with no \code|\end|. A self-delimiting block also closes when a block that encloses it does, so the last \code|\-| of a list ends at the list's \code|\end| without either rule naming the other.
+
+The \link{/rule-system/}{rule-system reference} has the full \code|defineRule| contract.
+
+\section Metadata
+
+Tags declared \b{before \code|\begin document|} never render — they become the document's structured record. A rule with a \code|dataType| collects the lines under it:
+
+\codeblock{sup}|||
+\title Why Sup is interesting
+\begin author
+\name Ada Lovelace
+\email ada@example.com
+\end
+\begin tags
+markup
+documents
+\end
+\begin document
+The body of the document goes here.
+\end
+|||
+
+With rules for \code|title|, \code|author| (an \code|object|) and \code|tags| (an \code|array|):
+
+\codeblock{javascript}|||
+const rules = [
+  {name: "title"},
+  {name: "tags", dataType: "array"},
+  {name: "author", dataType: "object",
+   childRules: [{name: "name"}, {name: "email"}]},
+];
+|||
+
+\code|result.metadata| is:
+
+\codeblock{json}|||
+{
+  "title": "Why Sup is interesting",
+  "author": {"name": "Ada Lovelace", "email": "ada@example.com"},
+  "tags": ["markup", "documents"]
+}
+|||
+
+The prose and the record come out of the same parse. There is no front matter to keep in sync with the body.
+
+\section Why the word-free core matters
+
+The interpreter hard-codes \b{no tag names and no output types}. It knows about slots, groups, outputs, and block phases — never about \code|\h1| or \code|\b|. Even \code|\begin| is an ordinary rule.
+
+That is not a purity exercise. It means the entire vocabulary is a \b{swappable name table}, so you can translate the language itself without touching the engine:
+
+\codeblock{javascript}|||
+import {Interpreter, defineRule} from "@b9g/sup";
+import {block, html} from "@b9g/sup/rules";
+
+const gras = defineRule({
+  name: "gras",
+  outputs: {html: {inline: (g) =>
+    g.length === 0 ? "" : `<strong>${g.body.html}</strong>`}},
+});
+const titre = defineRule({
+  name: "titre",
+  outputs: {html: {line: (g) =>
+    g.body.html ? `<h1>${g.body.html}</h1>` : ""}},
+});
+
+// Same engine, same HTML machinery — a different name table.
+const french = new Interpreter([
+  block,
+  {initial: html.initial, defaultRule: html.defaultRule, rules: [gras, titre]},
+]);
+
+french.interpret("\\titre Bonjour\nLe mot est \\gras{important}.").html;
+// "<h1>Bonjour</h1><p>Le mot est <strong>important</strong>.</p>"
+|||
+
+Note the shape: \code|html.initial| and \code|html.defaultRule| are the \i{output's} machinery (escaping, paragraph wrapping); the rules are the \i{vocabulary}. Swap the vocabulary and you have a different language on the same engine. The same move lets a platform define a domain-specific tag set instead of bending Markdown.
+
+\section Using Sup in an editor
+
+Interpretation is \b{incremental}. \code|interpretPartial| returns a small state you can keep per line and resume from, so an editor can reinterpret a document as it is typed rather than reparsing the whole thing.
+
+\codeblock{javascript}|||
+const state = interpreter.interpretPartial(textUpToThisLine);
+// state is plain JSON — serialize it, keep one per line
+const snapshot = JSON.parse(JSON.stringify(state));
+
+// Later, resume from that line. The result is identical to a full parse.
+const final = interpreter.interpretPartial(rest, snapshot, {endOfInput: true});
+|||
+
+Two guarantees make this usable:
+
+\begin ul
+\- The state is \b{plain data} — it survives JSON serialization.
+\- Resuming is \b{non-destructive} — it does not mutate the snapshot you pass, so you can reuse the same per-line states on every edit.
+\end
+
+Newlines reset the lexer's stack, so \b{line boundaries are natural resume points}. For syntax highlighting, use the real tokenizer so your highlighter can never drift from the parser:
+
+\codeblock{javascript}|||
+import {Lexer} from "@b9g/sup";
+Array.from(new Lexer("\\b{hi}"));
+// tag:"\b"  boundary:"{"  text:"hi"  boundary:"}"
+|||
+
+\section Where to go next
+
+\begin ul
+\- The \link{/play/}{playground} — one document, every output, side by side, with rules you can edit.
+\- The \link{/spec/}{specification} — the normative rules and the conformance suite.
+\- The \link{/rule-system/}{rule system} — how the engine and \code|defineRule| work.
+\end
+\end
