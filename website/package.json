@@ -5,10 +5,11 @@
   "type": "module",
   "description": "Specification and playground site for the Sup markup language (Crank + Shovel).",
   "scripts": {
-    "develop": "npm run spec && shovel develop src/server.tsx --platform bun",
-    "build": "npm run spec && shx rm -rf dist && shovel build src/server.tsx --platform bun",
+    "develop": "npm run spec && npm run content && shovel develop src/server.tsx --platform bun",
+    "build": "npm run spec && npm run content && shx rm -rf dist && shovel build src/server.tsx --platform bun",
     "start": "bun dist/server/supervisor.js",
-    "spec": "PATH=\"$HOME/.local/bin:$PATH\" bikeshed spec ../docs/spec.bs ../docs/spec.html || echo \"warning: bikeshed unavailable; using existing docs/spec.html\""
+    "spec": "PATH=\"$HOME/.local/bin:$PATH\" bikeshed spec ../docs/spec.bs ../docs/spec.html || echo \"warning: bikeshed unavailable; using existing docs/spec.html\"",
+    "content": "shx mkdir -p src/generated && shx cp ../src/rules.ts src/generated/base-rules.ts.txt && shx cp ../docs/guide.sup src/generated/guide.sup.txt && shx cp ../docs/rule-system.sup src/generated/rule-system.sup.txt"
   },
   "dependencies": {
     "@b9g/assets": "^0.2.0",

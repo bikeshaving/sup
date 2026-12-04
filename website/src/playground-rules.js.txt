@@ -1,0 +1,87 @@
+// These are the rules this playground adds to Sup's base rules.
+// Edit them: the document on the other tab re-renders as you type.
+//
+// In scope:  defineRule  from "@b9g/sup"
+//            jsx         Crank's template tag, for components
+// Return {rules, components}.
+
+// A tag is a rule. This one fills a slot in two outputs, so \rating{4}
+// renders as stars AND yields structured data, from the same parse.
+// Slots guard against a missing group: while you are typing "\rating",
+// g[0] does not exist yet.
+const rating = defineRule({
+  name: "rating",
+  outputs: {
+    html: {
+      inline: (g) =>
+        g.length === 0
+          ? ""
+          : `<span class="stars">${"★".repeat(+g[0].text || 0)}</span>`,
+    },
+    elements: {
+      inline: (g) =>
+        g.length === 0
+          ? []
+          : [{type: "rating", props: {value: +g[0].text || 0}}],
+    },
+  },
+});
+
+// A block tag needs only a `block` slot: \begin does the collecting.
+// Try it in the document:
+//
+//   \begin aside
+//   Anything in here is wrapped.
+//   \end
+const aside = defineRule({
+  name: "aside",
+  outputs: {
+    html: {block: (g) => `<aside>${g.body.html}</aside>`},
+    elements: {block: (g) => [{type: "aside", children: g.body.elements}]},
+  },
+});
+
+// How a {type: "rating"} element renders in the components panel. It is a
+// real Crank component with its own state: click a star, then keep typing
+// in the document, and your pick survives every re-parse.
+function* Rating({value}) {
+  let picked = null;
+  for ({value} of this) {
+    const shown = picked ?? value;
+    const pick = (n) => this.refresh(() => (picked = picked === n ? null : n));
+    yield jsx`
+      <span class="rating">
+        ${[1, 2, 3, 4, 5].map(
+          (n) => jsx`
+            <button
+              type="button"
+              class=${n <= shown ? "star on" : "star"}
+              onclick=${() => pick(n)}
+            >★</button>
+          `,
+        )}
+        ${picked != null &&
+          jsx`<span class="rating-note">you picked ${picked}; the document says ${value}</span>`}
+      </span>
+    `;
+  }
+}
+
+return {
+  rules: [
+    // Metadata tags: declared before \begin document, they never render.
+    // They become the document's structured record.
+    {name: "title"},
+    {name: "tags", dataType: "array"},
+    {
+      name: "author",
+      dataType: "object",
+      childRules: [{name: "name"}, {name: "email"}],
+    },
+    rating,
+    aside,
+  ],
+  // Element types with no entry here render as an HTML element of the
+  // same name, which is why <aside> needs nothing.
+  components: {rating: Rating},
+};

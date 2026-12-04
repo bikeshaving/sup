@@ -1,6 +1,6 @@
 # Sup website
 
-The specification and (eventually) playground site for the Sup markup language,
+The landing page, playground, and specification site for the Sup markup language,
 built with [Crank.js](https://crank.js.org) + [Shovel](https://shovel.js.org) on
 Bun. This is a **separate package** from the root Sup library so the library's
 Node/npm toolchain stays independent of the site's Bun toolchain.
@@ -18,7 +18,7 @@ pipx install bikeshed && bikeshed update
 
 ```sh
 bun install
-bun run develop      # http://localhost:7777  → redirects to /spec/
+bun run develop      # http://localhost:7777
 ```
 
 ## Build
@@ -30,8 +30,32 @@ bun run start        # serve the production build
 
 ## Structure
 
-- `src/server.tsx` — the Shovel server. `/spec/` runs `bikeshed` on
-  `../../docs/spec.bs` on each request and serves the generated HTML; `/`
-  redirects to it.
+- `src/server.tsx` — the Shovel server and its three routes: `/` (landing
+  page), `/play/` (playground), and `/spec/` (the specification, built from
+  `docs/spec.bs` at build time and bundled as an asset).
+- `src/layout.tsx` — the shared page chrome and all CSS.
+- `src/crank.tsx` — the Crank integration: `toCrank` and `<Sup>` turn Sup's
+  `elements` output into Crank elements, so a tag can render as a component.
+- `src/docs.tsx` — the vocabulary the site's content is written in: rules for
+  tables, callouts, and live examples, the components they render through, and
+  the pages themselves. A page's title, description, outline, and body all come
+  from one parse of its `.sup` source.
+- `src/example-live.tsx` and `src/docs-client.tsx` — in the browser, each
+  `\example` becomes an editable sample whose result follows as you type.
+- `src/home.sup.txt` — the landing page, written in Sup. The guide and the
+  rule-system reference are `../docs/guide.sup` and `../docs/rule-system.sup`.
+- `src/playground.tsx` — the DOM-free half of the playground: the rules
+  compiler, the highlighter, and the output panels. `src/editor.tsx` is the
+  client-only editor, built on `@b9g/revise`; `src/client.tsx` mounts it.
+- `src/playground-rules.js.txt` — the playground's own rules and components,
+  as JavaScript source. It is the starting text of the editable **rules** tab,
+  and the same source is compiled for the server render and the site's pages.
+- `src/generated/` — copies of `../src/rules.ts` (shown on the playground's
+  **base rules** tab) and of the two docs, made by `npm run content` so the
+  bundler can inline them as text. Not checked in; re-run it after editing a
+  doc while the dev server is running.
 - The specification source is `docs/spec.bs` at the **repo root** (not here), so
   it lives alongside the library it documents.
+
+The site imports `@b9g/sup` from `../dist`, so build the library first
+(`npx libuild build` in the repo root).

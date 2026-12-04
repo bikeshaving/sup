@@ -1,0 +1,71 @@
+\title Sup — one source, every representation
+\begin document
+\section One parse, many outputs
+
+A Sup document is parsed \b{once} and projects \b{simultaneously} into every output its rules define: rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
+
+\codeblock{javascript}|||
+import {Interpreter} from "@b9g/sup";
+import {base} from "@b9g/sup/rules";
+
+const interpreter = new Interpreter(base);
+const result = interpreter.interpret("\\h1 Hello, \\b{world}");
+
+result.html;      // "<h1>Hello, <strong>world</strong></h1>"
+result.text;      // "Hello, world\n"
+result.elements;  // [{type: "h1", children: [...]}]
+result.metadata;  // whatever your rules extract
+result.errors;    // non-fatal diagnostics, with source positions
+|||
+
+There is no separate pass for the HTML, the tree, and the data. One call hands you all of them, built together.
+
+\section The syntax
+
+A tag starts with a backslash and a name, and may be followed by groups in braces. When a tag begins a line, it acts on the whole line. One line is one paragraph.
+
+\codeblock{sup}|||
+\h1 This line is a heading.
+The following word is in \i{italics}. \b{This sentence is in bold.}
+\link{https://example.com}{This sentence is a link.}
+|||
+
+For content that runs across many lines, \code|\begin| and \code|\end| gather every line between them into one block, named by the word after \code|\begin|:
+
+\codeblock{sup}|||
+\begin ul
+\- one source
+\- many representations
+\end
+|||
+
+\section Nothing is built in
+
+The interpreter hard-codes no tags and no output types. It has no special knowledge of \code|\h1|, \code|\b|, or even \code|\begin|. Each is an ordinary rule, and the base rules are one set you can extend, trim, or replace.
+
+\begin ul
+\- Add a tag by writing a rule.
+\- Add an output the same way: no output is privileged.
+\- Translate the whole vocabulary into another language without touching the engine.
+\end
+
+\section One tag, every output
+
+A rule fills a slot per output, so the same tag both renders and yields structured data, from the same parse:
+
+\codeblock{javascript}|||
+const rating = defineRule({
+  name: "rating",
+  outputs: {
+    html: {inline: (g) => "★".repeat(+g[0].text)},
+    elements: {inline: (g) => [{type: "rating", props: {value: +g[0].text}}]},
+  },
+});
+|||
+
+That element tree maps straight onto components. This page is itself a Sup document, rendered as \link{https://crank.js.org}{Crank} components from its \code|elements| output, and the stars here are a live component written with \code|\rating{4}|: \rating{4}
+
+\begin blockquote
+Sup also runs in an editor. Interpretation is incremental, and the highlighter is the real tokenizer. Try it in the \link{/play/}{playground}.
+\end
+\end

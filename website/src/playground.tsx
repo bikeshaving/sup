@@ -1,5 +1,14 @@
+import type {Children, Context} from "@b9g/crank";
+import {jsx} from "@b9g/crank/jsx-tag";
 import {Interpreter, Lexer, defineRule} from "@b9g/sup";
 import {base} from "@b9g/sup/rules";
+import {Sup} from "./crank.tsx";
+import type {Components, SupNode} from "./crank.tsx";
+// The playground's own rules, as editable JavaScript source.
+import defaultRulesSource from "./playground-rules.js.txt";
+// The base rules' real source (copied from ../src/rules.ts by the "content"
+// script), shown read-only so nothing about the language is hidden.
+import baseRulesSource from "./generated/base-rules.ts.txt";
 
 // Everything in this module must be DOM-free: the server imports it to render
 // the page, and revise's ContentAreaElement extends HTMLElement, which does not
@@ -53,44 +62,44 @@ export function highlightLines(source: string): Segment[][] {
   return segments;
 }
 
-// A tag defined in a handful of lines: it renders as stars AND emits structured
-// data. Same tag, same parse, two outputs — the whole idea, in miniature.
-// Slots must tolerate a missing group: while you are typing "\rating" the group
-// does not exist yet, and a rule that assumes g[0] would take the page down.
-const rating = defineRule({
-  name: "rating",
-  outputs: {
-    html: {
-      inline: (g: any) =>
-        g.length === 0
-          ? ""
-          : `<span class="stars">${"★".repeat(Number(g[0].text) || 0)}</span>`,
-    },
-    elements: {
-      inline: (g: any) =>
-        g.length === 0
-          ? []
-          : [{type: "rating", props: {value: Number(g[0].text) || 0}}],
-    },
-  },
-});
+export const DEFAULT_RULES: string = defaultRulesSource;
+export const BASE_RULES: string = baseRulesSource;
 
-// Metadata tags: declared before \begin document, they never render — they
-// become the document's structured record.
-const demoRules = {
-  rules: [
-    {name: "title"},
-    {name: "tags", dataType: "array"},
-    {
-      name: "author",
-      dataType: "object",
-      childRules: [{name: "name"}, {name: "email"}],
-    },
-    rating,
-  ],
-};
+// A compiled rules tab: the interpreter built from its rules, and the
+// components its element types render through.
+export interface Compiled {
+  rules: any[];
+  interpreter: Interpreter;
+  components: Components;
+}
 
-const interpreter = new Interpreter([...base, demoRules as any]);
+// Run the rules tab. Its source is the body of a function that receives
+// `defineRule` and `jsx` and returns {rules, components} (or just an array of
+// rules). This throws on a syntax error or a bad return value; the editor keeps
+// the last version that compiled, so a half-typed edit never blanks the page.
+//
+// The source is only ever the visitor's own typing, run in their own browser.
+export function compileRules(source: string): Compiled {
+  const run = new Function("defineRule", "jsx", source);
+  const result = run(defineRule, jsx);
+  const rules = Array.isArray(result) ? result : result?.rules;
+  if (!Array.isArray(rules)) {
+    throw new Error("The rules tab must return {rules: [...]}");
+  }
+  const components =
+    (!Array.isArray(result) && (result.components as Components)) || {};
+  return {
+    rules,
+    interpreter: new Interpreter([...base, {rules} as any]),
+    components,
+  };
+}
+
+// The default rules, compiled once. The server render, the static playground,
+// and the home page all use these.
+export const defaults = compileRules(DEFAULT_RULES);
+export const interpreter = defaults.interpreter;
+export const components = defaults.components;
 
 export const DEFAULT_DOC = `\\title Why Sup is interesting
 \\begin author
@@ -109,7 +118,7 @@ This document is parsed \\b{once}. Everything to the right — the rendered HTML
 
 The tags at the top never render. They become the document's \\b{metadata}.
 
-I rate it \\rating{5}. And \\code|\\rating| is a tag defined in six lines of JavaScript: it renders as stars \\i{and} emits structured data. \\b{One tag, both outputs.}
+I rate it \\rating{4}. And \\code|\\rating| is not built in: it is defined on the \\b{rules} tab, in a few lines of JavaScript you can edit. It renders as stars \\i{and} emits structured data. In the \\b{components} panel it is a live Crank component — click a star, then keep typing.
 
 \\begin ul
 \\- edit anything, every panel updates together
@@ -120,16 +129,36 @@ I rate it \\rating{5}. And \\code|\\rating| is a tag defined in six lines of Jav
 
 export interface Outputs {
   html: string;
-  elements: unknown;
+  elements: SupNode[];
   metadata: unknown;
   errors: Array<{message: string}>;
 }
 
-export function project(source: string): Outputs {
+// A component from the rules tab is the visitor's half-finished code, so it may
+// throw while rendering. Catch that here and show it, rather than letting one
+// bad component take the whole playground down.
+function* Boundary(this: Context, {children}: {children: Children}) {
+  for ({children} of this) {
+    try {
+      yield children;
+    } catch (error: any) {
+      yield (
+        <div class="pg-problem">
+          A component threw: {error?.message ?? String(error)}
+        </div>
+      );
+    }
+  }
+}
+
+export function project(
+  source: string,
+  using: Interpreter = interpreter,
+): Outputs {
   // The editor reinterprets on every keystroke, over half-typed documents. A
   // throwing rule must surface as a diagnostic, never as a blank page.
   try {
-    const result = interpreter.interpret(source) as Outputs;
+    const result = using.interpret(source) as unknown as Outputs;
     return {
       html: result.html,
       elements: result.elements,
@@ -201,9 +230,17 @@ function Panel({
   );
 }
 
-// The gutter and the four outputs — every projection of the one parse, visible
+// The gutter and the outputs — every projection of the one parse, visible
 // at the same time. Shared by the static and the editable playground.
-export function Outputs({out, elapsed}: {out: Outputs; elapsed: number}) {
+export function Outputs({
+  out,
+  elapsed,
+  using = components,
+}: {
+  out: Outputs;
+  elapsed: number;
+  using?: Components;
+}) {
   const errorCount = out.errors.length;
   return (
     <>
@@ -217,9 +254,20 @@ export function Outputs({out, elapsed}: {out: Outputs; elapsed: number}) {
         <div class="pg-arrow-line" />
       </div>
       <div class="pg-outputs">
-        <Panel name="html" note="rendered" grow={2}>
-          <div class="pg-render" innerHTML={out.html} />
-        </Panel>
+        {/* The same parse, rendered two ways, side by side: an HTML string
+            dropped into the page, and the element tree as live components. */}
+        <div class="pg-row" style="flex: 3 1 0;">
+          <Panel name="html" note="a string, set as innerHTML">
+            <div class="pg-render" innerHTML={out.html} />
+          </Panel>
+          <Panel name="components" note="elements → live Crank components">
+            <div class="pg-render">
+              <Boundary>
+                <Sup elements={out.elements} components={using} />
+              </Boundary>
+            </div>
+          </Panel>
+        </div>
         <Panel name="elements" note="structured tree" grow={2}>
           <pre class="pg-code">{JSON.stringify(out.elements, null, 1)}</pre>
         </Panel>
@@ -246,13 +294,59 @@ export function Outputs({out, elapsed}: {out: Outputs; elapsed: number}) {
   );
 }
 
-export function SourceHeader() {
+export type Tab = "document" | "rules" | "base";
+
+const TABS: Array<{id: Tab; label: string; note: string}> = [
+  {id: "document", label: "document", note: "highlighted by the real tokenizer"},
+  {id: "rules", label: "rules", note: "this playground's tags — edit them"},
+  {id: "base", label: "base rules", note: "what ships with Sup, read-only"},
+];
+
+// The source pane's tabs. Without `onselect` (the server render) they are
+// inert; the client swaps in working ones.
+export function SourceHeader({
+  tab = "document",
+  onselect,
+}: {
+  tab?: Tab;
+  onselect?: (tab: Tab) => void;
+}) {
+  const current = TABS.find(({id}) => id === tab)!;
   return (
-    <header class="pg-panel-head">
-      <span class="pg-panel-name">source</span>
-      <span class="pg-panel-note">highlighted by the real tokenizer</span>
+    <header class="pg-panel-head pg-tabs">
+      {TABS.map(({id, label}) => (
+        <button
+          type="button"
+          class={id === tab ? "pg-tab on" : "pg-tab"}
+          aria-pressed={id === tab ? "true" : "false"}
+          onclick={onselect && (() => onselect(id))}
+        >
+          {label}
+        </button>
+      ))}
+      <span class="pg-panel-note">{current.note}</span>
     </header>
   );
+}
+
+// Plain text as one keyed element per line: the rules tab's editor.
+export function PlainLines({
+  source,
+  keyOf,
+}: {
+  source: string;
+  keyOf?: (index: number, offset: number) => unknown;
+}) {
+  const lines = source.split("\n");
+  if (source.endsWith("\n")) {
+    lines.pop();
+  }
+  let offset = 0;
+  return lines.map((line, index) => {
+    const key = keyOf ? keyOf(index, offset) : undefined;
+    offset += line.length + 1;
+    return <div key={key}>{line || <br />}</div>;
+  });
 }
 
 // Server-rendered, non-interactive twin of the playground. It paints the same
@@ -266,9 +360,11 @@ export function StaticPlayground({initial = DEFAULT_DOC}: {initial?: string}) {
     <div class="pg">
       <section class="pg-source">
         <SourceHeader />
-        <pre class="pg-editor">
-          <SourceLines source={initial} />
-        </pre>
+        <div class="pg-pane">
+          <pre class="pg-editor">
+            <SourceLines source={initial} />
+          </pre>
+        </div>
       </section>
       <Outputs out={out} elapsed={elapsed} />
     </div>

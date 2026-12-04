@@ -4,3 +4,6 @@ dist/
 .env.local
 *.log
 .DS_Store
+
+# Copied from ../src and ../docs by the "content" script
+src/generated/
