@@ -133,6 +133,117 @@ from `g[1].html`.
 > **Guard your slots.** In an editor a document is half-typed: while the user is
 > typing `\rating`, the group does not exist yet. Always handle `g.length === 0`.
 
+## Blocks: how `\begin` and `\end` work
+
+A tag that wraps many lines needs only a `block` slot. It receives everything
+the block collected and returns the wrapper:
+
+```javascript
+import {Interpreter, defineRule} from "@b9g/sup";
+import {base} from "@b9g/sup/rules";
+
+const aside = defineRule({
+  name: "aside",
+  outputs: {
+    html: {block: (g) => `<aside>${g.body.html}</aside>`},
+  },
+});
+
+const interpreter = new Interpreter([...base, {rules: [aside]}]);
+
+interpreter.interpret(
+  "\\begin aside\nFirst \\b{line}.\n\\h2 A heading\n\\end\n",
+).html;
+// "<aside><p>First <strong>line</strong>.</p><h2>A heading</h2></aside>"
+```
+
+The `aside` rule contains no open or close logic, and it never learns that it
+was inside a `\begin`. That works because the engine asks the rule of whichever
+tag starts a line two separate questions, and `\begin` is simply a rule that
+answers both:
+
+```javascript
+defineRule({
+  name: "begin",
+  delegate: (g) => (g[0]?.text ?? g.body.text).trim(),
+  delimiting: {opens: {close: "end"}},
+});
+```
+
+- **`delegate` — who renders this block?** `\begin aside` answers `"aside"`,
+  read from its own line (or from a group, so `\begin{aside}` works too). A rule
+  with no `delegate` renders its own block.
+- **`delimiting` — how long does this block last?** `opens: {close: "end"}`
+  says: keep collecting lines until one starts with the tag named `end`.
+
+So every block carries two names. The **opener** (`begin`) decides its
+lifetime; the **block name** (`aside`) decides how it renders.
+
+### Grouping
+
+A block moves through four phases. Each time a new line starts, the engine asks
+the opener's rule for the next phase, given the tag that starts the incoming
+line:
+
+| situation | phase | effect |
+| --- | --- | --- |
+| the block was just created | `opening` | the `\begin aside` line contributes nothing |
+| a line that does not start with `\end` | `collecting` | the line goes inside the block |
+| a line that starts with `\end` | `closing` | the `\end` line contributes nothing |
+| the line after that | `closed` | the block renders and is handed to its parent |
+
+`\end` is an empty rule. It is recognized only because its name matches the
+`close` that the opener declared — which is why the engine never has to know
+the words `begin` or `end`, and why you can rename or translate them.
+
+A line-leading tag with no `delimiting` takes the same path: its block is never
+collecting, so it closes on the next line. That is why `\aside one line` works
+with no extra code.
+
+### Delegation
+
+Once a block is named `aside`, that name is used for three things:
+
+- **The wrapper.** When the block closes, `aside`'s `block` slot runs for every
+  output.
+- **The plain lines inside.** They render through `aside`'s `line` slot if it
+  has one, and otherwise become `<p>`. A tagged line inside, like `\h2`, uses
+  its own rule.
+- **Scope.** Lines inside are scoped to `aside`, so a rule can declare
+  `childRules` — tags that exist only inside it, the way `\-` exists only
+  inside a list.
+
+Filling `line` as well as `block` is how the lists turn plain lines into items:
+
+```javascript
+const checklist = defineRule({
+  name: "checklist",
+  outputs: {html: {
+    block: (g) => `<ul class="checklist">${g.body.html}</ul>`,
+    line: (g) => `<li>${g.body.html}</li>`,
+  }},
+});
+// \begin checklist
+// Buy milk
+// Walk dog
+// \end
+// → <ul class="checklist"><li>Buy milk</li><li>Walk dog</li></ul>
+```
+
+### Nesting, and blocks without `\end`
+
+Open blocks sit on a stack, and an incoming line is checked against the
+innermost one first, so an `\end` closes the nearest `\begin`. A block still
+open at the end of the document is closed there and renders normally.
+
+A rule can also delimit itself. `\section` and `\-` declare
+`delimiting: {self: {rank}}`: the block runs until the next tag of the same
+family at the same or a shallower rank, with no `\end`. A self-delimiting block
+also closes when a block that encloses it does, so the last `\-` of a list ends
+at the list's `\end` without either rule naming the other.
+
+The [rule-system reference](rule-system.md) has the full `defineRule` contract.
+
 ## Metadata
 
 Tags declared **before `\begin document`** never render — they become the
