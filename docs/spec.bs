@@ -68,7 +68,7 @@ A <dfn>rule</dfn> defines what one [=tag=] does. Rules are not part of the
 [=core=]. An implementation is given a set of rules, and may add to or replace
 them. How rules are written is up to the implementation and is out of scope here.
 
-The <dfn>base rules</dfn> are the rules that ship with the reference
+The <dfn id="base-rules-dfn">base rules</dfn> are the rules that ship with the reference
 implementation, cataloged in [[#base-rules]]. They give the common tags — `\b`, `\h1`,
 `\link`, `\begin`, and so on. They are not part of the [=core=]: an implementation
 may drop, extend, or replace them.
