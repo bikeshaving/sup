@@ -190,7 +190,7 @@ engine:
 
 ```javascript
 import {Interpreter, defineRule} from "@b9g/sup";
-import {structure, html} from "@b9g/sup/rules";
+import {block, html} from "@b9g/sup/rules";
 
 const gras = defineRule({
   name: "gras",
@@ -205,7 +205,7 @@ const titre = defineRule({
 
 // Same engine, same HTML machinery — a different name table.
 const french = new Interpreter([
-  structure,
+  block,
   {initial: html.initial, defaultRule: html.defaultRule, rules: [gras, titre]},
 ]);
 

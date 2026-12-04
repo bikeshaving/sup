@@ -29,7 +29,7 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 - Consolidated the library into two modules: `@b9g/sup` (the word-free engine
   and the `defineRule`/`defineOutput` API) and `@b9g/sup/rules` (the base
-  rules: `structure`, `errors`, `html`, `elements`, `metadata`).
+  rules: `block`, `errors`, `html`, `elements`, `metadata`).
 - Renamed the list tags `points`/`steps` to `ul`/`ol`.
 - Zero runtime dependencies (dropped `lodash`).
 - Package scope renamed `@brainkim/sup` → `@b9g/sup`.

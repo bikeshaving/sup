@@ -208,7 +208,7 @@ A rule fills only the cells it needs; the rest fall through the default cascade
 tag's html, elements, and delimiting can live in separate sections — but each output's
 slots must be declared where the channel already exists at registration time, which
 is why `\section`'s rendering lives in `html.ts`/`elements.ts` while its delimiting
-and `text` (always present) live in the `structure` extension.
+and `text` (always present) live in the `block` extension.
 
 ### A new output channel
 
@@ -235,7 +235,7 @@ trim. `elements` registers array semantics (`concat` with adjacent-string mergin
   - **`delegate` + `delimiting` replacing `collect`/`getBlockName`:** `defineRule`
     synthesizes `getBlockName` from `delegate` and `collect` from `delimiting`
     (`opens` paired; `self` by scoped rank/family, `heading` gating the opener).
-    `interpreter.ts` owns the **descendant-unwind** (`terminatesBelow`). The `structure`
+    `interpreter.ts` owns the **descendant-unwind** (`terminatesBelow`). The `block`
     extension is fully ported — `\begin` (`opens`), `\-` (`self` rank 0), `\section`/
     `\subsection` (`self` ranks 1/2, `heading`). No rule hard-codes a tag name; the
     core stays word-free.

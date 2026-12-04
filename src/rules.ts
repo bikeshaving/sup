@@ -51,7 +51,7 @@ const multilineItemRule = defineRule({
   delimiting: { self: { rank: 0 } },
 });
 
-// ol/ul are content structureRules delegated to by \begin; they carry their item
+// ol/ul are content blockRules delegated to by \begin; they carry their item
 // child rule but never collect themselves.
 const olRule: PartialRule = {
   name: "ol",
@@ -82,7 +82,7 @@ const subsectionRule = defineRule({
   outputs: { text: { block: sectionText } },
 });
 
-const structureRules = [
+const blockRules = [
   beginRule,
   endRule,
   documentRule,
@@ -762,7 +762,7 @@ const metadataRules: PartialRule[] = [];
 // BUNDLES
 // ======================================================================
 
-export const structure: RuleExtension = { rules: structureRules };
+export const block: RuleExtension = { rules: blockRules };
 export const errors: RuleExtension = {
   initial: errorsInitial,
   defaultRule: errorsDefaultRule,
@@ -785,10 +785,4 @@ export const metadata: RuleExtension = {
 };
 
 // The base rules, in registration order: a starting set, not a required one.
-export const base: RuleExtension[] = [
-  structure,
-  errors,
-  html,
-  elements,
-  metadata,
-];
+export const base: RuleExtension[] = [block, errors, html, elements, metadata];
