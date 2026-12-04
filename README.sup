@@ -78,7 +78,7 @@ const rating = defineRule({
 const interpreter = new Interpreter([...base, {rules: [rating]}]);
 const result = interpreter.interpret("I rate it \\rating{5}.");
 
-result.html;      // 'I rate it <span class="stars">★★★★★</span>.'
+result.html;      // '<p>I rate it <span class="stars">★★★★★</span>.</p>'
 result.elements;  // [..., {type: "rating", props: {value: 5}}, ...]
 |||
 

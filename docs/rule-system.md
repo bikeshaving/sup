@@ -50,11 +50,11 @@ The `line` slot renders the lines a rule owns, and "owns" depends on whether the
 rule is a leaf or a container:
 
 - **Leaf** (`h1`): owns its own single line → `<h1>…</h1>`.
-- **Container** (`steps`): owns its *plain, untagged* child lines → `<li>…</li>` each.
+- **Container** (`ol`): owns its *plain, untagged* child lines → `<li>…</li>` each.
 
 It is optional, with a `<p>` default. A container that fills only the `block` slot
 lets its plain children fall through to `<p>` — that is `blockquote`. A container
-that also fills `line` overrides them — that is `steps` (`<li>`). A **named** child
+that also fills `line` overrides them — that is `ol` (`<li>`). A **named** child
 renders via *its own* rule's `line` slot, not the container's:
 
 ```
@@ -175,7 +175,7 @@ interface RuleSpec {
     line?:    (g, scope)    => contribution;  // \h1 x — the line's block element, replaces <p>
     block?:   (g, scope)    => contribution;  // a collected block's wrapper
   } };
-  childRules?: RuleSpec[];           // tags scoped inside this rule's block (\- in steps)
+  childRules?: RuleSpec[];           // tags scoped inside this rule's block (\- in ol)
   delegate?:  string | ((g) => string);   // render this block through the named rule
   delimiting?:
     | { opens: { close: string } }                                  // paired

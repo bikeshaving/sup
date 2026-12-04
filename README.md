@@ -27,7 +27,7 @@ const rating = defineRule({
 const interpreter = new Interpreter([...base, {rules: [rating]}]);
 const result = interpreter.interpret("I rate it \\rating{5}.");
 
-result.html;      // 'I rate it &lt;span class="stars"&gt;★★★★★&lt;/span&gt;.'
+result.html;      // '&lt;p&gt;I rate it &lt;span class="stars"&gt;★★★★★&lt;/span&gt;.&lt;/p&gt;'
 result.elements;  // [..., {type: "rating", props: {value: 5}}, ...]</code></pre><p>You never have to choose between prose and structured data. One tag feeds both.</p><h2>Metadata</h2><p>Tags declared before <code>\begin document</code> become the document&#39;s metadata. A rule with a <code>dataType</code> collects the lines under it, so a document carries its own structured record:</p><pre><code class="language-sup">\title Why Sup is interesting
 \begin author
 \name Brian Kim

@@ -396,11 +396,11 @@ Tags scoped to a block {#scoped-tags}
 -------------------------------------
 
 A [=rule=] can mean something only inside a certain [=block=]. Lists use this:
-inside `\begin steps` or `\begin points`, `\-` marks an item.
+inside `\begin ol` or `\begin ul`, `\-` marks an item.
 
 <div class="example">
 ```
-\begin steps
+\begin ol
   \- Item \b{1}
   \- Item 2
 \end
@@ -483,7 +483,7 @@ Blocks {#library-blocks}
 ------------------------
 
 `\begin blockquote` renders `<blockquote>`; `\blockquote …` is its one-line form.
-`\begin steps` renders an ordered list and `\begin points` an unordered one, with
+`\begin ol` renders an ordered list and `\begin ul` an unordered one, with
 items marked by `\-` or written as plain tight lines. `\begin document` marks off
 the rendered body (see [[#metadata]]).
 
