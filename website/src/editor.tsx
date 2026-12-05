@@ -106,6 +106,7 @@ export function* Playground(
                   <SourceLines
                     source={doc.value}
                     keyOf={(_index, offset) => doc.keyer.keyAt(offset)}
+                    diagnostics={out.errors}
                   />
                 </pre>
               </CrankEditable>

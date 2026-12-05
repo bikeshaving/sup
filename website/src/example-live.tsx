@@ -1,7 +1,7 @@
 import type {Context} from "@b9g/crank";
 import {EditableState} from "@b9g/revise/state.js";
 import {CrankEditable} from "@b9g/crankeditable";
-import {ExampleResult} from "./docs.tsx";
+import {ExampleResult, diagnose} from "./docs.tsx";
 import {SourceLines} from "./playground.tsx";
 
 // The browser's version of an \example: the same figure the server rendered,
@@ -33,6 +33,7 @@ export function* LiveExample(this: Context, {source}: {source: string}) {
           >
             <SourceLines
               source={state.value}
+              diagnostics={diagnose(state.value.replace(/\n$/, ""))}
               keyOf={(_index, offset) => state.keyer.keyAt(offset)}
             />
           </pre>

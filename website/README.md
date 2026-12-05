@@ -37,7 +37,8 @@ bun run start        # serve the production build
 - `src/crank.tsx` — the Crank integration: `toCrank` and `<Sup>` turn Sup's
   `elements` output into Crank elements, so a tag can render as a component.
 - `src/docs.tsx` — the vocabulary the site's content is written in: rules for
-  tables, callouts, and live examples, the components they render through, and
+  Markdown-style tables (built on the engine's `separator`), callouts, and live
+  examples, the components they render through, and
   the pages themselves. A page's title, description, outline, and body all come
   from one parse of its `.sup` source.
 - `src/example-live.tsx` and `src/docs-client.tsx` — in the browser, each

@@ -28,7 +28,17 @@ interface Segment {
 //     must equal that line, or the editor's model desyncs from the DOM.
 //   * Tokens are split at newlines, because a verbatim group can span lines and
 //     the editor renders one keyed element per line.
-export function highlightLines(source: string): Segment[][] {
+//
+// The tokenizer cannot know everything: a stray "|" is a mistake in prose but
+// a cell separator inside a table, and only the rules can tell. Pass the
+// interpreter's diagnostics and a stray character is marked as an error only
+// where the interpreter reported one.
+export function highlightLines(
+  source: string,
+  diagnostics?: any[],
+): Segment[][] {
+  const reported =
+    diagnostics && new Set(diagnostics.map((d: any) => d.position?.start?.offset));
   const lines = source.split("\n");
   const segments: Segment[][] = lines.map(() => []);
   let line = 0;
@@ -44,7 +54,9 @@ export function highlightLines(source: string): Segment[][] {
           : token.type === "boundary"
             ? "t-punct"
             : token.type === "error"
-              ? "t-error"
+              ? !reported || reported.has(token.position.start.offset)
+                ? "t-error"
+                : "t-punct"
               : null;
       const parts = raw.split("\n");
       for (let i = 0; i < parts.length; i++) {
@@ -180,15 +192,17 @@ export function project(
 export function SourceLines({
   source,
   keyOf,
+  diagnostics,
 }: {
   source: string;
   keyOf?: (index: number, offset: number) => unknown;
+  diagnostics?: any[];
 }) {
   const lines = source.split("\n");
   if (source.endsWith("\n")) {
     lines.pop();
   }
-  const segments = highlightLines(source);
+  const segments = highlightLines(source, diagnostics);
   let offset = 0;
   return lines.map((line, index) => {
     const key = keyOf ? keyOf(index, offset) : undefined;

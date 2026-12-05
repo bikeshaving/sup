@@ -9,13 +9,14 @@ The non-negotiable invariant, from the README: \b{the interpreter hard-codes no 
 \section Terminology
 
 \begin table
-\header{term}{meaning}
-\row{\b{tag}}{the \code|\name| an author types — pure surface syntax}
-\row{\b{rule}}{a registered transform bound to a tag name (an entry in a rule set)}
-\row{\b{output}}{a named result stream: \code|text| · \code|html| · \code|elements| · \code|errors| · \code|metadata|}
-\row{\b{slot}}{a rendering granularity a rule fills in: \code|literal| · \code|inline| · \code|line| · \code|block|}
-\row{\b{group}}{a body after a tag: brace \code|{}|, verbatim \code{\|…\|}, the line tail, or a collected block}
-\row{\b{verbatim}}{a group whose contents are unparsed — a property of the \code{\|} delimiter, never declared on a rule}
+| term | meaning |
+|---|---|
+| \b{tag} | the \code|\name| an author types — pure surface syntax |
+| \b{rule} | a registered transform bound to a tag name (an entry in a rule set) |
+| \b{output} | a named result stream: \code|text| · \code|html| · \code|elements| · \code|errors| · \code|metadata| |
+| \b{slot} | a rendering granularity a rule fills in: \code|literal| · \code|inline| · \code|line| · \code|block| |
+| \b{group} | a body after a tag: brace \code|{}|, verbatim \code{\|…\|}, the line tail, or a collected block |
+| \b{verbatim} | a group whose contents are unparsed — a property of the \code{\|} delimiter, never declared on a rule |
 \end
 
 \section The render model: a (slot × output) matrix
@@ -100,6 +101,16 @@ What the framework owns (the rule only declares data):
 \- \b{Scoped rank comparison} — a self-delimiter's \code|rank| is compared only against open self-delimiters \i{in the same block scope}, never document-global. This is the capability the old per-rule \code|collect(name)| callback structurally could not provide (it received only a name string), so it moves into the framework.
 \- \b{Descendant unwinding} (\code|terminatesBelow|) — closing a block first closes its open descendants, so \code|\-| closes when its enclosing \code|\end| fires without naming it. Only a paired close (→ \code|"closing"|) unwinds descendants; a self-sibling close (→ \code|"closed"|, the next \code|\-|) stays scoped to its own list.
 \- \b{Boundary gating} — \code|opens|/closer lines emit nothing; a self-delimiter's line renders (it carries the item content), unless \code|heading: true| gates it as \code|g.head|.
+\end
+
+\section Separated lines: \code|separator|
+
+A block rule may declare \code|separator|, one character other than whitespace, \code{\\}, \code|{| or \code|}|. While the block is collecting, the engine folds each of its lines twice: once whole, as always, and once cell by cell, starting a new cell at every separator in the line's own text. The \code|line| slot then sees the cells as \code|g[0]|…\code|g[n]| and the whole line as \code|g.body|. Outputs that do not define a \code|line| slot for the rule are unaffected.
+
+\begin ul
+\- \b{A cell is a group.} It carries every output and is trimmed like a brace group. A separator inside a tag's group belongs to that tag and does not split the row.
+\- \b{The lexer does not change.} The scanner still knows nothing about rules. A significant separator (\code{\|}) reaches the interpreter as the same stray-character token it always was; inside a block that declares it, the interpreter reads it as a cell boundary and reports no diagnostic. A pipe that touches a tag opens a verbatim group as usual, and an escaped \code{\\\|} is text.
+\- \b{The block owns its lines.} A tag leading one of its lines is inline, in the first cell. Only the tag that closes the block is still a line tag.
 \end
 
 \section \code|\section| — self-delimiting, ranked
