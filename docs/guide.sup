@@ -51,6 +51,8 @@ The next word is \i{italic}. \b{This sentence is bold.}
 \link{https://example.com}{This is a link.}
 |||
 
+A group must touch its tag, or the group before it, with no space between. \code|\b{bold}| is bold; in \code|\b {bold}| the braces are stray characters. Whitespace \i{inside} a group is trimmed, so \code|\b{ bold }| and \code|\b{bold}| are the same.
+
 When certain tags lead a line, they act on the whole line. \b{Newlines are significant: one line is one paragraph.} You cannot hard-wrap a paragraph.
 
 \example|||

@@ -13,7 +13,7 @@ result.errors;    // non-fatal diagnostics, with source positions</code></pre><p
 This is regular text.</code></pre><p>Brace groups cannot span lines. For content that runs across many lines, <code>\begin</code> and <code>\end</code> gather every line between them into one block, named by the word after <code>\begin</code>:</p><pre><code class="language-sup">\begin ul
 \- one source
 \- many representations
-\end</code></pre><p>A backslash before a significant character escapes it (<code>\\</code>, <code>\{</code>). When a tag needs text exactly as written, its group is delimited by pipes instead of braces; the contents are left unparsed.</p><h2>Define your own tags</h2><p>A rule maps a tag to a contribution in any output. Give it a slot per output, and the same tag both <strong>renders</strong> and <strong>yields structured data</strong> — from the same parse:</p><pre><code class="language-javascript">import {Interpreter, defineRule} from "@b9g/sup";
+\end</code></pre><p>A group must touch its tag, with no space between: <code>\b{bold}</code>, not <code>\b {bold}</code>. A backslash before a significant character escapes it (<code>\\</code>, <code>\{</code>). When a tag needs text exactly as written, its group is delimited by pipes instead of braces; the contents are left unparsed.</p><h2>Define your own tags</h2><p>A rule maps a tag to a contribution in any output. Give it a slot per output, and the same tag both <strong>renders</strong> and <strong>yields structured data</strong> — from the same parse:</p><pre><code class="language-javascript">import {Interpreter, defineRule} from "@b9g/sup";
 import {base} from "@b9g/sup/rules";
 
 const rating = defineRule({
