@@ -115,12 +115,11 @@ I rate it \rating{4}.
 A rule fills \b{slots} per output. The slots are the levels a tag can occupy:
 
 \begin table
-| slot | when it applies | example |
-|---|---|---|
-| \code|inline| | a span inside a line | \code|\b{bold}| |
-| \code|line| | the tag leads a line, and replaces the line's default \code|<p>| | \code|\h1 Title| |
-| \code|block| | wraps the lines collected by a block | \code|\begin ul … \end| |
-| \code|literal| | a raw token (used for escaping) | text inside \code|\code| |
+\th{slot}{when it applies}{example}
+\td{\code|inline|}{a span inside a line}{\code|\b{bold}|}
+\td{\code|line|}{the tag leads a line, and replaces the line's default \code|<p>|}{\code|\h1 Title|}
+\td{\code|block|}{wraps the lines collected by a block}{\code|\begin ul … \end|}
+\td{\code|literal|}{a raw token (used for escaping)}{text inside \code|\code|}
 \end
 
 \code|g| gives you the tag's groups: \code|g[0]|, \code|g[1]|, … are positional, and \code|g.body| is the primary one. Each group exposes \b{every} output, so a rule can read one output to build another — \code|\link| takes its URL from \code|g[0].text| and its body from \code|g[1].html|.
@@ -183,12 +182,11 @@ So every block carries two names. The \b{opener} (\code|begin|) decides its life
 A block moves through four phases. Each time a new line starts, the engine asks the opener's rule for the next phase, given the tag that starts the incoming line:
 
 \begin table
-| situation | phase | effect |
-|---|---|---|
-| the block was just created | \code|opening| | the \code|\begin aside| line contributes nothing |
-| a line that does not start with \code|\end| | \code|collecting| | the line goes inside the block |
-| a line that starts with \code|\end| | \code|closing| | the \code|\end| line contributes nothing |
-| the line after that | \code|closed| | the block renders and is handed to its parent |
+\th{situation}{phase}{effect}
+\td{the block was just created}{\code|opening|}{the \code|\begin aside| line contributes nothing}
+\td{a line that does not start with \code|\end|}{\code|collecting|}{the line goes inside the block}
+\td{a line that starts with \code|\end|}{\code|closing|}{the \code|\end| line contributes nothing}
+\td{the line after that}{\code|closed|}{the block renders and is handed to its parent}
 \end
 
 \code|\end| is an empty rule. It is recognized only because its name matches the \code|close| that the opener declared — which is why the engine never has to know the words \code|begin| or \code|end|, and why you can rename or translate them.
@@ -233,9 +231,9 @@ A rule can also delimit itself. \code|\section| and \code|\-| declare \code|deli
 A block rule can also ask for its lines in pieces. Declare a \code|separator| — one character — and each line of the block arrives split at it: the \code|line| slot gets the cells as \code|g[0]|, \code|g[1]|, …, exactly like the groups of an inline tag. \code|g.body| is still the whole line.
 
 \codeblock{js}|||
-const table = defineRule({
-  name: "table",
-  separator: "|",
+const csv = defineRule({
+  name: "csv",
+  separator: ",",
   outputs: {
     html: {
       line: (g) =>
@@ -246,15 +244,23 @@ const table = defineRule({
 });
 |||
 
-A cell is a group like any other, so it holds any inline markup, and a separator inside a tag's group belongs to that tag, not to the row. This site's tables are written this way; its \code|table| rule adds two conventions of its own, optional outer pipes and a row of dashes that ends the header.
+A cell is a group like any other, so it holds any inline markup, and a separator inside a tag's group belongs to that tag, not to the row. This site defines a \code|csv| block that way, with a comma as its separator:
+
+\example|||
+\begin csv
+\code|\b|, \code|\b{bold}|, \b{bold}
+\code|\link|, \code|\link{/play/}{here}|, \link{/play/}{here}
+\code|\rating|, \code|\rating{3}|, \rating{3}
+\end
+|||
+
+Reach for a separator when a block holds data. For prose, groups are the better tool: a cell written as a brace group can contain commas and any other punctuation a sentence uses, with no separator to avoid, which is why this site's tables are one tag per row and one group per cell.
 
 \example|||
 \begin table
-| tag | written | renders |
-|---|---|---|
-| \code|\b| | \code|\b{bold}| | \b{bold} |
-| \code|\link| | \code|\link{/play/}{here}| | \link{/play/}{here} |
-| \code|\rating| | \code|\rating{3}| | \rating{3} |
+\th{tag}{what it is}
+\td{\code|\th|}{a row of header cells}
+\td{\code|\td|}{a row of data cells, which can hold commas; semicolons; anything a sentence needs}
 \end
 |||
 
@@ -263,10 +269,8 @@ Three rules keep this predictable:
 \begin ul
 \- \b{Only the block's own lines are split.} Outside the block the separator is an ordinary character.
 \- \b{The block owns its lines.} A tag that leads a line is an inline tag in the first cell; only the block's closer (\code|\end|) still acts as a line tag.
-\- \b{A pipe that touches a tag is still verbatim.} \code{\\code\|x\|} inside a cell works as it does anywhere. For a literal pipe in a cell, escape it: \code{\\\|}.
+\- \b{A pipe that touches a tag is still verbatim.} \code{\\code\|x\|} inside a cell works as it does anywhere, even when the separator is a pipe. For a literal pipe in such a cell, escape it: \code{\\\|}.
 \end
-
-Any single character works as a separator, so the same mechanism gives you comma- or tab-separated blocks.
 
 The \link{/rule-system/}{rule-system reference} has the full \code|defineRule| contract.
 

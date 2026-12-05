@@ -23,92 +23,84 @@ import ruleSystemSource from "./generated/rule-system.sup.txt";
 const groups = (g: any): any[] => Array.from({length: g.length}, (_, i) => g[i]);
 
 // \begin table
-// | slot           | when it applies      |
-// |----------------|----------------------|
-// | \code|inline|  | a span inside a line |
+// \th{slot}{when it applies}
+// \td{\code|inline|}{a span inside a line}
 // \end
 //
-// The rule declares "|" as its separator, so the engine hands each line over
-// as cells — g[0], g[1], … — and a cell is a group like any other: it can hold
-// any inline markup. The table's own conventions are decided here, not in the
-// engine: the outer pipes are optional, and a row of dashes ends the header.
-const cellsOf = (g: any): any[] => {
-  let cells = groups(g);
-  if (cells.length > 1 && cells[0].html === "") {
-    cells = cells.slice(1);
-  }
-  if (cells.length > 1 && cells[cells.length - 1].html === "") {
-    cells = cells.slice(0, -1);
-  }
-  return cells;
-};
-
-const isDivider = (cells: any[]) =>
-  cells.length > 0 && cells.every((cell) => /^:?-+:?$/.test(cell.text));
-
-const DIVIDER = "<!--divider-->";
+// A row is one tag with a group per cell. Braces already delimit a cell, so it
+// can hold commas and any inline markup, with no separator to avoid. `line` passes
+// the row through untouched: without it, each row would be wrapped as a
+// paragraph.
+const tableRow = (name: string) =>
+  defineRule({
+    name,
+    outputs: {
+      html: {
+        inline: (g) =>
+          `<tr>${groups(g)
+            .map((c) => `<${name}>${c.html}</${name}>`)
+            .join("")}</tr>`,
+        line: (g) => g.body.html,
+      },
+      elements: {
+        inline: (g) => [
+          {
+            type: "tr",
+            children: groups(g).map((c) => ({type: name, children: c.elements})),
+          },
+        ],
+        line: (g) => g.body.elements,
+      },
+    },
+  });
 
 const table = defineRule({
   name: "table",
-  separator: "|",
+  outputs: {
+    html: {block: (g) => `<table><tbody>${g.body.html}</tbody></table>`},
+    elements: {
+      block: (g) => [
+        {type: "table", children: [{type: "tbody", children: g.body.elements}]},
+      ],
+    },
+  },
+});
+
+// \begin csv
+// a, \b{b}, c
+// \end
+//
+// A block of data. The rule declares a separator, so the engine hands each
+// line over as cells (g[0], g[1], …), and a cell is a group like any other.
+const csv = defineRule({
+  name: "csv",
+  separator: ",",
   outputs: {
     html: {
-      line: (g) => {
-        const cells = cellsOf(g);
-        if (g.length === 0) {
-          return "";
-        }
-        return isDivider(cells)
-          ? DIVIDER
-          : `<tr>${cells.map((cell) => `<td>${cell.html}</td>`).join("")}</tr>`;
-      },
-      block: (g) => {
-        const [first, ...rest] = g.body.html.split(DIVIDER);
-        const head = rest.length
-          ? `<thead>${first.replace(/<(\/?)td>/g, "<$1th>")}</thead>`
-          : "";
-        const body = rest.length ? rest.join("") : first;
-        return `<table>${head}<tbody>${body}</tbody></table>`;
-      },
+      line: (g) =>
+        g.length === 0
+          ? ""
+          : `<tr>${groups(g)
+              .map((c) => `<td>${c.html}</td>`)
+              .join("")}</tr>`,
+      block: (g) => `<table class="csv"><tbody>${g.body.html}</tbody></table>`,
     },
     elements: {
-      line: (g) => {
-        const cells = cellsOf(g);
-        if (g.length === 0) {
-          return [];
-        }
-        return isDivider(cells)
-          ? [{type: "__divider__"}]
+      line: (g) =>
+        g.length === 0
+          ? []
           : [
               {
                 type: "tr",
-                children: cells.map((cell) => ({
+                children: groups(g).map((c) => ({
                   type: "td",
-                  children: cell.elements,
+                  children: c.elements,
                 })),
               },
-            ];
-      },
-      block: (g) => {
-        const rows: any[] = g.body.elements;
-        const at = rows.findIndex((row) => row.type === "__divider__");
-        const head = rows.slice(0, Math.max(at, 0)).map((row) => ({
-          ...row,
-          children: row.children.map((cell: any) => ({...cell, type: "th"})),
-        }));
-        const body = rows
-          .slice(at + 1)
-          .filter((row) => row.type !== "__divider__");
-        return [
-          {
-            type: "table",
-            children: [
-              ...(head.length ? [{type: "thead", children: head}] : []),
-              {type: "tbody", children: body},
             ],
-          },
-        ];
-      },
+      block: (g) => [
+        {type: "table", children: [{type: "tbody", children: g.body.elements}]},
+      ],
     },
   },
 });
@@ -159,6 +151,9 @@ const example = defineRule({
 
 export const docsRules = [
   table,
+  tableRow("th"),
+  tableRow("td"),
+  csv,
   callout("note"),
   callout("warning"),
   example,

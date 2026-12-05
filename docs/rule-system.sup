@@ -9,14 +9,13 @@ The non-negotiable invariant, from the README: \b{the interpreter hard-codes no 
 \section Terminology
 
 \begin table
-| term | meaning |
-|---|---|
-| \b{tag} | the \code|\name| an author types — pure surface syntax |
-| \b{rule} | a registered transform bound to a tag name (an entry in a rule set) |
-| \b{output} | a named result stream: \code|text| · \code|html| · \code|elements| · \code|errors| · \code|metadata| |
-| \b{slot} | a rendering granularity a rule fills in: \code|literal| · \code|inline| · \code|line| · \code|block| |
-| \b{group} | a body after a tag: brace \code|{}|, verbatim \code{\|…\|}, the line tail, or a collected block |
-| \b{verbatim} | a group whose contents are unparsed — a property of the \code{\|} delimiter, never declared on a rule |
+\th{term}{meaning}
+\td{\b{tag}}{the \code|\name| an author types — pure surface syntax}
+\td{\b{rule}}{a registered transform bound to a tag name (an entry in a rule set)}
+\td{\b{output}}{a named result stream: \code|text| · \code|html| · \code|elements| · \code|errors| · \code|metadata|}
+\td{\b{slot}}{a rendering granularity a rule fills in: \code|literal| · \code|inline| · \code|line| · \code|block|}
+\td{\b{group}}{a body after a tag: brace \code|{}|, verbatim \code{\|…\|}, the line tail, or a collected block}
+\td{\b{verbatim}}{a group whose contents are unparsed — a property of the \code{\|} delimiter, never declared on a rule}
 \end
 
 \section The render model: a (slot × output) matrix
