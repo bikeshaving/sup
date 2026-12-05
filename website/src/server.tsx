@@ -23,7 +23,8 @@ function html(page: unknown): Response {
   });
 }
 
-// The landing page: a hero, then a Sup document rendered as Crank components.
+// The landing page. All of it, hero included, is home.sup rendered as Crank
+// components.
 function Home() {
   const page = pages.home;
   return (
@@ -33,28 +34,9 @@ function Home() {
       path="/"
       scripts={[docsClientURL]}
     >
-      <section class="hero">
-        <h1>
-          One source.
-          <br />
-          <span>Every representation.</span>
-        </h1>
-        <p>
-          Sup is an extensible markup language. A document is parsed once and
-          becomes HTML, a structured tree, metadata, and diagnostics at the
-          same time.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="/play/">
-            Open the playground
-          </a>
-          <code class="install">npm install @b9g/sup</code>
-        </div>
-      </section>
-      <main class="prose" id="doc" data-page="home">
+      <main class="prose home" id="doc" data-page="home">
         <PageBody slug="home" />
       </main>
-      <Footer />
     </Layout>
   );
 }
@@ -82,18 +64,7 @@ function Doc({slug}: {slug: string}) {
           </div>
         </main>
       </div>
-      <Footer />
     </Layout>
-  );
-}
-
-function Footer() {
-  return (
-    <footer class="site-footer">
-      This site is written in Sup. <a href="/spec/">Specification</a>
-      {" · "}
-      <a href="https://github.com/bikeshaving/sup">GitHub</a>
-    </footer>
   );
 }
 

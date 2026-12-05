@@ -1,5 +1,11 @@
 \title Sup — one source, every representation
+\description Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
 \begin document
+\begin hero
+\headline One source. \accent{Every representation.}
+Sup is an extensible markup language. A document is parsed once and becomes HTML, a structured tree, metadata, and diagnostics at the same time.
+\actions \button{/play/}{Open the playground} \install|npm install @b9g/sup|
+\end
 \section One parse, many outputs
 
 A Sup document is parsed \b{once} and projects \b{simultaneously} into every output its rules define: rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
@@ -24,7 +30,7 @@ There is no separate pass for the HTML, the tree, and the data. One call hands y
 
 A tag starts with a backslash and a name, and may be followed by groups in braces. When a tag begins a line, it acts on the whole line. One line is one paragraph.
 
-\codeblock{sup}|||
+\example|||
 \h1 This line is a heading.
 The following word is in \i{italics}. \b{This sentence is in bold.}
 \link{https://example.com}{This sentence is a link.}
@@ -32,7 +38,7 @@ The following word is in \i{italics}. \b{This sentence is in bold.}
 
 For content that runs across many lines, \code|\begin| and \code|\end| gather every line between them into one block, named by the word after \code|\begin|:
 
-\codeblock{sup}|||
+\example|||
 \begin ul
 \- one source
 \- many representations

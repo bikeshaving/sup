@@ -5,6 +5,7 @@ import {Sup} from "./crank.tsx";
 import type {Components, SupElement, SupNode} from "./crank.tsx";
 import {defaults, highlightLines} from "./playground.tsx";
 import homeSource from "./home.sup.txt";
+import siteSource from "./site.sup.txt";
 // Copied from ../docs by the "content" script.
 import guideSource from "./generated/guide.sup.txt";
 import ruleSystemSource from "./generated/rule-system.sup.txt";
@@ -149,7 +150,63 @@ const example = defineRule({
   },
 });
 
+// The site's own furniture — the landing page's hero, the header's tagline
+// and navigation, the footer — is written in Sup too. These tags only name a
+// part of the page; the components further down decide what each looks like.
+const esc = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+const part = (
+  name: string,
+  slot: "inline" | "line" | "block",
+  tag: string,
+  className?: string,
+) => {
+  const open = className ? `<${tag} class="${className}">` : `<${tag}>`;
+  return defineRule({
+    name,
+    outputs: {
+      html: {[slot]: (g: any) => `${open}${g.body.html}</${tag}>`},
+      elements: {
+        [slot]: (g: any) => [{type: name, children: g.body.elements}],
+      },
+    },
+  });
+};
+
+// \button{/play/}{Open the playground}
+const button = defineRule({
+  name: "button",
+  outputs: {
+    html: {
+      inline: (g) =>
+        g.length < 2
+          ? ""
+          : `<a class="button" href="${esc(g[0].text)}">${g[1].html}</a>`,
+    },
+    elements: {
+      inline: (g) =>
+        g.length < 2
+          ? []
+          : [{type: "button", props: {url: g[0].text}, children: g[1].elements}],
+    },
+  },
+});
+
+const siteRules = [
+  part("hero", "block", "section", "hero"),
+  part("headline", "line", "h1"),
+  part("accent", "inline", "span"),
+  part("actions", "line", "div", "hero-actions"),
+  part("install", "inline", "code", "install"),
+  button,
+  part("tagline", "line", "div", "tagline"),
+  part("nav", "block", "nav"),
+  part("footer", "block", "footer", "site-footer"),
+];
+
 export const docsRules = [
+  ...siteRules,
   table,
   tableRow("th"),
   tableRow("td"),
@@ -319,6 +376,22 @@ export const components: Components = {
   codeblock: CodeBlock,
   callout: Callout,
   example: Example,
+  hero: ({children}: {children: Children}) => (
+    <section class="hero">{children}</section>
+  ),
+  headline: "h1",
+  accent: ({children}: {children: Children}) => [<br />, <span>{children}</span>],
+  actions: ({children}: {children: Children}) => (
+    <div class="hero-actions">{children}</div>
+  ),
+  install: ({children}: {children: Children}) => (
+    <code class="install">{children}</code>
+  ),
+  button: ({url, children}: {url: string; children: Children}) => (
+    <a class="button" href={url}>
+      {children}
+    </a>
+  ),
   h1: heading("h2"),
   h2: heading("h3"),
 };
@@ -387,6 +460,54 @@ export const pages: Record<string, Page> = {
   guide: page("guide", "/guide/", guideSource),
   "rule-system": page("rule-system", "/rule-system/", ruleSystemSource),
 };
+
+// The parts every page shares, read out of site.sup: the default description
+// from its metadata, and the tagline, navigation and footer from its elements.
+function siteOf(source: string) {
+  const result = interpreter.interpret(source) as any;
+  for (const error of result.errors) {
+    console.warn(`site.sup: ${error.message}`);
+  }
+  const find = (type: string): SupNode[] =>
+    (result.elements.find((node: any) => node.type === type) as SupElement)
+      ?.children ?? [];
+  const links: Array<{href: string; label: string}> = [];
+  const walk = (nodes: SupNode[]) => {
+    for (const node of nodes) {
+      if (typeof node === "string") {
+        continue;
+      }
+      if (node.type === "link") {
+        links.push({
+          href: (node.props as any).url,
+          label: textOf(node.children),
+        });
+      } else {
+        walk(node.children ?? []);
+      }
+    }
+  };
+  walk(find("nav"));
+  return {
+    description: result.metadata.description as string,
+    tagline: find("tagline"),
+    nav: links,
+    footer: find("footer"),
+  };
+}
+
+export const site = siteOf(siteSource);
+
+export function Inline({elements}: {elements: SupNode[]}) {
+  // A one-line part (the tagline, the footer) is a single paragraph; show its
+  // contents without the <p>.
+  const [only] = elements;
+  const inner =
+    elements.length === 1 && typeof only !== "string" && only.type === "__line__"
+      ? (only.children ?? [])
+      : elements;
+  return <Sup elements={inner} components={components} />;
+}
 
 // A page's body. `using` lets the browser substitute live components.
 export function PageBody({

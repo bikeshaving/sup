@@ -1,0 +1,14 @@
+\description Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
+\begin document
+\tagline One source. \b{Every representation.}
+\begin nav
+\link{/guide/}{Guide}
+\link{/rule-system/}{Rule system}
+\link{/play/}{Playground}
+\link{/spec/}{Spec}
+\link{https://github.com/bikeshaving/sup}{GitHub}
+\end
+\begin footer
+This site is written in Sup. \link{/spec/}{Specification} · \link{https://github.com/bikeshaving/sup}{GitHub}
+\end
+\end

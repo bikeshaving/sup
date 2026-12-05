@@ -1,4 +1,5 @@
 import type {Children} from "@b9g/crank";
+import {Inline, site} from "./docs.tsx";
 
 // Shared page chrome for every route. All of it is DOM-free: the server renders
 // it to a string, and only the playground mounts anything on the client.
@@ -21,7 +22,7 @@ const BASE_CSS = `
   .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
   .brand span { color: #2563eb; }
   .tagline { color: #71717a; font-size: 0.85rem; }
-  .tagline b { color: #18181b; font-weight: 600; }
+  .tagline b, .site-header .tagline strong { color: #18181b; font-weight: 600; }
   .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
   .site-header nav a { text-decoration: none; color: #52525b; }
   .site-header nav a:hover, .site-header nav a[aria-current] { color: #18181b; }
@@ -53,19 +54,23 @@ const PAGE_CSS = `
   .hero { padding: 4rem 1.25rem 2.5rem; text-align: center; border-bottom: 1px solid #f4f4f5; background: linear-gradient(#fafafa, #fff); }
   .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -0.04em; margin: 0; line-height: 1.05; }
   .hero h1 span { color: #2563eb; }
-  .hero p { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #52525b; max-width: 40rem; margin: 1rem auto 0; }
+  .prose .hero p { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #52525b; max-width: 40rem; margin: 1rem auto 0; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 1.75rem; }
   .button {
     display: inline-block; padding: 0.55rem 1.05rem; border-radius: 8px;
     background: #18181b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem;
   }
   .button:hover { background: #3f3f46; }
-  .install {
+  .prose .install {
     padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #e4e4e7;
     background: #fff; font-size: 0.85rem; color: #3f3f46; user-select: all;
   }
 
   .prose { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  /* The landing page: the hero spans the page, the sections keep the measure. */
+  .prose.home { max-width: none; padding: 0 0 5rem; }
+  .prose.home > :not(.hero) { max-width: 46rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+  .prose .button, .prose .button:hover { color: #fff; text-decoration: none; }
   .prose section { margin: 0; }
   /* A page's title is its h1; \\section headings are h2, \\subsection h3. */
   .prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 2.75rem 0 0.75rem; line-height: 1.25; }
@@ -234,20 +239,9 @@ const APP_CSS = `
   }
 `;
 
-const DESCRIPTION =
-  "Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.";
-
-const NAV = [
-  {href: "/guide/", label: "Guide"},
-  {href: "/rule-system/", label: "Rule system"},
-  {href: "/play/", label: "Playground"},
-  {href: "/spec/", label: "Spec"},
-  {href: "https://github.com/bikeshaving/sup", label: "GitHub"},
-];
-
 export function Layout({
   title,
-  description = DESCRIPTION,
+  description = site.description,
   path,
   app = false,
   scripts = [],
@@ -277,11 +271,12 @@ export function Layout({
           <a class="brand" href="/">
             <span>{"\\"}</span>sup
           </a>
+          {/* The tagline, the navigation and the footer come from site.sup. */}
           <div class="tagline">
-            One source. <b>Every representation.</b>
+            <Inline elements={site.tagline} />
           </div>
           <nav>
-            {NAV.map(({href, label}) => (
+            {site.nav.map(({href, label}) => (
               <a href={href} aria-current={href === path ? "page" : undefined}>
                 {label}
               </a>
@@ -289,6 +284,11 @@ export function Layout({
           </nav>
         </header>
         {children}
+        {!app && (
+          <footer class="site-footer">
+            <Inline elements={site.footer} />
+          </footer>
+        )}
         {scripts.map((src) => (
           <script type="module" src={src} />
         ))}

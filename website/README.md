@@ -42,7 +42,9 @@ bun run start        # serve the production build
   from one parse of its `.sup` source.
 - `src/example-live.tsx` and `src/docs-client.tsx` — in the browser, each
   `\example` becomes an editable sample whose result follows as you type.
-- `src/home.sup.txt` — the landing page, written in Sup. The guide and the
+- `src/home.sup.txt` — the landing page, hero included, written in Sup.
+  `src/site.sup.txt` holds what every page shares: the default description,
+  the header's tagline and navigation, and the footer. The guide and the
   rule-system reference are `../docs/guide.sup` and `../docs/rule-system.sup`.
 - `src/playground.tsx` — the DOM-free half of the playground: the rules
   compiler, the highlighter, and the output panels. `src/editor.tsx` is the
