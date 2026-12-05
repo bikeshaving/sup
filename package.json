@@ -1,6 +1,6 @@
 {
   "name": "@b9g/sup",
-  "version": "0.1.0-alpha.17",
+  "version": "0.2.0",
   "description": "An extensible markup language that projects one source into HTML, structured elements, metadata, and diagnostics from a single parse.",
   "license": "MIT",
   "author": "Brian Kim",

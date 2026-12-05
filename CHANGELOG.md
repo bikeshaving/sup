@@ -3,19 +3,28 @@
 All notable changes to `@b9g/sup` are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.2.0 - 2026-12-04
 
 ### Fixed
 
 - **Sup no longer silently drops text.** Characters between a tag and its group
   were absorbed into the brace token and lost from every output, so
   `\b some {x}` rendered as `x` — the word `some` vanished with no diagnostic.
-  Only whitespace may now sit between a tag and its group (`\link {url} {text}`
-  still works); anything else ends the tag's groups and stays as ordinary text,
-  and the orphaned braces report non-fatal diagnostics.
+  The same happened before a pipe group (`\b some |x|`). Text between a tag and
+  a group now ends the tag's groups and stays as ordinary text, and the orphaned
+  delimiters report non-fatal diagnostics.
+
+- **Two tags inside one group no longer break it.** In `\b{\i{x} and \i{y}}`
+  the outer closing brace was read as a stray `}`: it rendered literally and
+  reported a diagnostic. Any number of tags may now sit inside a group.
 
 ### Added
 
+- `separator` on a block rule: each line of the block is split into cells at
+  that character, and the `line` slot receives them as `g[0]`, `g[1]`, …. A
+  cell is a group, so it holds inline markup, and a separator inside a tag's
+  group stays with the tag. This makes CSV-like data blocks a few lines of
+  rule code.
 - Lexical escapes: a backslash before a significant character (`\`, `{`, `}`,
   `|`) emits that character as literal text.
 - Stray `{`, `}`, `|` outside construct position now render literally while
@@ -27,6 +36,12 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ### Changed
 
+- **A group must touch its tag.** Whitespace no longer joins them: write
+  `\link{url}{text}`, not `\link {url} {text}`. With whitespace allowed, a brace
+  or pipe later in a sentence attached to an earlier tag — `\b{x} | y | z`
+  rendered as a bold `y`, and `x` was lost.
+- The guide and the rule-system reference are now written in Sup
+  (`docs/guide.sup`, `docs/rule-system.sup`) and rendered by the website.
 - Consolidated the library into two modules: `@b9g/sup` (the word-free engine
   and the `defineRule`/`defineOutput` API) and `@b9g/sup/rules` (the base
   rules: `block`, `errors`, `html`, `elements`, `metadata`).
