@@ -40,6 +40,17 @@ result.errors;    // [] — non-fatal diagnostics
 
 An \code|Interpreter| is built from a list of \b{rule extensions}. \code|base| is the set of base rules that ships with Sup; it is a starting point, not a requirement, and you can extend, trim, or replace it.
 
+The same module has one output that is not in \code|base|: \code|md|, the document as Markdown, for places that render Markdown and nothing else. Add it when you want it:
+
+\codeblock{javascript}|||
+import {base, md} from "@b9g/sup/rules";
+
+new Interpreter([...base, md]).interpret("\\h1 Hello, \\b{world}").md;
+// "# Hello, **world**\n\n"
+|||
+
+Sup's own README is written in Sup and published that way: \code|npx sup README.sup --output md|.
+
 \section Writing Sup
 
 A tag is a backslash and a word. It may be followed by brace groups:

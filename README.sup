@@ -115,6 +115,19 @@ Given rules for \code|title|, \code|author| (an \code|object|), and \code|tags| 
 
 The prose and the record come out of the same parse. There is no front matter to keep in sync.
 
+\h2 Markdown, when you need it
+
+Some places render Markdown and nothing else. The rules module has an opt-in \code|md| output for them:
+
+\codeblock{javascript}|||
+import {base, md} from "@b9g/sup/rules";
+
+new Interpreter([...base, md]).interpret("\\h1 Hello, \\b{world}").md;
+// "# Hello, **world**\n\n"
+|||
+
+This README is \code|README.sup|, rendered with \code|npx sup README.sup --output md|.
+
 \h2 Install
 
 \codeblock{shell}|||

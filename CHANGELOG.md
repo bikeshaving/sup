@@ -20,6 +20,10 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ### Added
 
+- `md`, an opt-in Markdown output in `@b9g/sup/rules`:
+  `new Interpreter([...base, md])` adds `result.md`. It is not part of `base`.
+- The `sup` command takes `--output html|md|text|elements|metadata` (default
+  `html`). `README.md` is now `README.sup` rendered as Markdown, not HTML.
 - `separator` on a block rule: each line of the block is split into cells at
   that character, and the `line` slot receives them as `g[0]`, `g[1]`, …. A
   cell is a group, so it holds inline markup, and a separator inside a tag's

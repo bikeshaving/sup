@@ -4,7 +4,15 @@ import { describe, test, expect } from "bun:test";
 import fc from "fast-check";
 
 import { Interpreter, Lexer, defineRule, parse } from "../src/index";
-import { block, errors, html, elements, metadata } from "../src/rules";
+import {
+  base,
+  block,
+  errors,
+  html,
+  elements,
+  md,
+  metadata,
+} from "../src/rules";
 
 const metadataTestExt = {
   rules: [
@@ -184,6 +192,83 @@ describe("interpreter", () => {
       // The snapshot itself is unchanged after being used.
       expect(JSON.parse(JSON.stringify(snapshot))).toEqual(frozen);
     }
+  });
+
+  describe("md", () => {
+    const markdown = new Interpreter([...base, md]);
+    const render = (source: string): string =>
+      (markdown.interpret(source) as any).md;
+
+    test("inline tags, headings and paragraphs", () => {
+      expect(
+        render("\\h2 Title\nSome \\b{bold}, \\i{italic}, \\strike{old}.\n"),
+      ).toBe("## Title\n\nSome **bold**, *italic*, ~~old~~.\n\n");
+    });
+
+    test("links and images", () => {
+      expect(
+        render("\\link{https://a.b/c d}{text} \\link{u} \\image{i.png}{alt}\n"),
+      ).toBe("[text](<https://a.b/c d>) [u](u) ![alt](i.png)\n\n");
+    });
+
+    test("text that looks like Markdown is escaped", () => {
+      expect(render("a *b* _c_ [d] <e>\n# x\n1. y\n- z\n")).toBe(
+        "a \\*b\\* \\_c\\_ \\[d\\] \\<e>\n\n\\# x\n\n1\\. y\n\n\\- z\n\n",
+      );
+    });
+
+    test("code is verbatim, with a fence longer than its backticks", () => {
+      expect(render("\\code|a*b| \\code|x `y` z| \\code|`q`|\n")).toBe(
+        "`a*b` ``x `y` z`` `` `q` ``\n\n",
+      );
+      expect(render("\\codeblock{js}|||\nconst a = `*`;\n```\n|||\n")).toBe(
+        "````js\nconst a = `*`;\n```\n````\n\n",
+      );
+    });
+
+    test("lists nest and items keep their later lines", () => {
+      expect(
+        render(
+          "\\begin ul\n\\- one\n\\- two\nmore\n\\begin ol\nx\ny\n\\end\n\\end\n",
+        ),
+      ).toBe("- one\n- two\n\n  more\n\n  1. x\n  1. y\n\n");
+    });
+
+    test("blockquotes prefix every line", () => {
+      expect(
+        render("\\begin blockquote\na\n\\begin ul\nb\n\\end\n\\end\n"),
+      ).toBe("> a\n>\n> - b\n\n");
+    });
+
+    test("sections become headings, and only the document body is rendered", () => {
+      expect(
+        render(
+          "\\title T\n\\begin document\n\\section S\nx\n\\subsection T\ny\n\\end\n",
+        ),
+      ).toBe("# S\n\nx\n\n## T\n\ny\n");
+    });
+
+    test("base does not include it", () => {
+      expect("md" in (new Interpreter(base).interpret("x\n") as any)).toBe(
+        false,
+      );
+    });
+
+    test("resuming at every offset gives the same result", () => {
+      const source =
+        "\\h1 T\n\\begin ul\n\\- a \\code|`b`|\n\\end\n\\codeblock{x}|||\nq\n|||\n";
+      const whole = markdown.interpretPartial(source, undefined, {
+        endOfInput: true,
+      });
+      for (let i = 0; i <= source.length; i++) {
+        const state = markdown.interpretPartial(source.slice(0, i));
+        expect(
+          markdown.interpretPartial(source.slice(i), state, {
+            endOfInput: true,
+          }),
+        ).toEqual(whole);
+      }
+    });
   });
 
   describe("separator", () => {

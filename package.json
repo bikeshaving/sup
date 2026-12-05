@@ -44,7 +44,7 @@
     "test:watch": "bun test --watch",
     "coverage": "bun test --coverage",
     "lint": "eslint --ext js,ts src test bench",
-    "readme": "libuild build && node dist/bin/markup.js README.sup > README.md",
+    "readme": "libuild build && node dist/bin/markup.js README.sup --output md > README.md",
     "prebench": "npm run build",
     "bench": "NODE_ENV=production node ./bench",
     "prepublishOnly": "echo 'ERROR: Cannot publish from root directory. Use libuild publish instead.' && exit 1"

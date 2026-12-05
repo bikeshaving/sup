@@ -759,6 +759,229 @@ const metadataDefaultRule: PartialRule = {
 const metadataRules: PartialRule[] = [];
 
 // ======================================================================
+// MARKDOWN
+// ======================================================================
+//
+// An opt-in output: `new Interpreter([...base, md])` adds `result.md`, the
+// document as Markdown. It exists for places that render Markdown and nothing
+// else, such as a README on GitHub or npm. It is not part of `base`.
+
+const mdInitial = { md: "" };
+
+// Characters that would start Markdown inline markup if left bare.
+const mdEscape = (text: string): string =>
+  text.replace(/[\\`*_[\]<]/g, (character) => "\\" + character);
+
+// A line that would be read as a heading, quote, list item or rule gets its
+// first character escaped so it stays a paragraph.
+const mdEscapeLineStart = (line: string): string =>
+  line
+    .replace(/^(\d+)([.)])(?=\s|$)/, "$1\\$2")
+    .replace(/^([#>+-]|={3,}$)/, "\\$1");
+
+// A code span or fence must be longer than any run of backticks it contains.
+const mdFence = (text: string, minimum: number): string => {
+  const longest = Math.max(
+    0,
+    ...(text.match(/`+/g) || []).map((r) => r.length),
+  );
+  return "`".repeat(Math.max(minimum, longest + 1));
+};
+
+// Indent every line after the first, so a list item or quote can hold several.
+const mdIndent = (text: string, indent: string): string =>
+  text.replace(/\n(?=[^\n])/g, "\n" + indent);
+
+const mdDestination = (url: string): string =>
+  /[\s()<>]/.test(url) ? `<${url.replace(/[<>]/g, "")}>` : url;
+
+const mdDefaultRule: PartialRule = {
+  outputs: {
+    md: {
+      literal(node, parent) {
+        if (node.type !== "text" && node.type !== "error") {
+          return parent.contents.md;
+        }
+        return parent.contents.md + mdEscape(node.value);
+      },
+      inline(scope, parent) {
+        const groups = scope.groups;
+        if (groups.length === 0) {
+          return parent.contents.md;
+        }
+        return (
+          parent.contents.md + groups[groups.length - 1].contents.md.trim()
+        );
+      },
+      line(scope, parent) {
+        const children = scope.contents.md.trim();
+        if (scope.name === "document") {
+          return children && children + "\n";
+        } else if (!children) {
+          return parent.contents.md;
+        } else if (scope.type === "block") {
+          return parent.contents.md + children + "\n\n";
+        }
+        return parent.contents.md + mdEscapeLineStart(children) + "\n\n";
+      },
+      block(scope) {
+        return scope.contents.md;
+      },
+    },
+  },
+};
+
+const mdInlineWrap = (name: string, mark: string): RuleSpec => ({
+  name,
+  outputs: {
+    md: {
+      inline: (g) =>
+        g.length === 0 || !g.body.md ? "" : mark + g.body.md + mark,
+    },
+  },
+});
+
+const mdHeading = (name: string, level: number): RuleSpec => ({
+  name,
+  outputs: {
+    md: {
+      line: (g) => (g.body.md ? `${"#".repeat(level)} ${g.body.md}\n\n` : ""),
+    },
+  },
+});
+
+// Verbatim text is written as it is: no Markdown escaping inside code.
+const mdVerbatim = (node: { type: string; value?: string }): string =>
+  node.type === "text" ? node.value! : "";
+
+const mdList = (name: string, marker: string): RuleSpec => ({
+  name,
+  outputs: {
+    md: {
+      line: (g) =>
+        g.body.md
+          ? marker + mdIndent(g.body.md, " ".repeat(marker.length)) + "\n"
+          : "",
+      block: (g) => (g.body.md ? g.body.md + "\n\n" : ""),
+    },
+  },
+});
+
+const mdSection = (name: string, level: number): RuleSpec => ({
+  name,
+  outputs: {
+    md: {
+      block: (g) =>
+        `${"#".repeat(level)} ${g.head.md}\n\n` +
+        (g.body.md ? g.body.md + "\n\n" : ""),
+    },
+  },
+});
+
+const mdRenderRules: RuleSpec[] = [
+  ...[1, 2, 3, 4, 5, 6].map((n) => mdHeading(`h${n}`, n)),
+  { name: "hr", outputs: { md: { inline: () => "---" } } },
+  mdInlineWrap("b", "**"),
+  mdInlineWrap("i", "*"),
+  mdInlineWrap("strike", "~~"),
+  {
+    name: "link",
+    outputs: {
+      md: {
+        inline: (g) =>
+          g.length === 0 ? "" : `[${g.body.md}](${mdDestination(g[0].text)})`,
+      },
+    },
+  },
+  {
+    name: "image",
+    outputs: {
+      md: {
+        inline: (g) =>
+          g.length === 0
+            ? ""
+            : `![${g[1] ? g[1].md : ""}](${mdDestination(g[0].text)})`,
+      },
+    },
+  },
+  {
+    // Markdown has no figure; a caption is an emphasized paragraph under
+    // whatever it captions.
+    name: "caption",
+    outputs: {
+      md: {
+        line: (g, scope) => {
+          const children = g.body.md;
+          if (!children) {
+            return "";
+          } else if (scope.type === "block") {
+            return children + "\n\n";
+          } else if ((scope as { revised?: boolean }).revised) {
+            return mdEscapeLineStart(children) + "\n\n";
+          }
+          return `*${children}*\n\n`;
+        },
+      },
+    },
+  },
+  mdList("ol", "1. "),
+  mdList("ul", "- "),
+  {
+    name: "blockquote",
+    outputs: {
+      md: {
+        block: (g) =>
+          g.body.md
+            ? g.body.md
+                .split("\n")
+                .map((line: string) => (line ? "> " + line : ">"))
+                .join("\n") + "\n\n"
+            : "",
+      },
+    },
+  },
+  {
+    name: "code",
+    outputs: {
+      md: {
+        literal: mdVerbatim,
+        inline: (g) => {
+          if (g.length === 0) {
+            return "";
+          }
+          const text: string = g.body.md;
+          const fence = mdFence(text, 1);
+          const pad = /^`|`$/.test(text) ? " " : "";
+          return fence + pad + text + pad + fence;
+        },
+      },
+    },
+  },
+  {
+    name: "codeblock",
+    outputs: {
+      md: {
+        literal: mdVerbatim,
+        inline: (g) => {
+          if (g.length === 0) {
+            return "";
+          }
+          const language = g.length > 1 ? g[0].text : "";
+          const text: string = g.body.md;
+          const fence = mdFence(text, 3);
+          return `${fence}${language}\n${text}\n${fence}`;
+        },
+        line: (g) => (g.body.md ? g.body.md + "\n\n" : ""),
+      },
+    },
+  },
+  mdSection("section", 1),
+  mdSection("subsection", 2),
+];
+
+const mdRules: PartialRule[] = mdRenderRules.map(defineRule);
+
+// ======================================================================
 // BUNDLES
 // ======================================================================
 
@@ -782,6 +1005,13 @@ export const metadata: RuleExtension = {
   initial: metadataInitial,
   defaultRule: metadataDefaultRule,
   rules: metadataRules,
+};
+
+// Opt-in: add after the base rules for a Markdown rendering in `result.md`.
+export const md: RuleExtension = {
+  initial: mdInitial,
+  defaultRule: mdDefaultRule,
+  rules: mdRules,
 };
 
 // The base rules, in registration order: a starting set, not a required one.
