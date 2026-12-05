@@ -888,6 +888,12 @@ export interface LineScope {
   tag?: TagNode;
   inline?: InlineScope;
   buffer?: TextNode | ErrorNode;
+  // Set when the enclosing block's rule declares a `separator`: the line is
+  // also folded cell by cell. `cells` are the finished ones, `cell` the one
+  // being written. `contents` still holds the whole line.
+  separator?: string;
+  cells?: Record<string, any>[];
+  cell?: Record<string, any>;
 }
 
 export interface BlockScope {
@@ -947,6 +953,7 @@ export interface PartialRule {
   getBlockName?(line: LineScope): string | undefined;
   reviseLine?: boolean;
   endOutput?: boolean;
+  separator?: string;
 }
 
 // TODO: fix types b/c default rule doesn’t have anything besides outputs
@@ -962,6 +969,7 @@ export interface Rule {
   getBlockName(line: LineScope): string | undefined;
   reviseLine: boolean;
   endOutput: boolean;
+  separator?: string;
 }
 
 function cloneRule(rule: Rule): Rule {
@@ -1385,15 +1393,65 @@ export class Interpreter {
       throw new Error("Invalid scope");
     }
     const rule = this.getRule(scope.name, scope.path) || this.defaultRule;
+    const fold = (
+      contents: Record<string, any>,
+      literal: LiteralNode,
+    ): Record<string, any> => {
+      const target = { ...scope, contents };
+      return mapValues(contents, (_, key) => {
+        return rule.outputs[key].literal.call(rule, literal, target);
+      });
+    };
+    const position = {
+      start: scope.position.start,
+      end: node.position.end,
+    };
+    if (scope.type !== "line" || !scope.separator || node.type === "newline") {
+      return { ...scope, contents: fold(scope.contents, node), position };
+    }
+
+    // A separated line. Cut the node at each separator: the pieces fold into
+    // the current cell, and each separator finishes that cell and starts the
+    // next. A significant separator ("|") arrives as a stray-character token
+    // rather than inside text; it is the rule's delimiter here, not a mistake,
+    // so the whole line records it as plain text and no diagnostic.
+    const separator = scope.separator;
+    const pieces =
+      node.type === "error"
+        ? node.value === separator.repeat(node.value.length)
+          ? Array.from({ length: node.value.length + 1 }, () => "")
+          : undefined
+        : // An escaped "\|" is text, so text is never cut at a significant
+        // separator: that is how a cell holds a literal pipe.
+        separator === "|"
+        ? undefined
+        : node.value.split(separator);
+    if (!pieces || pieces.length === 1) {
+      return {
+        ...scope,
+        contents: fold(scope.contents, node),
+        cell: fold(scope.cell!, node),
+        position,
+      };
+    }
+    const cells = scope.cells!.slice();
+    let cell = scope.cell!;
+    pieces.forEach((value, i) => {
+      if (i > 0) {
+        cells.push(cell);
+        cell = clone(this.initial);
+      }
+      if (value) {
+        cell = fold(cell, { ...node, type: "text", value } as TextNode);
+      }
+    });
+    const whole = { ...node, type: "text", value: node.value } as TextNode;
     return {
       ...scope,
-      contents: mapValues(scope.contents, (_, key) => {
-        return rule.outputs[key].literal.call(rule, node, scope);
-      }),
-      position: {
-        start: scope.position.start,
-        end: node.position.end,
-      },
+      contents: fold(scope.contents, whole),
+      cells,
+      cell,
+      position,
     };
   }
 
@@ -1431,6 +1489,16 @@ export class Interpreter {
         parent as GroupScope | LineScope,
       );
     });
+    if (parent.type === "line" && parent.cell) {
+      // A tag sits wholly inside one cell: fold it there too.
+      const within = { ...parent, contents: parent.cell };
+      parent = {
+        ...parent,
+        cell: mapValues(this.initial, (_, key) => {
+          return rule.outputs[key].inline.call(rule, scope, within);
+        }),
+      };
+    }
     if (parent.type === "line" && parent.taggable) {
       parent = { ...parent, taggable: false, inline: scope };
     }
@@ -1504,6 +1572,23 @@ export class Interpreter {
         ? scope.path.concat(scope.name)
         : scope.path;
     line = { ...line, path, name: tag && tag.name, tag };
+    // A block whose rule declares a separator owns its lines: each is split
+    // into cells, and a tag that leads one is an ordinary inline tag in its
+    // first cell. Only the block's own closer still acts as a line tag.
+    const separator =
+      scope.type === "block" && scope.collection === "collecting"
+        ? this.getRule(scope.name, scope.path)?.separator
+        : undefined;
+    if (separator) {
+      line = {
+        ...line,
+        name: undefined,
+        tag: undefined,
+        separator,
+        cells: [],
+        cell: clone(this.initial),
+      };
+    }
     const buffer = line.buffer;
     if (buffer) {
       line = { ...line, buffer: undefined };
@@ -1646,6 +1731,9 @@ export interface RuleSpec {
   delegate?: string | ((g: Groups) => string);
   // Lifetime: how this rule delimits a block (replaces collect).
   delimiting?: Delimiting;
+  // For a block rule: split each of the block's lines into cells at this
+  // character. The `line` slot then receives the cells as g[0], g[1], ….
+  separator?: string;
 }
 
 // How an output folds contributions, plus its empty and group-trim. Defaults to
@@ -1703,6 +1791,13 @@ export function groupsOf(scope: Scope): Groups {
     g.body = views.length ? views[views.length - 1] : EMPTY;
   } else {
     g.body = viewOf((scope as { contents: Record<string, any> }).contents);
+    // A line of a block with a `separator`: g[i] are its cells, each a group
+    // like any other, and g.body is still the whole line.
+    if (scope.type === "line" && scope.cells) {
+      const views = [...scope.cells, scope.cell!].map(viewOf);
+      g.length = views.length;
+      views.forEach((view, i) => (g[i] = view));
+    }
     const line = (scope as { line?: { contents: Record<string, any> } }).line;
     if (line) {
       g.head = viewOf(line.contents);
@@ -1783,6 +1878,19 @@ export function defineRule(spec: RuleSpec): PartialRule {
   }
   if (spec.childRules) {
     rule.childRules = spec.childRules;
+  }
+  if (spec.separator != null) {
+    if (
+      Array.from(spec.separator).length !== 1 ||
+      /\s|[\\{}]/.test(spec.separator)
+    ) {
+      throw new Error(
+        `A separator is one character other than whitespace, "\\", "{" or "}"; got ${JSON.stringify(
+          spec.separator,
+        )}`,
+      );
+    }
+    rule.separator = spec.separator;
   }
   // delegate → getBlockName: name the rule this block renders through.
   if (spec.delegate != null) {

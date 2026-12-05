@@ -3,7 +3,7 @@ import * as path from "node:path";
 import { describe, test, expect } from "bun:test";
 import fc from "fast-check";
 
-import { Interpreter, Lexer, parse } from "../src/index";
+import { Interpreter, Lexer, defineRule, parse } from "../src/index";
 import { block, errors, html, elements, metadata } from "../src/rules";
 
 const metadataTestExt = {
@@ -184,6 +184,99 @@ describe("interpreter", () => {
       // The snapshot itself is unchanged after being used.
       expect(JSON.parse(JSON.stringify(snapshot))).toEqual(frozen);
     }
+  });
+
+  describe("separator", () => {
+    const cells = (g: any) => Array.from({ length: g.length }, (_, i) => g[i]);
+    const grid = (separator: string) =>
+      new Interpreter([
+        block,
+        errors,
+        html,
+        elements,
+        {
+          rules: [
+            defineRule({
+              name: "grid",
+              separator,
+              outputs: {
+                html: {
+                  line: (g) =>
+                    `<tr>${cells(g)
+                      .map((c) => `<td>${c.html}</td>`)
+                      .join("")}</tr>`,
+                  block: (g) => `<table>${g.body.html}</table>`,
+                },
+              },
+            }),
+          ],
+        },
+      ]);
+    const pipes = grid("|");
+    const commas = grid(",");
+
+    test("each line of the block is split into cells", () => {
+      const out: any = pipes.interpret("\\begin grid\na | b | c\n\\end\n");
+      expect(out.html).toBe(
+        "<table><tr><td>a</td><td>b</td><td>c</td></tr></table>",
+      );
+      expect(out.errors).toEqual([]);
+      expect(out.text).toBe("a | b | c\n");
+    });
+
+    test("cells hold inline tags, and a separator inside a group stays put", () => {
+      const out: any = commas.interpret(
+        "\\begin grid\n\\code{x}, a \\b{b, c} d, \\i{e}\n\\end\n",
+      );
+      expect(out.html).toBe(
+        "<table><tr><td><code>x</code></td><td>a <strong>b, c</strong> d</td><td><em>e</em></td></tr></table>",
+      );
+    });
+
+    test("a pipe group touching its tag is still verbatim", () => {
+      const out: any = pipes.interpret(
+        "\\begin grid\n\\code|a| | \\code|\\b{x}|\n\\end\n",
+      );
+      expect(out.html).toBe(
+        "<table><tr><td><code>a</code></td><td><code>\\b{x}</code></td></tr></table>",
+      );
+      expect(out.errors).toEqual([]);
+    });
+
+    test("an escaped pipe is text, and a run of pipes is empty cells", () => {
+      const out: any = pipes.interpret("\\begin grid\na \\| b || c\n\\end\n");
+      expect(out.html).toBe(
+        "<table><tr><td>a | b</td><td></td><td>c</td></tr></table>",
+      );
+    });
+
+    test("the separator means nothing outside the block", () => {
+      const out: any = pipes.interpret("\\begin grid\na | b\n\\end\nc | d\n");
+      expect(out.html).toBe(
+        "<table><tr><td>a</td><td>b</td></tr></table><p>c | d</p>",
+      );
+      expect(out.errors.length).toBe(1);
+    });
+
+    test("resuming at every offset gives the same result", () => {
+      const source =
+        "\\begin grid\n| \\code|a| | \\b{b | c} |\nd || e\n\\end\n";
+      const whole = pipes.interpretPartial(source, undefined, {
+        endOfInput: true,
+      });
+      for (let i = 0; i <= source.length; i++) {
+        const state = pipes.interpretPartial(source.slice(0, i));
+        expect(
+          pipes.interpretPartial(source.slice(i), state, { endOfInput: true }),
+        ).toEqual(whole);
+      }
+    });
+
+    test("a separator must be one ordinary character", () => {
+      expect(() => defineRule({ name: "x", separator: "||" })).toThrow();
+      expect(() => defineRule({ name: "x", separator: "{" })).toThrow();
+      expect(() => defineRule({ name: "x", separator: " " })).toThrow();
+    });
   });
 
   describe("fixtures", () => {
