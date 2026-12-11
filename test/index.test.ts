@@ -188,6 +188,28 @@ describe("interpreter", () => {
 		}
 	});
 
+	describe("absent groups", () => {
+		test("a tag with no groups reads each output's empty value", () => {
+			const seen: Record<string, unknown> = {};
+			const probe = defineRule({
+				name: "probe",
+				outputs: {
+					html: {
+						inline: (g) => {
+						seen.length = g.length;
+						seen.html = g.body.html;
+						seen.text = g.body.text;
+						seen.elements = g.body.elements;
+						return "";
+						},
+					},
+				},
+			});
+			new Interpreter([...base, {rules: [probe]}]).interpret("a \\probe b");
+			expect(seen).toEqual({length: 0, html: "", text: "", elements: []});
+		});
+	});
+
 	describe("md", () => {
 		const markdown = new Interpreter([...base, md]);
 		const render = (source: string): string =>

@@ -1074,6 +1074,7 @@ export class Interpreter {
 
 	extend({initial = {}, defaultRule = {}, rules = []}: RuleExtension): void {
 		merge(this.initial, initial);
+		Object.keys(initial).forEach(declareEmpty);
 		this.defaultRule = this[_completeRule](defaultRule);
 		this[_updateRuleCache](rules);
 	}
@@ -1752,14 +1753,21 @@ function kindOf(output: string): OutputKind {
 	return kinds[output] || stringKind;
 }
 
-// An absent group answers any output with that output's empty value, and an
-// output can be defined after this module loads, so the keys are not known
-// here. It is one shared object, read only when a group is missing.
-// eslint-disable-next-line no-restricted-globals
-const EMPTY: GroupView = new Proxy(
-	{},
-	{get: (_target, output: string) => kindOf(output).empty},
-);
+// An absent group answers each output with that output's empty value. The
+// outputs are the ones interpreters have declared an initial value for; each
+// is read through its kind when asked, since defineOutput can run later.
+const EMPTY: GroupView = {};
+
+function declareEmpty(output: string): void {
+	if (!(output in EMPTY)) {
+		Object.defineProperty(EMPTY, output, {
+			enumerable: true,
+			get: () => kindOf(output).empty,
+		});
+	}
+}
+
+declareEmpty("text");
 
 function viewOf(contents: Record<string, any>): GroupView {
 	const view: GroupView = {};
