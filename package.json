@@ -4,11 +4,11 @@
   "description": "An extensible markup language that projects one source into HTML, structured elements, metadata, and diagnostics from a single parse.",
   "license": "MIT",
   "author": "Brian Kim",
-  "homepage": "https://github.com/bikeshaving/sup#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bikeshaving/sup.git"
   },
+  "homepage": "https://github.com/bikeshaving/sup#readme",
   "bugs": {
     "url": "https://github.com/bikeshaving/sup/issues"
   },
@@ -23,46 +23,49 @@
     "sup"
   ],
   "type": "module",
-  "engines": {
-    "node": ">=18"
-  },
+  "main": "./dist/index.cjs",
   "bin": {
-    "sup": "./dist/bin/markup.js"
+    "sup": "bin/sup.js"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./rules": "./src/rules.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
   },
   "publishConfig": {
     "access": "public"
   },
-  "main": "./dist/src/index.cjs",
-  "module": "./dist/src/index.js",
-  "types": "./dist/src/index.d.ts",
   "scripts": {
-    "clean": "shx rm -rf ./dist ./lib",
+    "bench": "node bench/index.js",
     "build": "libuild build",
-    "typecheck": "tsc --noEmit",
-    "pretest": "tsc --noEmit",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
-    "coverage": "bun test --coverage",
-    "lint": "eslint --ext js,ts src test bench",
-    "readme": "libuild build && node dist/bin/markup.js README.sup --output md > README.md",
-    "prebench": "npm run build",
-    "bench": "NODE_ENV=production node ./bench",
-    "prepublishOnly": "echo 'ERROR: Cannot publish from root directory. Use libuild publish instead.' && exit 1"
+    "lint": "eslint .",
+    "prepublishOnly": "echo 'ERROR: Cannot publish from root directory. Use libuild to publish or stage the package.' && exit 1",
+    "readme": "libuild build && node dist/bin/sup.js README.sup --output md > README.md",
+    "test": "libuild test -p node -p bun",
+    "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@b9g/libuild": "^0.1.24",
-    "@types/bun": "^1.1.0",
-    "@types/node": "^18.14.0",
-    "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "@typescript-eslint/parser": "^8.0.0",
-    "benchmark": "^2.1.4",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^8.6.0",
-    "eslint-plugin-prettier": "^4.2.1",
-    "fast-check": "^4.8.0",
-    "prettier": "^2.8.4",
-    "shx": "^0.3.4",
-    "typescript": "^5.9.3"
+    "@b9g/eslint-config": "^0.1.10",
+    "@b9g/libuild": "^0.2.36",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@types/node": "^26",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-acrocase": "^0.1.1",
+    "eslint-plugin-crank": "^0.2.2",
+    "eslint-plugin-esfold": "^0.1.14",
+    "fast-check": "^4.11.0",
+    "typescript": "^6.0.3"
   }
 }

@@ -4,3 +4,10 @@ declare module "*.txt" {
   const source: string;
   export default source;
 }
+
+// An .html file imported with `with {assetBase}` is bundled as an asset, and
+// the import is its URL.
+declare module "*.html" {
+  const url: string;
+  export default url;
+}

@@ -1,20 +1,20 @@
-const fs = require("fs");
-const path = require("path");
-const Benchmark = require("benchmark");
-const { Suite } = Benchmark;
+// Times a parse of the README. Build first: it measures what npm gets.
+import {readFileSync} from "node:fs";
 
-const sup = require("../lib");
+import {parse} from "../dist/index.js";
 
-const suite = new Suite();
+const readme = readFileSync(new URL("../README.sup", import.meta.url), "utf8");
+const rounds = 2000;
+for (let i = 0; i < 200; i++) {
+	parse(readme);
+}
 
-const readme = fs.readFileSync(path.join(__dirname, "../README.sup"), "utf8");
-suite.add("parse#readme", () => {
-  sup.parse(readme);
-});
+const start = performance.now();
+for (let i = 0; i < rounds; i++) {
+	parse(readme);
+}
 
-suite.on("cycle", (ev) => {
-  /* eslint-disable-next-line no-console */
-  console.log(String(ev.target));
-});
-
-suite.run();
+const each = (performance.now() - start) / rounds;
+console.log(
+	`parse#readme: ${Math.round(1000 / each)} ops/sec (${each.toFixed(3)} ms each)`,
+);

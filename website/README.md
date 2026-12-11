@@ -2,8 +2,8 @@
 
 The landing page, playground, and specification site for the Sup markup language,
 built with [Crank.js](https://crank.js.org) + [Shovel](https://shovel.js.org) on
-Bun. This is a **separate package** from the root Sup library so the library's
-Node/npm toolchain stays independent of the site's Bun toolchain.
+Bun. It is its own package, with its own dependencies and lockfile, and is
+published as a static site.
 
 ## Prerequisites
 
@@ -24,8 +24,8 @@ bun run develop      # http://localhost:7777
 ## Build
 
 ```sh
-bun run build        # → dist/
-bun run start        # serve the production build
+bun run static       # → dist/public
+bun run check-links  # every internal link resolves to a file that was built
 ```
 
 ## Structure
@@ -60,4 +60,10 @@ bun run start        # serve the production build
   it lives alongside the library it documents.
 
 The site imports `@b9g/sup` from `../dist`, so build the library first
-(`npx libuild build` in the repo root).
+(`bun run build` in the repo root, then `bun install --force` here, since Bun
+copies a `file:` dependency when it installs).
+
+On a production build the server renders its own routes and writes them to
+`dist/public` (see `generateStaticSite` in `src/server.tsx`), so the deployed
+site is the one you were just looking at. `.github/workflows/website.yml`
+publishes that directory.

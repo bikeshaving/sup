@@ -125,6 +125,70 @@ router.route("/spec/").get(async () => {
   }
 });
 
+function NotFound() {
+  return (
+    <Layout title="Not found — Sup" path="/404/">
+      <main class="prose">
+        <h1 class="doc-title">Not found</h1>
+        <p>
+          There is no page here. Try the <a href="/guide/">guide</a> or the{" "}
+          <a href="/play/">playground</a>.
+        </p>
+      </main>
+    </Layout>
+  );
+}
+
+// Static generation: on a production build the worker renders its own routes
+// and writes the responses out as files. One code path serves development and
+// produces the build, so the deployed site is the site you were just looking
+// at.
+const STATIC_ROUTES = ["/", "/guide/", "/rule-system/", "/play/", "/spec/"];
+
+async function generateStaticSite(): Promise<void> {
+  if (import.meta.env.MODE !== "production") {
+    return;
+  }
+
+  const publicDir: any = await (self as any).directories.open("public");
+  const write = async (filePath: string, content: string): Promise<void> => {
+    const parts = filePath.split("/");
+    let dir = publicDir;
+    for (const segment of parts.slice(0, -1)) {
+      dir = await dir.getDirectoryHandle(segment, {create: true});
+    }
+    const handle = await dir.getFileHandle(parts[parts.length - 1], {
+      create: true,
+    });
+    const writable = await handle.createWritable();
+    await writable.write(content);
+    await writable.close();
+  };
+
+  for (const route of STATIC_ROUTES) {
+    const response = await router.handle(
+      new Request(new URL(route, "http://localhost")),
+    );
+    if (!response.ok) {
+      throw new Error(
+        `Could not render ${route}: the server answered ${response.status}.`,
+      );
+    }
+    const filePath = route === "/" ? "index.html" : `${route.slice(1)}index.html`;
+    await write(filePath, await response.text());
+  }
+
+  // GitHub Pages serves 404.html for anything it cannot find.
+  await write(
+    "404.html",
+    "<!DOCTYPE html>" + htmlRenderer.render((<NotFound />) as any),
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   event.respondWith(router.handle(event.request));
+});
+
+self.addEventListener("install", (event: any) => {
+  event.waitUntil(generateStaticSite());
 });

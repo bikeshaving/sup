@@ -51,5 +51,11 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
   rules: `block`, `errors`, `html`, `elements`, `metadata`).
 - Renamed the list tags `points`/`steps` to `ul`/`ol`.
 - Zero runtime dependencies (dropped `lodash`).
+- Node 20 or later is required.
+- The package is flat: modules are at its root (`index.js`, `rules.js`), so a
+  CDN URL like `cdn.jsdelivr.net/npm/@b9g/sup/index.js` works. Imports of
+  `@b9g/sup` and `@b9g/sup/rules` are unchanged.
+- The internals of `Lexer` and `Interpreter` that were `protected` are no
+  longer reachable from a subclass.
 - Package scope renamed `@brainkim/sup` → `@b9g/sup`.
 - Built with `@b9g/libuild`; ships dual ESM/CJS with type declarations.

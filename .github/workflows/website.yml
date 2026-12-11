@@ -1,0 +1,68 @@
+name: Website
+
+# The site is the static build of website/, published to the gh-pages branch.
+# Every push to main rebuilds it: the guide and the reference are docs/*.sup,
+# the specification is docs/spec.bs, and the live examples run the library, so
+# a change almost anywhere in the repository changes the site.
+#
+# The domain is the repository variable SITE_DOMAIN. The site links to itself
+# from the root, so it is not deployed until that is set.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: vars.SITE_DOMAIN != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+
+      - run: bun install --frozen-lockfile
+
+      # The site installs the library from ../dist, so it is built first.
+      - name: Build the library
+        run: bun run build
+
+      # Bun copies a file: dependency when it installs, so this must follow
+      # the build.
+      - run: bun install --frozen-lockfile
+        working-directory: website
+
+      - name: Install Bikeshed
+        run: pipx install bikeshed && bikeshed update
+
+      # The spec script falls back to an existing docs/spec.html, which a
+      # checkout does not have: the specification is built here or not at all.
+      - name: Build the specification
+        run: bikeshed spec docs/spec.bs docs/spec.html
+
+      - name: Build
+        run: bun run static
+        working-directory: website
+
+      - name: Check links
+        run: bun run check-links
+        working-directory: website
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: website/dist/public
+          cname: ${{ vars.SITE_DOMAIN }}

@@ -1,0 +1,62 @@
+name: Release
+
+# Publishing a GitHub Release stages the version on npm with provenance.
+# Running the workflow by hand on main stages a canary of main instead,
+# as the next patch version with a canary prerelease, under the canary
+# dist-tag so latest never moves. Either goes live only when a person
+# runs `npm stage approve`, which asks for 2FA.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  stage:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm install -g npm@latest
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+
+      - run: bun run test
+
+      - name: Check the tag matches the version
+        if: github.event_name == 'release'
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "Tag $TAG does not match package version $PKG"
+            exit 1
+          fi
+
+      - run: npx libuild stage
+        if: github.event_name == 'release'
+
+      # The short SHA takes a letter, since a prerelease's numeric part
+      # may not start with 0.
+      - name: Stage a canary
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          NEXT="$(node -p "const [major, minor, patch] = require('./package.json').version.split('-')[0].split('.').map(Number); [major, minor, patch + 1].join('.')")"
+          VERSION="$NEXT-canary.$(date -u +%Y%m%d%H%M).g${GITHUB_SHA::7}"
+          npm version "$VERSION" --no-git-tag-version
+          echo "Staging $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          npx libuild stage --tag canary

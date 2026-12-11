@@ -1,29 +1,26 @@
 {
-  "name": "sup-website",
-  "private": true,
-  "version": "0.1.0",
-  "type": "module",
-  "description": "Specification and playground site for the Sup markup language (Crank + Shovel).",
-  "scripts": {
-    "develop": "npm run spec && npm run content && shovel develop src/server.tsx --platform bun",
-    "build": "npm run spec && npm run content && shx rm -rf dist && shovel build src/server.tsx --platform bun",
-    "start": "bun dist/server/supervisor.js",
-    "spec": "PATH=\"$HOME/.local/bin:$PATH\" bikeshed spec ../docs/spec.bs ../docs/spec.html || echo \"warning: bikeshed unavailable; using existing docs/spec.html\"",
-    "content": "shx mkdir -p src/generated && shx cp ../src/rules.ts src/generated/base-rules.ts.txt && shx cp ../docs/guide.sup src/generated/guide.sup.txt && shx cp ../docs/rule-system.sup src/generated/rule-system.sup.txt"
-  },
-  "dependencies": {
-    "@b9g/assets": "^0.2.0",
-    "@b9g/crank": "^0.7.2",
-    "@b9g/crankeditable": "^0.1.0",
-    "@b9g/revise": "^0.1.6",
-    "@b9g/router": "^0.2.0",
-    "@b9g/shovel": "^0.2.0",
-    "@b9g/sup": "file:../dist"
-  },
-  "devDependencies": {
-    "@types/node": "^18.0.0",
-    "jsdom": "^29.1.1",
-    "shx": "^0.4.0",
-    "typescript": "^5.0.0"
-  }
+	"name": "sup-website",
+	"private": true,
+	"type": "module",
+	"description": "Specification and playground site for the Sup markup language (Crank + Shovel).",
+	"scripts": {
+		"develop": "npm run spec && npm run content && shovel develop src/server.tsx --port 7777 --platform bun",
+		"static": "npm run spec && npm run content && MODE=production shovel build src/server.tsx --platform bun --lifecycle",
+		"spec": "PATH=\"$HOME/.local/bin:$PATH\" bikeshed spec ../docs/spec.bs ../docs/spec.html || echo \"warning: bikeshed unavailable; using existing docs/spec.html\"",
+		"content": "mkdir -p src/generated && cp ../src/rules.ts src/generated/base-rules.ts.txt && cp ../docs/guide.sup src/generated/guide.sup.txt && cp ../docs/rule-system.sup src/generated/rule-system.sup.txt",
+		"check-links": "bun run scripts/check-links.ts"
+	},
+	"dependencies": {
+		"@b9g/assets": "^0.2.2",
+		"@b9g/crank": "^0.7.14",
+		"@b9g/crankeditable": "^0.1.0",
+		"@b9g/revise": "^0.1.6",
+		"@b9g/router": "^0.2.5",
+		"@b9g/shovel": "^0.2.23",
+		"@b9g/sup": "file:../dist"
+	},
+	"devDependencies": {
+		"@types/node": "^26",
+		"typescript": "^6.0.3"
+	}
 }
