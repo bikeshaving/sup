@@ -40,6 +40,12 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ### Changed
 
+- **A tag's name is a word or one symbol.** A word is a run of letters and
+  digits in any script; a symbol is any other single character. A name used to
+  run to the next whitespace, so the tag in `see \TeX.` was `TeX.` and
+  `\alpha+\beta` was one tag called `alpha+`. Hyphens, underscores and
+  punctuation now end a name. Combining marks stay with the character before
+  them.
 - **A group must touch its tag.** Whitespace no longer joins them: write
   `\link{url}{text}`, not `\link {url} {text}`. With whitespace allowed, a brace
   or pipe later in a sentence attached to an earlier tag — `\b{x} | y | z`

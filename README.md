@@ -55,7 +55,7 @@ Brace groups cannot span lines. For content that runs across many lines, `\begin
 \end
 ```
 
-A group must touch its tag, with no space between: `\b{bold}`, not `\b {bold}`. A backslash before a significant character escapes it (`\\`, `\{`). When a tag needs text exactly as written, its group is delimited by pipes instead of braces; the contents are left unparsed.
+A tag's name is a word of letters and digits, in any script, or one symbol; it ends where the word does. A group must touch its tag, with no space between: `\b{bold}`, not `\b {bold}`. A backslash before a significant character escapes it (`\\`, `\{`). When a tag needs text exactly as written, its group is delimited by pipes instead of braces; the contents are left unparsed.
 
 ## Define your own tags
 

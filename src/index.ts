@@ -173,7 +173,7 @@ class Scanner {
 		}
 
 		// A regex match advances by its whole length without per-character newline
-		// handling; the only caller is `nameRegExp`, whose class excludes newlines.
+		// handling; the callers are the name patterns, which never match a newline.
 		if (this.peek() == null) {
 			return "";
 		}
@@ -252,7 +252,17 @@ export interface LexerOptions {
 	endOfInput: boolean;
 }
 
-const nameRegExp = /([^\s\\{}|]+)/g;
+// A tag's name is a word or one symbol, as in TeX. A word is a run of letters
+// and digits in any script, so `\alpha+\beta` is two tags around a plus sign
+// and the full stop in `\TeX.` is not part of the name. A symbol is any other
+// single character, so `\-` and `\,` are names. Combining marks stay with the
+// character they follow.
+const nameRegExp = /[\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*|[^\s\\{}|]\p{M}*/gu;
+
+// What may still be added to a name that a chunk boundary cut short.
+const wordStartRegExp = /^[\p{L}\p{Nd}]/u;
+const wordTailRegExp = /[\p{L}\p{M}\p{Nd}]+/gu;
+const markRegExp = /\p{M}+/gu;
 
 // The characters that carry lexical meaning and so can be backslash-escaped:
 // the tag marker, the group braces, and the escape-fence pipe. A backslash
@@ -451,7 +461,13 @@ export class Lexer implements Iterable<LiteralNode> {
 	}
 
 	[_completeTag](partial: TagNode): TagNode {
-		const name = this[_scanner].consumeWhile(nameRegExp);
+		// A symbol is already whole, apart from its marks; a word may go on.
+		let rest = nameRegExp;
+		if (partial.name !== "") {
+			rest = wordStartRegExp.test(partial.name) ? wordTailRegExp : markRegExp;
+		}
+
+		const name = this[_scanner].consumeWhile(rest);
 		partial.value += name;
 		partial.name += name;
 		partial.position.end = this[_scanner].point();

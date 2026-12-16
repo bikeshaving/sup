@@ -110,13 +110,30 @@ holding those characters as written. The scanner never changes text; each
 Tags {#tags}
 ------------
 
-A <dfn>tag</dfn> is a backslash and a <dfn>name</dfn>. A name is the longest run
-of characters that are not [=whitespace=], `\`, `{`, `}`, or `|`.
+A <dfn>tag</dfn> is a backslash and a <dfn>name</dfn>. A name is a
+<dfn>word</dfn> or a <dfn>symbol</dfn>.
+
+A [=word=] is the longest run of letters and digits: a character whose Unicode
+General_Category is Letter (L) or Decimal_Number (Nd), followed by any number of
+characters that are Letter, Mark (M), or Decimal_Number. Letters and digits of
+every script count, so `\größe`, `\名前` and `\h١` are tags.
+
+A [=symbol=] is one character (one Unicode scalar value) that cannot start a
+[=word=] and is not [=whitespace=], `\`, `{`, `}`, or `|`, followed by any number
+of Mark characters.
 
 ```
-name ::= ( any character except whitespace, "\", "{", "}", "|" )+
-tag  ::= "\" name
+word   ::= ( L | Nd ) ( L | M | Nd )*
+symbol ::= ( any character except L, Nd, whitespace, "\", "{", "}", "|" ) M*
+name   ::= word | symbol
+tag    ::= "\" name
 ```
+
+A name ends where its [=word=] or [=symbol=] ends, with or without whitespace:
+`\alpha+\beta` is two tags with a plus sign between them, the full stop in
+`\TeX.` is text, and `\--` is the tag `\-` followed by a hyphen. A hyphen,
+an underscore or an apostrophe is never part of a [=word=]. Names are compared
+as written; no Unicode normalization is applied.
 
 The token's value keeps the backslash (`\link`); the [=name=] drops it (`link`). A
 backslash before a significant character is not a tag — it is an [=escape=] (see

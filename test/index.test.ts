@@ -117,6 +117,67 @@ describe("lexer", () => {
 		}
 	});
 
+	describe("names", () => {
+		const names = (input: string): string[] =>
+			Array.from(new Lexer(input))
+				.filter((token) => token.type === "tag")
+				.map((token) => (token as {name: string}).name);
+
+		test("a word ends at the first character that is not a letter or digit", () => {
+			expect(names("\\alpha+\\beta")).toEqual(["alpha", "beta"]);
+			expect(names("f(\\theta) and \\TeX.")).toEqual(["theta", "TeX"]);
+			expect(names("\\h1 Title \\sqrt[3]{x}")).toEqual(["h1", "sqrt"]);
+			expect(names("\\a_b \\a-b \\a'b")).toEqual(["a", "a", "a"]);
+		});
+
+		test("a symbol is a name of one character", () => {
+			expect(names("\\- item \\,x \\^{2} \\--")).toEqual(["-", ",", "^", "-"]);
+			expect(names("\\\u{1F600}\u{1F600}")).toEqual(["\u{1F600}"]);
+		});
+
+		test("letters and digits of any script make a word", () => {
+			expect(
+				names(
+					"\\gr\u00F6\u00DFe{x} \\\u540D\u524D{x} \\\u043F\u0440\u0438\u0432\u0435\u0442!",
+				),
+			)
+				.toEqual([
+					"gr\u00F6\u00DFe",
+					"\u540D\u524D",
+					"\u043F\u0440\u0438\u0432\u0435\u0442",
+				]);
+			// Arabic-Indic digits, and a letter outside the basic plane.
+			expect(names("\\h\u0661 \\\u{1D6FC}+")).toEqual(["h\u0661", "\u{1D6FC}"]);
+		});
+
+		test("combining marks stay with the character before them", () => {
+			// A decomposed e-acute inside a word, and a heart with its variation
+			// selector as a symbol.
+			expect(names("\\cafe\u0301. \\\u2764\uFE0F!")).toEqual([
+				"cafe\u0301",
+				"\u2764\uFE0F",
+			]);
+		});
+
+		test("a name cut by a chunk boundary resumes as the same name", () => {
+			const input = "\\alpha+\\gr\u00F6\u00DFe{x} \\- \\\u2764\uFE0F! \\cafe\u0301. \\\u{1D6FC}2 \\,";
+			const whole = Array.from(new Lexer(input));
+			for (let i = 0; i <= input.length; i++) {
+				// A chunk never ends inside a surrogate pair.
+				const unit = input.charCodeAt(i - 1);
+				if (unit >= 0xd800 && unit <= 0xdbff) {
+					continue;
+				}
+
+				const lexer1 =
+					new Lexer(input.slice(0, i), undefined, {endOfInput: false});
+				const tokens1 = Array.from(lexer1);
+				const tokens2 = Array.from(new Lexer(input.slice(i), lexer1.state));
+				expect(tokens1.concat(tokens2)).toEqual(whole);
+			}
+		});
+	});
+
 	describe("fixtures", () => {
 		fixture(fixtureDirname, "tokens.json", (input) =>
 			json(Array.from(new Lexer(input))),

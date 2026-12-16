@@ -53,7 +53,7 @@ Sup's own README is written in Sup and published that way: \code|npx sup README.
 
 \section Writing Sup
 
-A tag is a backslash and a word. It may be followed by brace groups:
+A tag is a backslash and a name. A name is a word, made of letters and digits in any script, or a single symbol such as \code|\-|. It ends where the word ends, so the full stop in \code|\TeX.| is ordinary text. A tag may be followed by brace groups:
 
 \note The examples on this page are live. Edit the source and the result follows.
 
