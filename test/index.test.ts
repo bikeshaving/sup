@@ -249,6 +249,99 @@ describe("interpreter", () => {
 		}
 	});
 
+	describe("raw groups", () => {
+		test("a group says whether it was written between pipes", () => {
+			const seen: boolean[][] = [];
+			const probe = defineRule({
+				name: "probe",
+				outputs: {
+					html: {
+						inline: (g) => {
+							seen.push([...Array(g.length).keys()].map((i) => g[i].raw));
+							seen.push([g.body.raw]);
+							return "";
+						},
+					},
+				},
+			});
+			new Interpreter([...base, {rules: [probe]}])
+				.interpret("\\probe{a}|b|{c}||d|| and \\probe");
+			expect(seen).toEqual([[false, true, false, true], [true], [], [false]]);
+		});
+
+		test("a line, a block and a cell are not raw", () => {
+			const seen: Record<string, boolean> = {};
+			const row = defineRule({
+				name: "row",
+				separator: ",",
+				outputs: {
+					html: {
+						line: (g) => {
+							seen.cell = g[0].raw;
+							seen.line = g.body.raw;
+							return "";
+						},
+						block: (g) => {
+							seen.block = g.body.raw;
+							return "";
+						},
+					},
+				},
+			});
+			new Interpreter([...base, {rules: [row]}])
+				.interpret("\\begin row\na,b\n\\end\n");
+			expect(seen).toEqual({cell: false, line: false, block: false});
+		});
+	});
+
+	describe("stray braces", () => {
+		const html = (input: string): string =>
+			new Interpreter(base).interpret(input).html;
+		const errors = (input: string): string[] =>
+			new Interpreter(base).interpret(input).errors
+				.map((error: {message: string}) => error.message);
+
+		test("a stray pair does not close the group around it", () => {
+			expect(html("\\b{x {y} z} w")).toBe("<p><strong>x {y} z</strong> w</p>");
+			expect(errors("\\b{x {y} z} w"))
+				.toEqual(['Unexpected "{"', 'Unexpected "}"']);
+		});
+
+		test("stray pairs nest, and hold tags", () => {
+			expect(html("\\b{a {b {c} \\i{d}} e}"))
+				.toBe("<p><strong>a {b {c} <em>d</em>} e</strong></p>");
+			expect(html("\\b{x^{2} + \\i{y}_{i}}"))
+				.toBe("<p><strong>x^{2} + <em>y</em>_{i}</strong></p>");
+		});
+
+		test("a brace after text that follows a tag pairs too", () => {
+			expect(html("\\b{\\i[3]{x} y}"))
+				.toBe("<p><strong>[3]{x} y</strong></p>");
+		});
+
+		test("an escaped brace is text and pairs with nothing", () => {
+			expect(html("\\b{a \\{ b} c")).toBe("<p><strong>a { b</strong> c</p>");
+			expect(errors("\\b{a \\{ b} c")).toEqual([]);
+		});
+
+		test("a pair does not reach across lines", () => {
+			expect(html("a { b\n\\b{c } d}\n"))
+				.toBe("<p>a { b</p><p><strong>c</strong> d}</p>");
+		});
+
+		test("resuming inside a stray pair is exact", () => {
+			const input = "\\b{x {y {z}} w} and {a} }\n";
+			const whole = Array.from(new Lexer(input));
+			for (let i = 0; i <= input.length; i++) {
+				const lexer1 =
+					new Lexer(input.slice(0, i), undefined, {endOfInput: false});
+				const tokens1 = Array.from(lexer1);
+				const tokens2 = Array.from(new Lexer(input.slice(i), lexer1.state));
+				expect(tokens1.concat(tokens2)).toEqual(whole);
+			}
+		});
+	});
+
 	describe("absent groups", () => {
 		test("a tag with no groups reads each output's empty value", () => {
 			const seen: Record<string, unknown> = {};

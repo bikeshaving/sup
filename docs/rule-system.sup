@@ -150,7 +150,7 @@ A slot returns its \b{contribution}; the framework folds it into the parent (no 
 \code|g| is the rule's groups, with every output exposed at once:
 
 \begin ul
-\- \code|g[0]|, \code|g[1]|, … — the positional groups: an inline tag's brace or verbatim groups, or the cells of a separated line. Each has \code|.text|, \code|.html|, \code|.elements|, and any other output.
+\- \code|g[0]|, \code|g[1]|, … — the positional groups: an inline tag's brace or verbatim groups, or the cells of a separated line. Each has \code|.text|, \code|.html|, \code|.elements|, and any other output, and \code|.raw|: true when the group was written between pipes, so its text is exactly what was typed, and false when it was written between braces. A rule can read it to treat the two differently.
 \- \code|g.body| — the primary group: the last inline group, or a line's or block's collected content.
 \- \code|g.head| — a block's opener line (a \code|\section| heading); empty otherwise.
 \- \code|g.length| — the number of positional groups. It is \code|0| while a tag has no group yet, which happens on every keystroke in an editor, so guard for it.

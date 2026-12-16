@@ -153,6 +153,13 @@ other text, or [=whitespace=] alone — ends the tag's groups and stays as ordin
 [=text=], and the delimiter that follows is a stray character. In `\b some {x}`, and equally in `\b {x}`, the braces are not
 part of the tag.
 
+Stray braces pair. A stray `{` is matched by the next `}` at its depth on the
+same line, and that `}` is stray too: it closes no group. In `\b{x {y} z}` the
+group of `\b` runs to the last brace and holds `x {y} z`. Stray pairs nest, and
+may hold tags and groups. Both braces of a pair are [=error=] tokens. A stray
+`{` with no `}` after it on its line pairs with nothing. An [=escape|escaped=]
+brace is text and takes no part in pairing.
+
 <div class="example">
 ```
 \link{https://example.com}{Example}
@@ -295,7 +302,8 @@ Well-formedness {#well-formedness}
 
 The tree tolerates broken input instead of failing. An unclosed [=group node=]
 just has no `close` and ends with its line. A stray brace is an [=error=] node
-that opens and closes nothing. A tag with an empty [=name=] still makes an [=inline
+that opens and closes no group, though a stray `{` and the `}` that pairs with
+it keep the group around them open. A tag with an empty [=name=] still makes an [=inline
 node=], which matches no rule. This is what lets the same code handle a
 half-written document.
 

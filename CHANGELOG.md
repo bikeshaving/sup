@@ -20,6 +20,8 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ### Added
 
+- `raw` on a group: `g[0].raw` is true when the group was written between
+  pipes and false between braces, so one rule can treat the two differently.
 - `md`, an opt-in Markdown output in `@b9g/sup/rules`:
   `new Interpreter([...base, md])` adds `result.md`. It is not part of `base`.
 - The `sup` command takes `--output html|md|text|elements|metadata` (default
@@ -40,6 +42,10 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 
 ### Changed
 
+- **Stray braces pair.** A stray `{` is matched by the next `}` at its depth,
+  which no longer closes the group around them: `\b{x {y} z}` used to make
+  `x {y` bold and leave ` z}` outside, and now the bold runs to the last brace.
+  Both braces are still reported.
 - **A tag's name is a word or one symbol.** A word is a run of letters and
   digits in any script; a symbol is any other single character. A name used to
   run to the next whitespace, so the tag in `see \TeX.` was `TeX.` and

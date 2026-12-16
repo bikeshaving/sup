@@ -553,6 +553,10 @@ export class Lexer implements Iterable<LiteralNode> {
 			// brace token, losing it from every output.
 			this.state.stack.pop();
 		}
+		// A stray brace still pairs with the next closing brace at its depth, so
+		// that one is stray too and does not close the group around them: in
+		// `\b{x {y} z}` the bold runs to the last brace. Both are reported.
+		this.state.stack.push("brace");
 		yield *this[_strayDelimiter](() => this[_scanner].next());
 	}
 
@@ -574,7 +578,9 @@ export class Lexer implements Iterable<LiteralNode> {
 		if (mode === "group") {
 			yield this[_scanner].token("boundary") as BoundaryNode;
 		} else {
-			if (mode) {
+			// A "brace" is the stray opening brace this one pairs with, and it is
+			// spent. Anything else stays open.
+			if (mode && mode !== "brace") {
 				this.state.stack.push(mode);
 			}
 			yield this[_scanner].token("error") as ErrorNode;
@@ -1690,9 +1696,12 @@ export class Interpreter {
 // ======================================================================
 
 // A group's value in each output, ready for a slot fn to read. Strings are
-// trimmed; array outputs trim via their registered kind.
+// trimmed; array outputs trim via their registered kind. `raw` says how the
+// group was written: true between pipes, where the text is taken as written,
+// and false between braces, for a line, a block, a cell, or a missing group.
 export interface GroupView {
 	[output: string]: any;
+	readonly raw: boolean;
 }
 
 // The groups a rule renders. `g[0]`, `g[1]`, … are positional (inline) groups;
@@ -1772,7 +1781,7 @@ function kindOf(output: string): OutputKind {
 // An absent group answers each output with that output's empty value. The
 // outputs are the ones interpreters have declared an initial value for; each
 // is read through its kind when asked, since defineOutput can run later.
-const EMPTY: GroupView = {};
+const EMPTY: GroupView = {raw: false};
 
 function declareEmpty(output: string): void {
 	if (!(output in EMPTY)) {
@@ -1785,12 +1794,20 @@ function declareEmpty(output: string): void {
 
 declareEmpty("text");
 
-function viewOf(contents: Record<string, any>): GroupView {
-	const view: GroupView = {};
+function viewOf(contents: Record<string, any>, raw = false): GroupView {
+	const view: {[output: string]: any} = {};
 	for (const output of Object.keys(contents)) {
 		view[output] = kindOf(output).trim(contents[output]);
 	}
-	return view;
+
+	view.raw = raw;
+	return view as GroupView;
+}
+
+// A group written between pipes was taken as written; one between braces was
+// interpreted.
+function groupViewOf(group: GroupScope): GroupView {
+	return viewOf(group.contents, group.open.value !== "{");
 }
 
 export function groupsOf(scope: Scope): Groups {
@@ -1805,7 +1822,7 @@ export function groupsOf(scope: Scope): Groups {
 		head: EMPTY,
 	};
 	if (scope.type === "inline") {
-		const views = scope.groups.map((group) => viewOf(group.contents));
+		const views = scope.groups.map(groupViewOf);
 		g.length = views.length;
 		views.forEach((view, i) => (g[i] = view));
 		g.body = views.length ? views[views.length - 1] : EMPTY;
@@ -1814,7 +1831,7 @@ export function groupsOf(scope: Scope): Groups {
 		// A line of a block with a `separator`: g[i] are its cells, each a group
 		// like any other, and g.body is still the whole line.
 		if (scope.type === "line" && scope.cells) {
-			const views = [...scope.cells, scope.cell!].map(viewOf);
+			const views = [...scope.cells, scope.cell!].map((cell) => viewOf(cell));
 			g.length = views.length;
 			views.forEach((view, i) => (g[i] = view));
 		}
@@ -1836,7 +1853,7 @@ function openerGroupsOf(line: LineScope): Groups {
 		body: viewOf(line.contents),
 	};
 	if (line.inline) {
-		const views = line.inline.groups.map((group) => viewOf(group.contents));
+		const views = line.inline.groups.map(groupViewOf);
 		g.length = views.length;
 		views.forEach((view, i) => (g[i] = view));
 	}
