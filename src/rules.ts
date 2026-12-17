@@ -88,6 +88,24 @@ export interface InterpreterError {
 
 const errorsInitial: {errors: InterpreterError[]} = {errors: []};
 
+// The errors inside a tag's groups. A group still open where its line (or, for
+// an escape group, the document) ends runs to there, and says so.
+function groupErrors(scope: InlineScope): InterpreterError[] {
+	let errors: InterpreterError[] = [];
+	for (const group of scope.groups) {
+		if (!group.close) {
+			errors.push({
+				message: `Unclosed "${group.open.value}"`,
+				position: group.open.position,
+			});
+		}
+
+		errors = errors.concat(group.contents.errors);
+	}
+
+	return errors;
+}
+
 const errorsDefaultRule: PartialRule = {
 	outputs: {
 		errors: {
@@ -101,17 +119,14 @@ const errorsDefaultRule: PartialRule = {
 				return parent.contents.errors;
 			},
 			inline(scope, parent) {
-				let errors: InterpreterError[] = [];
+				const errors: InterpreterError[] = [];
 				if (!this.name) {
 					errors.push({
 						message: `Unknown tag "${scope.name}"`,
 						position: scope.tag.position,
 					});
 				}
-				for (const group of scope.groups) {
-					errors = errors.concat(group.contents.errors);
-				}
-				return parent.contents.errors.concat(errors);
+				return parent.contents.errors.concat(errors, groupErrors(scope));
 			},
 			line(scope, parent) {
 				return parent.contents.errors.concat(scope.contents.errors);
@@ -144,11 +159,7 @@ const headingRule = (n: number): PartialRule => ({
 	outputs: {
 		errors: {
 			inline(scope, parent) {
-				let errors = checkLineTaggable(scope, parent);
-				for (const group of scope.groups) {
-					errors = errors.concat(group.contents.errors);
-				}
-				return errors;
+				return checkLineTaggable(scope, parent).concat(groupErrors(scope));
 			},
 		},
 	},

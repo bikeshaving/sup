@@ -86,7 +86,7 @@ A backslash before a significant character (\code|\|, \code|{|, \code|}|, \code{
 \code|\b{this is not interpreted}|
 |||
 
-Broken input is never fatal. A stray brace renders literally \i{and} reports a diagnostic in \code|errors| — the document still produces complete output. Stray braces pair up, so in \code|\b{x {y} z}| the bold still runs to the last brace.
+Broken input is never fatal. A stray brace renders literally \i{and} reports a diagnostic in \code|errors| — the document still produces complete output. Stray braces pair up, so in \code|\b{x {y} z}| the bold still runs to the last brace. A group left open runs to the end of its line, so \code|\b{abc| is still bold, and \code|errors| notes the unclosed brace.
 
 \section Define your own tags
 

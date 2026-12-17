@@ -3,7 +3,11 @@ Title: Sup Language Specification
 Shortname: sup
 Level: 1
 Status: LS
-URL: https://github.com/bikeshaving/sup
+Warning: Custom
+Custom Warning Title: Draft
+Custom Warning Text: Sup is before 1.0, and this specification may still change in incompatible ways.
+URL: https://sup-lang.org/spec/
+Repository: https://github.com/bikeshaving/sup
 Editor: Brian Kim, bikeshaving, https://github.com/bikeshaving
 Abstract: Sup is an extensible, human-friendly markup language. This document specifies the Sup core — how a document is scanned into tokens, structured into a syntax tree, and interpreted into output — and describes the base rules that ship with the reference implementation. The core defines no tags; all tag meaning is supplied by rules.
 Markup Shorthands: markdown yes, dfn yes
@@ -74,7 +78,9 @@ implementation, cataloged in [[#base-rules]]. They give the common tags — `\b`
 may drop, extend, or replace them.
 
 An <dfn>output</dfn> is one of the values that interpreting a document produces.
-The outputs of the [=base rules=] are `text`, `html`, `elements`, `errors`, and `metadata`.
+The outputs of the [=base rules=] are `text`, `html`, `elements`, `errors`, and
+`metadata`. The reference implementation also ships `md`, a Markdown output that
+is not part of the base rules and is added on request.
 
 Lexical structure {#lexical}
 ============================
@@ -150,8 +156,8 @@ A group belongs to a tag only when it touches it: the group's opening
 character must directly follow the tag, or directly follow the tag's previous
 group. `\link{url}{text}` gives both groups to `\link`. Anything in between —
 other text, or [=whitespace=] alone — ends the tag's groups and stays as ordinary
-[=text=], and the delimiter that follows is a stray character. In `\b some {x}`, and equally in `\b {x}`, the braces are not
-part of the tag.
+[=text=], and the delimiter that follows is a stray character. In `\b some {x}`,
+and equally in `\b {x}`, the braces are not part of the tag.
 
 Stray braces pair. A stray `{` is matched by the next `}` at its depth on the
 same line, and that `}` is stray too: it closes no group. In `\b{x {y} z}` the
@@ -172,9 +178,11 @@ or a `}` with no open group, becomes an <dfn>error</dfn> token. Interpretation
 renders it as the literal brace and notes a non-fatal diagnostic in `errors` (see
 [[#errors]]). So `price is {50}` keeps its braces.
 
-A brace group cannot cross a newline. If a `{` is still open at the end of a line,
-the [=scanner=] drops the group: its contents stay as [=text=], and any later `}` is
-an [=error=].
+A brace group cannot cross a newline. A group still open at the end of its line
+is <dfn>unclosed</dfn>: it runs to the end of the line, and the tag applies to
+everything in it, so `\b{abc` is still bold. Interpretation reports the unclosed
+brace as a non-fatal diagnostic (see [[#errors]]). A `}` on a later line is an
+[=error=].
 
 Escape groups {#escape-groups}
 ------------------------------
@@ -184,6 +192,8 @@ Directly after a [=tag=] or one of its groups, a run of one or more `|` opens an
 taken as written — significant characters lose their meaning — until a run of `|`
 *at least as long as* the fence closes the group. The whole closing run is one
 [=boundary=]. A run of `|` *shorter* than the fence is just part of the text.
+An escape group with no closing run is [=unclosed=]: it runs to the end of the
+document.
 
 ```
 fence  ::= "|"+
@@ -238,8 +248,8 @@ Newlines {#newlines}
 --------------------
 
 A newline (`\n`, `\r`, or `\r\n`) is one <dfn>newline</dfn> token and ends the
-current <dfn>line</dfn>. The scanner drops any open [=brace group=] at a newline,
-so an unclosed group cannot leak into the next line. An open [=escape group=] is
+current <dfn>line</dfn>. Any [=brace group=] still open at a newline ends there,
+[=unclosed=], so it cannot leak into the next line. An open [=escape group=] is
 the exception: it carries over.
 
 Token kinds {#tokens}
@@ -300,8 +310,9 @@ root
 Well-formedness {#well-formedness}
 ----------------------------------
 
-The tree tolerates broken input instead of failing. An unclosed [=group node=]
-just has no `close` and ends with its line. A stray brace is an [=error=] node
+The tree tolerates broken input instead of failing. An [=unclosed=] [=group
+node=] just has no `close`, and ends with its line (or, for an escape group, with
+the document). A stray brace is an [=error=] node
 that opens and closes no group, though a stray `{` and the `}` that pairs with
 it keep the group around them open. A tag with an empty [=name=] still makes an [=inline
 node=], which matches no rule. This is what lets the same code handle a
@@ -441,6 +452,25 @@ inside `\begin ol` or `\begin ul`, `\-` marks an item.
 An item can span several lines — it gathers lines until the next `\-` or `\end`. A
 list of plain lines, with no `\-`, makes each line its own tight item.
 
+Separated lines {#separated-lines}
+----------------------------------
+
+A [=rule=] that collects may name a <dfn>separator</dfn>: one character other
+than [=whitespace=], `\`, `{`, or `}`. Each line the [=block=] gathers is then
+also split into <dfn>cells</dfn> at every separator in the line's own text, and
+the rule sees the cells as well as the whole line. This is how a table can be a
+block of lines like `a | b | c`.
+
+The [=scanner=] does not change: it knows nothing of rules. A [=separator=] that is
+a significant character, such as `|`, reaches interpretation as the same stray
+character it always was, and inside a block that declares it, it is read as a
+cell boundary with no diagnostic. A separator inside a tag's group belongs to
+that group and splits nothing. A `|` that touches a tag still opens an [=escape
+group=], and an [=escape|escaped=] separator is text. A tag that leads a
+separated line is inline, in the first [=cell=].
+
+None of the [=base rules=] declare a separator.
+
 Revision {#revision}
 --------------------
 
@@ -514,6 +544,12 @@ Blocks {#library-blocks}
 items marked by `\-` or written as plain tight lines. `\begin document` marks off
 the rendered body (see [[#metadata]]).
 
+`\section` and `\subsection` open a section with the rest of their line as its
+heading, rendering `<section><h1>…</h1>…</section>` (`<h2>` for a subsection).
+They need no `\end`: a section runs until the next `\section`, a subsection
+until the next `\section` or `\subsection`, and both close at the end of the
+document or of the block around them.
+
 Outputs {#outputs}
 ==================
 
@@ -563,6 +599,14 @@ World
 ]
 ```
 </div>
+
+md {#output-md}
+---------------
+
+*Informative.* A Markdown string, for places that render Markdown and nothing
+else. It is not one of the [=base rules=]' outputs: the reference implementation
+ships it separately, to be added when wanted. A tag with no Markdown equivalent
+contributes the Markdown of its last group.
 
 errors {#output-errors}
 -----------------------
@@ -632,11 +676,12 @@ input it is about is still rendered — a significant character outside
 <tr><td>brace outside a tag<td>`Hello {world}`<td>`Unexpected "{"`<td>literal `{` `}`
 <tr><td>unmatched closing brace<td>`a } b`<td>`Unexpected "}"`<td>literal `}`
 <tr><td>unknown tag<td>`\nope{x}`<td>`Unknown tag "nope"`<td>the tag's group contents
+<tr><td>unclosed group<td>`\b{abc`<td>`Unclosed "{"`<td>the group, run to the end of its line
 <tr><td>misplaced line tag<td>a `\h1` not at the line start<td>`"h1" cannot appear here`<td>as an inline tag
 </table>
 
-An unclosed [=brace group=] is not an error: the group is dropped at the end of
-its line (see [[#brace-groups]]). A document can have errors and still produce
+An [=unclosed=] escape group is reported the same way, as `Unclosed "|"` with the
+fence it opened with. A document can have errors and still produce
 complete `text`, `html`, and `elements`.
 
 Incremental processing {#incremental}

@@ -324,6 +324,21 @@ describe("interpreter", () => {
 			expect(errors("\\b{a \\{ b} c")).toEqual([]);
 		});
 
+		test("an unclosed group runs to the end of its line, and says so", () => {
+			expect(html("\\b{abc")).toBe("<p><strong>abc</strong></p>");
+			expect(errors("\\b{abc")).toEqual(['Unclosed "{"']);
+			expect(html("\\b{a \\i{b} c")).toBe(
+				"<p><strong>a <em>b</em> c</strong></p>",
+			);
+			expect(errors("\\b{a\nb}")).toEqual(['Unclosed "{"', 'Unexpected "}"']);
+			expect(errors("\\h1{x")).toEqual(['Unclosed "{"']);
+		});
+
+		test("an unclosed escape group runs to the end of the document", () => {
+			expect(html("\\code||a\nb")).toBe("<p><code>a\nb</code></p>");
+			expect(errors("\\code||a\nb")).toEqual(['Unclosed "||"']);
+		});
+
 		test("a pair does not reach across lines", () => {
 			expect(html("a { b\n\\b{c } d}\n"))
 				.toBe("<p>a { b</p><p><strong>c</strong> d}</p>");
