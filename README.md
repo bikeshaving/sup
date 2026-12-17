@@ -134,6 +134,6 @@ npm install @b9g/sup
 
 ## Documentation
 
-- [Guide](docs/guide.sup) — what Sup is, defining your own tags, and why the word-free core matters
-- [Specification](docs/spec.bs) — the normative rules and the conformance suite
-- [Rule system](docs/rule-system.sup) — how the engine and `defineRule` work
+- [Guide](https://sup-lang.org/guide/) — what Sup is, defining your own tags, and why the word-free core matters
+- [Specification](https://sup-lang.org/spec/) — the normative rules and the conformance suite
+- [Rule system](https://sup-lang.org/rule-system/) — how the engine and `defineRule` work

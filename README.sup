@@ -137,9 +137,9 @@ npm install @b9g/sup
 \h2 Documentation
 
 \begin ul
-\- \link{docs/guide.sup}{Guide} — what Sup is, defining your own tags, and why the word-free core matters
-\- \link{docs/spec.bs}{Specification} — the normative rules and the conformance suite
-\- \link{docs/rule-system.sup}{Rule system} — how the engine and \code|defineRule| work
+\- \link{https://sup-lang.org/guide/}{Guide} — what Sup is, defining your own tags, and why the word-free core matters
+\- \link{https://sup-lang.org/spec/}{Specification} — the normative rules and the conformance suite
+\- \link{https://sup-lang.org/rule-system/}{Rule system} — how the engine and \code|defineRule| work
 \end
 
 \end
