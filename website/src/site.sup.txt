@@ -1,6 +1,6 @@
-\description Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
+\description Sup is an ergonomic and extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
 \begin document
-\tagline One source. \b{Every representation.}
+\tagline A simple \b{markup language.}
 \begin nav
 \link{/guide/}{Guide}
 \link{/rule-system/}{Rule system}

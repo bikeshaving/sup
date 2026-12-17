@@ -1,8 +1,8 @@
 # Sup
 
-*One source. Every representation.*
+*A simple markup language.*
 
-Sup is an extensible markup language. A document is parsed **once** and projects **simultaneously** into every output its rules define — rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
+Sup is an ergonomic and extensible markup language. A document is parsed **once** and projects **simultaneously** into every output its rules define — rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
 
 ## One parse, many outputs
 

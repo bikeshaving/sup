@@ -2,9 +2,9 @@
 
 \h1 Sup
 
-\i{One source. Every representation.}
+\i{A simple markup language.}
 
-Sup is an extensible markup language. A document is parsed \b{once} and projects \b{simultaneously} into every output its rules define — rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
+Sup is an ergonomic and extensible markup language. A document is parsed \b{once} and projects \b{simultaneously} into every output its rules define — rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.
 
 \h2 One parse, many outputs
 
