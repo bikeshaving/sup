@@ -1489,8 +1489,8 @@ Possible extra rowspan handling
 	}
 </style>
   <meta content="Bikeshed version 88d7408cd, updated Thu Dec 10 22:35:56 2026 +0000" name="generator">
-  <link href="https://github.com/bikeshaving/sup" rel="canonical">
-  <meta content="7d964a02d49791e9eb3928fc61db4bd1a97ddc27" name="revision">
+  <link href="https://sup-lang.org/spec/" rel="canonical">
+  <meta content="45232bcc039b03f4f1c000a0cdc6f30b325992b3" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>/* Boilerplate: style-autolinks */
 .css.css, .property.property, .descriptor.descriptor {
@@ -2146,14 +2146,19 @@ pre[highlight], pre.highlight {
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
-     <dd><a class="u-url" href="https://github.com/bikeshaving/sup">https://github.com/bikeshaving/sup</a>
+     <dd><a class="u-url" href="https://sup-lang.org/spec/">https://sup-lang.org/spec/</a>
      <dt>Issue Tracking:
      <dd><a href="https://github.com/bikeshaving/sup/issues/">GitHub</a>
      <dt class="editor">Editor:
      <dd class="editor h-card p-author vcard"><a class="fn p-name u-url url" href="https://github.com/bikeshaving">Brian Kim</a> (<span class="org p-org">bikeshaving</span>)
     </dl>
    </div>
-   <div data-fill-with="warning"></div>
+   <div data-fill-with="warning">
+    <details class="annoying-warning" open>
+     <summary>Draft</summary>
+     <p>Sup is before 1.0, and this specification may still change in incompatible ways.</p>
+    </details>
+   </div>
    <p class="copyright" data-fill-with="copyright"><a href="http://creativecommons.org/publicdomain/zero/1.0/" rel="license"><img alt="CC0" height="15" src="https://licensebuttons.net/p/zero/1.0/80x15.png" width="80"></a>
 To the extent possible under law, the editors have waived all copyright
 and related or neighboring rights to this work.
@@ -2206,8 +2211,9 @@ Parts of this work may be from another specification document.  If so, those par
       <li><a href="#block-name"><span class="secno">6.2</span> <span class="content">Naming the block</span></a>
       <li><a href="#nesting"><span class="secno">6.3</span> <span class="content">Nesting</span></a>
       <li><a href="#scoped-tags"><span class="secno">6.4</span> <span class="content">Tags scoped to a block</span></a>
-      <li><a href="#revision"><span class="secno">6.5</span> <span class="content">Revision</span></a>
-      <li><a href="#collection-consequences"><span class="secno">6.6</span> <span class="content">Consequences</span></a>
+      <li><a href="#separated-lines"><span class="secno">6.5</span> <span class="content">Separated lines</span></a>
+      <li><a href="#revision"><span class="secno">6.6</span> <span class="content">Revision</span></a>
+      <li><a href="#collection-consequences"><span class="secno">6.7</span> <span class="content">Consequences</span></a>
      </ol>
     <li>
      <a href="#base-rules"><span class="secno">7</span> <span class="content">Base rules</span></a>
@@ -2222,7 +2228,8 @@ Parts of this work may be from another specification document.  If so, those par
       <li><a href="#output-text"><span class="secno">8.1</span> <span class="content">text</span></a>
       <li><a href="#output-html"><span class="secno">8.2</span> <span class="content">html</span></a>
       <li><a href="#output-elements"><span class="secno">8.3</span> <span class="content">elements</span></a>
-      <li><a href="#output-errors"><span class="secno">8.4</span> <span class="content">errors</span></a>
+      <li><a href="#output-md"><span class="secno">8.4</span> <span class="content">md</span></a>
+      <li><a href="#output-errors"><span class="secno">8.5</span> <span class="content">errors</span></a>
      </ol>
     <li><a href="#metadata"><span class="secno">9</span> <span class="content">Metadata</span></a>
     <li><a href="#errors"><span class="secno">10</span> <span class="content">Errors</span></a>
@@ -2295,7 +2302,9 @@ implementation, cataloged in <a href="#base-rules">§ 7 Base rules</a>. They g
 <code>\link</code>, <code>\begin</code>, and so on. They are not part of the <a data-link-type="dfn" href="#core" id="ref-for-core②">core</a>: an implementation
 may drop, extend, or replace them.</p>
    <p>An <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="output">output</dfn> is one of the values that interpreting a document produces.
-The outputs of the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn">base rules</a> are <code>text</code>, <code>html</code>, <code>elements</code>, <code>errors</code>, and <code>metadata</code>.</p>
+The outputs of the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn">base rules</a> are <code>text</code>, <code>html</code>, <code>elements</code>, <code>errors</code>, and
+<code>metadata</code>. The reference implementation also ships <code>md</code>, a Markdown output that
+is not part of the base rules and is added on request.</p>
    <h2 class="heading settled" data-level="3" id="lexical"><span class="secno">3. </span><span class="content">Lexical structure</span><a class="self-link" href="#lexical"></a></h2>
    <p>The <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="scanner">scanner</dfn> reads a document and produces a flat stream of
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="token-dfn">tokens</dfn>. It works line by line: a <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group">brace group</a> never
@@ -2367,8 +2376,8 @@ group</dfn>, and a matching <code>}</code> closes it. The scanner emits each bra
    <p>A group belongs to a tag only when it touches it: the group’s opening
 character must directly follow the tag, or directly follow the tag’s previous
 group. <code>\link{url}{text}</code> gives both groups to <code>\link</code>. Anything in between —​other text, or <a data-link-type="dfn" href="#whitespace" id="ref-for-whitespace①">whitespace</a> alone — ends the tag’s groups and stays as ordinary
-<a data-link-type="dfn" href="#text" id="ref-for-text①">text</a>, and the delimiter that follows is a stray character. In <code>\b some {x}</code>, and equally in <code>\b {x}</code>, the braces are not
-part of the tag.</p>
+<a data-link-type="dfn" href="#text" id="ref-for-text①">text</a>, and the delimiter that follows is a stray character. In <code>\b some {x}</code>,
+and equally in <code>\b {x}</code>, the braces are not part of the tag.</p>
    <p>Stray braces pair. A stray <code>{</code> is matched by the next <code>}</code> at its depth on the
 same line, and that <code>}</code> is stray too: it closes no group. In <code>\b{x {y} z}</code> the
 group of <code>\b</code> runs to the last brace and holds <code>x {y} z</code>. Stray pairs nest, and
@@ -2386,15 +2395,19 @@ brace is text and takes no part in pairing.</p>
 or a <code>}</code> with no open group, becomes an <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="error">error</dfn> token. Interpretation
 renders it as the literal brace and notes a non-fatal diagnostic in <code>errors</code> (see
 <a href="#errors">§ 10 Errors</a>). So <code>price is {50}</code> keeps its braces.</p>
-   <p>A brace group cannot cross a newline. If a <code>{</code> is still open at the end of a line,
-the <a data-link-type="dfn" href="#scanner" id="ref-for-scanner①">scanner</a> drops the group: its contents stay as <a data-link-type="dfn" href="#text" id="ref-for-text②">text</a>, and any later <code>}</code> is
-an <a data-link-type="dfn" href="#error" id="ref-for-error①">error</a>.</p>
+   <p>A brace group cannot cross a newline. A group still open at the end of its line
+is <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="unclosed">unclosed</dfn>: it runs to the end of the line, and the tag applies to
+everything in it, so <code>\b{abc</code> is still bold. Interpretation reports the unclosed
+brace as a non-fatal diagnostic (see <a href="#errors">§ 10 Errors</a>). A <code>}</code> on a later line is an
+<a data-link-type="dfn" href="#error" id="ref-for-error①">error</a>.</p>
    <h3 class="heading settled" data-level="3.4" id="escape-groups"><span class="secno">3.4. </span><span class="content">Escape groups</span><a class="self-link" href="#escape-groups"></a></h3>
    <p>Directly after a <a data-link-type="dfn" href="#tag" id="ref-for-tag⑤">tag</a> or one of its groups, a run of one or more <code>|</code> opens an
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="escape-group">escape group</dfn>. That run is the <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="fence">fence</dfn>. Everything after it is
 taken as written — significant characters lose their meaning — until a run of <code>|</code>
 <em>at least as long as</em> the fence closes the group. The whole closing run is one
-<a data-link-type="dfn" href="#boundary" id="ref-for-boundary">boundary</a>. A run of <code>|</code> <em>shorter</em> than the fence is just part of the text.</p>
+<a data-link-type="dfn" href="#boundary" id="ref-for-boundary">boundary</a>. A run of <code>|</code> <em>shorter</em> than the fence is just part of the text.
+An escape group with no closing run is <a data-link-type="dfn" href="#unclosed" id="ref-for-unclosed">unclosed</a>: it runs to the end of the
+document.</p>
 <pre>fence  ::= "|"+
 escape ::= tag fence verbatim-text fence
 </pre>
@@ -2415,7 +2428,7 @@ const pipe = a || b;
    </div>
    <h3 class="heading settled" data-level="3.5" id="escapes"><span class="secno">3.5. </span><span class="content">Escapes</span><a class="self-link" href="#escapes"></a></h3>
    <p>A backslash before a significant character — <code>\</code>, <code>{</code>, <code>}</code>, or <code>|</code> — is an
-<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="escape">escape</dfn>. The scanner emits that one character as plain <a data-link-type="dfn" href="#text" id="ref-for-text③">text</a>, with no
+<dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="escape">escape</dfn>. The scanner emits that one character as plain <a data-link-type="dfn" href="#text" id="ref-for-text②">text</a>, with no
 diagnostic. You need an escape only in <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="construct-position">construct position</dfn>: where a
 significant character would otherwise start something.</p>
    <ul>
@@ -2434,16 +2447,16 @@ already stands for itself (see <a href="#errors">§ 10 Errors</a>), so an esca
    <p>A backslash before a space or a <a data-link-type="dfn" href="#newline" id="ref-for-newline①">newline</a> is reserved instead for whitespace: a
 space that survives trimming, and a hard line break. Those are <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn①">base rules</a>
 features, not literal characters.</p>
-   <p>The escape is one <a data-link-type="dfn" href="#text" id="ref-for-text④">text</a> token whose value is the decoded character but whose
+   <p>The escape is one <a data-link-type="dfn" href="#text" id="ref-for-text③">text</a> token whose value is the decoded character but whose
 span covers both source characters (<code>\}</code> spans two columns, value <code>}</code>), so a
 syntax highlighter can mark the whole escape while an output renders the character.</p>
    <h3 class="heading settled" data-level="3.6" id="newlines"><span class="secno">3.6. </span><span class="content">Newlines</span><a class="self-link" href="#newlines"></a></h3>
    <p>A newline (<code>\n</code>, <code>\r</code>, or <code>\r\n</code>) is one <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="newline">newline</dfn> token and ends the
-current <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="line">line</dfn>. The scanner drops any open <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group⑤">brace group</a> at a newline,
-so an unclosed group cannot leak into the next line. An open <a data-link-type="dfn" href="#escape-group" id="ref-for-escape-group⑥">escape group</a> is
+current <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="line">line</dfn>. Any <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group⑤">brace group</a> still open at a newline ends there,
+<a data-link-type="dfn" href="#unclosed" id="ref-for-unclosed①">unclosed</a>, so it cannot leak into the next line. An open <a data-link-type="dfn" href="#escape-group" id="ref-for-escape-group⑥">escape group</a> is
 the exception: it carries over.</p>
    <h3 class="heading settled" data-level="3.7" id="tokens"><span class="secno">3.7. </span><span class="content">Token kinds</span><a class="self-link" href="#tokens"></a></h3>
-   <p>The scanner emits these token kinds: <a data-link-type="dfn" href="#text" id="ref-for-text⑤">text</a>, <a data-link-type="dfn" href="#tag" id="ref-for-tag⑧">tag</a>, <a data-link-type="dfn" href="#boundary" id="ref-for-boundary①">boundary</a> (<code>{</code>, <code>}</code>, or
+   <p>The scanner emits these token kinds: <a data-link-type="dfn" href="#text" id="ref-for-text④">text</a>, <a data-link-type="dfn" href="#tag" id="ref-for-tag⑧">tag</a>, <a data-link-type="dfn" href="#boundary" id="ref-for-boundary①">boundary</a> (<code>{</code>, <code>}</code>, or
 a run of <code>|</code>), <a data-link-type="dfn" href="#newline" id="ref-for-newline②">newline</a>, and <a data-link-type="dfn" href="#error" id="ref-for-error②">error</a>. Every token records its
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="position">position</dfn>: a start and end <a data-link-type="dfn" href="#point" id="ref-for-point">point</a>, where a <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="point">point</dfn> has an
 <code>offset</code> (0-based), a <code>line</code> (1-based), and a <code>column</code> (1-based).</p>
@@ -2453,7 +2466,7 @@ faithful to the source — it keeps boundaries, errors, and <a data-link-type="d
 like editors can use it. Every node has a <code>type</code> and a <code>position</code>. Leaf nodes also
 carry a <code>value</code>.</p>
    <h3 class="heading settled" data-level="4.1" id="node-kinds"><span class="secno">4.1. </span><span class="content">Node kinds</span><a class="self-link" href="#node-kinds"></a></h3>
-   <p>Leaf nodes match the tokens. <a data-link-type="dfn" href="#text" id="ref-for-text⑥">Text</a>, <a data-link-type="dfn" href="#newline" id="ref-for-newline③">newline</a>, and <a data-link-type="dfn" href="#error" id="ref-for-error③">error</a> nodes carry a
+   <p>Leaf nodes match the tokens. <a data-link-type="dfn" href="#text" id="ref-for-text⑤">Text</a>, <a data-link-type="dfn" href="#newline" id="ref-for-newline③">newline</a>, and <a data-link-type="dfn" href="#error" id="ref-for-error③">error</a> nodes carry a
 <code>value</code>. A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="boundary-node">boundary node</dfn> is a group delimiter. A <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="tag-node">tag node</dfn>
 carries a <code>value</code> (<code>\link</code>) and a <code>name</code> (<code>link</code>).</p>
    <p>The parent nodes are:</p>
@@ -2491,8 +2504,8 @@ holds the text <code>"b"</code>:
 </pre>
    </div>
    <h3 class="heading settled" data-level="4.2" id="well-formedness"><span class="secno">4.2. </span><span class="content">Well-formedness</span><a class="self-link" href="#well-formedness"></a></h3>
-   <p>The tree tolerates broken input instead of failing. An unclosed <a data-link-type="dfn" href="#group-node" id="ref-for-group-node">group node</a>
-just has no <code>close</code> and ends with its line. A stray brace is an <a data-link-type="dfn" href="#error" id="ref-for-error④">error</a> node
+   <p>The tree tolerates broken input instead of failing. An <a data-link-type="dfn" href="#unclosed" id="ref-for-unclosed②">unclosed</a> <a data-link-type="dfn" href="#group-node" id="ref-for-group-node">group node</a> just has no <code>close</code>, and ends with its line (or, for an escape group, with
+the document). A stray brace is an <a data-link-type="dfn" href="#error" id="ref-for-error④">error</a> node
 that opens and closes no group, though a stray <code>{</code> and the <code>}</code> that pairs with
 it keep the group around them open. A tag with an empty <a data-link-type="dfn" href="#name" id="ref-for-name①">name</a> still makes an <a data-link-type="dfn" href="#inline-node" id="ref-for-inline-node">inline node</a>, which matches no rule. This is what lets the same code handle a
 half-written document.</p>
@@ -2597,7 +2610,20 @@ inside <code>\begin ol</code> or <code>\begin ul</code>, <code>\-</code> marks a
    </div>
    <p>An item can span several lines — it gathers lines until the next <code>\-</code> or <code>\end</code>. A
 list of plain lines, with no <code>\-</code>, makes each line its own tight item.</p>
-   <h3 class="heading settled" data-level="6.5" id="revision"><span class="secno">6.5. </span><span class="content">Revision</span><a class="self-link" href="#revision"></a></h3>
+   <h3 class="heading settled" data-level="6.5" id="separated-lines"><span class="secno">6.5. </span><span class="content">Separated lines</span><a class="self-link" href="#separated-lines"></a></h3>
+   <p>A <a data-link-type="dfn" href="#rule" id="ref-for-rule④">rule</a> that collects may name a <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="separator">separator</dfn>: one character other
+than <a data-link-type="dfn" href="#whitespace" id="ref-for-whitespace②">whitespace</a>, <code>\</code>, <code>{</code>, or <code>}</code>. Each line the <a data-link-type="dfn" href="#block" id="ref-for-block⑤">block</a> gathers is then
+also split into <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="cells">cells</dfn> at every separator in the line’s own text, and
+the rule sees the cells as well as the whole line. This is how a table can be a
+block of lines like <code>a | b | c</code>.</p>
+   <p>The <a data-link-type="dfn" href="#scanner" id="ref-for-scanner①">scanner</a> does not change: it knows nothing of rules. A <a data-link-type="dfn" href="#separator" id="ref-for-separator">separator</a> that is
+a significant character, such as <code>|</code>, reaches interpretation as the same stray
+character it always was, and inside a block that declares it, it is read as a
+cell boundary with no diagnostic. A separator inside a tag’s group belongs to
+that group and splits nothing. A <code>|</code> that touches a tag still opens an <a data-link-type="dfn" href="#escape-group" id="ref-for-escape-group⑦">escape group</a>, and an <a data-link-type="dfn" href="#escape" id="ref-for-escape②">escaped</a> separator is text. A tag that leads a
+separated line is inline, in the first <a data-link-type="dfn" href="#cells" id="ref-for-cells">cell</a>.</p>
+   <p>None of the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn④">base rules</a> declare a separator.</p>
+   <h3 class="heading settled" data-level="6.6" id="revision"><span class="secno">6.6. </span><span class="content">Revision</span><a class="self-link" href="#revision"></a></h3>
    <p>Collection reaches <em>forward</em>; a revising tag reaches <em>back</em>, attaching to the line
 or block before it. The base <code>\caption</code> wraps the line before it, plus itself,
 in a <code>&lt;figure></code>.</p>
@@ -2613,19 +2639,19 @@ in a <code>&lt;figure></code>.</p>
    <p>Since it revises whatever comes before, <code>\caption</code> works after a paragraph, a
 heading, a code block, or a whole blockquote. With nothing before it, it is just a
 paragraph.</p>
-   <h3 class="heading settled" data-level="6.6" id="collection-consequences"><span class="secno">6.6. </span><span class="content">Consequences</span><a class="self-link" href="#collection-consequences"></a></h3>
-   <p><a data-link-type="dfn" href="#collection" id="ref-for-collection">Collection</a> and revision are why a few <a data-link-type="dfn" href="#rule" id="ref-for-rule④">rules</a> can express blockquotes,
+   <h3 class="heading settled" data-level="6.7" id="collection-consequences"><span class="secno">6.7. </span><span class="content">Consequences</span><a class="self-link" href="#collection-consequences"></a></h3>
+   <p><a data-link-type="dfn" href="#collection" id="ref-for-collection">Collection</a> and revision are why a few <a data-link-type="dfn" href="#rule" id="ref-for-rule⑤">rules</a> can express blockquotes,
 nested lists, figures, document bodies, and front matter, none of it built into
 the language. The cost: a <a data-link-type="dfn" href="#line" id="ref-for-line⑤">line</a> cannot be read on its own. A block above may
 still claim it, and a tag on the next line may revise it. So after an edit, an
 implementation must restart from the top of the changed line (see
 <a href="#incremental">§ 11 Incremental processing</a>).</p>
    <h2 class="heading settled" data-level="7" id="base-rules"><span class="secno">7. </span><span class="content">Base rules</span><a class="self-link" href="#base-rules"></a></h2>
-   <p><em>This section is non-normative.</em> It lists the tags the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn④">base rules</a> provide.
+   <p><em>This section is non-normative.</em> It lists the tags the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑤">base rules</a> provide.
 They are not part of the <a data-link-type="dfn" href="#core" id="ref-for-core④">core</a>; an implementation may drop, extend, or replace
 them. Outputs shown are <code>html</code>.</p>
    <p>A tag’s role depends on where it sits: the same name can be an inline tag, a line
-tag, or a <a data-link-type="dfn" href="#block" id="ref-for-block⑤">block</a> name after <code>\begin</code>. A line that starts with a block tag
+tag, or a <a data-link-type="dfn" href="#block" id="ref-for-block⑥">block</a> name after <code>\begin</code>. A line that starts with a block tag
 becomes a one-line block.</p>
    <h3 class="heading settled" data-level="7.1" id="inline-tags"><span class="secno">7.1. </span><span class="content">Inline tags</span><a class="self-link" href="#inline-tags"></a></h3>
    <table class="data">
@@ -2670,16 +2696,21 @@ becomes a one-line block.</p>
    </table>
    <h3 class="heading settled" data-level="7.2" id="line-tags"><span class="secno">7.2. </span><span class="content">Line tags</span><a class="self-link" href="#line-tags"></a></h3>
    <p><code>\h1</code> through <code>\h6</code> turn a line into a heading. <code>\caption</code> revises the line or
-block before it into a <code>&lt;figure></code> (see <a href="#revision">§ 6.5 Revision</a>).</p>
+block before it into a <code>&lt;figure></code> (see <a href="#revision">§ 6.6 Revision</a>).</p>
    <h3 class="heading settled" data-level="7.3" id="library-blocks"><span class="secno">7.3. </span><span class="content">Blocks</span><a class="self-link" href="#library-blocks"></a></h3>
    <p><code>\begin blockquote</code> renders <code>&lt;blockquote></code>; <code>\blockquote …</code> is its one-line form.
 <code>\begin ol</code> renders an ordered list and <code>\begin ul</code> an unordered one, with
 items marked by <code>\-</code> or written as plain tight lines. <code>\begin document</code> marks off
 the rendered body (see <a href="#metadata">§ 9 Metadata</a>).</p>
+   <p><code>\section</code> and <code>\subsection</code> open a section with the rest of their line as its
+heading, rendering <code>&lt;section>&lt;h1>…&lt;/h1>…&lt;/section></code> (<code>&lt;h2></code> for a subsection).
+They need no <code>\end</code>: a section runs until the next <code>\section</code>, a subsection
+until the next <code>\section</code> or <code>\subsection</code>, and both close at the end of the
+document or of the block around them.</p>
    <h2 class="heading settled" data-level="8" id="outputs"><span class="secno">8. </span><span class="content">Outputs</span><a class="self-link" href="#outputs"></a></h2>
-   <p>Interpreting a document yields one value per <a data-link-type="dfn" href="#output" id="ref-for-output③">output</a>. <a data-link-type="dfn" href="#rule" id="ref-for-rule⑤">Rules</a> produce the
+   <p>Interpreting a document yields one value per <a data-link-type="dfn" href="#output" id="ref-for-output③">output</a>. <a data-link-type="dfn" href="#rule" id="ref-for-rule⑥">Rules</a> produce the
 <code>text</code>, <code>html</code>, <code>elements</code>, and <code>metadata</code> values, so their exact shape depends on
-the rules present; the shapes below are the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑤">base rules</a>'. The <code>errors</code>
+the rules present; the shapes below are the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑥">base rules</a>'. The <code>errors</code>
 output is part of the <a data-link-type="dfn" href="#core" id="ref-for-core⑤">core</a>, and its shape is normative.</p>
    <h3 class="heading settled" data-level="8.1" id="output-text"><span class="secno">8.1. </span><span class="content">text</span><a class="self-link" href="#output-text"></a></h3>
    <p>A plain-text rendering with the markup removed. Inline tags contribute their text,
@@ -2709,7 +2740,12 @@ World
 ]
 </pre>
    </div>
-   <h3 class="heading settled" data-level="8.4" id="output-errors"><span class="secno">8.4. </span><span class="content">errors</span><a class="self-link" href="#output-errors"></a></h3>
+   <h3 class="heading settled" data-level="8.4" id="output-md"><span class="secno">8.4. </span><span class="content">md</span><a class="self-link" href="#output-md"></a></h3>
+   <p><em>Informative.</em> A Markdown string, for places that render Markdown and nothing
+else. It is not one of the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑦">base rules</a>' outputs: the reference implementation
+ships it separately, to be added when wanted. A tag with no Markdown equivalent
+contributes the Markdown of its last group.</p>
+   <h3 class="heading settled" data-level="8.5" id="output-errors"><span class="secno">8.5. </span><span class="content">errors</span><a class="self-link" href="#output-errors"></a></h3>
    <p>An array of diagnostics. Each has a <code>message</code> and a source <a data-link-type="dfn" href="#position" id="ref-for-position①">position</a>:</p>
 <pre>error ::= { message, position: { start: Point, end: Point } }
 </pre>
@@ -2783,21 +2819,27 @@ input it is about is still rendered — a significant character outside
       <td>the tag’s group contents
 
      <tr>
+      <td>unclosed group
+      <td><code>\b{abc</code>
+      <td><code>Unclosed "{"</code>
+      <td>the group, run to the end of its line
+
+     <tr>
       <td>misplaced line tag
       <td>a <code>\h1</code> not at the line start
       <td><code>"h1" cannot appear here</code>
       <td>as an inline tag
 
    </table>
-   <p>An unclosed <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group⑥">brace group</a> is not an error: the group is dropped at the end of
-its line (see <a href="#brace-groups">§ 3.3 Brace groups</a>). A document can have errors and still produce
+   <p>An <a data-link-type="dfn" href="#unclosed" id="ref-for-unclosed③">unclosed</a> escape group is reported the same way, as <code>Unclosed "|"</code> with the
+fence it opened with. A document can have errors and still produce
 complete <code>text</code>, <code>html</code>, and <code>elements</code>.</p>
    <h2 class="heading settled" data-level="11" id="incremental"><span class="secno">11. </span><span class="content">Incremental processing</span><a class="self-link" href="#incremental"></a></h2>
    <p><a href="#lexical">Scanning</a> and <a href="#interpretation">interpreting</a> must be <em>resumable</em>.
 Each carries a small state value that you can capture at a line boundary and
 resume from. Put formally: for any split of the input, processing the two parts
 and joining the results must equal processing the whole. The only state that
-crosses a line is the open <a data-link-type="dfn" href="#escape-group" id="ref-for-escape-group⑦">escape group</a> <a data-link-type="dfn" href="#fence" id="ref-for-fence①">fence</a> — <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group⑦">brace group</a> nesting
+crosses a line is the open <a data-link-type="dfn" href="#escape-group" id="ref-for-escape-group⑧">escape group</a> <a data-link-type="dfn" href="#fence" id="ref-for-fence①">fence</a> — <a data-link-type="dfn" href="#brace-group" id="ref-for-brace-group⑥">brace group</a> nesting
 never does. That keeps the state small and makes line-by-line incremental
 processing practical.</p>
    <p>Two properties make this usable from an editor. The state is a plain data value:
@@ -2817,7 +2859,7 @@ interpreter).</p>
 <code>tokens.json</code>, <code>cst.json</code>, <code>text.txt</code>, and <code>errors.json</code>, and if its scanning and
 interpreting satisfy the resumability property above and are
 <a data-link-type="dfn" href="#non-destructive" id="ref-for-non-destructive">non-destructive</a>. Reproducing <code>html.html</code>,
-<code>elements.json</code>, and <code>metadata.json</code> also needs the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑥">base rules</a>.</p>
+<code>elements.json</code>, and <code>metadata.json</code> also needs the <a data-link-type="dfn" href="#base-rules-dfn" id="ref-for-base-rules-dfn⑧">base rules</a>.</p>
   </main>
   <div data-fill-with="conformance">
    <h2 class="heading no-num no-ref settled" id="conformance"><span class="content">
@@ -2989,6 +3031,7 @@ interpreting satisfy the resumability property above and are
    <li><a href="#boundary">boundary</a><span>, in § 3.3</span>
    <li><a href="#boundary-node">boundary node</a><span>, in § 4.1</span>
    <li><a href="#brace-group">brace group</a><span>, in § 3.3</span>
+   <li><a href="#cells">cells</a><span>, in § 6.5</span>
    <li><a href="#collection">collection</a><span>, in § 6</span>
    <li><a href="#construct-position">construct position</a><span>, in § 3.5</span>
    <li><a href="#core">core</a><span>, in § 2</span>
@@ -3010,12 +3053,14 @@ interpreting satisfy the resumability property above and are
    <li><a href="#root-node">root node</a><span>, in § 4.1</span>
    <li><a href="#rule">rule</a><span>, in § 2</span>
    <li><a href="#scanner">scanner</a><span>, in § 3</span>
+   <li><a href="#separator">separator</a><span>, in § 6.5</span>
    <li><a href="#symbol">symbol</a><span>, in § 3.2</span>
    <li><a href="#syntax-tree">syntax tree</a><span>, in § 4</span>
    <li><a href="#tag">tag</a><span>, in § 3.2</span>
    <li><a href="#tag-node">tag node</a><span>, in § 4.1</span>
    <li><a href="#text">text</a><span>, in § 3.1</span>
    <li><a href="#token-dfn">tokens</a><span>, in § 3</span>
+   <li><a href="#unclosed">unclosed</a><span>, in § 3.3</span>
    <li><a href="#whitespace">Whitespace</a><span>, in § 3.1</span>
    <li><a href="#word">word</a><span>, in § 3.2</span>
   </ul>
@@ -3225,39 +3270,42 @@ function parseHTML(markup) {
 "use strict";
 {
 let dfnPanelData = {
-"base-rules-dfn": {"dfnID":"base-rules-dfn","dfnText":"base rules","external":false,"refSections":[{"refs":[{"id":"ref-for-base-rules-dfn"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-base-rules-dfn①"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-base-rules-dfn②"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-base-rules-dfn③"}],"title":"6. Collection and blocks"},{"refs":[{"id":"ref-for-base-rules-dfn④"}],"title":"7. Base rules"},{"refs":[{"id":"ref-for-base-rules-dfn⑤"}],"title":"8. Outputs"},{"refs":[{"id":"ref-for-base-rules-dfn⑥"}],"title":"12. Conformance suite"}],"url":"#base-rules-dfn"},
-"block": {"dfnID":"block","dfnText":"block","external":false,"refSections":[{"refs":[{"id":"ref-for-block"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-block①"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-block②"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-block③"}],"title":"6. Collection and blocks"},{"refs":[{"id":"ref-for-block④"}],"title":"6.4. Tags scoped to a block"},{"refs":[{"id":"ref-for-block⑤"}],"title":"7. Base rules"}],"url":"#block"},
+"base-rules-dfn": {"dfnID":"base-rules-dfn","dfnText":"base rules","external":false,"refSections":[{"refs":[{"id":"ref-for-base-rules-dfn"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-base-rules-dfn①"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-base-rules-dfn②"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-base-rules-dfn③"}],"title":"6. Collection and blocks"},{"refs":[{"id":"ref-for-base-rules-dfn④"}],"title":"6.5. Separated lines"},{"refs":[{"id":"ref-for-base-rules-dfn⑤"}],"title":"7. Base rules"},{"refs":[{"id":"ref-for-base-rules-dfn⑥"}],"title":"8. Outputs"},{"refs":[{"id":"ref-for-base-rules-dfn⑦"}],"title":"8.4. md"},{"refs":[{"id":"ref-for-base-rules-dfn⑧"}],"title":"12. Conformance suite"}],"url":"#base-rules-dfn"},
+"block": {"dfnID":"block","dfnText":"block","external":false,"refSections":[{"refs":[{"id":"ref-for-block"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-block①"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-block②"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-block③"}],"title":"6. Collection and blocks"},{"refs":[{"id":"ref-for-block④"}],"title":"6.4. Tags scoped to a block"},{"refs":[{"id":"ref-for-block⑤"}],"title":"6.5. Separated lines"},{"refs":[{"id":"ref-for-block⑥"}],"title":"7. Base rules"}],"url":"#block"},
 "boundary": {"dfnID":"boundary","dfnText":"boundary","external":false,"refSections":[{"refs":[{"id":"ref-for-boundary"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-boundary①"}],"title":"3.7. Token kinds"}],"url":"#boundary"},
 "boundary-node": {"dfnID":"boundary-node","dfnText":"boundary node","external":false,"refSections":[{"refs":[{"id":"ref-for-boundary-node"},{"id":"ref-for-boundary-node①"}],"title":"4.1. Node kinds"}],"url":"#boundary-node"},
-"brace-group": {"dfnID":"brace-group","dfnText":"brace\ngroup","external":false,"refSections":[{"refs":[{"id":"ref-for-brace-group"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-brace-group①"},{"id":"ref-for-brace-group②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-brace-group③"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-brace-group④"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-brace-group⑤"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-brace-group⑥"}],"title":"10. Errors"},{"refs":[{"id":"ref-for-brace-group⑦"}],"title":"11. Incremental processing"}],"url":"#brace-group"},
-"collection": {"dfnID":"collection","dfnText":"collection","external":false,"refSections":[{"refs":[{"id":"ref-for-collection"}],"title":"6.6. Consequences"}],"url":"#collection"},
+"brace-group": {"dfnID":"brace-group","dfnText":"brace\ngroup","external":false,"refSections":[{"refs":[{"id":"ref-for-brace-group"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-brace-group①"},{"id":"ref-for-brace-group②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-brace-group③"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-brace-group④"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-brace-group⑤"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-brace-group⑥"}],"title":"11. Incremental processing"}],"url":"#brace-group"},
+"cells": {"dfnID":"cells","dfnText":"cells","external":false,"refSections":[{"refs":[{"id":"ref-for-cells"}],"title":"6.5. Separated lines"}],"url":"#cells"},
+"collection": {"dfnID":"collection","dfnText":"collection","external":false,"refSections":[{"refs":[{"id":"ref-for-collection"}],"title":"6.7. Consequences"}],"url":"#collection"},
 "construct-position": {"dfnID":"construct-position","dfnText":"construct position","external":false,"refSections":[{"refs":[{"id":"ref-for-construct-position"}],"title":"10. Errors"}],"url":"#construct-position"},
 "core": {"dfnID":"core","dfnText":"core","external":false,"refSections":[{"refs":[{"id":"ref-for-core"},{"id":"ref-for-core①"},{"id":"ref-for-core②"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-core③"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-core④"}],"title":"7. Base rules"},{"refs":[{"id":"ref-for-core⑤"}],"title":"8. Outputs"},{"refs":[{"id":"ref-for-core⑥"}],"title":"12. Conformance suite"}],"url":"#core"},
 "error": {"dfnID":"error","dfnText":"error","external":false,"refSections":[{"refs":[{"id":"ref-for-error"},{"id":"ref-for-error①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-error②"}],"title":"3.7. Token kinds"},{"refs":[{"id":"ref-for-error③"}],"title":"4.1. Node kinds"},{"refs":[{"id":"ref-for-error④"}],"title":"4.2. Well-formedness"}],"url":"#error"},
-"escape": {"dfnID":"escape","dfnText":"escape","external":false,"refSections":[{"refs":[{"id":"ref-for-escape"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-escape①"}],"title":"3.3. Brace groups"}],"url":"#escape"},
-"escape-group": {"dfnID":"escape-group","dfnText":"escape group","external":false,"refSections":[{"refs":[{"id":"ref-for-escape-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-escape-group①"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-escape-group②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-escape-group③"},{"id":"ref-for-escape-group④"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-escape-group⑤"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-escape-group⑥"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-escape-group⑦"}],"title":"11. Incremental processing"}],"url":"#escape-group"},
+"escape": {"dfnID":"escape","dfnText":"escape","external":false,"refSections":[{"refs":[{"id":"ref-for-escape"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-escape①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-escape②"}],"title":"6.5. Separated lines"}],"url":"#escape"},
+"escape-group": {"dfnID":"escape-group","dfnText":"escape group","external":false,"refSections":[{"refs":[{"id":"ref-for-escape-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-escape-group①"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-escape-group②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-escape-group③"},{"id":"ref-for-escape-group④"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-escape-group⑤"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-escape-group⑥"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-escape-group⑦"}],"title":"6.5. Separated lines"},{"refs":[{"id":"ref-for-escape-group⑧"}],"title":"11. Incremental processing"}],"url":"#escape-group"},
 "fence": {"dfnID":"fence","dfnText":"fence","external":false,"refSections":[{"refs":[{"id":"ref-for-fence"}],"title":"4.1. Node kinds"},{"refs":[{"id":"ref-for-fence①"}],"title":"11. Incremental processing"}],"url":"#fence"},
 "group": {"dfnID":"group","dfnText":"group","external":false,"refSections":[{"refs":[{"id":"ref-for-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-group①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-group②"}],"title":"5.3. How tags act"}],"url":"#group"},
 "group-node": {"dfnID":"group-node","dfnText":"group node","external":false,"refSections":[{"refs":[{"id":"ref-for-group-node"}],"title":"4.2. Well-formedness"}],"url":"#group-node"},
 "inline-node": {"dfnID":"inline-node","dfnText":"inline node","external":false,"refSections":[{"refs":[{"id":"ref-for-inline-node"}],"title":"4.2. Well-formedness"}],"url":"#inline-node"},
-"line": {"dfnID":"line","dfnText":"line","external":false,"refSections":[{"refs":[{"id":"ref-for-line"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-line①"},{"id":"ref-for-line②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-line③"}],"title":"5.2. Plain text and paragraphs"},{"refs":[{"id":"ref-for-line④"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-line⑤"}],"title":"6.6. Consequences"}],"url":"#line"},
+"line": {"dfnID":"line","dfnText":"line","external":false,"refSections":[{"refs":[{"id":"ref-for-line"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-line①"},{"id":"ref-for-line②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-line③"}],"title":"5.2. Plain text and paragraphs"},{"refs":[{"id":"ref-for-line④"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-line⑤"}],"title":"6.7. Consequences"}],"url":"#line"},
 "line-node": {"dfnID":"line-node","dfnText":"line node","external":false,"refSections":[{"refs":[{"id":"ref-for-line-node"}],"title":"4.1. Node kinds"}],"url":"#line-node"},
 "name": {"dfnID":"name","dfnText":"name","external":false,"refSections":[{"refs":[{"id":"ref-for-name"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-name①"}],"title":"4.2. Well-formedness"}],"url":"#name"},
 "newline": {"dfnID":"newline","dfnText":"newline","external":false,"refSections":[{"refs":[{"id":"ref-for-newline"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-newline①"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-newline②"}],"title":"3.7. Token kinds"},{"refs":[{"id":"ref-for-newline③"}],"title":"4.1. Node kinds"}],"url":"#newline"},
 "non-destructive": {"dfnID":"non-destructive","dfnText":"non-destructive","external":false,"refSections":[{"refs":[{"id":"ref-for-non-destructive"}],"title":"12. Conformance suite"}],"url":"#non-destructive"},
 "output": {"dfnID":"output","dfnText":"output","external":false,"refSections":[{"refs":[{"id":"ref-for-output"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-output①"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-output②"}],"title":"5. Interpretation"},{"refs":[{"id":"ref-for-output③"}],"title":"8. Outputs"},{"refs":[{"id":"ref-for-output④"}],"title":"9. Metadata"}],"url":"#output"},
 "point": {"dfnID":"point","dfnText":"point","external":false,"refSections":[{"refs":[{"id":"ref-for-point"}],"title":"3.7. Token kinds"}],"url":"#point"},
-"position": {"dfnID":"position","dfnText":"position","external":false,"refSections":[{"refs":[{"id":"ref-for-position"}],"title":"4. Syntax tree"},{"refs":[{"id":"ref-for-position①"}],"title":"8.4. errors"},{"refs":[{"id":"ref-for-position②"}],"title":"10. Errors"}],"url":"#position"},
+"position": {"dfnID":"position","dfnText":"position","external":false,"refSections":[{"refs":[{"id":"ref-for-position"}],"title":"4. Syntax tree"},{"refs":[{"id":"ref-for-position①"}],"title":"8.5. errors"},{"refs":[{"id":"ref-for-position②"}],"title":"10. Errors"}],"url":"#position"},
 "root-node": {"dfnID":"root-node","dfnText":"root node","external":false,"refSections":[{"refs":[{"id":"ref-for-root-node"}],"title":"4.1. Node kinds"}],"url":"#root-node"},
-"rule": {"dfnID":"rule","dfnText":"rule","external":false,"refSections":[{"refs":[{"id":"ref-for-rule"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-rule①"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-rule②"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-rule③"}],"title":"6.4. Tags scoped to a block"},{"refs":[{"id":"ref-for-rule④"}],"title":"6.6. Consequences"},{"refs":[{"id":"ref-for-rule⑤"}],"title":"8. Outputs"}],"url":"#rule"},
-"scanner": {"dfnID":"scanner","dfnText":"scanner","external":false,"refSections":[{"refs":[{"id":"ref-for-scanner"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-scanner①"}],"title":"3.3. Brace groups"}],"url":"#scanner"},
+"rule": {"dfnID":"rule","dfnText":"rule","external":false,"refSections":[{"refs":[{"id":"ref-for-rule"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-rule①"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-rule②"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-rule③"}],"title":"6.4. Tags scoped to a block"},{"refs":[{"id":"ref-for-rule④"}],"title":"6.5. Separated lines"},{"refs":[{"id":"ref-for-rule⑤"}],"title":"6.7. Consequences"},{"refs":[{"id":"ref-for-rule⑥"}],"title":"8. Outputs"}],"url":"#rule"},
+"scanner": {"dfnID":"scanner","dfnText":"scanner","external":false,"refSections":[{"refs":[{"id":"ref-for-scanner"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-scanner①"}],"title":"6.5. Separated lines"}],"url":"#scanner"},
+"separator": {"dfnID":"separator","dfnText":"separator","external":false,"refSections":[{"refs":[{"id":"ref-for-separator"}],"title":"6.5. Separated lines"}],"url":"#separator"},
 "symbol": {"dfnID":"symbol","dfnText":"symbol","external":false,"refSections":[{"refs":[{"id":"ref-for-symbol"},{"id":"ref-for-symbol①"}],"title":"3.2. Tags"}],"url":"#symbol"},
 "syntax-tree": {"dfnID":"syntax-tree","dfnText":"syntax tree","external":false,"refSections":[{"refs":[{"id":"ref-for-syntax-tree"}],"title":"1. Introduction"}],"url":"#syntax-tree"},
 "tag": {"dfnID":"tag","dfnText":"tag","external":false,"refSections":[{"refs":[{"id":"ref-for-tag"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-tag①"},{"id":"ref-for-tag②"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-tag③"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-tag④"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-tag⑤"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-tag⑥"},{"id":"ref-for-tag⑦"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-tag⑧"}],"title":"3.7. Token kinds"},{"refs":[{"id":"ref-for-tag⑨"}],"title":"5.1. Tags have no fixed meaning"},{"refs":[{"id":"ref-for-tag①⓪"}],"title":"6. Collection and blocks"}],"url":"#tag"},
 "tag-node": {"dfnID":"tag-node","dfnText":"tag node","external":false,"refSections":[{"refs":[{"id":"ref-for-tag-node"}],"title":"4.1. Node kinds"}],"url":"#tag-node"},
-"text": {"dfnID":"text","dfnText":"text","external":false,"refSections":[{"refs":[{"id":"ref-for-text"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-text①"},{"id":"ref-for-text②"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-text③"},{"id":"ref-for-text④"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-text⑤"}],"title":"3.7. Token kinds"},{"refs":[{"id":"ref-for-text⑥"}],"title":"4.1. Node kinds"}],"url":"#text"},
+"text": {"dfnID":"text","dfnText":"text","external":false,"refSections":[{"refs":[{"id":"ref-for-text"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-text①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-text②"},{"id":"ref-for-text③"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-text④"}],"title":"3.7. Token kinds"},{"refs":[{"id":"ref-for-text⑤"}],"title":"4.1. Node kinds"}],"url":"#text"},
 "token-dfn": {"dfnID":"token-dfn","dfnText":"tokens","external":false,"refSections":[{"refs":[{"id":"ref-for-token-dfn"}],"title":"1. Introduction"},{"refs":[{"id":"ref-for-token-dfn①"}],"title":"4. Syntax tree"}],"url":"#token-dfn"},
-"whitespace": {"dfnID":"whitespace","dfnText":"Whitespace","external":false,"refSections":[{"refs":[{"id":"ref-for-whitespace"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-whitespace①"}],"title":"3.3. Brace groups"}],"url":"#whitespace"},
+"unclosed": {"dfnID":"unclosed","dfnText":"unclosed","external":false,"refSections":[{"refs":[{"id":"ref-for-unclosed"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-unclosed①"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-unclosed②"}],"title":"4.2. Well-formedness"},{"refs":[{"id":"ref-for-unclosed③"}],"title":"10. Errors"}],"url":"#unclosed"},
+"whitespace": {"dfnID":"whitespace","dfnText":"Whitespace","external":false,"refSections":[{"refs":[{"id":"ref-for-whitespace"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-whitespace①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-whitespace②"}],"title":"6.5. Separated lines"}],"url":"#whitespace"},
 "word": {"dfnID":"word","dfnText":"word","external":false,"refSections":[{"refs":[{"id":"ref-for-word"},{"id":"ref-for-word①"},{"id":"ref-for-word②"},{"id":"ref-for-word③"}],"title":"3.2. Tags"}],"url":"#word"},
 };
 
@@ -4129,6 +4177,7 @@ let refsData = {
 "#boundary": {"displayText":"boundary","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"boundary","type":"dfn","url":"#boundary"},
 "#boundary-node": {"displayText":"boundary node","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"boundary node","type":"dfn","url":"#boundary-node"},
 "#brace-group": {"displayText":"brace group","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"brace group","type":"dfn","url":"#brace-group"},
+"#cells": {"displayText":"cells","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"cells","type":"dfn","url":"#cells"},
 "#collection": {"displayText":"collection","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"collection","type":"dfn","url":"#collection"},
 "#construct-position": {"displayText":"construct position","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"construct position","type":"dfn","url":"#construct-position"},
 "#core": {"displayText":"core","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"core","type":"dfn","url":"#core"},
@@ -4150,12 +4199,14 @@ let refsData = {
 "#root-node": {"displayText":"root node","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"root node","type":"dfn","url":"#root-node"},
 "#rule": {"displayText":"rule","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"rule","type":"dfn","url":"#rule"},
 "#scanner": {"displayText":"scanner","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"scanner","type":"dfn","url":"#scanner"},
+"#separator": {"displayText":"separator","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"separator","type":"dfn","url":"#separator"},
 "#symbol": {"displayText":"symbol","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"symbol","type":"dfn","url":"#symbol"},
 "#syntax-tree": {"displayText":"syntax tree","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"syntax tree","type":"dfn","url":"#syntax-tree"},
 "#tag": {"displayText":"tag","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"tag","type":"dfn","url":"#tag"},
 "#tag-node": {"displayText":"tag node","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"tag node","type":"dfn","url":"#tag-node"},
 "#text": {"displayText":"text","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"text","type":"dfn","url":"#text"},
 "#token-dfn": {"displayText":"tokens","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"tokens","type":"dfn","url":"#token-dfn"},
+"#unclosed": {"displayText":"unclosed","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"unclosed","type":"dfn","url":"#unclosed"},
 "#whitespace": {"displayText":"whitespace","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"whitespace","type":"dfn","url":"#whitespace"},
 "#word": {"displayText":"word","export":true,"for_":[],"level":"1","normative":true,"shortname":"sup","spec":"sup-1","status":"local","text":"word","type":"dfn","url":"#word"},
 };
