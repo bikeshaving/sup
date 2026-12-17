@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sup playground — one parse, every output</title><meta name="description" content="Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time."><style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #18181b; background: #fff; line-height: 1.6;
+  }
+  a { color: #2563eb; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .site-header {
+    display: flex; align-items: baseline; gap: 1rem; flex: none;
+    padding: 0.7rem 1.25rem; border-bottom: 1px solid #e4e4e7;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
+  .brand span { color: #2563eb; }
+  .tagline { color: #71717a; font-size: 0.85rem; }
+  .tagline b, .site-header .tagline strong { color: #18181b; font-weight: 600; }
+  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
+  .site-header nav a { text-decoration: none; color: #52525b; }
+  .site-header nav a:hover, .site-header nav a[aria-current] { color: #18181b; }
+  .site-header nav a[aria-current] { font-weight: 600; }
+
+  /* token colours, straight from the real lexer — shared by the editor and by
+     every Sup code sample on the site */
+  .t-tag { color: #7c3aed; font-weight: 600; }
+  .t-punct { color: #a1a1aa; }
+  .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
+
+  /* \rating rendered as a live component */
+  .rating { white-space: nowrap; }
+  .rating .star {
+    all: unset; cursor: pointer; color: #d4d4d8; font-size: 1.05em;
+    padding: 0 0.5px; line-height: 1;
+  }
+  .rating .star.on { color: #f59e0b; }
+  .rating .star:hover { transform: scale(1.2); }
+  .rating .star:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+  .rating-note { margin-left: 0.4em; font-size: 0.78em; color: #71717a; white-space: normal; }
+
+  @media (max-width: 640px) {
+    .tagline { display: none; }
+  }
+
+  html, body.app { height: 100%; }
+  body.app { display: flex; flex-direction: column; height: 100vh; line-height: 1.5; }
+
+  /* The mount point sits between the flex-column body and .pg, so it has to
+     carry the flex chain through — otherwise .pg's flex:1 has no height to
+     fill and every panel collapses on top of the next. */
+  #playground { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+  /* one source | one parse | many outputs — all visible at once */
+  .pg { display: flex; flex: 1; min-height: 0; }
+  .pg-source { display: flex; flex-direction: column; flex: 1 1 38%; min-width: 0; border-right: 1px solid #e4e4e7; }
+  .pg-outputs { display: flex; flex-direction: column; flex: 1 1 62%; min-width: 0; }
+
+  .pg-arrow {
+    flex: none; width: 78px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.5rem;
+    background: #fafafa; border-right: 1px solid #e4e4e7;
+  }
+  .pg-arrow-line { flex: 1; width: 1px; background: #e4e4e7; }
+  .pg-arrow-label {
+    text-align: center; font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #a1a1aa; line-height: 1.5;
+  }
+  .pg-arrow-time { color: #2563eb; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+  .pg-panel { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid #e4e4e7; }
+  .pg-panel:last-child { border-bottom: 0; }
+  .pg-row { display: flex; min-height: 0; border-bottom: 1px solid #e4e4e7; }
+  .pg-row > .pg-panel { border-bottom: 0; min-width: 0; }
+  .pg-row > .pg-panel + .pg-panel { border-left: 1px solid #e4e4e7; }
+  .pg-panel-head {
+    display: flex; align-items: baseline; gap: 0.5rem; flex: none;
+    padding: 0.4rem 0.9rem; background: #fafafa; border-bottom: 1px solid #f4f4f5;
+  }
+  .pg-panel-name {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #3f3f46;
+  }
+  .pg-panel-note { font-size: 0.72rem; color: #a1a1aa; }
+  .pg-tabs { gap: 0.25rem; padding: 0.3rem 0.6rem; align-items: center; }
+  .pg-tabs .pg-panel-note { margin-left: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pg-tab {
+    all: unset; cursor: pointer; padding: 0.15rem 0.5rem; border-radius: 5px;
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.07em; color: #a1a1aa; white-space: nowrap;
+  }
+  .pg-tab:hover { color: #3f3f46; }
+  .pg-tab.on { color: #18181b; background: #e4e4e7; }
+  .pg-tab:focus-visible { outline: 2px solid #2563eb; }
+  .pg-problem {
+    flex: none; padding: 0.4rem 0.9rem; font-size: 0.78rem; color: #b91c1c;
+    background: #fef2f2; border-bottom: 1px solid #fecaca;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .pg-readonly { color: #52525b; background: #fafafa; }
+  /* code, unlike prose, scrolls sideways rather than wrapping */
+  .pg-editor.pg-nowrap { white-space: pre; overflow-wrap: normal; font-size: 12.5px; }
+  .pg-render aside { margin: 0.6rem 0; padding: 0.1rem 0.8rem; border-left: 3px solid #f59e0b; background: #fffbeb; }
+  .pg-panel-body { flex: 1; overflow: auto; padding: 0.75rem 0.95rem; min-height: 0; }
+
+  /* The editor is a real contenteditable <pre> whose text IS the highlighted
+     markup — no invisible textarea, nothing to keep aligned. On the client
+     revise wraps it in <content-area>, which must carry the flex chain. */
+  .pg-pane, .pg-source content-area { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .pg-pane[hidden] { display: none; }
+  .pg-editor {
+    flex: 1; min-height: 0; overflow: auto; margin: 0;
+    padding: 0.9rem 1rem;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 13px; line-height: 1.65; tab-size: 2;
+    white-space: pre-wrap; overflow-wrap: break-word;
+    outline: none; color: #18181b; caret-color: #2563eb;
+  }
+  .pg-editor:focus { outline: none; }
+  .pg-editor::selection, .pg-editor *::selection { background: rgba(37, 99, 235, 0.18); }
+
+  .pg-code {
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11.5px; line-height: 1.5; color: #3f3f46;
+  }
+  .pg-render :first-child { margin-top: 0; }
+  .pg-render :last-child { margin-bottom: 0; }
+  .pg-render h1 { font-size: 1.35rem; margin: 0 0 0.5rem; }
+  .pg-render p { margin: 0.5rem 0; line-height: 1.6; }
+  .pg-render section { margin: 0; }
+  .pg-render .stars { color: #f59e0b; letter-spacing: 1px; }
+  .pg-render h2 { font-size: 1.1rem; margin: 0.75rem 0 0.4rem; }
+  .pg-render ul, .pg-render ol { padding-left: 1.2rem; margin: 0.5rem 0; }
+  .pg-render li p { margin: 0.15rem 0; }
+  .pg-render code { font-size: 0.88em; background: #f4f4f5; padding: 0.1em 0.3em; border-radius: 4px; }
+  .pg-error-list { margin: 0; padding-left: 1.1rem; color: #b91c1c; font-size: 0.82rem; }
+  .pg-empty { color: #a1a1aa; font-size: 0.82rem; }
+
+  @media (max-width: 860px) {
+    .pg { flex-direction: column; }
+    .pg-row { flex-direction: column; }
+    .pg-row > .pg-panel + .pg-panel { border-left: 0; border-top: 1px solid #e4e4e7; }
+    .pg-arrow { width: auto; height: 40px; flex-direction: row; border-right: 0; border-bottom: 1px solid #e4e4e7; }
+    .pg-arrow-line { height: 1px; width: auto; flex: 1; }
+  }
+</style></head><body class="app"><header class="site-header"><a class="brand" href="/"><span>\</span>sup</a><div class="tagline">One source. <strong>Every representation.</strong></div><nav><a href="/guide/">Guide</a><a href="/rule-system/">Rule system</a><a href="/play/" aria-current="page">Playground</a><a href="/spec/">Spec</a><a href="https://github.com/bikeshaving/sup">GitHub</a></nav></header><div id="playground" data-initial="\title Why Sup is interesting
+\begin author
+\name Ada Lovelace
+\email ada@example.com
+\end
+\begin tags
+markup
+documents
+structured-data
+\end
+\begin document
+\section One source, every representation
+
+This document is parsed \b{once}. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that \i{same} parse, together. Type, and watch them all move at once.
+
+The tags at the top never render. They become the document&#039;s \b{metadata}.
+
+I rate it \rating{4}. And \code|\rating| is not built in: it is defined on the \b{rules} tab, in a few lines of JavaScript you can edit. It renders as stars \i{and} emits structured data. In the \b{components} panel it is a live Crank component — click a star, then keep typing.
+
+\begin ul
+\- edit anything, every panel updates together
+\- type a stray brace to see diagnostics appear
+\end
+\end
+"><div class="pg"><section class="pg-source"><header class="pg-panel-head pg-tabs"><button type="button" class="pg-tab on" aria-pressed="true">document</button><button type="button" class="pg-tab" aria-pressed="false">rules</button><button type="button" class="pg-tab" aria-pressed="false">base rules</button><span class="pg-panel-note">highlighted by the real tokenizer</span></header><div class="pg-pane"><pre class="pg-editor"><div><span class="t-tag">\title</span> Why Sup is interesting</div><div><span class="t-tag">\begin</span> author</div><div><span class="t-tag">\name</span> Ada Lovelace</div><div><span class="t-tag">\email</span> ada@example.com</div><div><span class="t-tag">\end</span></div><div><span class="t-tag">\begin</span> tags</div><div>markup</div><div>documents</div><div>structured-data</div><div><span class="t-tag">\end</span></div><div><span class="t-tag">\begin</span> document</div><div><span class="t-tag">\section</span> One source, every representation</div><div><br></div><div>This document is parsed <span class="t-tag">\b</span><span class="t-punct">{</span>once<span class="t-punct">}</span>. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that <span class="t-tag">\i</span><span class="t-punct">{</span>same<span class="t-punct">}</span> parse, together. Type, and watch them all move at once.</div><div><br></div><div>The tags at the top never render. They become the document&#039;s <span class="t-tag">\b</span><span class="t-punct">{</span>metadata<span class="t-punct">}</span>.</div><div><br></div><div>I rate it <span class="t-tag">\rating</span><span class="t-punct">{</span>4<span class="t-punct">}</span>. And <span class="t-tag">\code</span><span class="t-punct">|</span>\rating<span class="t-punct">|</span> is not built in: it is defined on the <span class="t-tag">\b</span><span class="t-punct">{</span>rules<span class="t-punct">}</span> tab, in a few lines of JavaScript you can edit. It renders as stars <span class="t-tag">\i</span><span class="t-punct">{</span>and<span class="t-punct">}</span> emits structured data. In the <span class="t-tag">\b</span><span class="t-punct">{</span>components<span class="t-punct">}</span> panel it is a live Crank component — click a star, then keep typing.</div><div><br></div><div><span class="t-tag">\begin</span> ul</div><div><span class="t-tag">\-</span> edit anything, every panel updates together</div><div><span class="t-tag">\-</span> type a stray brace to see diagnostics appear</div><div><span class="t-tag">\end</span></div><div><span class="t-tag">\end</span></div></pre></div></section><div class="pg-arrow"><div class="pg-arrow-line"></div><div class="pg-arrow-label">one parse<br><span class="pg-arrow-time">1ms</span></div><div class="pg-arrow-line"></div></div><div class="pg-outputs"><div class="pg-row" style="flex: 3 1 0;"><section class="pg-panel" style="flex: 1 1 0;"><header class="pg-panel-head"><span class="pg-panel-name">html</span><span class="pg-panel-note">a string, set as innerHTML</span></header><div class="pg-panel-body"><div class="pg-render"><section><h1>One source, every representation</h1><p>This document is parsed <strong>once</strong>. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that <em>same</em> parse, together. Type, and watch them all move at once.</p><p>The tags at the top never render. They become the document&#39;s <strong>metadata</strong>.</p><p>I rate it <span class="stars">★★★★</span>. And <code>\rating</code> is not built in: it is defined on the <strong>rules</strong> tab, in a few lines of JavaScript you can edit. It renders as stars <em>and</em> emits structured data. In the <strong>components</strong> panel it is a live Crank component — click a star, then keep typing.</p><ul><li><p>edit anything, every panel updates together</p></li><li><p>type a stray brace to see diagnostics appear</p></li></ul></section></div></div></section><section class="pg-panel" style="flex: 1 1 0;"><header class="pg-panel-head"><span class="pg-panel-name">components</span><span class="pg-panel-note">elements → live Crank components</span></header><div class="pg-panel-body"><div class="pg-render"><section><h1>One source, every representation</h1><p>This document is parsed <strong>once</strong>. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that <em>same</em> parse, together. Type, and watch them all move at once.</p><p>The tags at the top never render. They become the document&#039;s <strong>metadata</strong>.</p><p>I rate it <span class="rating"><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star">★</button></span>. And <code>\rating</code> is not built in: it is defined on the <strong>rules</strong> tab, in a few lines of JavaScript you can edit. It renders as stars <em>and</em> emits structured data. In the <strong>components</strong> panel it is a live Crank component — click a star, then keep typing.</p><ul><li><p>edit anything, every panel updates together</p></li><li><p>type a stray brace to see diagnostics appear</p></li></ul></section></div></div></section></div><section class="pg-panel" style="flex: 2 1 0;"><header class="pg-panel-head"><span class="pg-panel-name">elements</span><span class="pg-panel-note">structured tree</span></header><div class="pg-panel-body"><pre class="pg-code">[
+ {
+  &quot;type&quot;: &quot;section&quot;,
+  &quot;children&quot;: [
+   {
+    &quot;type&quot;: &quot;h1&quot;,
+    &quot;children&quot;: [
+     &quot;One source, every representation&quot;
+    ]
+   },
+   {
+    &quot;type&quot;: &quot;__line__&quot;,
+    &quot;children&quot;: [
+     &quot;This document is parsed &quot;,
+     {
+      &quot;type&quot;: &quot;strong&quot;,
+      &quot;children&quot;: [
+       &quot;once&quot;
+      ]
+     },
+     &quot;. Everything to the right — the rendered HTML, the element tree, and the metadata — falls out of that &quot;,
+     {
+      &quot;type&quot;: &quot;em&quot;,
+      &quot;children&quot;: [
+       &quot;same&quot;
+      ]
+     },
+     &quot; parse, together. Type, and watch them all move at once.&quot;
+    ]
+   },
+   {
+    &quot;type&quot;: &quot;__line__&quot;,
+    &quot;children&quot;: [
+     &quot;The tags at the top never render. They become the document&#039;s &quot;,
+     {
+      &quot;type&quot;: &quot;strong&quot;,
+      &quot;children&quot;: [
+       &quot;metadata&quot;
+      ]
+     },
+     &quot;.&quot;
+    ]
+   },
+   {
+    &quot;type&quot;: &quot;__line__&quot;,
+    &quot;children&quot;: [
+     &quot;I rate it &quot;,
+     {
+      &quot;type&quot;: &quot;rating&quot;,
+      &quot;props&quot;: {
+       &quot;value&quot;: 4
+      }
+     },
+     &quot;. And &quot;,
+     {
+      &quot;type&quot;: &quot;code&quot;,
+      &quot;children&quot;: [
+       &quot;\\rating&quot;
+      ]
+     },
+     &quot; is not built in: it is defined on the &quot;,
+     {
+      &quot;type&quot;: &quot;strong&quot;,
+      &quot;children&quot;: [
+       &quot;rules&quot;
+      ]
+     },
+     &quot; tab, in a few lines of JavaScript you can edit. It renders as stars &quot;,
+     {
+      &quot;type&quot;: &quot;em&quot;,
+      &quot;children&quot;: [
+       &quot;and&quot;
+      ]
+     },
+     &quot; emits structured data. In the &quot;,
+     {
+      &quot;type&quot;: &quot;strong&quot;,
+      &quot;children&quot;: [
+       &quot;components&quot;
+      ]
+     },
+     &quot; panel it is a live Crank component — click a star, then keep typing.&quot;
+    ]
+   },
+   {
+    &quot;type&quot;: &quot;ul&quot;,
+    &quot;children&quot;: [
+     {
+      &quot;type&quot;: &quot;__item__&quot;,
+      &quot;children&quot;: [
+       {
+        &quot;type&quot;: &quot;__line__&quot;,
+        &quot;children&quot;: [
+         &quot;edit anything, every panel updates together&quot;
+        ]
+       }
+      ]
+     },
+     {
+      &quot;type&quot;: &quot;__item__&quot;,
+      &quot;children&quot;: [
+       {
+        &quot;type&quot;: &quot;__line__&quot;,
+        &quot;children&quot;: [
+         &quot;type a stray brace to see diagnostics appear&quot;
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]</pre></div></section><section class="pg-panel" style="flex: 1 1 0;"><header class="pg-panel-head"><span class="pg-panel-name">metadata</span><span class="pg-panel-note">extracted record</span></header><div class="pg-panel-body"><pre class="pg-code">{
+ &quot;title&quot;: &quot;Why Sup is interesting&quot;,
+ &quot;author&quot;: {
+  &quot;name&quot;: &quot;Ada Lovelace&quot;,
+  &quot;email&quot;: &quot;ada@example.com&quot;
+ },
+ &quot;tags&quot;: [
+  &quot;markup&quot;,
+  &quot;documents&quot;,
+  &quot;structured-data&quot;
+ ]
+}</pre></div></section><section class="pg-panel" style="flex: 1 1 0;"><header class="pg-panel-head"><span class="pg-panel-name">errors</span><span class="pg-panel-note">diagnostics</span></header><div class="pg-panel-body"><div class="pg-empty">none — the document is well-formed</div></div></section></div></div></div><script type="module" src="/assets/client-09b36e3e3d228111.js"></script></body></html>

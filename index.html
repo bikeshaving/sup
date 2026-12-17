@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sup — one source, every representation</title><meta name="description" content="Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time."><style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #18181b; background: #fff; line-height: 1.6;
+  }
+  a { color: #2563eb; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .site-header {
+    display: flex; align-items: baseline; gap: 1rem; flex: none;
+    padding: 0.7rem 1.25rem; border-bottom: 1px solid #e4e4e7;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
+  .brand span { color: #2563eb; }
+  .tagline { color: #71717a; font-size: 0.85rem; }
+  .tagline b, .site-header .tagline strong { color: #18181b; font-weight: 600; }
+  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
+  .site-header nav a { text-decoration: none; color: #52525b; }
+  .site-header nav a:hover, .site-header nav a[aria-current] { color: #18181b; }
+  .site-header nav a[aria-current] { font-weight: 600; }
+
+  /* token colours, straight from the real lexer — shared by the editor and by
+     every Sup code sample on the site */
+  .t-tag { color: #7c3aed; font-weight: 600; }
+  .t-punct { color: #a1a1aa; }
+  .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
+
+  /* \rating rendered as a live component */
+  .rating { white-space: nowrap; }
+  .rating .star {
+    all: unset; cursor: pointer; color: #d4d4d8; font-size: 1.05em;
+    padding: 0 0.5px; line-height: 1;
+  }
+  .rating .star.on { color: #f59e0b; }
+  .rating .star:hover { transform: scale(1.2); }
+  .rating .star:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+  .rating-note { margin-left: 0.4em; font-size: 0.78em; color: #71717a; white-space: normal; }
+
+  @media (max-width: 640px) {
+    .tagline { display: none; }
+  }
+
+  .hero { padding: 4rem 1.25rem 2.5rem; text-align: center; border-bottom: 1px solid #f4f4f5; background: linear-gradient(#fafafa, #fff); }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -0.04em; margin: 0; line-height: 1.05; }
+  .hero h1 span { color: #2563eb; }
+  .prose .hero p { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #52525b; max-width: 40rem; margin: 1rem auto 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 1.75rem; }
+  .button {
+    display: inline-block; padding: 0.55rem 1.05rem; border-radius: 8px;
+    background: #18181b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+  }
+  .button:hover { background: #3f3f46; }
+  .prose .install {
+    padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #e4e4e7;
+    background: #fff; font-size: 0.85rem; color: #3f3f46; user-select: all;
+  }
+
+  .prose { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  /* The landing page: the hero spans the page, the sections keep the measure. */
+  .prose.home { max-width: none; padding: 0 0 5rem; }
+  .prose.home > :not(.hero) { max-width: 46rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+  .prose .button, .prose .button:hover { color: #fff; text-decoration: none; }
+  .prose section { margin: 0; }
+  /* A page's title is its h1; \section headings are h2, \subsection h3. */
+  .prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 2.75rem 0 0.75rem; line-height: 1.25; }
+  .prose p { margin: 0.85rem 0; }
+  .prose ul, .prose ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+  .prose li p { margin: 0.25rem 0; }
+  .prose blockquote { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; color: #3f3f46; background: #fafafa; }
+  .prose code { font-size: 0.86em; background: #f4f4f5; padding: 0.1em 0.35em; border-radius: 4px; }
+  .prose pre {
+    margin: 1.1rem 0; padding: 0.9rem 1rem; overflow-x: auto;
+    background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px;
+    font-size: 13px; line-height: 1.65; tab-size: 2;
+  }
+  .prose pre code { background: none; padding: 0; font-size: inherit; }
+  .prose hr { border: 0; border-top: 1px solid #e4e4e7; margin: 2.5rem 0; }
+  .prose h3 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+  .prose .anchor { color: inherit; text-decoration: none; }
+  .prose .anchor:hover::after { content: " #"; color: #a1a1aa; font-weight: 400; }
+  .prose [id] { scroll-margin-top: 1rem; }
+  .prose table { border-collapse: collapse; width: 100%; margin: 1.1rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 0.45rem 0.7rem; border-bottom: 1px solid #e4e4e7; }
+  .prose th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #71717a; border-bottom-color: #d4d4d8; white-space: nowrap; }
+  .prose .callout { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; background: #eff6ff; border-radius: 0 6px 6px 0; }
+  .prose .callout.warning { border-left-color: #d97706; background: #fffbeb; }
+  .prose aside:not(.callout) { margin: 1rem 0; padding: 0.1rem 1rem; border-left: 3px solid #f59e0b; background: #fffbeb; }
+
+  /* \example: the source, and directly under it what that source produces */
+  .prose .example { margin: 1.25rem 0; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; }
+  .prose .example content-area { display: block; }
+  .prose .example-source {
+    margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid #e4e4e7;
+    white-space: pre-wrap; overflow-wrap: break-word; outline: none; caret-color: #2563eb;
+  }
+  .prose .example.live .example-source { background: #fff; }
+  .prose .example.live .example-source:focus { box-shadow: inset 3px 0 0 #2563eb; }
+  .prose .example-result { padding: 0.35rem 1rem; background: #fff; position: relative; }
+  .prose .example-result::before {
+    content: "result"; position: absolute; top: 0.35rem; right: 0.6rem;
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa;
+  }
+  .prose .example.live .example-result::before { content: "result — edit the source above"; }
+  .prose .example-result h1, .prose .example-result h2 { font-size: 1.3rem; margin: 0.6rem 0; letter-spacing: 0; }
+  .prose .example-result h3 { font-size: 1.1rem; margin: 0.6rem 0; }
+  .prose .example-problem { color: #b91c1c; font-size: 0.82rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; padding: 0.4rem 0; }
+
+  .doc { display: flex; gap: 2.5rem; max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; align-items: flex-start; }
+  .doc .prose { flex: 1; min-width: 0; max-width: 46rem; margin: 0; padding-left: 0; padding-right: 0; }
+  .doc-title { font-size: 2.1rem !important; letter-spacing: -0.03em; margin: 0.5rem 0 1rem !important; }
+  .toc { flex: none; width: 15rem; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 2.6rem 0 2rem; font-size: 0.85rem; order: 2; }
+  .toc-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa; margin-bottom: 0.5rem; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc ul ul { padding-left: 0.85rem; }
+  .toc li { margin: 0.3rem 0; line-height: 1.35; }
+  .toc a { color: #52525b; text-decoration: none; }
+  .toc a:hover { color: #2563eb; }
+  @media (max-width: 900px) {
+    .doc { display: block; }
+    .toc { position: static; width: auto; max-height: none; padding: 1.25rem 0 0; border-bottom: 1px solid #f4f4f5; padding-bottom: 1rem; }
+  }
+  .site-footer { border-top: 1px solid #e4e4e7; padding: 1.25rem; text-align: center; font-size: 0.82rem; color: #71717a; }
+</style></head><body><header class="site-header"><a class="brand" href="/"><span>\</span>sup</a><div class="tagline">One source. <strong>Every representation.</strong></div><nav><a href="/guide/">Guide</a><a href="/rule-system/">Rule system</a><a href="/play/">Playground</a><a href="/spec/">Spec</a><a href="https://github.com/bikeshaving/sup">GitHub</a></nav></header><main class="prose home" id="doc" data-page="home"><section class="hero"><h1>One source. <br><span>Every representation.</span></h1><p>Sup is an extensible markup language. A document is parsed once and becomes HTML, a structured tree, metadata, and diagnostics at the same time.</p><div class="hero-actions"><a class="button" href="/play/">Open the playground</a> <code class="install">npm install @b9g/sup</code></div></section><section><h2 id="one-parse-many-outputs"><a class="anchor" href="#one-parse-many-outputs">One parse, many outputs</a></h2><p>A Sup document is parsed <strong>once</strong> and projects <strong>simultaneously</strong> into every output its rules define: rendered HTML, a structured element tree, extracted metadata, and diagnostics. Your content and your data are the same document.</p><pre><code class="language-javascript">import {Interpreter} from &quot;@b9g/sup&quot;;
+import {base} from &quot;@b9g/sup/rules&quot;;
+
+const interpreter = new Interpreter(base);
+const result = interpreter.interpret(&quot;\\h1 Hello, \\b{world}&quot;);
+
+result.html;      // &quot;&lt;h1&gt;Hello, &lt;strong&gt;world&lt;/strong&gt;&lt;/h1&gt;&quot;
+result.text;      // &quot;Hello, world\n&quot;
+result.elements;  // [{type: &quot;h1&quot;, children: [...]}]
+result.metadata;  // whatever your rules extract
+result.errors;    // non-fatal diagnostics, with source positions</code></pre><p>There is no separate pass for the HTML, the tree, and the data. One call hands you all of them, built together.</p></section><section><h2 id="the-syntax"><a class="anchor" href="#the-syntax">The syntax</a></h2><p>A tag starts with a backslash and a name, and may be followed by groups in braces. When a tag begins a line, it acts on the whole line. One line is one paragraph.</p><figure class="example"><pre class="example-source"><span class="t-tag">\h1</span> This line is a heading.
+The following word is in <span class="t-tag">\i</span><span class="t-punct">{</span>italics<span class="t-punct">}</span>. <span class="t-tag">\b</span><span class="t-punct">{</span>This sentence is in bold.<span class="t-punct">}</span>
+<span class="t-tag">\link</span><span class="t-punct">{</span>https://example.com<span class="t-punct">}</span><span class="t-punct">{</span>This sentence is a link.<span class="t-punct">}</span></pre><div class="example-result"><h2 id="this-line-is-a-heading"><a class="anchor" href="#this-line-is-a-heading">This line is a heading.</a></h2><p>The following word is in <em>italics</em>. <strong>This sentence is in bold.</strong></p><p><a href="https://example.com">This sentence is a link.</a></p></div></figure><p>For content that runs across many lines, <code>\begin</code> and <code>\end</code> gather every line between them into one block, named by the word after <code>\begin</code>:</p><figure class="example"><pre class="example-source"><span class="t-tag">\begin</span> ul
+<span class="t-tag">\-</span> one source
+<span class="t-tag">\-</span> many representations
+<span class="t-tag">\end</span></pre><div class="example-result"><ul><li><p>one source</p></li><li><p>many representations</p></li></ul></div></figure></section><section><h2 id="nothing-is-built-in"><a class="anchor" href="#nothing-is-built-in">Nothing is built in</a></h2><p>The interpreter hard-codes no tags and no output types. It has no special knowledge of <code>\h1</code>, <code>\b</code>, or even <code>\begin</code>. Each is an ordinary rule, and the base rules are one set you can extend, trim, or replace.</p><ul><li><p>Add a tag by writing a rule.</p></li><li><p>Add an output the same way: no output is privileged.</p></li><li><p>Translate the whole vocabulary into another language without touching the engine.</p></li></ul></section><section><h2 id="one-tag-every-output"><a class="anchor" href="#one-tag-every-output">One tag, every output</a></h2><p>A rule fills a slot per output, so the same tag both renders and yields structured data, from the same parse:</p><pre><code class="language-javascript">const rating = defineRule({
+  name: &quot;rating&quot;,
+  outputs: {
+    html: {inline: (g) =&gt; &quot;★&quot;.repeat(+g[0].text)},
+    elements: {inline: (g) =&gt; [{type: &quot;rating&quot;, props: {value: +g[0].text}}]},
+  },
+});</code></pre><p>That element tree maps straight onto components. This page is itself a Sup document, rendered as <a href="https://crank.js.org">Crank</a> components from its <code>elements</code> output, and the stars here are a live component written with <code>\rating{4}</code>: <span class="rating"><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star">★</button></span></p><blockquote><p>Sup also runs in an editor. Interpretation is incremental, and the highlighter is the real tokenizer. Try it in the <a href="/play/">playground</a>.</p></blockquote></section></main><footer class="site-footer">This site is written in Sup. <a href="/spec/">Specification</a> · <a href="https://github.com/bikeshaving/sup">GitHub</a></footer><script type="module" src="/assets/docs-client-33cb1c9aa1180679.js"></script></body></html>

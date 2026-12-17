@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rule system — Sup</title><meta name="description" content="How the rule and extension system is built, and the full defineRule contract."><style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #18181b; background: #fff; line-height: 1.6;
+  }
+  a { color: #2563eb; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .site-header {
+    display: flex; align-items: baseline; gap: 1rem; flex: none;
+    padding: 0.7rem 1.25rem; border-bottom: 1px solid #e4e4e7;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
+  .brand span { color: #2563eb; }
+  .tagline { color: #71717a; font-size: 0.85rem; }
+  .tagline b, .site-header .tagline strong { color: #18181b; font-weight: 600; }
+  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
+  .site-header nav a { text-decoration: none; color: #52525b; }
+  .site-header nav a:hover, .site-header nav a[aria-current] { color: #18181b; }
+  .site-header nav a[aria-current] { font-weight: 600; }
+
+  /* token colours, straight from the real lexer — shared by the editor and by
+     every Sup code sample on the site */
+  .t-tag { color: #7c3aed; font-weight: 600; }
+  .t-punct { color: #a1a1aa; }
+  .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
+
+  /* \rating rendered as a live component */
+  .rating { white-space: nowrap; }
+  .rating .star {
+    all: unset; cursor: pointer; color: #d4d4d8; font-size: 1.05em;
+    padding: 0 0.5px; line-height: 1;
+  }
+  .rating .star.on { color: #f59e0b; }
+  .rating .star:hover { transform: scale(1.2); }
+  .rating .star:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+  .rating-note { margin-left: 0.4em; font-size: 0.78em; color: #71717a; white-space: normal; }
+
+  @media (max-width: 640px) {
+    .tagline { display: none; }
+  }
+
+  .hero { padding: 4rem 1.25rem 2.5rem; text-align: center; border-bottom: 1px solid #f4f4f5; background: linear-gradient(#fafafa, #fff); }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -0.04em; margin: 0; line-height: 1.05; }
+  .hero h1 span { color: #2563eb; }
+  .prose .hero p { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #52525b; max-width: 40rem; margin: 1rem auto 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 1.75rem; }
+  .button {
+    display: inline-block; padding: 0.55rem 1.05rem; border-radius: 8px;
+    background: #18181b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+  }
+  .button:hover { background: #3f3f46; }
+  .prose .install {
+    padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #e4e4e7;
+    background: #fff; font-size: 0.85rem; color: #3f3f46; user-select: all;
+  }
+
+  .prose { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  /* The landing page: the hero spans the page, the sections keep the measure. */
+  .prose.home { max-width: none; padding: 0 0 5rem; }
+  .prose.home > :not(.hero) { max-width: 46rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+  .prose .button, .prose .button:hover { color: #fff; text-decoration: none; }
+  .prose section { margin: 0; }
+  /* A page's title is its h1; \section headings are h2, \subsection h3. */
+  .prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 2.75rem 0 0.75rem; line-height: 1.25; }
+  .prose p { margin: 0.85rem 0; }
+  .prose ul, .prose ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+  .prose li p { margin: 0.25rem 0; }
+  .prose blockquote { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; color: #3f3f46; background: #fafafa; }
+  .prose code { font-size: 0.86em; background: #f4f4f5; padding: 0.1em 0.35em; border-radius: 4px; }
+  .prose pre {
+    margin: 1.1rem 0; padding: 0.9rem 1rem; overflow-x: auto;
+    background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px;
+    font-size: 13px; line-height: 1.65; tab-size: 2;
+  }
+  .prose pre code { background: none; padding: 0; font-size: inherit; }
+  .prose hr { border: 0; border-top: 1px solid #e4e4e7; margin: 2.5rem 0; }
+  .prose h3 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+  .prose .anchor { color: inherit; text-decoration: none; }
+  .prose .anchor:hover::after { content: " #"; color: #a1a1aa; font-weight: 400; }
+  .prose [id] { scroll-margin-top: 1rem; }
+  .prose table { border-collapse: collapse; width: 100%; margin: 1.1rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 0.45rem 0.7rem; border-bottom: 1px solid #e4e4e7; }
+  .prose th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #71717a; border-bottom-color: #d4d4d8; white-space: nowrap; }
+  .prose .callout { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; background: #eff6ff; border-radius: 0 6px 6px 0; }
+  .prose .callout.warning { border-left-color: #d97706; background: #fffbeb; }
+  .prose aside:not(.callout) { margin: 1rem 0; padding: 0.1rem 1rem; border-left: 3px solid #f59e0b; background: #fffbeb; }
+
+  /* \example: the source, and directly under it what that source produces */
+  .prose .example { margin: 1.25rem 0; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; }
+  .prose .example content-area { display: block; }
+  .prose .example-source {
+    margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid #e4e4e7;
+    white-space: pre-wrap; overflow-wrap: break-word; outline: none; caret-color: #2563eb;
+  }
+  .prose .example.live .example-source { background: #fff; }
+  .prose .example.live .example-source:focus { box-shadow: inset 3px 0 0 #2563eb; }
+  .prose .example-result { padding: 0.35rem 1rem; background: #fff; position: relative; }
+  .prose .example-result::before {
+    content: "result"; position: absolute; top: 0.35rem; right: 0.6rem;
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa;
+  }
+  .prose .example.live .example-result::before { content: "result — edit the source above"; }
+  .prose .example-result h1, .prose .example-result h2 { font-size: 1.3rem; margin: 0.6rem 0; letter-spacing: 0; }
+  .prose .example-result h3 { font-size: 1.1rem; margin: 0.6rem 0; }
+  .prose .example-problem { color: #b91c1c; font-size: 0.82rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; padding: 0.4rem 0; }
+
+  .doc { display: flex; gap: 2.5rem; max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; align-items: flex-start; }
+  .doc .prose { flex: 1; min-width: 0; max-width: 46rem; margin: 0; padding-left: 0; padding-right: 0; }
+  .doc-title { font-size: 2.1rem !important; letter-spacing: -0.03em; margin: 0.5rem 0 1rem !important; }
+  .toc { flex: none; width: 15rem; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 2.6rem 0 2rem; font-size: 0.85rem; order: 2; }
+  .toc-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa; margin-bottom: 0.5rem; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc ul ul { padding-left: 0.85rem; }
+  .toc li { margin: 0.3rem 0; line-height: 1.35; }
+  .toc a { color: #52525b; text-decoration: none; }
+  .toc a:hover { color: #2563eb; }
+  @media (max-width: 900px) {
+    .doc { display: block; }
+    .toc { position: static; width: auto; max-height: none; padding: 1.25rem 0 0; border-bottom: 1px solid #f4f4f5; padding-bottom: 1rem; }
+  }
+  .site-footer { border-top: 1px solid #e4e4e7; padding: 1.25rem; text-align: center; font-size: 0.82rem; color: #71717a; }
+</style></head><body><header class="site-header"><a class="brand" href="/"><span>\</span>sup</a><div class="tagline">One source. <strong>Every representation.</strong></div><nav><a href="/guide/">Guide</a><a href="/rule-system/" aria-current="page">Rule system</a><a href="/play/">Playground</a><a href="/spec/">Spec</a><a href="https://github.com/bikeshaving/sup">GitHub</a></nav></header><div class="doc"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ul><li><a href="#terminology">Terminology</a></li><li><a href="#the-render-model-a-slot-output-matrix">The render model: a (slot × output) matrix</a><ul><li><a href="#what-the-line-slot-governs-the-lines-a-rule-owns">What the line slot governs: the lines a rule owns</a></li><li><a href="#cross-output-composition">Cross-output composition</a></li></ul></li><li><a href="#delegation-the-essence-of-begin">Delegation: the essence of \begin</a></li><li><a href="#block-grouping-framework-owned-word-free">Block grouping: framework-owned, word-free</a></li><li><a href="#separated-lines-separator">Separated lines: separator</a></li><li><a href="#section-self-delimiting-ranked">\section — self-delimiting, ranked</a></li><li><a href="#writing-a-rule">Writing a rule</a><ul><li><a href="#metadata-fields">Metadata fields</a></li><li><a href="#a-new-output">A new output</a></li></ul></li></ul></nav><main class="prose"><h1 class="doc-title">Rule system</h1><div id="doc" data-page="rule-system"><p>The <a href="/spec/">specification</a> says what a Sup document means. This page covers the other half: how rules give tags their meaning, and the full <code>defineRule</code> contract. The engine and <code>defineRule</code> are <code>@b9g/sup</code>; the base rules are <code>@b9g/sup/rules</code>. To start writing rules, read the <a href="/guide/">guide</a> first, or skip to <a href="#writing-a-rule">Writing a rule</a>.</p><p>One invariant shapes everything here: <strong>the interpreter hard-codes no tags and no output types.</strong> Every tag — including <code>\begin</code>, <code>\end</code>, <code>\section</code> — is an ordinary base rule. The engine refers to no tag by name; the base rules are one set of rules over a word-free core, and you can extend, replace or translate them.</p><section><h2 id="terminology"><a class="anchor" href="#terminology">Terminology</a></h2><table><tbody><tr><th>term</th><th>meaning</th></tr><tr><td><strong>tag</strong></td><td>the <code>\name</code> an author types — pure surface syntax</td></tr><tr><td><strong>rule</strong></td><td>a registered transform bound to a tag name (an entry in a rule set)</td></tr><tr><td><strong>output</strong></td><td>a named result stream: <code>text</code> · <code>html</code> · <code>elements</code> · <code>errors</code> · <code>metadata</code></td></tr><tr><td><strong>slot</strong></td><td>a rendering granularity a rule fills in: <code>literal</code> · <code>inline</code> · <code>line</code> · <code>block</code></td></tr><tr><td><strong>group</strong></td><td>a body after a tag: brace <code>{}</code>, verbatim <code>|…|</code>, the line tail, or a collected block</td></tr><tr><td><strong>verbatim</strong></td><td>a group whose contents are unparsed — a property of the <code>|</code> delimiter, never declared on a rule</td></tr></tbody></table></section><section><h2 id="the-render-model-a-slot-output-matrix"><a class="anchor" href="#the-render-model-a-slot-output-matrix">The render model: a (slot × output) matrix</a></h2><p>A rule does not pick a single &quot;position.&quot; It fills in <strong>slots</strong> — <code>literal</code>, <code>inline</code>, <code>line</code>, <code>block</code> — <strong>per output</strong>. A rule fills whatever cells it needs and the rest fall back to a default cascade (<code>noop ← default ← rule</code>). Filling the <code>line</code> slot is no more special than filling the <code>text</code> output.</p><p>The three structural slots are genuinely distinct <strong>levels</strong>, not interchangeable:</p><ul><li><p><strong><code>inline</code></strong> — a span <em>within</em> a line. <code>\b{x}</code> → <code>&lt;strong&gt;x&lt;/strong&gt;</code>, embedded inside whatever wraps the line. Body comes from a group.</p></li><li><p><strong><code>line</code></strong> — a <em>single line&#039;s block-level element</em>, <strong>replacing</strong> the line&#039;s default <code>&lt;p&gt;</code> wrapper. <code>\h1 text</code> → <code>&lt;h1&gt;text&lt;/h1&gt;</code> (no enclosing <code>&lt;p&gt;</code>); a plain line defaults to <code>&lt;p&gt;…&lt;/p&gt;</code>. This is the level an inline rule cannot reach.</p></li><li><p><strong><code>block</code></strong> — a wrapper around a <em>collection</em> of lines. <code>\blockquote …</code> → <code>&lt;blockquote&gt;…&lt;/blockquote&gt;</code>.</p></li></ul><p><code>literal</code> is the fourth slot: how raw text/error nodes fold (escaping lives here).</p><section><h3 id="what-the-line-slot-governs-the-lines-a-rule-owns"><a class="anchor" href="#what-the-line-slot-governs-the-lines-a-rule-owns">What the <code>line</code> slot governs: the lines a rule <em>owns</em></a></h3><p>The <code>line</code> slot renders the lines a rule owns, and &quot;owns&quot; depends on whether the rule is a leaf or a container:</p><ul><li><p><strong>Leaf</strong> (<code>h1</code>): owns its own single line → <code>&lt;h1&gt;…&lt;/h1&gt;</code>.</p></li><li><p><strong>Container</strong> (<code>ol</code>): owns its <em>plain, untagged</em> child lines → <code>&lt;li&gt;…&lt;/li&gt;</code> each.</p></li></ul><p>It is optional, with a <code>&lt;p&gt;</code> default. A container that fills only the <code>block</code> slot lets its plain children fall through to <code>&lt;p&gt;</code> — that is <code>blockquote</code>. A container that also fills <code>line</code> overrides them — that is <code>ol</code> (<code>&lt;li&gt;</code>). A <strong>named</strong> child renders via <em>its own</em> rule&#039;s <code>line</code> slot, not the container&#039;s:</p><pre><code class="language-sup"><span class="t-tag">\begin</span> blockquote
+This is a very <span class="t-tag">\b</span><span class="t-punct">{</span>important<span class="t-punct">}</span> quote.
+<span class="t-tag">\h2</span> This is a second line.
+<span class="t-tag">\end</span>
+→ &lt;blockquote&gt;&lt;p&gt;This is a very &lt;strong&gt;important&lt;/strong&gt; quote.&lt;/p&gt;&lt;h2&gt;This is a second line.&lt;/h2&gt;&lt;/blockquote&gt;</code></pre><p>The plain line gets the container&#039;s default <code>&lt;p&gt;</code>; the <code>\h2</code> child uses h2&#039;s own <code>line</code> slot.</p></section><section><h3 id="cross-output-composition"><a class="anchor" href="#cross-output-composition">Cross-output composition</a></h3><p>Each slot function reads any output of its groups: <code>g[0].text</code>, <code>g.body.html</code>, <code>g[1].elements</code>. <code>\link</code> draws group 0&#039;s <em>text</em> for the href and the body group&#039;s <em>rendered html</em> for the content, at once. This is why Sup keeps every output live simultaneously instead of building one tree and rendering it per target, as Pollen and Typst do. It is Sup&#039;s one deliberate divergence from that prior art.</p></section></section><section><h2 id="delegation-the-essence-of-begin"><a class="anchor" href="#delegation-the-essence-of-begin">Delegation: the essence of <code>\begin</code></a></h2><p><code>\begin</code> does only one thing: it <strong>collects lines and hands the body to another rule</strong>, named from its own line. <code>\begin blockquote</code> opens a block <em>named</em> <code>blockquote</code>; the collected lines accumulate; <code>blockquote</code>&#039;s <code>block</code> slot renders the result. <code>blockquote</code> never learns it was inside a block — it just renders a body.</p><p>The delegating rule still forms structure — it creates the block node in the scope tree — and delegates only <em>how that node renders</em>. So delegation is two roles on one node: <code>\begin</code> forms + names, the named rule renders.</p><p>Delegation is not special to <code>\begin</code>. Any rule may declare <code>delegate</code> and render its body through the rule it names; <code>\begin</code> reads the name from its first group, or else from the rest of its line.</p></section><section><h2 id="block-grouping-framework-owned-word-free"><a class="anchor" href="#block-grouping-framework-owned-word-free">Block grouping: framework-owned, word-free</a></h2><p>A content rule never writes open/close logic. The framework owns block lifetime as a phase it sets on the block scope:</p><pre><code class="language-ts">type CollectionPhase = &quot;opening&quot; | &quot;collecting&quot; | &quot;closing&quot; | &quot;closed&quot;;</code></pre><p><code>opening</code>/<code>closing</code> lines are boundaries that emit nothing; <code>collecting</code> folds; the block leaves the stack at <code>closed</code>. A rule&#039;s only say in a block&#039;s lifetime is a declaration:</p><pre><code class="language-ts">// Delegation (who renders) is separate from delimiting (lifetime): \begin does
+// both; \section self-delimits and renders itself.
+delegate?: string | ((g: Groups) =&gt; string);   // render this block through the named rule
+type Delimiting =
+  | { opens: { close: string } }                                  // \begin: paired
+  | { self: { rank: number; family?: string; heading?: boolean } }; // \section, \-</code></pre><p>There are two kinds of grouping, and neither needs the engine to know a tag&#039;s name:</p><ul><li><p><strong>Paired</strong> (<code>\begin</code> / <code>\end</code>): two rules. The opener names its closer (<code>close: &quot;end&quot;</code>); the closer carries nothing and is recognized by <em>matching</em> an open block&#039;s declared <code>close</code>. That is why the <code>\end</code> rule is empty: it is referred to, and refers to nothing. Nesting: an <code>\end</code> closes the nearest open block expecting it.</p></li><li><p><strong>Self-delimiting</strong> (<code>\section</code>, <code>\-</code>): one rule that is its own delimiter. The next occurrence — or a shallower-rank one, or EOF — ends it. <code>\-</code> is the single-level case: it closes on its own recurrence. <code>\section</code> and <code>\subsection</code> add ranks.</p></li></ul><p>What the framework owns (the rule only declares data):</p><ol><li><p><strong>The phase machine</strong> — synthesized per <code>Delimiting</code> variant.</p></li><li><p><strong>Closer matching</strong> — by the opener&#039;s declared <code>close</code> name.</p></li><li><p><strong>Scoped rank comparison</strong> — a self-delimiter&#039;s <code>rank</code> is compared only against open self-delimiters <em>in the same block scope</em>, never across the whole document.</p></li><li><p><strong>Descendant unwinding</strong> (<code>terminatesBelow</code>) — closing a block first closes its open descendants, so <code>\-</code> closes when its enclosing <code>\end</code> fires without naming it. Only a paired close (→ <code>&quot;closing&quot;</code>) unwinds descendants; a self-sibling close (→ <code>&quot;closed&quot;</code>, the next <code>\-</code>) stays scoped to its own list.</p></li><li><p><strong>Boundary gating</strong> — <code>opens</code>/closer lines emit nothing; a self-delimiter&#039;s line renders (it carries the item content), unless <code>heading: true</code> gates it as <code>g.head</code>.</p></li></ol></section><section><h2 id="separated-lines-separator"><a class="anchor" href="#separated-lines-separator">Separated lines: <code>separator</code></a></h2><p>A block rule may declare <code>separator</code>, one character other than whitespace, <code>\</code>, <code>{</code> or <code>}</code>. While the block is collecting, the engine folds each of its lines twice: once whole, as always, and once cell by cell, starting a new cell at every separator in the line&#039;s own text. The <code>line</code> slot then sees the cells as <code>g[0]</code>…<code>g[n]</code> and the whole line as <code>g.body</code>. Outputs that do not define a <code>line</code> slot for the rule are unaffected.</p><ul><li><p><strong>A cell is a group.</strong> It carries every output and is trimmed like a brace group. A separator inside a tag&#039;s group belongs to that tag and does not split the row.</p></li><li><p><strong>The lexer does not change.</strong> The scanner still knows nothing about rules. A significant separator (<code>|</code>) reaches the interpreter as the same stray-character token it always was; inside a block that declares it, the interpreter reads it as a cell boundary and reports no diagnostic. A pipe that touches a tag opens a verbatim group as usual, and an escaped <code>\|</code> is text.</p></li><li><p><strong>The block owns its lines.</strong> A tag leading one of its lines is inline, in the first cell. Only the tag that closes the block is still a line tag.</p></li></ul></section><section><h2 id="section-self-delimiting-ranked"><a class="anchor" href="#section-self-delimiting-ranked"><code>\section</code> — self-delimiting, ranked</a></h2><p><code>\section</code>/<code>\subsection</code> are self-delimiting rules — no <code>\end</code>:</p><ul><li><p>They declare <code>delimiting: { self: { rank, family: &quot;section&quot;, heading: true } }</code> — <code>\section</code> rank 1, <code>\subsection</code> rank 2 — sharing the <code>&quot;section&quot;</code> family.</p></li><li><p>Opening a <code>\section</code> (rank 1) first closes any open section of rank ≥ 1, so an open <code>\subsection</code> (rank 2) and an open <code>\section</code> both close; a <code>\subsection</code> (rank 2) closes only opens of rank ≥ 2, so it <em>nests</em> inside an open <code>\section</code>.</p></li><li><p><code>heading: true</code> gates the opener line as <code>g.head</code> (the heading); the following lines collect as <code>g.body</code>.</p></li><li><p>html <code>&lt;section&gt;&lt;h1&gt;{g.head}&lt;/h1&gt;{g.body}&lt;/section&gt;</code>; elements a <code>section</code> element with an <code>h1</code>/<code>h2</code> heading child. Closed by a peer/ancestor section, a descendant unwind, or EOF — never <code>\end</code>. See <code>test/fixtures/section</code>.</p></li></ul></section><section><h2 id="writing-a-rule"><a class="anchor" href="#writing-a-rule">Writing a rule</a></h2><p>A rule is a <code>RuleSpec</code> passed to <code>defineRule</code>:</p><pre><code class="language-ts">interface RuleSpec {
+  name?: string;                     // the tag (\name); omit for the default rule
+  aliases?: string[];
+  outputs?: { [output: string]: {    // text · html · elements · errors · metadata
+    literal?: (node, scope) =&gt; contribution;  // raw text/nodes — escaping lives here
+    inline?:  (g, scope)    =&gt; contribution;  // \b{x} — a span within a line
+    line?:    (g, scope)    =&gt; contribution;  // \h1 x — the line&#039;s block element, replaces &lt;p&gt;
+    block?:   (g, scope)    =&gt; contribution;  // a collected block&#039;s wrapper
+  } };
+  childRules?: RuleSpec[];           // tags scoped inside this rule&#039;s block (\- in ol)
+  delegate?:  string | ((g) =&gt; string);   // render this block through the named rule
+  delimiting?:
+    | { opens: { close: string } }                                  // paired
+    | { self: { rank: number; family?: string; heading?: boolean } }; // self
+  separator?: string;                // split this block&#039;s lines into cells
+}</code></pre><p>A slot returns its <strong>contribution</strong>; the framework folds it into the parent (no manual <code>parent + …</code>). Returning the output&#039;s empty value contributes nothing.</p><p><code>g</code> is the rule&#039;s groups, with every output exposed at once:</p><ul><li><p><code>g[0]</code>, <code>g[1]</code>, … — the positional groups: an inline tag&#039;s brace or verbatim groups, or the cells of a separated line. Each has <code>.text</code>, <code>.html</code>, <code>.elements</code>, and any other output, and <code>.raw</code>: true when the group was written between pipes, so its text is exactly what was typed, and false when it was written between braces. A rule can read it to treat the two differently.</p></li><li><p><code>g.body</code> — the primary group: the last inline group, or a line&#039;s or block&#039;s collected content.</p></li><li><p><code>g.head</code> — a block&#039;s opener line (a <code>\section</code> heading); empty otherwise.</p></li><li><p><code>g.length</code> — the number of positional groups. It is <code>0</code> while a tag has no group yet, which happens on every keystroke in an editor, so guard for it.</p></li></ul><p>A group belongs to a tag only when it touches it: <code>\link{url}{text}</code> has two groups, <code>\link {url}</code> has none.</p><pre><code class="language-ts">defineRule({ name: &quot;b&quot;,  outputs: { html: { inline: (g) =&gt; `&lt;strong&gt;${g.body.html}&lt;/strong&gt;` } } });
+defineRule({ name: &quot;h1&quot;, outputs: { html: { line:  (g) =&gt; `&lt;h1&gt;${g.body.html}&lt;/h1&gt;` } } });
+// cross-output: href from the text channel, body from the html channel, at once
+defineRule({ name: &quot;link&quot;, outputs: { html: { inline: (g) =&gt;
+  g.length === 0 ? &quot;&quot; : `&lt;a href=&quot;${g[0].text}&quot;&gt;${g.body.html}&lt;/a&gt;` } } });
+defineRule({ name: &quot;begin&quot;, delegate: (g) =&gt; (g[0]?.text ?? g.body.text).trim(),
+                            delimiting: { opens: { close: &quot;end&quot; } } });
+defineRule({ name: &quot;-&quot;,     delimiting: { self: { rank: 0 } } });</code></pre><p>A rule fills only the cells it needs; the rest fall through the default cascade (<code>noop ← default ← rule</code>). Rules merge <strong>by name</strong> across extensions, so a tag&#039;s <code>html</code> slots, its <code>elements</code> slots and its delimiting can be declared separately. That is how the base rules are split: <code>block</code> declares how <code>\begin</code>, <code>\section</code> and lists delimit, and <code>html</code> and <code>elements</code> each add their own rendering for the same names.</p><section><h3 id="metadata-fields"><a class="anchor" href="#metadata-fields">Metadata fields</a></h3><p>The base <code>metadata</code> output is built from plain rule objects, with no slots to write. A rule with only a name is a scalar field. <code>dataType: &quot;object&quot;</code> makes a block whose child rules become its keys, and <code>dataType: &quot;array&quot;</code> one whose lines or repeated child fields become its items.</p><pre><code class="language-ts">new Interpreter([...base, {rules: [
+  {name: &quot;title&quot;},
+  {name: &quot;tags&quot;, dataType: &quot;array&quot;},
+  {name: &quot;author&quot;, dataType: &quot;object&quot;, childRules: [{name: &quot;name&quot;}, {name: &quot;email&quot;}]},
+]}]);</code></pre></section><section><h3 id="a-new-output"><a class="anchor" href="#a-new-output">A new output</a></h3><p>An output declares how its contributions fold, via <code>defineOutput</code>:</p><pre><code class="language-ts">interface OutputKind { empty: any; combine(parent, contribution): any; trim(value): any; }
+defineOutput(&quot;elements&quot;, { empty: [], combine: concat, trim });  // arrays, not strings</code></pre><p>String outputs (<code>text</code>, <code>html</code>) use the default — concatenation, <code>&quot;&quot;</code> empty, string trim. <code>elements</code> registers array semantics (<code>concat</code> with adjacent-string merging).</p></section></section></div></main></div><footer class="site-footer">This site is written in Sup. <a href="/spec/">Specification</a> · <a href="https://github.com/bikeshaving/sup">GitHub</a></footer><script type="module" src="/assets/docs-client-33cb1c9aa1180679.js"></script></body></html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sup: a guide — Sup</title><meta name="description" content="What Sup is, how to write it, how to define your own tags, and why the word-free core matters."><style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #18181b; background: #fff; line-height: 1.6;
+  }
+  a { color: #2563eb; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .site-header {
+    display: flex; align-items: baseline; gap: 1rem; flex: none;
+    padding: 0.7rem 1.25rem; border-bottom: 1px solid #e4e4e7;
+  }
+  .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
+  .brand span { color: #2563eb; }
+  .tagline { color: #71717a; font-size: 0.85rem; }
+  .tagline b, .site-header .tagline strong { color: #18181b; font-weight: 600; }
+  .site-header nav { display: flex; gap: 1rem; margin-left: auto; font-size: 0.85rem; }
+  .site-header nav a { text-decoration: none; color: #52525b; }
+  .site-header nav a:hover, .site-header nav a[aria-current] { color: #18181b; }
+  .site-header nav a[aria-current] { font-weight: 600; }
+
+  /* token colours, straight from the real lexer — shared by the editor and by
+     every Sup code sample on the site */
+  .t-tag { color: #7c3aed; font-weight: 600; }
+  .t-punct { color: #a1a1aa; }
+  .t-error { color: #dc2626; text-decoration: underline wavy #dc2626; }
+
+  /* \rating rendered as a live component */
+  .rating { white-space: nowrap; }
+  .rating .star {
+    all: unset; cursor: pointer; color: #d4d4d8; font-size: 1.05em;
+    padding: 0 0.5px; line-height: 1;
+  }
+  .rating .star.on { color: #f59e0b; }
+  .rating .star:hover { transform: scale(1.2); }
+  .rating .star:focus-visible { outline: 2px solid #2563eb; border-radius: 2px; }
+  .rating-note { margin-left: 0.4em; font-size: 0.78em; color: #71717a; white-space: normal; }
+
+  @media (max-width: 640px) {
+    .tagline { display: none; }
+  }
+
+  .hero { padding: 4rem 1.25rem 2.5rem; text-align: center; border-bottom: 1px solid #f4f4f5; background: linear-gradient(#fafafa, #fff); }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -0.04em; margin: 0; line-height: 1.05; }
+  .hero h1 span { color: #2563eb; }
+  .prose .hero p { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #52525b; max-width: 40rem; margin: 1rem auto 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center; margin-top: 1.75rem; }
+  .button {
+    display: inline-block; padding: 0.55rem 1.05rem; border-radius: 8px;
+    background: #18181b; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+  }
+  .button:hover { background: #3f3f46; }
+  .prose .install {
+    padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #e4e4e7;
+    background: #fff; font-size: 0.85rem; color: #3f3f46; user-select: all;
+  }
+
+  .prose { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  /* The landing page: the hero spans the page, the sections keep the measure. */
+  .prose.home { max-width: none; padding: 0 0 5rem; }
+  .prose.home > :not(.hero) { max-width: 46rem; margin-left: auto; margin-right: auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+  .prose .button, .prose .button:hover { color: #fff; text-decoration: none; }
+  .prose section { margin: 0; }
+  /* A page's title is its h1; \section headings are h2, \subsection h3. */
+  .prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 2.75rem 0 0.75rem; line-height: 1.25; }
+  .prose p { margin: 0.85rem 0; }
+  .prose ul, .prose ol { padding-left: 1.3rem; margin: 0.85rem 0; }
+  .prose li p { margin: 0.25rem 0; }
+  .prose blockquote { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; color: #3f3f46; background: #fafafa; }
+  .prose code { font-size: 0.86em; background: #f4f4f5; padding: 0.1em 0.35em; border-radius: 4px; }
+  .prose pre {
+    margin: 1.1rem 0; padding: 0.9rem 1rem; overflow-x: auto;
+    background: #fafafa; border: 1px solid #e4e4e7; border-radius: 8px;
+    font-size: 13px; line-height: 1.65; tab-size: 2;
+  }
+  .prose pre code { background: none; padding: 0; font-size: inherit; }
+  .prose hr { border: 0; border-top: 1px solid #e4e4e7; margin: 2.5rem 0; }
+  .prose h3 { font-size: 1.15rem; margin: 2rem 0 0.5rem; }
+  .prose .anchor { color: inherit; text-decoration: none; }
+  .prose .anchor:hover::after { content: " #"; color: #a1a1aa; font-weight: 400; }
+  .prose [id] { scroll-margin-top: 1rem; }
+  .prose table { border-collapse: collapse; width: 100%; margin: 1.1rem 0; font-size: 0.92rem; display: block; overflow-x: auto; }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 0.45rem 0.7rem; border-bottom: 1px solid #e4e4e7; }
+  .prose th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #71717a; border-bottom-color: #d4d4d8; white-space: nowrap; }
+  .prose .callout { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; background: #eff6ff; border-radius: 0 6px 6px 0; }
+  .prose .callout.warning { border-left-color: #d97706; background: #fffbeb; }
+  .prose aside:not(.callout) { margin: 1rem 0; padding: 0.1rem 1rem; border-left: 3px solid #f59e0b; background: #fffbeb; }
+
+  /* \example: the source, and directly under it what that source produces */
+  .prose .example { margin: 1.25rem 0; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; }
+  .prose .example content-area { display: block; }
+  .prose .example-source {
+    margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid #e4e4e7;
+    white-space: pre-wrap; overflow-wrap: break-word; outline: none; caret-color: #2563eb;
+  }
+  .prose .example.live .example-source { background: #fff; }
+  .prose .example.live .example-source:focus { box-shadow: inset 3px 0 0 #2563eb; }
+  .prose .example-result { padding: 0.35rem 1rem; background: #fff; position: relative; }
+  .prose .example-result::before {
+    content: "result"; position: absolute; top: 0.35rem; right: 0.6rem;
+    font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa;
+  }
+  .prose .example.live .example-result::before { content: "result — edit the source above"; }
+  .prose .example-result h1, .prose .example-result h2 { font-size: 1.3rem; margin: 0.6rem 0; letter-spacing: 0; }
+  .prose .example-result h3 { font-size: 1.1rem; margin: 0.6rem 0; }
+  .prose .example-problem { color: #b91c1c; font-size: 0.82rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; padding: 0.4rem 0; }
+
+  .doc { display: flex; gap: 2.5rem; max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; align-items: flex-start; }
+  .doc .prose { flex: 1; min-width: 0; max-width: 46rem; margin: 0; padding-left: 0; padding-right: 0; }
+  .doc-title { font-size: 2.1rem !important; letter-spacing: -0.03em; margin: 0.5rem 0 1rem !important; }
+  .toc { flex: none; width: 15rem; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 2.6rem 0 2rem; font-size: 0.85rem; order: 2; }
+  .toc-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #a1a1aa; margin-bottom: 0.5rem; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc ul ul { padding-left: 0.85rem; }
+  .toc li { margin: 0.3rem 0; line-height: 1.35; }
+  .toc a { color: #52525b; text-decoration: none; }
+  .toc a:hover { color: #2563eb; }
+  @media (max-width: 900px) {
+    .doc { display: block; }
+    .toc { position: static; width: auto; max-height: none; padding: 1.25rem 0 0; border-bottom: 1px solid #f4f4f5; padding-bottom: 1rem; }
+  }
+  .site-footer { border-top: 1px solid #e4e4e7; padding: 1.25rem; text-align: center; font-size: 0.82rem; color: #71717a; }
+</style></head><body><header class="site-header"><a class="brand" href="/"><span>\</span>sup</a><div class="tagline">One source. <strong>Every representation.</strong></div><nav><a href="/guide/" aria-current="page">Guide</a><a href="/rule-system/">Rule system</a><a href="/play/">Playground</a><a href="/spec/">Spec</a><a href="https://github.com/bikeshaving/sup">GitHub</a></nav></header><div class="doc"><nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ul><li><a href="#what-sup-is">What Sup is</a></li><li><a href="#your-first-parse">Your first parse</a></li><li><a href="#writing-sup">Writing Sup</a></li><li><a href="#define-your-own-tags">Define your own tags</a></li><li><a href="#blocks-how-begin-and-end-work">Blocks: how \begin and \end work</a><ul><li><a href="#grouping">Grouping</a></li><li><a href="#delegation">Delegation</a></li><li><a href="#nesting-and-blocks-without-end">Nesting, and blocks without \end</a></li><li><a href="#lines-as-cells">Lines as cells</a></li></ul></li><li><a href="#metadata">Metadata</a></li><li><a href="#why-the-word-free-core-matters">Why the word-free core matters</a></li><li><a href="#using-sup-in-an-editor">Using Sup in an editor</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></nav><main class="prose"><h1 class="doc-title">Sup: a guide</h1><div id="doc" data-page="guide"><p>Sup is an extensible markup language. This guide is for someone who has never used it. For the normative rules see <a href="/spec/">the specification</a>; for how the rule engine is built see <a href="/rule-system/">the rule system</a>.</p><section><h2 id="what-sup-is"><a class="anchor" href="#what-sup-is">What Sup is</a></h2><p>Most markup languages compile a document into <strong>one</strong> output: Markdown gives you HTML, LaTeX gives you a PDF. Sup treats a document as a source that projects <strong>simultaneously</strong> into <em>several</em> typed outputs from a single parse:</p><ul><li><p>rendered <strong>HTML</strong></p></li><li><p>a structured <strong>element tree</strong></p></li><li><p>extracted <strong>metadata</strong></p></li><li><p>non-fatal <strong>diagnostics</strong>, with source positions</p></li><li><p>plain <strong>text</strong></p></li></ul><p>There is no separate pass for each. One <code>interpret()</code> call builds them together. That is the whole idea: your content and your data are the same document, and you never have to choose between prose ergonomics and structured data.</p></section><section><h2 id="your-first-parse"><a class="anchor" href="#your-first-parse">Your first parse</a></h2><pre><code class="language-shell">npm install @b9g/sup</code></pre><pre><code class="language-javascript">import {Interpreter} from &quot;@b9g/sup&quot;;
+import {base} from &quot;@b9g/sup/rules&quot;;
+
+const interpreter = new Interpreter(base);
+const result = interpreter.interpret(&quot;\\h1 Hello, \\b{world}&quot;);
+
+result.html;      // &quot;&lt;h1&gt;Hello, &lt;strong&gt;world&lt;/strong&gt;&lt;/h1&gt;&quot;
+result.text;      // &quot;Hello, world\n&quot;
+result.elements;  // [{type: &quot;h1&quot;, children: [...]}]
+result.metadata;  // whatever your rules extract
+result.errors;    // [] — non-fatal diagnostics</code></pre><p>An <code>Interpreter</code> is built from a list of <strong>rule extensions</strong>. <code>base</code> is the set of base rules that ships with Sup; it is a starting point, not a requirement, and you can extend, trim, or replace it.</p><p>The same module has one output that is not in <code>base</code>: <code>md</code>, the document as Markdown, for places that render Markdown and nothing else. Add it when you want it:</p><pre><code class="language-javascript">import {base, md} from &quot;@b9g/sup/rules&quot;;
+
+new Interpreter([...base, md]).interpret(&quot;\\h1 Hello, \\b{world}&quot;).md;
+// &quot;# Hello, **world**\n\n&quot;</code></pre><p>Sup&#039;s own README is written in Sup and published that way: <code>npx sup README.sup --output md</code>.</p></section><section><h2 id="writing-sup"><a class="anchor" href="#writing-sup">Writing Sup</a></h2><p>A tag is a backslash and a name. A name is a word, made of letters and digits in any script, or a single symbol such as <code>\-</code>. It ends where the word ends, so the full stop in <code>\TeX.</code> is ordinary text. A tag may be followed by brace groups:</p><aside class="callout note"><p>The examples on this page are live. Edit the source and the result follows.</p></aside><figure class="example"><pre class="example-source">The next word is <span class="t-tag">\i</span><span class="t-punct">{</span>italic<span class="t-punct">}</span>. <span class="t-tag">\b</span><span class="t-punct">{</span>This sentence is bold.<span class="t-punct">}</span>
+<span class="t-tag">\link</span><span class="t-punct">{</span>https://example.com<span class="t-punct">}</span><span class="t-punct">{</span>This is a link.<span class="t-punct">}</span></pre><div class="example-result"><p>The next word is <em>italic</em>. <strong>This sentence is bold.</strong></p><p><a href="https://example.com">This is a link.</a></p></div></figure><p>A group must touch its tag, or the group before it, with no space between. <code>\b{bold}</code> is bold; in <code>\b {bold}</code> the braces are stray characters. Whitespace <em>inside</em> a group is trimmed, so <code>\b{ bold }</code> and <code>\b{bold}</code> are the same.</p><p>When certain tags lead a line, they act on the whole line. <strong>Newlines are significant: one line is one paragraph.</strong> You cannot hard-wrap a paragraph.</p><figure class="example"><pre class="example-source"><span class="t-tag">\h1</span> This line is a heading.
+This is an ordinary paragraph.</pre><div class="example-result"><h2 id="this-line-is-a-heading"><a class="anchor" href="#this-line-is-a-heading">This line is a heading.</a></h2><p>This is an ordinary paragraph.</p></div></figure><p>Brace groups cannot span lines. For content that runs across many lines, <code>\begin</code> and <code>\end</code> gather the lines between them into a block named by the word after <code>\begin</code>:</p><figure class="example"><pre class="example-source"><span class="t-tag">\begin</span> ul
+<span class="t-tag">\-</span> one source
+<span class="t-tag">\-</span> many representations
+<span class="t-tag">\end</span></pre><div class="example-result"><ul><li><p>one source</p></li><li><p>many representations</p></li></ul></div></figure><p>A backslash before a significant character (<code>\</code>, <code>{</code>, <code>}</code>, <code>|</code>) escapes it, so <code>\{</code> is a literal brace. When a tag needs text exactly as written, delimit its group with pipes instead of braces; the contents are left unparsed:</p><figure class="example"><pre class="example-source"><span class="t-tag">\code</span><span class="t-punct">|</span>\b{this is not interpreted}<span class="t-punct">|</span></pre><div class="example-result"><p><code>\b{this is not interpreted}</code></p></div></figure><p>Broken input is never fatal. A stray brace renders literally <em>and</em> reports a diagnostic in <code>errors</code> — the document still produces complete output. Stray braces pair up, so in <code>\b{x {y} z}</code> the bold still runs to the last brace.</p></section><section><h2 id="define-your-own-tags"><a class="anchor" href="#define-your-own-tags">Define your own tags</a></h2><p>A rule binds a tag name to a contribution in <strong>any</strong> output. Because a rule can fill more than one output, the <em>same</em> tag can render <strong>and</strong> yield structured data — from the same parse:</p><pre><code class="language-javascript">import {Interpreter, defineRule} from &quot;@b9g/sup&quot;;
+import {base} from &quot;@b9g/sup/rules&quot;;
+
+const rating = defineRule({
+  name: &quot;rating&quot;,
+  outputs: {
+    html: {
+      inline: (g) =&gt;
+        g.length === 0
+          ? &quot;&quot;
+          : `&lt;span class=&quot;stars&quot;&gt;${&quot;★&quot;.repeat(+g[0].text)}&lt;/span&gt;`,
+    },
+    elements: {
+      inline: (g) =&gt;
+        g.length === 0 ? [] : [{type: &quot;rating&quot;, props: {value: +g[0].text}}],
+    },
+  },
+});
+
+const interpreter = new Interpreter([...base, {rules: [rating]}]);
+const result = interpreter.interpret(&quot;I rate it \\rating{5}.&quot;);
+
+result.html;      // &#039;&lt;p&gt;I rate it &lt;span class=&quot;stars&quot;&gt;★★★★★&lt;/span&gt;.&lt;/p&gt;&#039;
+result.elements;  // [..., {type: &quot;rating&quot;, props: {value: 5}}, ...]</code></pre><p>This site defines that tag, so here it is, live. In the browser it renders as a component: click a star.</p><figure class="example"><pre class="example-source">I rate it <span class="t-tag">\rating</span><span class="t-punct">{</span>4<span class="t-punct">}</span>.</pre><div class="example-result"><p>I rate it <span class="rating"><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star">★</button></span>.</p></div></figure><p>A rule fills <strong>slots</strong> per output. The slots are the levels a tag can occupy:</p><table><tbody><tr><th>slot</th><th>when it applies</th><th>example</th></tr><tr><td><code>inline</code></td><td>a span inside a line</td><td><code>\b{bold}</code></td></tr><tr><td><code>line</code></td><td>the tag leads a line, and replaces the line&#039;s default <code>&lt;p&gt;</code></td><td><code>\h1 Title</code></td></tr><tr><td><code>block</code></td><td>wraps the lines collected by a block</td><td><code>\begin ul … \end</code></td></tr><tr><td><code>literal</code></td><td>a raw token (used for escaping)</td><td>text inside <code>\code</code></td></tr></tbody></table><p><code>g</code> gives you the tag&#039;s groups: <code>g[0]</code>, <code>g[1]</code>, … are positional, and <code>g.body</code> is the primary one. Each group exposes <strong>every</strong> output, so a rule can read one output to build another — <code>\link</code> takes its URL from <code>g[0].text</code> and its body from <code>g[1].html</code>.</p><aside class="callout note"><p><strong>Guard your slots.</strong> In an editor a document is half-typed: while the user is typing <code>\rating</code>, the group does not exist yet. Always handle <code>g.length === 0</code>.</p></aside></section><section><h2 id="blocks-how-begin-and-end-work"><a class="anchor" href="#blocks-how-begin-and-end-work">Blocks: how <code>\begin</code> and <code>\end</code> work</a></h2><p>A tag that wraps many lines needs only a <code>block</code> slot. It receives everything the block collected and returns the wrapper:</p><pre><code class="language-javascript">import {Interpreter, defineRule} from &quot;@b9g/sup&quot;;
+import {base} from &quot;@b9g/sup/rules&quot;;
+
+const aside = defineRule({
+  name: &quot;aside&quot;,
+  outputs: {
+    html: {block: (g) =&gt; `&lt;aside&gt;${g.body.html}&lt;/aside&gt;`},
+  },
+});
+
+const interpreter = new Interpreter([...base, {rules: [aside]}]);
+
+interpreter.interpret(
+  &quot;\\begin aside\nFirst \\b{line}.\n\\h2 A heading\n\\end\n&quot;,
+).html;
+// &quot;&lt;aside&gt;&lt;p&gt;First &lt;strong&gt;line&lt;/strong&gt;.&lt;/p&gt;&lt;h2&gt;A heading&lt;/h2&gt;&lt;/aside&gt;&quot;</code></pre><p>This site defines <code>aside</code> too:</p><figure class="example"><pre class="example-source"><span class="t-tag">\begin</span> aside
+First <span class="t-tag">\b</span><span class="t-punct">{</span>line<span class="t-punct">}</span>.
+<span class="t-tag">\h2</span> A heading
+<span class="t-tag">\end</span></pre><div class="example-result"><aside><p>First <strong>line</strong>.</p><h3 id="a-heading"><a class="anchor" href="#a-heading">A heading</a></h3></aside></div></figure><p>The <code>aside</code> rule contains no open or close logic, and it never learns that it was inside a <code>\begin</code>. That works because the engine asks the rule of whichever tag starts a line two separate questions, and <code>\begin</code> is simply a rule that answers both:</p><pre><code class="language-javascript">defineRule({
+  name: &quot;begin&quot;,
+  delegate: (g) =&gt; (g[0]?.text ?? g.body.text).trim(),
+  delimiting: {opens: {close: &quot;end&quot;}},
+});</code></pre><ul><li><p><strong><code>delegate</code> — who renders this block?</strong> <code>\begin aside</code> answers <code>&quot;aside&quot;</code>, read from its own line (or from a group, so <code>\begin{aside}</code> works too). A rule with no <code>delegate</code> renders its own block.</p></li><li><p><strong><code>delimiting</code> — how long does this block last?</strong> <code>opens: {close: &quot;end&quot;}</code> says: keep collecting lines until one starts with the tag named <code>end</code>.</p></li></ul><p>So every block carries two names. The <strong>opener</strong> (<code>begin</code>) decides its lifetime; the <strong>block name</strong> (<code>aside</code>) decides how it renders.</p><section><h3 id="grouping"><a class="anchor" href="#grouping">Grouping</a></h3><p>A block moves through four phases. Each time a new line starts, the engine asks the opener&#039;s rule for the next phase, given the tag that starts the incoming line:</p><table><tbody><tr><th>situation</th><th>phase</th><th>effect</th></tr><tr><td>the block was just created</td><td><code>opening</code></td><td>the <code>\begin aside</code> line contributes nothing</td></tr><tr><td>a line that does not start with <code>\end</code></td><td><code>collecting</code></td><td>the line goes inside the block</td></tr><tr><td>a line that starts with <code>\end</code></td><td><code>closing</code></td><td>the <code>\end</code> line contributes nothing</td></tr><tr><td>the line after that</td><td><code>closed</code></td><td>the block renders and is handed to its parent</td></tr></tbody></table><p><code>\end</code> is an empty rule. It is recognized only because its name matches the <code>close</code> that the opener declared — which is why the engine never has to know the words <code>begin</code> or <code>end</code>, and why you can rename or translate them.</p><p>A line-leading tag with no <code>delimiting</code> takes the same path: its block is never collecting, so it closes on the next line. That is why <code>\aside one line</code> works with no extra code.</p></section><section><h3 id="delegation"><a class="anchor" href="#delegation">Delegation</a></h3><p>Once a block is named <code>aside</code>, that name is used for three things:</p><ul><li><p><strong>The wrapper.</strong> When the block closes, <code>aside</code>&#039;s <code>block</code> slot runs for every output.</p></li><li><p><strong>The plain lines inside.</strong> They render through <code>aside</code>&#039;s <code>line</code> slot if it has one, and otherwise become <code>&lt;p&gt;</code>. A tagged line inside, like <code>\h2</code>, uses its own rule.</p></li><li><p><strong>Scope.</strong> Lines inside are scoped to <code>aside</code>, so a rule can declare <code>childRules</code> — tags that exist only inside it, the way <code>\-</code> exists only inside a list.</p></li></ul><p>Filling <code>line</code> as well as <code>block</code> is how the lists turn plain lines into items:</p><pre><code class="language-javascript">const checklist = defineRule({
+  name: &quot;checklist&quot;,
+  outputs: {html: {
+    block: (g) =&gt; `&lt;ul class=&quot;checklist&quot;&gt;${g.body.html}&lt;/ul&gt;`,
+    line: (g) =&gt; `&lt;li&gt;${g.body.html}&lt;/li&gt;`,
+  }},
+});
+// \begin checklist
+// Buy milk
+// Walk dog
+// \end
+// → &lt;ul class=&quot;checklist&quot;&gt;&lt;li&gt;Buy milk&lt;/li&gt;&lt;li&gt;Walk dog&lt;/li&gt;&lt;/ul&gt;</code></pre></section><section><h3 id="nesting-and-blocks-without-end"><a class="anchor" href="#nesting-and-blocks-without-end">Nesting, and blocks without <code>\end</code></a></h3><p>Open blocks sit on a stack, and an incoming line is checked against the innermost one first, so an <code>\end</code> closes the nearest <code>\begin</code>. A block still open at the end of the document is closed there and renders normally.</p><p>A rule can also delimit itself. <code>\section</code> and <code>\-</code> declare <code>delimiting: {self: {rank}}</code>: the block runs until the next tag of the same family at the same or a shallower rank, with no <code>\end</code>. A self-delimiting block also closes when a block that encloses it does, so the last <code>\-</code> of a list ends at the list&#039;s <code>\end</code> without either rule naming the other.</p></section><section><h3 id="lines-as-cells"><a class="anchor" href="#lines-as-cells">Lines as cells</a></h3><p>A block rule can also ask for its lines in pieces. Declare a <code>separator</code> — one character — and each line of the block arrives split at it: the <code>line</code> slot gets the cells as <code>g[0]</code>, <code>g[1]</code>, …, exactly like the groups of an inline tag. <code>g.body</code> is still the whole line.</p><pre><code class="language-js">const csv = defineRule({
+  name: &quot;csv&quot;,
+  separator: &quot;,&quot;,
+  outputs: {
+    html: {
+      line: (g) =&gt;
+        `&lt;tr&gt;${Array.from({length: g.length}, (_, i) =&gt; `&lt;td&gt;${g[i].html}&lt;/td&gt;`).join(&quot;&quot;)}&lt;/tr&gt;`,
+      block: (g) =&gt; `&lt;table&gt;${g.body.html}&lt;/table&gt;`,
+    },
+  },
+});</code></pre><p>A cell is a group like any other, so it holds any inline markup, and a separator inside a tag&#039;s group belongs to that tag, not to the row. This site defines a <code>csv</code> block that way, with a comma as its separator:</p><figure class="example"><pre class="example-source"><span class="t-tag">\begin</span> csv
+<span class="t-tag">\code</span><span class="t-punct">|</span>\b<span class="t-punct">|</span>, <span class="t-tag">\code</span><span class="t-punct">|</span>\b{bold}<span class="t-punct">|</span>, <span class="t-tag">\b</span><span class="t-punct">{</span>bold<span class="t-punct">}</span>
+<span class="t-tag">\code</span><span class="t-punct">|</span>\link<span class="t-punct">|</span>, <span class="t-tag">\code</span><span class="t-punct">|</span>\link{/play/}{here}<span class="t-punct">|</span>, <span class="t-tag">\link</span><span class="t-punct">{</span>/play/<span class="t-punct">}</span><span class="t-punct">{</span>here<span class="t-punct">}</span>
+<span class="t-tag">\code</span><span class="t-punct">|</span>\rating<span class="t-punct">|</span>, <span class="t-tag">\code</span><span class="t-punct">|</span>\rating{3}<span class="t-punct">|</span>, <span class="t-tag">\rating</span><span class="t-punct">{</span>3<span class="t-punct">}</span>
+<span class="t-tag">\end</span></pre><div class="example-result"><table><tbody><tr><td><code>\b</code></td><td><code>\b{bold}</code></td><td><strong>bold</strong></td></tr><tr><td><code>\link</code></td><td><code>\link{/play/}{here}</code></td><td><a href="/play/">here</a></td></tr><tr><td><code>\rating</code></td><td><code>\rating{3}</code></td><td><span class="rating"><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star on">★</button><button type="button" class="star">★</button><button type="button" class="star">★</button></span></td></tr></tbody></table></div></figure><p>Reach for a separator when a block holds data. For prose, groups are the better tool: a cell written as a brace group can contain commas and any other punctuation a sentence uses, with no separator to avoid, which is why this site&#039;s tables are one tag per row and one group per cell.</p><figure class="example"><pre class="example-source"><span class="t-tag">\begin</span> table
+<span class="t-tag">\th</span><span class="t-punct">{</span>tag<span class="t-punct">}</span><span class="t-punct">{</span>what it is<span class="t-punct">}</span>
+<span class="t-tag">\td</span><span class="t-punct">{</span><span class="t-tag">\code</span><span class="t-punct">|</span>\th<span class="t-punct">|</span><span class="t-punct">}</span><span class="t-punct">{</span>a row of header cells<span class="t-punct">}</span>
+<span class="t-tag">\td</span><span class="t-punct">{</span><span class="t-tag">\code</span><span class="t-punct">|</span>\td<span class="t-punct">|</span><span class="t-punct">}</span><span class="t-punct">{</span>a row of data cells, which can hold commas; semicolons; anything a sentence needs<span class="t-punct">}</span>
+<span class="t-tag">\end</span></pre><div class="example-result"><table><tbody><tr><th>tag</th><th>what it is</th></tr><tr><td><code>\th</code></td><td>a row of header cells</td></tr><tr><td><code>\td</code></td><td>a row of data cells, which can hold commas; semicolons; anything a sentence needs</td></tr></tbody></table></div></figure><p>Three rules keep this predictable:</p><ul><li><p><strong>Only the block&#039;s own lines are split.</strong> Outside the block the separator is an ordinary character.</p></li><li><p><strong>The block owns its lines.</strong> A tag that leads a line is an inline tag in the first cell; only the block&#039;s closer (<code>\end</code>) still acts as a line tag.</p></li><li><p><strong>A pipe that touches a tag is still verbatim.</strong> <code>\code|x|</code> inside a cell works as it does anywhere, even when the separator is a pipe. For a literal pipe in such a cell, escape it: <code>\|</code>.</p></li></ul><p>The <a href="/rule-system/">rule-system reference</a> has the full <code>defineRule</code> contract.</p></section></section><section><h2 id="metadata"><a class="anchor" href="#metadata">Metadata</a></h2><p>Tags declared <strong>before <code>\begin document</code></strong> never render — they become the document&#039;s structured record. A rule with a <code>dataType</code> collects the lines under it:</p><pre><code class="language-sup"><span class="t-tag">\title</span> Why Sup is interesting
+<span class="t-tag">\begin</span> author
+<span class="t-tag">\name</span> Ada Lovelace
+<span class="t-tag">\email</span> ada@example.com
+<span class="t-tag">\end</span>
+<span class="t-tag">\begin</span> tags
+markup
+documents
+<span class="t-tag">\end</span>
+<span class="t-tag">\begin</span> document
+The body of the document goes here.
+<span class="t-tag">\end</span></code></pre><p>With rules for <code>title</code>, <code>author</code> (an <code>object</code>) and <code>tags</code> (an <code>array</code>):</p><pre><code class="language-javascript">const rules = [
+  {name: &quot;title&quot;},
+  {name: &quot;tags&quot;, dataType: &quot;array&quot;},
+  {name: &quot;author&quot;, dataType: &quot;object&quot;,
+   childRules: [{name: &quot;name&quot;}, {name: &quot;email&quot;}]},
+];</code></pre><p><code>result.metadata</code> is:</p><pre><code class="language-json">{
+  &quot;title&quot;: &quot;Why Sup is interesting&quot;,
+  &quot;author&quot;: {&quot;name&quot;: &quot;Ada Lovelace&quot;, &quot;email&quot;: &quot;ada@example.com&quot;},
+  &quot;tags&quot;: [&quot;markup&quot;, &quot;documents&quot;]
+}</code></pre><p>The prose and the record come out of the same parse. There is no front matter to keep in sync with the body.</p></section><section><h2 id="why-the-word-free-core-matters"><a class="anchor" href="#why-the-word-free-core-matters">Why the word-free core matters</a></h2><p>The interpreter hard-codes <strong>no tag names and no output types</strong>. It knows about slots, groups, outputs, and block phases — never about <code>\h1</code> or <code>\b</code>. Even <code>\begin</code> is an ordinary rule.</p><p>That is not a purity exercise. It means the entire vocabulary is a <strong>swappable name table</strong>, so you can translate the language itself without touching the engine:</p><pre><code class="language-javascript">import {Interpreter, defineRule} from &quot;@b9g/sup&quot;;
+import {block, html} from &quot;@b9g/sup/rules&quot;;
+
+const gras = defineRule({
+  name: &quot;gras&quot;,
+  outputs: {html: {inline: (g) =&gt;
+    g.length === 0 ? &quot;&quot; : `&lt;strong&gt;${g.body.html}&lt;/strong&gt;`}},
+});
+const titre = defineRule({
+  name: &quot;titre&quot;,
+  outputs: {html: {line: (g) =&gt;
+    g.body.html ? `&lt;h1&gt;${g.body.html}&lt;/h1&gt;` : &quot;&quot;}},
+});
+
+// Same engine, same HTML machinery — a different name table.
+const french = new Interpreter([
+  block,
+  {initial: html.initial, defaultRule: html.defaultRule, rules: [gras, titre]},
+]);
+
+french.interpret(&quot;\\titre Bonjour\nLe mot est \\gras{important}.&quot;).html;
+// &quot;&lt;h1&gt;Bonjour&lt;/h1&gt;&lt;p&gt;Le mot est &lt;strong&gt;important&lt;/strong&gt;.&lt;/p&gt;&quot;</code></pre><p>Note the shape: <code>html.initial</code> and <code>html.defaultRule</code> are the <em>output&#039;s</em> machinery (escaping, paragraph wrapping); the rules are the <em>vocabulary</em>. Swap the vocabulary and you have a different language on the same engine. The same move lets a platform define a domain-specific tag set instead of bending Markdown.</p></section><section><h2 id="using-sup-in-an-editor"><a class="anchor" href="#using-sup-in-an-editor">Using Sup in an editor</a></h2><p>Interpretation is <strong>incremental</strong>. <code>interpretPartial</code> returns a small state you can keep per line and resume from, so an editor can reinterpret a document as it is typed rather than reparsing the whole thing.</p><pre><code class="language-javascript">const state = interpreter.interpretPartial(textUpToThisLine);
+// state is plain JSON — serialize it, keep one per line
+const snapshot = JSON.parse(JSON.stringify(state));
+
+// Later, resume from that line. The result is identical to a full parse.
+const final = interpreter.interpretPartial(rest, snapshot, {endOfInput: true});</code></pre><p>Two guarantees make this usable:</p><ul><li><p>The state is <strong>plain data</strong> — it survives JSON serialization.</p></li><li><p>Resuming is <strong>non-destructive</strong> — it does not mutate the snapshot you pass, so you can reuse the same per-line states on every edit.</p></li></ul><p>Newlines reset the lexer&#039;s stack, so <strong>line boundaries are natural resume points</strong>. For syntax highlighting, use the real tokenizer so your highlighter can never drift from the parser:</p><pre><code class="language-javascript">import {Lexer} from &quot;@b9g/sup&quot;;
+Array.from(new Lexer(&quot;\\b{hi}&quot;));
+// tag:&quot;\b&quot;  boundary:&quot;{&quot;  text:&quot;hi&quot;  boundary:&quot;}&quot;</code></pre></section><section><h2 id="where-to-go-next"><a class="anchor" href="#where-to-go-next">Where to go next</a></h2><ul><li><p>The <a href="/play/">playground</a> — one document, every output, side by side, with rules you can edit.</p></li><li><p>The <a href="/spec/">specification</a> — the normative rules and the conformance suite.</p></li><li><p>The <a href="/rule-system/">rule system</a> — how the engine and <code>defineRule</code> work.</p></li></ul></section></div></main></div><footer class="site-footer">This site is written in Sup. <a href="/spec/">Specification</a> · <a href="https://github.com/bikeshaving/sup">GitHub</a></footer><script type="module" src="/assets/docs-client-33cb1c9aa1180679.js"></script></body></html>
