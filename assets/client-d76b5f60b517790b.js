@@ -1134,7 +1134,7 @@ documents
 structured-data
 \\end
 \\begin document
-\\section One source, every representation
+\\section One parse, many outputs
 
 This document is parsed \\b{once}. Everything to the right \u2014 the rendered HTML, the element tree, and the metadata \u2014 falls out of that \\i{same} parse, together. Type, and watch them all move at once.
 

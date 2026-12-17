@@ -128,12 +128,12 @@ return {
 `),i=r.map(()=>[]),o=0;try{for(let s of new Lt(e)){let l=e.slice(s.position.start.offset,s.position.end.offset),a=s.type==="tag"?"t-tag":s.type==="boundary"?"t-punct":s.type==="error"?!n||n.has(s.position.start.offset)?"t-error":"t-punct":null,c=l.split(`
 `);for(let d=0;d<c.length;d++)d>0&&o++,c[d]&&i[o]&&i[o].push({text:c[d],kind:a})}}catch{return r.map(s=>s?[{text:s,kind:null}]:[])}return i}var Jo=si;function Yo(e){let n=new Function("defineRule","jsx",e)(_,ni),r=Array.isArray(n)?n:n==null?void 0:n.rules;if(!Array.isArray(r))throw new Error("The rules tab must return {rules: [...]}");let i=!Array.isArray(n)&&n.components||{};return{rules:r,interpreter:new ot([...$t,{rules:r}]),components:i}}var ct=Yo(Jo),Bl=ct.interpreter,Wl=ct.components;function li({source:e,keyOf:t,diagnostics:n}){let r=e.split(`
 `);e.endsWith(`
-`)&&r.pop();let i=An(e,n),o=0;return r.map((s,l)=>{let a=t?t(l,o):void 0;o+=s.length+1;let c=i[l]??[];return S("div",{children:c.length?c.map(d=>d.kind?S("span",{class:d.kind,children:d.text}):d.text):S("br",{})},a)})}var ai=`\\title Sup \u2014 one source, every representation
-\\description Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
+`)&&r.pop();let i=An(e,n),o=0;return r.map((s,l)=>{let a=t?t(l,o):void 0;o+=s.length+1;let c=i[l]??[];return S("div",{children:c.length?c.map(d=>d.kind?S("span",{class:d.kind,children:d.text}):d.text):S("br",{})},a)})}var ai=`\\title Sup \u2014 a simple markup language
+\\description Sup is an ergonomic and extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
 \\begin document
 \\begin hero
-\\headline One source. \\accent{Every representation.}
-Sup is an extensible markup language. A document is parsed once and becomes HTML, a structured tree, metadata, and diagnostics at the same time.
+\\headline A simple \\accent{markup language.}
+Sup is an ergonomic and extensible markup language. A document is parsed once and becomes HTML, a structured tree, metadata, and diagnostics at the same time.
 \\actions \\button{/play/}{Open the playground} \\install|npm install @b9g/sup|
 \\end
 \\section One parse, many outputs
@@ -205,9 +205,9 @@ That element tree maps straight onto components. This page is itself a Sup docum
 Sup also runs in an editor. Interpretation is incremental, and the highlighter is the real tokenizer. Try it in the \\link{/play/}{playground}.
 \\end
 \\end
-`;var ci=`\\description Sup is an extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
+`;var ci=`\\description Sup is an ergonomic and extensible markup language. One document, parsed once, projects into HTML, a structured element tree, metadata, and diagnostics at the same time.
 \\begin document
-\\tagline One source. \\b{Every representation.}
+\\tagline A simple \\b{markup language.}
 \\begin nav
 \\link{/guide/}{Guide}
 \\link{/rule-system/}{Rule system}
