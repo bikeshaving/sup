@@ -1488,9 +1488,9 @@ Possible extra rowspan handling
 		}
 	}
 </style>
-  <meta content="Bikeshed version 88d7408cd, updated Thu Dec 10 22:35:56 2026 +0000" name="generator">
+  <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://sup-lang.org/spec/" rel="canonical">
-  <meta content="45232bcc039b03f4f1c000a0cdc6f30b325992b3" name="revision">
+  <meta content="cd314d84052d45f484b6fa72fd45f6c54ea8c889" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>/* Boilerplate: style-autolinks */
 .css.css, .property.property, .descriptor.descriptor {
@@ -2142,7 +2142,7 @@ pre[highlight], pre.highlight {
    <p data-fill-with="logo"></p>
    <h1 class="no-ref p-name" id="title">Sup Language Specification</h1>
    <h2 class="heading no-num no-ref no-toc settled" id="profile-and-date"><span class="content">Living Standard,
-    <time class="dt-updated" datetime="2026-12-17">17 December 2026</time></span></h2>
+    <time class="dt-updated" datetime="2026-12-31">31 December 2026</time></span></h2>
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
@@ -2162,7 +2162,7 @@ pre[highlight], pre.highlight {
    <p class="copyright" data-fill-with="copyright"><a href="http://creativecommons.org/publicdomain/zero/1.0/" rel="license"><img alt="CC0" height="15" src="https://licensebuttons.net/p/zero/1.0/80x15.png" width="80"></a>
 To the extent possible under law, the editors have waived all copyright
 and related or neighboring rights to this work.
-In addition, as of 17 December 2026,
+In addition, as of 31 December 2026,
 the editors have made this specification available under the
 <a href="https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0" rel="license">Open Web Foundation Agreement Version 1.0</a>,
 which is available at https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0.
@@ -2375,7 +2375,8 @@ group</dfn>, and a matching <code>}</code> closes it. The scanner emits each bra
 <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="boundary">boundary</dfn> token. A group can hold text and nest more tags and groups.</p>
    <p>A group belongs to a tag only when it touches it: the group’s opening
 character must directly follow the tag, or directly follow the tag’s previous
-group. <code>\link{url}{text}</code> gives both groups to <code>\link</code>. Anything in between —​other text, or <a data-link-type="dfn" href="#whitespace" id="ref-for-whitespace①">whitespace</a> alone — ends the tag’s groups and stays as ordinary
+group. <code>\link{url}{text}</code> gives both groups to <code>\link</code>. Anything in between —
+other text, or <a data-link-type="dfn" href="#whitespace" id="ref-for-whitespace①">whitespace</a> alone — ends the tag’s groups and stays as ordinary
 <a data-link-type="dfn" href="#text" id="ref-for-text①">text</a>, and the delimiter that follows is a stray character. In <code>\b some {x}</code>,
 and equally in <code>\b {x}</code>, the braces are not part of the tag.</p>
    <p>Stray braces pair. A stray <code>{</code> is matched by the next <code>}</code> at its depth on the
