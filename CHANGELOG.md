@@ -3,7 +3,7 @@
 All notable changes to `@b9g/sup` are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
-## 0.3.0 - 2027-01-01
+## 0.2.1 - 2027-01-01
 
 ### Changed
 
