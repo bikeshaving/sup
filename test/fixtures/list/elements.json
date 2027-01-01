@@ -5,16 +5,11 @@
       {
         "type": "__item__",
         "children": [
+          "Item ",
           {
-            "type": "__line__",
+            "type": "strong",
             "children": [
-              "Item ",
-              {
-                "type": "strong",
-                "children": [
-                  "1"
-                ]
-              }
+              "1"
             ]
           }
         ]
@@ -22,12 +17,7 @@
       {
         "type": "__item__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "Item 2"
-            ]
-          }
+          "Item 2"
         ]
       }
     ]

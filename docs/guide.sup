@@ -80,6 +80,10 @@ Brace groups cannot span lines. For content that runs across many lines, \code|\
 \end
 |||
 
+An item that is a single line renders tight, as \code|<li>one source</li>|. An item that holds more, such as a second line or a nested list, keeps a \code|<p>| around each paragraph.
+
+\code|\section| and \code|\subsection| give a document its outline without \code|\end|. A \code|\section| heading is an \code|<h1>| and a \code|\subsection| heading an \code|<h2>|, so \code|\section| is the top level: don't put an \code|\h1| above it, or the page has two levels of \code|<h1>|. For a page with one title, use \code|\h1| for the title and \code|\h2| below it, or render \code|\section| through a rule of your own.
+
 A backslash before a significant character (\code|\|, \code|{|, \code|}|, \code{\|}) escapes it, so \code|\{| is a literal brace. When a tag needs text exactly as written, delimit its group with pipes instead of braces; the contents are left unparsed:
 
 \example|||
@@ -130,12 +134,30 @@ A rule fills \b{slots} per output. The slots are the levels a tag can occupy:
 \begin table
 \th{slot}{when it applies}{example}
 \td{\code|inline|}{a span inside a line}{\code|\b{bold}|}
-\td{\code|line|}{the tag leads a line, and replaces the line's default \code|<p>|}{\code|\h1 Title|}
+\td{\code|line|}{the tag leads a line: it gets the tag's groups and the rest of the line, and replaces the line's default \code|<p>|}{\code|\h1 Title|}
 \td{\code|block|}{wraps the lines collected by a block}{\code|\begin ul … \end|}
 \td{\code|literal|}{a raw token (used for escaping)}{text inside \code|\code|}
 \end
 
-\code|g| gives you the tag's groups: \code|g[0]|, \code|g[1]|, … are positional, and \code|g.body| is the primary one. Each group exposes \b{every} output, so a rule can read one output to build another — \code|\link| takes its URL from \code|g[0].text| and its body from \code|g[1].html|.
+\code|g| gives you the tag's groups: \code|g[0]|, \code|g[1]|, … are positional, and \code|g.body| is the primary one: the last group of an inline tag, or the rest of the line after a tag that leads it. Each group exposes \b{every} output, so a rule can read one output to build another — \code|\link| takes its URL from \code|g[0].text| and its body from \code|g[1].html|.
+
+A tag that leads a line can take both groups and a line. Its \code|line| slot gets the groups as \code|g[0]|, \code|g[1]|, …, and what follows them as \code|g.body|:
+
+\codeblock{javascript}|||
+const term = defineRule({
+  name: "term",
+  outputs: {
+    html: {
+      line: (g) =>
+        g.length === 0
+          ? ""
+          : `<dt>${g[0].html}</dt><dd>${g.body.html}</dd>`,
+    },
+  },
+});
+// \term{sup} A simple markup language.
+// → <dt>sup</dt><dd>A simple markup language.</dd>
+|||
 
 \begin note
 \b{Guard your slots.} In an editor a document is half-typed: while the user is typing \code|\rating|, the group does not exist yet. Always handle \code|g.length === 0|.

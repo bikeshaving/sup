@@ -2,6 +2,8 @@ import {
 	defineOutput,
 	defineRule,
 	type Groups,
+	groupsOf,
+	type GroupView,
 	type InlineScope,
 	type OutputBuilder,
 	type PartialRule,
@@ -9,11 +11,18 @@ import {
 	type RuleExtension,
 	type RuleSpec,
 	type Scope,
-} from "./index";
+	type Slot,
+} from "./index.ts";
 
 // ======================================================================
 // BASE
 // ======================================================================
+
+// A `line` slot that renders its whole line alike, groups and all, so that
+// `\h1{Title}` and `\h1 Title` are the same heading.
+function wholeLine(render: (body: GroupView, scope: Scope) => any): Slot {
+	return (_, scope) => render(groupsOf(scope).body, scope);
+}
 
 // A section's text is its heading followed by its body.
 function sectionText(g: Groups): string {
@@ -220,7 +229,11 @@ const htmlDefaultRule: PartialRule = {
 const htmlLineWrap = (name: string, tag: string): RuleSpec => ({
 	name,
 	outputs: {
-		html: {line: (g) => (g.body.html ? `<${tag}>${g.body.html}</${tag}>` : "")},
+		html: {
+			line: wholeLine((body) =>
+				body.html ? `<${tag}>${body.html}</${tag}>` : "",
+			),
+		},
 	},
 });
 
@@ -233,6 +246,19 @@ const htmlInlineWrap = (name: string, tag: string): RuleSpec => ({
 			inline: (g) => (g.length === 0 ? "" : `<${tag}>${g.body.html}</${tag}>`),
 		},
 	},
+});
+
+// An item that is a single paragraph is tight: its text goes straight in the
+// <li>. One that holds more keeps its paragraphs. Text is escaped, so a "<p>"
+// here is always a paragraph.
+const htmlItem = wholeLine((body) => {
+	const html: string = body.html;
+	if (!html) {
+		return "";
+	}
+	const tight =
+		html.startsWith("<p>") && html.indexOf("</p>") === html.length - 4;
+	return `<li>${tight ? html.slice(3, -4) : html}</li>`;
 });
 
 const htmlRenderRules: RuleSpec[] = [
@@ -269,8 +295,8 @@ const htmlRenderRules: RuleSpec[] = [
 		name: "caption",
 		outputs: {
 			html: {
-				line: (g, scope) => {
-					const children = g.body.html;
+				line: wholeLine((body, scope) => {
+					const children = body.html;
 					if (!children) {
 						return "";
 					} else if (scope.type === "block") {
@@ -279,7 +305,7 @@ const htmlRenderRules: RuleSpec[] = [
 						return `<p>${children}</p>`;
 					}
 					return `<figcaption>${children}</figcaption>`;
-				},
+				}),
 				block: (g) => (g.body.html ? `<figure>${g.body.html}</figure>` : ""),
 			},
 		},
@@ -288,7 +314,7 @@ const htmlRenderRules: RuleSpec[] = [
 		name: "ol",
 		outputs: {
 			html: {
-				line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
+				line: htmlItem,
 				block: (g) => (g.body.html ? `<ol>${g.body.html}</ol>` : ""),
 			},
 		},
@@ -297,7 +323,7 @@ const htmlRenderRules: RuleSpec[] = [
 		name: "ul",
 		outputs: {
 			html: {
-				line: (g) => (g.body.html ? `<li>${g.body.html}</li>` : ""),
+				line: htmlItem,
 				block: (g) => (g.body.html ? `<ul>${g.body.html}</ul>` : ""),
 			},
 		},
@@ -343,7 +369,7 @@ const htmlRenderRules: RuleSpec[] = [
 					const className = language ? `language-${language}` : "";
 					return `<pre><code class="${className}">${g.body.html}</code></pre>`;
 				},
-				line: (g) => g.body.html,
+				line: wholeLine((body) => body.html),
 			},
 		},
 	},
@@ -467,10 +493,9 @@ const elementsHeading = (n: number): RuleSpec => ({
 	name: `h${n}`,
 	outputs: {
 		elements: {
-			line: (g) =>
-				g.body.elements.length
-					? {type: `h${n}`, children: g.body.elements}
-					: [],
+			line: wholeLine((body) =>
+				body.elements.length ? {type: `h${n}`, children: body.elements} : [],
+			),
 		},
 	},
 });
@@ -482,6 +507,20 @@ const elementsInlineWrap = (name: string, type: string): RuleSpec => ({
 			inline: (g) => g.length === 0 ? [] : {type, children: g.body.elements},
 		},
 	},
+});
+
+// As in html: an item that is a single line holds its content directly.
+const elementsItem = wholeLine((body) => {
+	const children: Array<Element | string> = body.elements;
+	if (!children.length) {
+		return [];
+	}
+	const [only] = children;
+	const tight =
+		children.length === 1 &&
+		typeof only !== "string" &&
+		only.type === "__line__";
+	return {type: "__item__", children: tight ? only.children : children};
 });
 
 const elementsRenderRules: RuleSpec[] = [
@@ -523,8 +562,8 @@ const elementsRenderRules: RuleSpec[] = [
 		name: "caption",
 		outputs: {
 			elements: {
-				line: (g, scope) => {
-					const children = g.body.elements;
+				line: wholeLine((body, scope) => {
+					const children = body.elements;
 					if (!children.length) {
 						return [];
 					} else if (scope.type === "block") {
@@ -533,7 +572,7 @@ const elementsRenderRules: RuleSpec[] = [
 						return {type: "__line__", children};
 					}
 					return {type: "__caption__", children};
-				},
+				}),
 				block: (g) => [{type: "caption", children: g.body.elements}],
 			},
 		},
@@ -542,10 +581,7 @@ const elementsRenderRules: RuleSpec[] = [
 		name: "ol",
 		outputs: {
 			elements: {
-				line: (g) =>
-					g.body.elements.length
-						? {type: "__item__", children: g.body.elements}
-						: [],
+				line: elementsItem,
 				block: (g) => [{type: "ol", children: g.body.elements}],
 			},
 		},
@@ -554,10 +590,7 @@ const elementsRenderRules: RuleSpec[] = [
 		name: "ul",
 		outputs: {
 			elements: {
-				line: (g) =>
-					g.body.elements.length
-						? {type: "__item__", children: g.body.elements}
-						: [],
+				line: elementsItem,
 				block: (g) => [{type: "ul", children: g.body.elements}],
 			},
 		},
@@ -583,7 +616,7 @@ const elementsRenderRules: RuleSpec[] = [
 							props: {language: g.length > 1 ? g[0].text : undefined},
 							children: g.body.elements,
 						},
-				line: (g) => g.body.elements,
+				line: wholeLine((body) => body.elements),
 			},
 		},
 	},
@@ -727,7 +760,7 @@ const metadataDefaultRule: PartialRule = {
 					}
 					return prepareMetadata(data);
 				}
-				const dataType = (this as any).dataType;
+				const dataType = this.dataType;
 				if (dataType === "array") {
 					return Object.assign(collected.slice(), {__type__: "array"});
 				} else if (dataType === "object") {
@@ -835,7 +868,9 @@ const mdHeading = (name: string, level: number): RuleSpec => ({
 	name,
 	outputs: {
 		md: {
-			line: (g) => (g.body.md ? `${"#".repeat(level)} ${g.body.md}\n\n` : ""),
+			line: wholeLine((body) =>
+				body.md ? `${"#".repeat(level)} ${body.md}\n\n` : "",
+			),
 		},
 	},
 });
@@ -848,10 +883,11 @@ const mdList = (name: string, marker: string): RuleSpec => ({
 	name,
 	outputs: {
 		md: {
-			line: (g) =>
-				g.body.md
-					? marker + mdIndent(g.body.md, " ".repeat(marker.length)) + "\n"
+			line: wholeLine((body) =>
+				body.md
+					? marker + mdIndent(body.md, " ".repeat(marker.length)) + "\n"
 					: "",
+			),
 			block: (g) => (g.body.md ? g.body.md + "\n\n" : ""),
 		},
 	},
@@ -900,8 +936,8 @@ const mdRenderRules: RuleSpec[] = [
 		name: "caption",
 		outputs: {
 			md: {
-				line: (g, scope) => {
-					const children = g.body.md;
+				line: wholeLine((body, scope) => {
+					const children = body.md;
 					if (!children) {
 						return "";
 					} else if (scope.type === "block") {
@@ -910,7 +946,7 @@ const mdRenderRules: RuleSpec[] = [
 						return mdEscapeLineStart(children) + "\n\n";
 					}
 					return `*${children}*\n\n`;
-				},
+				}),
 			},
 		},
 	},
@@ -960,7 +996,7 @@ const mdRenderRules: RuleSpec[] = [
 					const fence = mdFence(text, 3);
 					return `${fence}${language}\n${text}\n${fence}`;
 				},
-				line: (g) => (g.body.md ? g.body.md + "\n\n" : ""),
+				line: wholeLine((body) => (body.md ? body.md + "\n\n" : "")),
 			},
 		},
 	},

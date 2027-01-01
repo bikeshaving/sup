@@ -37,7 +37,7 @@ The three structural slots are genuinely distinct \b{levels}, not interchangeabl
 The \code|line| slot renders the lines a rule owns, and "owns" depends on whether the rule is a leaf or a container:
 
 \begin ul
-\- \b{Leaf} (\code|h1|): owns its own single line → \code|<h1>…</h1>|.
+\- \b{Leaf} (\code|h1|): owns its own single line → \code|<h1>…</h1>|. The slot gets the tag's groups as \code|g[0]|, \code|g[1]|, … and the rest of the line as \code|g.body|. When a rule fills both \code|line| and \code|inline| for an output, a tag that leads its line renders through \code|line| alone.
 \- \b{Container} (\code|ol|): owns its \i{plain, untagged} child lines → \code|<li>…</li>| each.
 \end
 
@@ -150,8 +150,8 @@ A slot returns its \b{contribution}; the framework folds it into the parent (no 
 \code|g| is the rule's groups, with every output exposed at once:
 
 \begin ul
-\- \code|g[0]|, \code|g[1]|, … — the positional groups: an inline tag's brace or verbatim groups, or the cells of a separated line. Each has \code|.text|, \code|.html|, \code|.elements|, and any other output, and \code|.raw|: true when the group was written between pipes, so its text is exactly what was typed, and false when it was written between braces. A rule can read it to treat the two differently.
-\- \code|g.body| — the primary group: the last inline group, or a line's or block's collected content.
+\- \code|g[0]|, \code|g[1]|, … — the positional groups: a tag's brace or verbatim groups, whether it is inline or leads its line, or the cells of a separated line. Each has \code|.text|, \code|.html|, \code|.elements|, and any other output, and \code|.raw|: true when the group was written between pipes, so its text is exactly what was typed, and false when it was written between braces. A rule can read it to treat the two differently.
+\- \code|g.body| — the primary group: the last inline group, the rest of the line after the tag that leads it, or a block's collected content. For a line with no tag of its own, such as a container's child line, it is the whole line. \code|groupsOf(scope).body| is always the whole line, including what the tag's \code|inline| slot made of its groups; that is how \code|\h1{Title}| and \code|\h1 Title| come out the same.
 \- \code|g.head| — a block's opener line (a \code|\section| heading); empty otherwise.
 \- \code|g.length| — the number of positional groups. It is \code|0| while a tag has no group yet, which happens on every keystroke in an editor, so guard for it.
 \end

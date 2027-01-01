@@ -361,6 +361,7 @@ A [=rule=] gives its tag one of a few kinds of behavior:
 :: changes the [=groups=] on the tag, in place — `\b{x}` makes `x` bold.
 : **line**
 :: changes the whole [=line=] the tag begins — `\h1 Hello` becomes a heading.
+    Its rule sees the tag's [=groups=] and the rest of the line separately.
 : **collecting**
 :: gathers the lines after the tag into a [=block=] — `\begin blockquote` …
     `\end` (see [[#blocks]]).
@@ -445,12 +446,14 @@ inside `\begin ol` or `\begin ul`, `\-` marks an item.
 ```
 
 ```html
-<ol><li><p>Item <strong>1</strong></p></li><li><p>Item 2</p></li></ol>
+<ol><li>Item <strong>1</strong></li><li>Item 2</li></ol>
 ```
 </div>
 
-An item can span several lines — it gathers lines until the next `\-` or `\end`. A
-list of plain lines, with no `\-`, makes each line its own tight item.
+An item can span several lines — it gathers lines until the next `\-` or `\end`. An
+item that is a single paragraph is tight, as above; one that holds more keeps a
+`<p>` around each paragraph. A list of plain lines, with no `\-`, makes each line
+its own item.
 
 Separated lines {#separated-lines}
 ----------------------------------
@@ -541,14 +544,15 @@ Blocks {#library-blocks}
 
 `\begin blockquote` renders `<blockquote>`; `\blockquote …` is its one-line form.
 `\begin ol` renders an ordered list and `\begin ul` an unordered one, with
-items marked by `\-` or written as plain tight lines. `\begin document` marks off
+items marked by `\-` or written as plain lines. `\begin document` marks off
 the rendered body (see [[#metadata]]).
 
 `\section` and `\subsection` open a section with the rest of their line as its
 heading, rendering `<section><h1>…</h1>…</section>` (`<h2>` for a subsection).
 They need no `\end`: a section runs until the next `\section`, a subsection
 until the next `\section` or `\subsection`, and both close at the end of the
-document or of the block around them.
+document or of the block around them. `\section` is the top level of heading, so a
+document that uses it has no `\h1` above it.
 
 Outputs {#outputs}
 ==================

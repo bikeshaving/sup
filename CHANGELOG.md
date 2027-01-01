@@ -2,3 +2,22 @@
 
 All notable changes to `@b9g/sup` are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
+
+## 0.3.0 - 2027-01-01
+
+### Changed
+
+- The `line` slot of a tag that leads a line gets the tag's groups as `g[0]`,
+  `g[1]`, …, and `g.body` is the rest of the line. Before, `g.length` was 0 and
+  `g.body` held the whole line, including what the tag's `inline` slot rendered.
+  A rule that rendered its groups in `inline` and passed them through with
+  `line: (g) => g.body.html` should render them in `line` instead.
+- A list item that is a single paragraph is tight: `<li>one</li>`, not
+  `<li><p>one</p></li>`. In `elements`, its `__item__` holds the content with no
+  `__line__` around it. An item that holds more is unchanged.
+
+### Fixed
+
+- `dataType` is part of the `PartialRule` type, so a rule list with metadata
+  fields type-checks without a cast.
+- The types of `@b9g/sup/rules` resolve under `moduleResolution: "nodenext"`.

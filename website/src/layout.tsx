@@ -76,7 +76,7 @@ const PAGE_CSS = `
   .prose h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin: 2.75rem 0 0.75rem; line-height: 1.25; }
   .prose p { margin: 0.85rem 0; }
   .prose ul, .prose ol { padding-left: 1.3rem; margin: 0.85rem 0; }
-  .prose li p { margin: 0.25rem 0; }
+  .prose li, .prose li p { margin: 0.25rem 0; }
   .prose blockquote { margin: 1.25rem 0; padding: 0.1rem 1rem; border-left: 3px solid #2563eb; color: #3f3f46; background: #fafafa; }
   .prose code { font-size: 0.86em; background: #f4f4f5; padding: 0.1em 0.35em; border-radius: 4px; }
   .prose pre {
@@ -225,7 +225,7 @@ const APP_CSS = `
   .pg-render .stars { color: #f59e0b; letter-spacing: 1px; }
   .pg-render h2 { font-size: 1.1rem; margin: 0.75rem 0 0.4rem; }
   .pg-render ul, .pg-render ol { padding-left: 1.2rem; margin: 0.5rem 0; }
-  .pg-render li p { margin: 0.15rem 0; }
+  .pg-render li, .pg-render li p { margin: 0.15rem 0; }
   .pg-render code { font-size: 0.88em; background: #f4f4f5; padding: 0.1em 0.3em; border-radius: 4px; }
   .pg-error-list { margin: 0; padding-left: 1.1rem; color: #b91c1c; font-size: 0.82rem; }
   .pg-empty { color: #a1a1aa; font-size: 0.82rem; }

@@ -102,7 +102,7 @@ export function compileRules(source: string): Compiled {
     (!Array.isArray(result) && (result.components as Components)) || {};
   return {
     rules,
-    interpreter: new Interpreter([...base, {rules} as any]),
+    interpreter: new Interpreter([...base, {rules}]),
     components,
   };
 }

@@ -29,28 +29,25 @@ const groups = (g: any): any[] => Array.from({length: g.length}, (_, i) => g[i])
 // \end
 //
 // A row is one tag with a group per cell. Braces already delimit a cell, so it
-// can hold commas and any inline markup, with no separator to avoid. `line` passes
-// the row through untouched: without it, each row would be wrapped as a
-// paragraph.
+// can hold commas and any inline markup, with no separator to avoid. The tag leads
+// its line, so its `line` slot gets the groups.
 const tableRow = (name: string) =>
   defineRule({
     name,
     outputs: {
       html: {
-        inline: (g) =>
+        line: (g) =>
           `<tr>${groups(g)
             .map((c) => `<${name}>${c.html}</${name}>`)
             .join("")}</tr>`,
-        line: (g) => g.body.html,
       },
       elements: {
-        inline: (g) => [
+        line: (g) => [
           {
             type: "tr",
             children: groups(g).map((c) => ({type: name, children: c.elements})),
           },
         ],
-        line: (g) => g.body.elements,
       },
     },
   });
@@ -138,14 +135,12 @@ const example = defineRule({
   name: "example",
   outputs: {
     html: {
-      inline: (g) =>
-        g.length === 0 ? "" : `<pre><code class="language-sup">${g.body.html}</code></pre>`,
-      line: (g) => g.body.html,
+      line: (g) =>
+        g.length === 0 ? "" : `<pre><code class="language-sup">${g[0].html}</code></pre>`,
     },
     elements: {
-      inline: (g) =>
-        g.length === 0 ? [] : [{type: "example", props: {source: g.body.text}}],
-      line: (g) => g.body.elements,
+      line: (g) =>
+        g.length === 0 ? [] : [{type: "example", props: {source: g[0].text}}],
     },
   },
 });
@@ -222,7 +217,7 @@ export const docsRules = [
 // \rating), and the rules above.
 export const interpreter = new Interpreter([
   ...base,
-  {rules: [...defaults.rules, ...docsRules]} as any,
+  {rules: [...defaults.rules, ...docsRules]},
 ]);
 
 // ---------------------------------------------------------------------------

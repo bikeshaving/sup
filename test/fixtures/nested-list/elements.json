@@ -5,23 +5,13 @@
       {
         "type": "__item__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "Item 1"
-            ]
-          }
+          "Item 1"
         ]
       },
       {
         "type": "__item__",
         "children": [
-          {
-            "type": "__line__",
-            "children": [
-              "Item 2"
-            ]
-          }
+          "Item 2"
         ]
       },
       {
@@ -39,23 +29,13 @@
               {
                 "type": "__item__",
                 "children": [
-                  {
-                    "type": "__line__",
-                    "children": [
-                      "Sub-item 1"
-                    ]
-                  }
+                  "Sub-item 1"
                 ]
               },
               {
                 "type": "__item__",
                 "children": [
-                  {
-                    "type": "__line__",
-                    "children": [
-                      "Sub-item 2"
-                    ]
-                  }
+                  "Sub-item 2"
                 ]
               }
             ]

@@ -917,6 +917,9 @@ export interface LineScope {
 	name?: string;
 	tag?: TagNode;
 	inline?: InlineScope;
+	// What follows the tag that leads the line, without the tag's own
+	// contribution. `contents` still holds the whole line.
+	rest?: Record<string, any>;
 	buffer?: TextNode | ErrorNode;
 	// Set when the enclosing block's rule declares a `separator`: the line is
 	// also folded cell by cell. `cells` are the finished ones, `cell` the one
@@ -980,6 +983,9 @@ export interface PartialRule {
 	reviseLine?: boolean;
 	endOutput?: boolean;
 	separator?: string;
+	// Read by the base `metadata` output: what the rule's block collects into. A
+	// rule without one is a scalar field.
+	dataType?: "object" | "array";
 }
 
 // TODO: fix types b/c default rule doesn’t have anything besides outputs
@@ -996,6 +1002,17 @@ export interface Rule {
 	reviseLine: boolean;
 	endOutput: boolean;
 	separator?: string;
+	dataType?: "object" | "array";
+}
+
+// The `line` builders defineRule compiled, which read a line's `rest`.
+const lineSlots = new WeakSet<OutputBuilder<any>["line"]>();
+
+function hasLineSlot(rule: Rule | undefined): boolean {
+	return (
+		rule != null &&
+		Object.values(rule.outputs).some((builder) => lineSlots.has(builder.line))
+	);
 }
 
 function cloneRule(rule: Rule): Rule {
@@ -1322,7 +1339,11 @@ export class Interpreter {
 		};
 		const position = {start: scope.position.start, end: node.position.end};
 		if (scope.type !== "line" || !scope.separator || node.type === "newline") {
-			return {...scope, contents: fold(scope.contents, node), position};
+			const line = {...scope, contents: fold(scope.contents, node), position};
+			if (line.type === "line" && line.rest) {
+				line.rest = fold(line.rest, node);
+			}
+			return line;
 		}
 
 		// A separated line. Cut the node at each separator: the pieces fold into
@@ -1414,8 +1435,23 @@ export class Interpreter {
 				}),
 			};
 		}
+		if (parent.type === "line" && parent.rest) {
+			const within = {...parent, contents: parent.rest};
+			parent = {
+				...parent,
+				rest: mapValues(this.initial, (_, key) => {
+					return rule.outputs[key].inline.call(rule, scope, within);
+				}),
+			};
+		}
 		if (parent.type === "line" && parent.taggable) {
 			parent = {...parent, taggable: false, inline: scope};
+			// Only a `line` slot reads the rest apart, so other lines skip the work.
+			if (
+				!parent.separator && hasLineSlot(this.getRule(parent.name, parent.path))
+			) {
+				parent.rest = clone(this.initial);
+			}
 		}
 		return {
 			...parent,
@@ -1706,7 +1742,8 @@ export interface GroupView {
 
 // The groups a rule renders. `g[0]`, `g[1]`, … are positional (inline) groups;
 // `g.body` is the primary group — the last positional group for an inline rule,
-// or the accumulated content for a line/block.
+// the rest of the line for a tag that leads one, or the accumulated content for
+// a block or a line with no tag of its own.
 export interface Groups {
 	readonly [i: number]: GroupView;
 	readonly length: number;
@@ -1843,6 +1880,26 @@ export function groupsOf(scope: Scope): Groups {
 	return g as Groups;
 }
 
+// Groups as seen by the `line` slot of the tag that leads the line: g[i] are the
+// tag's own groups and g.body is the rest of the line, without them. The whole
+// line, with whatever the tag's `inline` slot made of its groups, is
+// groupsOf(line).body.
+function lineGroupsOf(line: LineScope): Groups {
+	const views = line.inline!.groups.map(groupViewOf);
+	const g: {
+		[k: string]: any;
+		length: number;
+		body: GroupView;
+		head: GroupView;
+	} = {
+		length: views.length,
+		body: viewOf(line.rest!),
+		head: EMPTY,
+	};
+	views.forEach((view, i) => (g[i] = view));
+	return g as Groups;
+}
+
 // Groups as seen by a block opener's `delegate`: g[i] are the opener tag's own
 // groups and g.body is the opener line's content, so `\begin blockquote` (line
 // text) and `\begin{blockquote}` (first group) both resolve to "blockquote".
@@ -1891,13 +1948,23 @@ export function defineRule(spec: RuleSpec): PartialRule {
 		}
 		if (slots.line) {
 			const fn = slots.line;
-			builder.line = (scope, parent) => {
+			builder.line = function (scope, parent) {
 				const kind = kindOf(output);
+				// A rule's `line` slot also renders lines that are not its own: a
+				// container's child lines, and every line for a default rule. Only the
+				// tag that leads the line takes the line's groups.
+				const leads =
+					spec.name != null &&
+					scope.type === "line" &&
+					scope.rest != null &&
+					(scope.name === this.name || this.aliases.includes(scope.name!));
+				const g = leads ? lineGroupsOf(scope) : groupsOf(scope);
 				return kind.combine(
 					parent.contents[output],
-					fn(groupsOf(scope), scope) ?? kind.empty,
+					fn(g, scope) ?? kind.empty,
 				);
 			};
+			lineSlots.add(builder.line);
 		}
 		if (slots.block) {
 			const fn = slots.block;

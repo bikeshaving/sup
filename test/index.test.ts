@@ -4,7 +4,13 @@ import * as Path from "node:path";
 import {describe, expect, test} from "@b9g/libuild/test";
 import fc from "fast-check";
 
-import {defineRule, Interpreter, Lexer, parse} from "../src/index.ts";
+import {
+	defineRule,
+	Interpreter,
+	Lexer,
+	parse,
+	type RuleExtension,
+} from "../src/index.ts";
 import {
 	base,
 	block,
@@ -15,7 +21,7 @@ import {
 	metadata,
 } from "../src/rules.ts";
 
-const metadataTestExt = {
+const metadataTestExt: RuleExtension = {
 	rules: [
 		{name: "title"},
 		{
@@ -355,6 +361,112 @@ describe("interpreter", () => {
 				expect(tokens1.concat(tokens2)).toEqual(whole);
 			}
 		});
+	});
+
+	describe("line tags", () => {
+		const show = (g: any): string =>
+			`[${Array.from({length: g.length}, (_, i) => g[i].html).join("|")}](${g.body.html})`;
+		const term = defineRule({
+			name: "term",
+			aliases: ["entry"],
+			outputs: {
+				html: {
+					inline: (g) => `<i>${show(g)}</i>`,
+					line: (g) => `<l>${show(g)}</l>`,
+				},
+			},
+		});
+		const interpreter = new Interpreter([...base, {rules: [term]}]);
+		const html = (input: string): string => interpreter.interpret(input).html;
+
+		test("a line slot gets its tag's groups, and the rest of the line", () => {
+			expect(html("\\term{a}{\\b{b}}|c| rest \\i{of} line"))
+				.toBe("<l>[a|<strong>b</strong>|c](rest <em>of</em> line)</l>");
+			expect(html("  \\entry{a} rest\n")).toBe("<l>[a](rest)</l>");
+			expect(html("\\term{a}")).toBe("<l>[a]()</l>");
+			expect(html("\\term rest")).toBe("<l>[](rest)</l>");
+		});
+
+		test("the same tag later in a line is inline", () => {
+			expect(html("x \\term{a} y")).toBe("<p>x <i>[a](a)</i> y</p>");
+			expect(html("\\term{a} \\term{b}"))
+				.toBe("<l>[a](<i>[b](b)</i>)</l>");
+		});
+
+		test("with no line slot, the line keeps its tag's inline rendering", () => {
+			expect(html("\\b{x} y")).toBe("<p><strong>x</strong> y</p>");
+		});
+
+		test("a container's line slot sees a child line whole", () => {
+			expect(html("\\begin ul\n\\b{x} y\n\\nope{x} y\n\\end\n"))
+				.toBe("<ul><li><strong>x</strong> y</li><li>x y</li></ul>");
+		});
+
+		test("a default rule's line slot sees every line whole", () => {
+			const fallback = new Interpreter([
+				...base,
+				{
+					defaultRule: defineRule({
+						outputs: {
+							html: {
+								// A tagged line reaches its container as a block.
+								line: (g, scope) =>
+									scope.type === "block" ? g.body.html : `<d>${show(g)}</d>`,
+							},
+						},
+					}),
+				},
+			]);
+			expect(fallback.interpret("\\nope{x} y").html).toBe("<d>[](x y)</d>");
+		});
+
+		test("base line tags take their text either way", () => {
+			expect(html("\\h1{A} b")).toBe("<h1>A b</h1>");
+			expect(html("\\h1{A}")).toBe("<h1>A</h1>");
+		});
+
+		test("resuming at every offset gives the same result", () => {
+			const source = "\\term{a}{b} rest \\b{x}\n\\begin ul\n\\- \\term{c} d\n\\end\n";
+			const whole =
+				interpreter.interpretPartial(source, undefined, {endOfInput: true});
+			for (let i = 0; i <= source.length; i++) {
+				const state = interpreter.interpretPartial(source.slice(0, i));
+				expect(
+					interpreter.interpretPartial(source.slice(i), state, {
+						endOfInput: true,
+					}),
+				).toEqual(whole);
+			}
+		});
+	});
+
+	describe("list items", () => {
+		const html = (input: string): string =>
+			new Interpreter(base).interpret(input).html;
+
+		test("an item of one line is tight, blank lines or not", () => {
+			expect(html("\\begin ul\n\\- one\n\n\\- \\b{two}\n\\end\n"))
+				.toBe("<ul><li>one</li><li><strong>two</strong></li></ul>");
+		});
+
+		test("an item that holds more keeps its paragraphs", () => {
+			expect(html("\\begin ul\n\\- one\nmore\n\\- two\n\\end\n"))
+				.toBe("<ul><li><p>one</p><p>more</p></li><li>two</li></ul>");
+		});
+	});
+
+	test("a rule list type-checks as written", () => {
+		const {metadata: data} = new Interpreter([
+			...base,
+			{
+				rules: [
+					defineRule({name: "x"}),
+					{name: "title"},
+					{name: "tags", dataType: "array"},
+				],
+			},
+		]).interpret("\\title T\n\\begin tags\na\nb\n\\end\n");
+		expect(data).toEqual({title: "T", tags: ["a", "b"]});
 	});
 
 	describe("absent groups", () => {
