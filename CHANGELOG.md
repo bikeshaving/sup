@@ -15,6 +15,9 @@ All notable changes to `@b9g/sup` are documented here. This project adheres to
 - A list item that is a single paragraph is tight: `<li>one</li>`, not
   `<li><p>one</p></li>`. In `elements`, its `__item__` holds the content with no
   `__line__` around it. An item that holds more is unchanged.
+- A `\section` heading is an `<h2>` and a `\subsection` heading an `<h3>`, one
+  level lower than before, in `html`, `elements` and `md`. `<h1>` is left for the
+  document's title.
 
 ### Fixed
 

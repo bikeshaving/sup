@@ -119,7 +119,7 @@ A block rule may declare \code|separator|, one character other than whitespace, 
 \- They declare \code|delimiting: { self: { rank, family: "section", heading: true } }| — \code|\section| rank 1, \code|\subsection| rank 2 — sharing the \code|"section"| family.
 \- Opening a \code|\section| (rank 1) first closes any open section of rank ≥ 1, so an open \code|\subsection| (rank 2) and an open \code|\section| both close; a \code|\subsection| (rank 2) closes only opens of rank ≥ 2, so it \i{nests} inside an open \code|\section|.
 \- \code|heading: true| gates the opener line as \code|g.head| (the heading); the following lines collect as \code|g.body|.
-\- html \code|<section><h1>{g.head}</h1>{g.body}</section>|; elements a \code|section| element with an \code|h1|/\code|h2| heading child. Closed by a peer/ancestor section, a descendant unwind, or EOF — never \code|\end|. See \code|test/fixtures/section|.
+\- html \code|<section><h2>{g.head}</h2>{g.body}</section>|; elements a \code|section| element with an \code|h2|/\code|h3| heading child. \code|h1| is left for the document's title. Closed by a peer/ancestor section, a descendant unwind, or EOF — never \code|\end|. See \code|test/fixtures/section|.
 \end
 
 \section Writing a rule

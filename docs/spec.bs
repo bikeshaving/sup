@@ -548,11 +548,11 @@ items marked by `\-` or written as plain lines. `\begin document` marks off
 the rendered body (see [[#metadata]]).
 
 `\section` and `\subsection` open a section with the rest of their line as its
-heading, rendering `<section><h1>…</h1>…</section>` (`<h2>` for a subsection).
+heading, rendering `<section><h2>…</h2>…</section>` (`<h3>` for a subsection).
 They need no `\end`: a section runs until the next `\section`, a subsection
 until the next `\section` or `\subsection`, and both close at the end of the
-document or of the block around them. `\section` is the top level of heading, so a
-document that uses it has no `\h1` above it.
+document or of the block around them. `<h1>` is left for the
+document's title, which `\h1` can write.
 
 Outputs {#outputs}
 ==================

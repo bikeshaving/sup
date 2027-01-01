@@ -378,7 +378,7 @@ const htmlRenderRules: RuleSpec[] = [
 		outputs: {
 			html: {
 				block: (g) =>
-					`<section><h1>${g.head.html}</h1>${g.body.html}</section>`,
+					`<section><h2>${g.head.html}</h2>${g.body.html}</section>`,
 			},
 		},
 	},
@@ -387,7 +387,7 @@ const htmlRenderRules: RuleSpec[] = [
 		outputs: {
 			html: {
 				block: (g) =>
-					`<section><h2>${g.head.html}</h2>${g.body.html}</section>`,
+					`<section><h3>${g.head.html}</h3>${g.body.html}</section>`,
 			},
 		},
 	},
@@ -627,7 +627,7 @@ const elementsRenderRules: RuleSpec[] = [
 				block: (g) => [
 					{
 						type: "section",
-						children: [{type: "h1", children: g.head.elements}].concat(
+						children: [{type: "h2", children: g.head.elements}].concat(
 							g.body.elements,
 						),
 					},
@@ -642,7 +642,7 @@ const elementsRenderRules: RuleSpec[] = [
 				block: (g) => [
 					{
 						type: "section",
-						children: [{type: "h2", children: g.head.elements}].concat(
+						children: [{type: "h3", children: g.head.elements}].concat(
 							g.body.elements,
 						),
 					},
@@ -1000,8 +1000,8 @@ const mdRenderRules: RuleSpec[] = [
 			},
 		},
 	},
-	mdSection("section", 1),
-	mdSection("subsection", 2),
+	mdSection("section", 2),
+	mdSection("subsection", 3),
 ];
 
 const mdRules: PartialRule[] = mdRenderRules.map(defineRule);

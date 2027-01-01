@@ -82,7 +82,7 @@ Brace groups cannot span lines. For content that runs across many lines, \code|\
 
 An item that is a single line renders tight, as \code|<li>one source</li>|. An item that holds more, such as a second line or a nested list, keeps a \code|<p>| around each paragraph.
 
-\code|\section| and \code|\subsection| give a document its outline without \code|\end|. A \code|\section| heading is an \code|<h1>| and a \code|\subsection| heading an \code|<h2>|, so \code|\section| is the top level: don't put an \code|\h1| above it, or the page has two levels of \code|<h1>|. For a page with one title, use \code|\h1| for the title and \code|\h2| below it, or render \code|\section| through a rule of your own.
+\code|\section| and \code|\subsection| give a document its outline without \code|\end|. A page has one title and many sections, so a \code|\section| heading is an \code|<h2>| and a \code|\subsection| heading an \code|<h3>|. That leaves \code|<h1>| for the title: write it with \code|\h1|, or keep it in metadata and let your page render it, as this site does.
 
 A backslash before a significant character (\code|\|, \code|{|, \code|}|, \code{\|}) escapes it, so \code|\{| is a literal brace. When a tag needs text exactly as written, delimit its group with pipes instead of braces; the contents are left unparsed:
 

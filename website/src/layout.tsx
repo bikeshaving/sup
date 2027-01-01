@@ -224,6 +224,7 @@ const APP_CSS = `
   .pg-render section { margin: 0; }
   .pg-render .stars { color: #f59e0b; letter-spacing: 1px; }
   .pg-render h2 { font-size: 1.1rem; margin: 0.75rem 0 0.4rem; }
+  .pg-render h3 { font-size: 1rem; margin: 0.75rem 0 0.4rem; }
   .pg-render ul, .pg-render ol { padding-left: 1.2rem; margin: 0.5rem 0; }
   .pg-render li, .pg-render li p { margin: 0.15rem 0; }
   .pg-render code { font-size: 0.88em; background: #f4f4f5; padding: 0.1em 0.3em; border-radius: 4px; }

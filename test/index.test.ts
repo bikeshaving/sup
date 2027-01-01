@@ -542,7 +542,7 @@ describe("interpreter", () => {
 				render(
 					"\\title T\n\\begin document\n\\section S\nx\n\\subsection T\ny\n\\end\n",
 				),
-			).toBe("# S\n\nx\n\n## T\n\ny\n");
+			).toBe("## S\n\nx\n\n### T\n\ny\n");
 		});
 
 		test("base does not include it", () => {

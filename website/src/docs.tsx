@@ -334,9 +334,9 @@ function Example({source}: {source: string}) {
   );
 }
 
-// Sections carry the page's outline. A page's title is its <h1>, so a
-// \section heading renders as <h2> and a \subsection as <h3>, each with an id
-// the table of contents links to.
+// Sections carry the page's outline: a \section heading is an <h2> and a
+// \subsection an <h3>, each with an id the table of contents links to. The
+// page's title is its <h1>, so an \h1 in a sample renders as an <h2>.
 const heading = (Tag: "h2" | "h3") =>
   function Heading({children}: {children: Children}) {
     const id = slugify(headingText(children));
@@ -388,7 +388,8 @@ export const components: Components = {
     </a>
   ),
   h1: heading("h2"),
-  h2: heading("h3"),
+  h2: heading("h2"),
+  h3: heading("h3"),
 };
 
 // ---------------------------------------------------------------------------
