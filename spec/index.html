@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://sup-lang.org/spec/" rel="canonical">
-  <meta content="cd314d84052d45f484b6fa72fd45f6c54ea8c889" name="revision">
+  <meta content="cb763b3ec9977f5c1eab0a0a5f14a54569b4a3c9" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>/* Boilerplate: style-autolinks */
 .css.css, .property.property, .descriptor.descriptor {
@@ -2142,7 +2142,7 @@ pre[highlight], pre.highlight {
    <p data-fill-with="logo"></p>
    <h1 class="no-ref p-name" id="title">Sup Language Specification</h1>
    <h2 class="heading no-num no-ref no-toc settled" id="profile-and-date"><span class="content">Living Standard,
-    <time class="dt-updated" datetime="2026-12-31">31 December 2026</time></span></h2>
+    <time class="dt-updated" datetime="2027-01-01">1 January 2027</time></span></h2>
    <div data-fill-with="spec-metadata">
     <dl>
      <dt>This version:
@@ -2162,7 +2162,7 @@ pre[highlight], pre.highlight {
    <p class="copyright" data-fill-with="copyright"><a href="http://creativecommons.org/publicdomain/zero/1.0/" rel="license"><img alt="CC0" height="15" src="https://licensebuttons.net/p/zero/1.0/80x15.png" width="80"></a>
 To the extent possible under law, the editors have waived all copyright
 and related or neighboring rights to this work.
-In addition, as of 31 December 2026,
+In addition, as of 1 January 2027,
 the editors have made this specification available under the
 <a href="https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0" rel="license">Open Web Foundation Agreement Version 1.0</a>,
 which is available at https://www.openwebfoundation.org/the-agreements/the-owf-1-0-agreements-granted-claims/owfa-1-0.
@@ -2541,7 +2541,8 @@ Second paragraph.
      <p>changes the <a data-link-type="dfn" href="#group" id="ref-for-group②">groups</a> on the tag, in place — <code>\b{x}</code> makes <code>x</code> bold.</p>
     <dt data-md><strong>line</strong>
     <dd data-md>
-     <p>changes the whole <a data-link-type="dfn" href="#line" id="ref-for-line④">line</a> the tag begins — <code>\h1 Hello</code> becomes a heading.</p>
+     <p>changes the whole <a data-link-type="dfn" href="#line" id="ref-for-line④">line</a> the tag begins — <code>\h1 Hello</code> becomes a heading.
+Its rule sees the tag’s <a data-link-type="dfn" href="#group" id="ref-for-group③">groups</a> and the rest of the line separately.</p>
     <dt data-md><strong>collecting</strong>
     <dd data-md>
      <p>gathers the lines after the tag into a <a data-link-type="dfn" href="#block" id="ref-for-block②">block</a> — <code>\begin blockquote</code> …
@@ -2598,19 +2599,21 @@ it, and so on outward.</p>
    <h3 class="heading settled" data-level="6.4" id="scoped-tags"><span class="secno">6.4. </span><span class="content">Tags scoped to a block</span><a class="self-link" href="#scoped-tags"></a></h3>
    <p>A <a data-link-type="dfn" href="#rule" id="ref-for-rule③">rule</a> can mean something only inside a certain <a data-link-type="dfn" href="#block" id="ref-for-block④">block</a>. Lists use this:
 inside <code>\begin ol</code> or <code>\begin ul</code>, <code>\-</code> marks an item.</p>
-   <div class="example" id="example-e3c15d71">
-    <a class="self-link" href="#example-e3c15d71"></a>
+   <div class="example" id="example-648226bf">
+    <a class="self-link" href="#example-648226bf"></a>
 
 <pre>\begin ol
   \- Item \b{1}
   \- Item 2
 \end
 </pre>
-<pre class="highlight language-html" data-language="html">&lt;ol>&lt;li>&lt;p>Item &lt;strong>1&lt;/strong>&lt;/p>&lt;/li>&lt;li>&lt;p>Item 2&lt;/p>&lt;/li>&lt;/ol>
+<pre class="highlight language-html" data-language="html">&lt;ol>&lt;li>Item &lt;strong>1&lt;/strong>&lt;/li>&lt;li>Item 2&lt;/li>&lt;/ol>
 </pre>
    </div>
-   <p>An item can span several lines — it gathers lines until the next <code>\-</code> or <code>\end</code>. A
-list of plain lines, with no <code>\-</code>, makes each line its own tight item.</p>
+   <p>An item can span several lines — it gathers lines until the next <code>\-</code> or <code>\end</code>. An
+item that is a single paragraph is tight, as above; one that holds more keeps a
+<code>&lt;p></code> around each paragraph. A list of plain lines, with no <code>\-</code>, makes each line
+its own item.</p>
    <h3 class="heading settled" data-level="6.5" id="separated-lines"><span class="secno">6.5. </span><span class="content">Separated lines</span><a class="self-link" href="#separated-lines"></a></h3>
    <p>A <a data-link-type="dfn" href="#rule" id="ref-for-rule④">rule</a> that collects may name a <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="separator">separator</dfn>: one character other
 than <a data-link-type="dfn" href="#whitespace" id="ref-for-whitespace②">whitespace</a>, <code>\</code>, <code>{</code>, or <code>}</code>. Each line the <a data-link-type="dfn" href="#block" id="ref-for-block⑤">block</a> gathers is then
@@ -2701,13 +2704,14 @@ block before it into a <code>&lt;figure></code> (see <a href="#revision">§ 6.
    <h3 class="heading settled" data-level="7.3" id="library-blocks"><span class="secno">7.3. </span><span class="content">Blocks</span><a class="self-link" href="#library-blocks"></a></h3>
    <p><code>\begin blockquote</code> renders <code>&lt;blockquote></code>; <code>\blockquote …</code> is its one-line form.
 <code>\begin ol</code> renders an ordered list and <code>\begin ul</code> an unordered one, with
-items marked by <code>\-</code> or written as plain tight lines. <code>\begin document</code> marks off
+items marked by <code>\-</code> or written as plain lines. <code>\begin document</code> marks off
 the rendered body (see <a href="#metadata">§ 9 Metadata</a>).</p>
    <p><code>\section</code> and <code>\subsection</code> open a section with the rest of their line as its
 heading, rendering <code>&lt;section>&lt;h1>…&lt;/h1>…&lt;/section></code> (<code>&lt;h2></code> for a subsection).
 They need no <code>\end</code>: a section runs until the next <code>\section</code>, a subsection
 until the next <code>\section</code> or <code>\subsection</code>, and both close at the end of the
-document or of the block around them.</p>
+document or of the block around them. <code>\section</code> is the top level of heading, so a
+document that uses it has no <code>\h1</code> above it.</p>
    <h2 class="heading settled" data-level="8" id="outputs"><span class="secno">8. </span><span class="content">Outputs</span><a class="self-link" href="#outputs"></a></h2>
    <p>Interpreting a document yields one value per <a data-link-type="dfn" href="#output" id="ref-for-output③">output</a>. <a data-link-type="dfn" href="#rule" id="ref-for-rule⑥">Rules</a> produce the
 <code>text</code>, <code>html</code>, <code>elements</code>, and <code>metadata</code> values, so their exact shape depends on
@@ -3284,7 +3288,7 @@ let dfnPanelData = {
 "escape": {"dfnID":"escape","dfnText":"escape","external":false,"refSections":[{"refs":[{"id":"ref-for-escape"}],"title":"3.2. Tags"},{"refs":[{"id":"ref-for-escape①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-escape②"}],"title":"6.5. Separated lines"}],"url":"#escape"},
 "escape-group": {"dfnID":"escape-group","dfnText":"escape group","external":false,"refSections":[{"refs":[{"id":"ref-for-escape-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-escape-group①"}],"title":"3. Lexical structure"},{"refs":[{"id":"ref-for-escape-group②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-escape-group③"},{"id":"ref-for-escape-group④"}],"title":"3.4. Escape groups"},{"refs":[{"id":"ref-for-escape-group⑤"}],"title":"3.5. Escapes"},{"refs":[{"id":"ref-for-escape-group⑥"}],"title":"3.6. Newlines"},{"refs":[{"id":"ref-for-escape-group⑦"}],"title":"6.5. Separated lines"},{"refs":[{"id":"ref-for-escape-group⑧"}],"title":"11. Incremental processing"}],"url":"#escape-group"},
 "fence": {"dfnID":"fence","dfnText":"fence","external":false,"refSections":[{"refs":[{"id":"ref-for-fence"}],"title":"4.1. Node kinds"},{"refs":[{"id":"ref-for-fence①"}],"title":"11. Incremental processing"}],"url":"#fence"},
-"group": {"dfnID":"group","dfnText":"group","external":false,"refSections":[{"refs":[{"id":"ref-for-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-group①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-group②"}],"title":"5.3. How tags act"}],"url":"#group"},
+"group": {"dfnID":"group","dfnText":"group","external":false,"refSections":[{"refs":[{"id":"ref-for-group"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-group①"}],"title":"3.3. Brace groups"},{"refs":[{"id":"ref-for-group②"},{"id":"ref-for-group③"}],"title":"5.3. How tags act"}],"url":"#group"},
 "group-node": {"dfnID":"group-node","dfnText":"group node","external":false,"refSections":[{"refs":[{"id":"ref-for-group-node"}],"title":"4.2. Well-formedness"}],"url":"#group-node"},
 "inline-node": {"dfnID":"inline-node","dfnText":"inline node","external":false,"refSections":[{"refs":[{"id":"ref-for-inline-node"}],"title":"4.2. Well-formedness"}],"url":"#inline-node"},
 "line": {"dfnID":"line","dfnText":"line","external":false,"refSections":[{"refs":[{"id":"ref-for-line"}],"title":"2. Terminology"},{"refs":[{"id":"ref-for-line①"},{"id":"ref-for-line②"}],"title":"3.1. Significant characters"},{"refs":[{"id":"ref-for-line③"}],"title":"5.2. Plain text and paragraphs"},{"refs":[{"id":"ref-for-line④"}],"title":"5.3. How tags act"},{"refs":[{"id":"ref-for-line⑤"}],"title":"6.7. Consequences"}],"url":"#line"},
