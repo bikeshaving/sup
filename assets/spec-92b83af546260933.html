@@ -1490,7 +1490,7 @@ Possible extra rowspan handling
 </style>
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://sup-lang.org/spec/" rel="canonical">
-  <meta content="a9c11f5c8d3b85c17bdeaf29c8ca4dc6bd6b1615" name="revision">
+  <meta content="2eb58b9322c3087fa1024124bf69b58e6d94bd21" name="revision">
   <meta content="dark light" name="color-scheme">
 <style>/* Boilerplate: style-autolinks */
 .css.css, .property.property, .descriptor.descriptor {
@@ -2707,11 +2707,11 @@ block before it into a <code>&lt;figure></code> (see <a href="#revision">§ 6.
 items marked by <code>\-</code> or written as plain lines. <code>\begin document</code> marks off
 the rendered body (see <a href="#metadata">§ 9 Metadata</a>).</p>
    <p><code>\section</code> and <code>\subsection</code> open a section with the rest of their line as its
-heading, rendering <code>&lt;section>&lt;h1>…&lt;/h1>…&lt;/section></code> (<code>&lt;h2></code> for a subsection).
+heading, rendering <code>&lt;section>&lt;h2>…&lt;/h2>…&lt;/section></code> (<code>&lt;h3></code> for a subsection).
 They need no <code>\end</code>: a section runs until the next <code>\section</code>, a subsection
 until the next <code>\section</code> or <code>\subsection</code>, and both close at the end of the
-document or of the block around them. <code>\section</code> is the top level of heading, so a
-document that uses it has no <code>\h1</code> above it.</p>
+document or of the block around them. <code>&lt;h1></code> is left for the
+document’s title, which <code>\h1</code> can write.</p>
    <h2 class="heading settled" data-level="8" id="outputs"><span class="secno">8. </span><span class="content">Outputs</span><a class="self-link" href="#outputs"></a></h2>
    <p>Interpreting a document yields one value per <a data-link-type="dfn" href="#output" id="ref-for-output③">output</a>. <a data-link-type="dfn" href="#rule" id="ref-for-rule⑥">Rules</a> produce the
 <code>text</code>, <code>html</code>, <code>elements</code>, and <code>metadata</code> values, so their exact shape depends on
