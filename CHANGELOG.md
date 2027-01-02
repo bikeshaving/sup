@@ -3,6 +3,15 @@
 All notable changes to `@b9g/sup` are documented here. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Fixed
+
+- `sup --help` and `sup -h` print the usage. Before, `--help` was read as a
+  filename and crashed.
+- An unknown option, more than one file, or a file that cannot be read is
+  reported with the usage, not as a stack trace or silently ignored.
+
 ## 0.2.1 - 2027-01-01
 
 ### Changed

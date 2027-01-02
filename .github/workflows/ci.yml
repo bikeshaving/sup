@@ -41,6 +41,12 @@ jobs:
       - name: The README is current
         run: node dist/bin/sup.js README.sup --output md | diff - README.md
 
+      - name: The command prints its usage and rejects bad arguments
+        run: |
+          node dist/bin/sup.js --help | grep '^usage: sup'
+          if node dist/bin/sup.js --nope README.sup; then exit 1; fi
+          if node dist/bin/sup.js missing.sup; then exit 1; fi
+
   # The node floor in package.json engines and the newest release: the floor
   # leg is what holds engines honest.
   node:
